@@ -1,0 +1,27 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+*.pem
+CLAUDE.local.md
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Power BI local caches (the .pbix itself is kept out of git: binary, large)
+*.pbix
+powerbi/**/.pbi/cache.abf
+powerbi/**/localSettings.json
+
+# Build and temp
+*.log
+*.tmp
