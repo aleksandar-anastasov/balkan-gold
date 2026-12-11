@@ -78,7 +78,7 @@ SOURCES = [
            BIS_DPP.format(key="Q.MK.2.8.0.0.1.0"), 1, f"text:{BIS_CSV_PATTERN}"),
     Source("arec_register", "Skopje", "level", "Real Estate Cadastre Agency, Register of Prices and Rents",
            "https://www.katastar.gov.mk/registar-ceni-zakupnini-nedviznostite/", 3, r"text:\.pdf",
-           "Report PDFs listed on an HTML page."),
+           "Server omits the Sectigo intermediate certificate (local: SSL error). Report PDFs on an HTML page."),
     Source("rzs_05010105", "Belgrade", "level", "RZS dissemination database, new dwellings RSD/m2, 2011-2018",
            "https://data.stat.gov.rs/Home/Result/05010105?languageCode=en-US", 2,
            r"text:Beogradska oblast.{0,200}RSD/m2",
@@ -86,7 +86,8 @@ SOURCES = [
     Source("nsi_infostat_1434", "Sofia", "level", "NSI Infostat, average market prices of dwellings, district centres",
            "https://www.nsi.bg/en/infostat/1434", 2,
            r"text:Sofia \(stolitsa\)\s*</t[dh]>\s*<td[^>]*>\s*[\d][\d ,.]{2,}",  # a table cell, not the menu
-           "Table loads client-side; no documented export URL found yet."),
+           "No API. Infostat renders the table server-side after a form POST; its CSV/Excel export is built "
+           "in the browser from that table. data.egov.bg API returns 403 to scripts."),
     Source("dzs_pxweb_me_ps14", "Zagreb", "trend", "DZS PxWeb API, house price indices quarterly (City of Zagreb)",
            "https://web.dzs.hr/PxWeb/api/v1/en/Cijene/Indeksi%20cijena%20stambenih%20objekata/ME_PS14.px",
            1, r"text:City of Zagreb", "Metadata via GET; data via PxWeb POST query."),
@@ -113,7 +114,7 @@ SOURCES = [
            "BiH total only, no Sarajevo figure."),
     Source("bog_real_estate", "Athens", "level", "Bank of Greece real-estate statistics page",
            "https://www.bankofgreece.gr/en/statistics/real-estate-market", 2, r"text:xls",
-           "Athens trend also available via BIS."),
+           "Akamai returns 403 to scripts. Athens trend available via BIS instead."),
     Source("ins_ippr102", "Bucharest", "trend", "INS Tempo API, residential property price index (IPPR102)",
            "http://statistici.insse.ro:8077/tempo-ins/matrix/IPPR102", 1, r"text:Bucuresti",
            "Plain HTTP only. Index from 2016."),
