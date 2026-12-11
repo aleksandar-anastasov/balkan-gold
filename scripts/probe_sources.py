@@ -4,9 +4,12 @@ Usage:
     python scripts/probe_sources.py --env local     # run from this PC
     python scripts/probe_sources.py --env github    # run inside GitHub Actions
     python scripts/probe_sources.py --report-only   # rebuild the markdown from saved results
+    python scripts/probe_sources.py --pull-github <commit sha>   # fetch a GitHub run's result
 
 Each run saves qa/probe/source_probe_<date>_<env>.json, then rebuilds qa/source_probe_<date>.md
 from every saved result of that date, so the report shows local and GitHub reachability side by side.
+On GitHub the result is also published as a check-run annotation: annotations of a public repo can be
+read without a login, unlike artifacts and logs, so --pull-github needs no token.
 Unreachable sources are findings, not errors: the run exits 0 unless the script itself breaks.
 """
 
@@ -27,6 +30,8 @@ PROBE_DIR = ROOT / "qa" / "probe"
 USER_AGENT = "balkan-gold-probe/0.1 (+https://github.com/aleksandar-anastasov/balkan-gold)"
 TIMEOUT_SECONDS = 60
 PAUSE_SECONDS = 1  # be polite: one request at a time, short pause between hosts
+GITHUB_REPO = "aleksandar-anastasov/balkan-gold"
+ANNOTATION_TITLE = "source-probe-result"
 
 # Rank per CLAUDE.md: 1 API/CSV feed, 2 structured file at a stable URL, 3 PDF parsed by script,
 # 4 needs a login or a person (excluded).
@@ -151,12 +156,42 @@ def run_probe(env: str, run_date: str) -> Path:
         results.append(outcome)
         time.sleep(PAUSE_SECONDS)
 
-    PROBE_DIR.mkdir(parents=True, exist_ok=True)
-    path = PROBE_DIR / f"source_probe_{run_date}_{env}.json"
     payload = {"env": env, "run_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                "results": results}
+    if env == "github":
+        print_annotation(payload)
+    return save_results(payload, run_date)
+
+
+def save_results(payload: dict, run_date: str) -> Path:
+    PROBE_DIR.mkdir(parents=True, exist_ok=True)
+    path = PROBE_DIR / f"source_probe_{run_date}_{payload['env']}.json"
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     return path
+
+
+def print_annotation(payload: dict) -> None:
+    """Emit the whole result as one GitHub Actions notice (workflow-command escaping: % CR LF)."""
+    message = json.dumps(payload, separators=(",", ":"))
+    message = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    print(f"::notice title={ANNOTATION_TITLE}::{message}", flush=True)
+
+
+def pull_github(commit_sha: str) -> Path:
+    """Read the probe annotation of the GitHub run for a commit and save it like a local run."""
+    api = f"https://api.github.com/repos/{GITHUB_REPO}"
+    headers = {"User-Agent": USER_AGENT, "Accept": "application/vnd.github+json"}
+    runs = requests.get(f"{api}/commits/{commit_sha}/check-runs", headers=headers, timeout=TIMEOUT_SECONDS)
+    runs.raise_for_status()
+    for check_run in runs.json()["check_runs"]:
+        notes = requests.get(f"{api}/check-runs/{check_run['id']}/annotations", headers=headers,
+                             timeout=TIMEOUT_SECONDS)
+        notes.raise_for_status()
+        for note in notes.json():
+            if note.get("title") == ANNOTATION_TITLE:
+                payload = json.loads(note["message"])
+                return save_results(payload, payload["run_at_utc"][:10])
+    raise SystemExit(f"No '{ANNOTATION_TITLE}' annotation found for commit {commit_sha}")
 
 
 def describe(outcome: dict | None) -> str:
@@ -210,11 +245,16 @@ def main() -> None:
     parser.add_argument("--env", choices=["local", "github"], help="where this probe runs")
     parser.add_argument("--date", default=dt.date.today().isoformat(), help="report date (default: today)")
     parser.add_argument("--report-only", action="store_true", help="rebuild the markdown from saved results")
+    parser.add_argument("--pull-github", metavar="COMMIT_SHA", help="save the GitHub run result for a commit")
     args = parser.parse_args()
-    if not args.report_only and not args.env:
-        parser.error("--env is required unless --report-only is given")
+    if not (args.report_only or args.pull_github or args.env):
+        parser.error("give --env, --pull-github or --report-only")
 
-    if not args.report_only:
+    if args.pull_github:
+        saved = pull_github(args.pull_github)
+        print(f"Saved {saved.relative_to(ROOT)}")
+        args.date = saved.stem.split("_")[2]
+    elif not args.report_only:
         print(f"Saved {run_probe(args.env, args.date).relative_to(ROOT)}")
     print(f"Wrote {write_report(args.date).relative_to(ROOT)}")
 
