@@ -1,0 +1,43 @@
+# Runs the source probe from GitHub's servers: some sources block them even when they work locally.
+# The result is uploaded as an artifact and shown in the run summary; nothing is committed.
+name: Probe sources from GitHub
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/probe_sources.py
+      - .github/workflows/probe.yml
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Probe sources
+        run: python scripts/probe_sources.py --env github
+
+      - name: Show report in run summary
+        run: cat qa/source_probe_*.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload probe result
+        uses: actions/upload-artifact@v7
+        with:
+          name: source-probe-github
+          path: |
+            qa/probe/*_github.json
+            qa/source_probe_*.md
