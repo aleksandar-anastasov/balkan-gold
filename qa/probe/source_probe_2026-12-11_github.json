@@ -1,13 +1,13 @@
 {
   "env": "github",
-  "run_at_utc": "2026-12-11T17:28:54+00:00",
+  "run_at_utc": "2026-12-11T17:33:24+00:00",
   "results": [
     {
       "source_id": "frankfurter_fx",
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "bytes": 252,
-      "seconds": 0.5,
+      "seconds": 0.1,
       "figure_found": true,
       "error": null
     },
@@ -16,7 +16,7 @@
       "status": 200,
       "content_type": "text/csv",
       "bytes": 6083,
-      "seconds": 0.4,
+      "seconds": 0.1,
       "figure_found": true,
       "error": null
     },
@@ -34,7 +34,7 @@
       "status": 200,
       "content_type": "application/csv",
       "bytes": 2072,
-      "seconds": 11.4,
+      "seconds": 10.4,
       "figure_found": true,
       "error": null
     },
@@ -43,7 +43,7 @@
       "status": 200,
       "content_type": "text/csv;charset=UTF-8",
       "bytes": 173566,
-      "seconds": 0.5,
+      "seconds": 0.3,
       "figure_found": true,
       "error": null
     },
@@ -52,7 +52,7 @@
       "status": 200,
       "content_type": "text/csv;charset=UTF-8",
       "bytes": 20167,
-      "seconds": 0.3,
+      "seconds": 0.4,
       "figure_found": true,
       "error": null
     },
@@ -70,7 +70,7 @@
       "status": 200,
       "content_type": "text/csv;charset=UTF-8",
       "bytes": 31304,
-      "seconds": 0.3,
+      "seconds": 0.5,
       "figure_found": true,
       "error": null
     },
@@ -79,7 +79,7 @@
       "status": 200,
       "content_type": "text/csv;charset=UTF-8",
       "bytes": 72954,
-      "seconds": 0.5,
+      "seconds": 0.4,
       "figure_found": true,
       "error": null
     },
@@ -88,7 +88,7 @@
       "status": 200,
       "content_type": "text/csv;charset=UTF-8",
       "bytes": 57927,
-      "seconds": 1.4,
+      "seconds": 0.3,
       "figure_found": true,
       "error": null
     },
@@ -106,7 +106,7 @@
       "status": 200,
       "content_type": "text/html; charset=utf-8",
       "bytes": 746609,
-      "seconds": 1.6,
+      "seconds": 1.5,
       "figure_found": true,
       "error": null
     },
@@ -115,7 +115,7 @@
       "status": 200,
       "content_type": "text/html; charset=utf-8",
       "bytes": 101681,
-      "seconds": 2.1,
+      "seconds": 1.9,
       "figure_found": false,
       "error": null
     },
@@ -124,18 +124,18 @@
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "bytes": 2351,
-      "seconds": 0.9,
+      "seconds": 0.6,
       "figure_found": true,
       "error": null
     },
     {
       "source_id": "dzs_release_xlsx",
-      "status": 200,
-      "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "bytes": 35124,
-      "seconds": 3.5,
-      "figure_found": true,
-      "error": null
+      "status": null,
+      "content_type": null,
+      "bytes": 0,
+      "seconds": 60.6,
+      "figure_found": false,
+      "error": "ReadTimeout: HTTPSConnectionPool(host='podaci.dzs.hr', port=443): Read timed out. (read timeout=60)"
     },
     {
       "source_id": "surs_0419001s",
@@ -151,7 +151,7 @@
       "status": 200,
       "content_type": "application/pdf",
       "bytes": 18837371,
-      "seconds": 16.7,
+      "seconds": 16.1,
       "figure_found": true,
       "error": null
     },
@@ -160,7 +160,7 @@
       "status": 200,
       "content_type": "application/vnd.ms-excel",
       "bytes": 27136,
-      "seconds": 0.9,
+      "seconds": 0.8,
       "figure_found": true,
       "error": null
     },
@@ -169,7 +169,7 @@
       "status": 200,
       "content_type": "text/html; charset=UTF-8",
       "bytes": 61850,
-      "seconds": 0.2,
+      "seconds": 0.6,
       "figure_found": true,
       "error": null
     },
@@ -178,7 +178,7 @@
       "status": 200,
       "content_type": "application/pdf",
       "bytes": 449657,
-      "seconds": 1.7,
+      "seconds": 1.9,
       "figure_found": true,
       "error": null
     },
@@ -186,7 +186,7 @@
       "source_id": "bog_real_estate",
       "status": 403,
       "content_type": "text/html",
-      "bytes": 415,
+      "bytes": 421,
       "seconds": 0.4,
       "figure_found": false,
       "error": null
@@ -202,12 +202,12 @@
     },
     {
       "source_id": "ask_ipbn02",
-      "status": null,
-      "content_type": null,
-      "bytes": 0,
-      "seconds": 60.2,
-      "figure_found": false,
-      "error": "ConnectionError: HTTPSConnectionPool(host='askdata.rks-gov.net', port=443): Max retries exceeded with url: /api/v1/en/ASKdata/Prices/Indeksi%20i%20%C3%87mimeve%20t%C3%AB%20Pron%C3%ABs%20Banesore/IPBN02.px (Caused by N"
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 1283,
+      "seconds": 0.6,
+      "figure_found": true,
+      "error": null
     }
   ]
 }

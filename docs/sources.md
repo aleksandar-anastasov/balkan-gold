@@ -20,6 +20,7 @@ Status: proposed → tested → adopted.
 | EUR | Montenegro, Kosovo, Greece, Croatia (from 2023), Slovenia | No conversion; HRK history at 7.53450 HRK = 1 EUR | Constant | A | proposed |
 
 Notes:
+- Probe 2026-12-11: the Frankfurter rates endpoint is reachable from the PC and GitHub Actions. Provider-specific FX requests are tested in the fetch script (step 2).
 - Frankfurter is free, needs no key, has no daily or monthly caps, and allows commercial use. Each provider's figures stay under that provider's own terms.
 - Requests name the provider explicitly (`providers=...`) so every rate traces back to one official source, not a blend. Gold uses BNR only: the Frankfurter blend of 14 providers spread about 5% on 2026-12-11 (€3,370–3,540/oz), too wide to cite as one figure.
 - Sanity check: BNR 2010 average = €29,738/kg; the Dec 2025 report used €29,800/kg for 2010.
@@ -47,8 +48,36 @@ Approach: a price level (€/m², official where possible) anchors each city; an
 | Montenegro | Podgorica | MONSTAT, new dwellings, quarterly, **Podgorica** €/m² (2,395 in Q1 2026) | MONSTAT series itself | to confirm | A | Series start year |
 | Kosovo | Pristina | Kosovo Agency of Statistics (RPPI in development with IMF support, 2023–2025) | to confirm | short | C | Likely listings or press data only |
 
+### Script probe, 2026-12-11
+
+Tested by `scripts/probe_sources.py` from the local PC and from GitHub Actions (two runs). Full table: [qa/source_probe_2026-12-11.md](../qa/source_probe_2026-12-11.md). Rank per CLAUDE.md: 1 API/CSV, 2 structured file, 3 PDF, 4 excluded. Usable = GitHub Actions reaches it.
+
+| Capital | Source | Measure | Rank | GitHub Actions | Status |
+| --- | --- | --- | --- | --- | --- |
+| Athens, Sofia, Bucharest, Zagreb, Ljubljana, Skopje | BIS detailed residential property prices (`WS_DPP`), capital-city series: GR `Q.GR.3.8.0.0.1.0` (Athens + suburbs, flats, Bank of Greece), BG `Q.BG.2.1.0.1.1.0` (Sofia, 2015–), RO `Q.RO.2.8.1.1.6.0` (Bucharest, existing flats), HR `Q.HR.2.1.0.1.6.0` (Zagreb), SI `Q.SI.2.8.1.1.6.0` (Ljubljana, existing flats), MK `Q.MK.2.8.0.0.1.0` (Skopje, asking prices) | trend (index; base years differ) | 1 | reachable | tested |
+| Skopje | BIS `WS_SPP` `Q.MK.N.628` (national, 2010 = 100); FRED mirror QMKN628BIS for cross-check | trend | 1 | reachable | tested |
+| Skopje | AREC Register of Prices and Rents | level | 3 | **timeout in both runs** | blocked |
+| Belgrade | RZS database table 05010105 (data embedded as JSON in the page), Beogradska oblast, RSD/m², 2011–2018 | level | 2 | reachable | tested; 2019+ table still to locate |
+| Sofia | NSI Infostat 1434 / 1439, average market prices of dwellings, district centres | level | none fits | reachable, but no data in the response | blocked: no API (see below) |
+| Zagreb | DZS PxWeb API, table ME_PS14 (City of Zagreb index) | trend | 1 | reachable | tested |
+| Zagreb | DZS release xlsx (URL changes per release) | trend | 2 | 1 of 2 runs (read timeout) | tested, flaky; API preferred |
+| Ljubljana | SiStat PxWeb API, table 0419001S (existing flats, Ljubljana municipality) | trend | 1 | reachable | tested |
+| Ljubljana | GURS annual report PDF | level | 3 | reachable | tested |
+| Podgorica | MONSTAT quarterly xls (predictable path) | level | 2 | reachable | tested; parse with xlrd |
+| Tirana | Bank of Albania survey PDF | level | 3 | reachable | tested; no time-series file found |
+| Sarajevo | BHAS release PDF (BiH total only) | level | 3 | reachable | tested; no Sarajevo figure |
+| Athens | Bank of Greece statistics page | level | – | **403 in both runs** (also locally) | blocked; trend via BIS instead |
+| Bucharest | INS Tempo API, IPPR102 (Bucharest existing flats, 2016–) | trend | 1 | reachable | tested (plain HTTP only) |
+| Pristina | Kosovo Agency of Statistics PxWeb, IPBN02 (Prishtina region, 2018 = 100) | trend | 1 | 1 of 2 runs (connection error) | tested, flaky: fetch needs retries |
+
+Findings:
+- **Skopje, AREC certificate.** The server sends only its leaf certificate (`*.katastar.gov.mk`, valid to 2027-02-10) without the intermediate *Sectigo Public Server Authentication CA OV R36* (published at `http://crt.sectigo.com/SectigoPublicServerAuthenticationCAOVR36.crt`). No certificate was added: GitHub Actions cannot reach the host at all, so the fix would not make the source usable.
+- **Sofia, NSI.** No API or open-data route found. Infostat renders its table on the server after a form submission; the CSV/Excel buttons build the file in the browser from that table. The national open-data portal API (data.egov.bg) returns 403 to scripts. NSI quarterly housing-price PDFs are the remaining candidate (rank 3), to check once pdfplumber is in.
+- **Athens, Bank of Greece.** Akamai returns 403 from both the PC and GitHub. The Bank of Greece Athens index reaches us through BIS.
+
 Coverage notes:
 - BIS covers 7 of the 11 countries (BG, HR, GR, MK, RO, RS, SI). Not covered: BA, AL, ME, XK.
+- BIS detailed series give a capital-city trend for 6 capitals; Belgrade has only "big cities" in BIS.
 - Several level sources cover **new dwellings only** (RS, HR, BA, ME); others cover all dwellings. Definition per city goes into the methodology and the confidence rating.
 
 Links:
