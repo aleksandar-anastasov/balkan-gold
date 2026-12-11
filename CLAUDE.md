@@ -30,6 +30,8 @@ Design mockups (direction A): https://claude.ai/artifact/Rjr9ejaNv3TmRyC3P4EF7A
 - **Salaries:** net everywhere. Official net first; otherwise calculated from gross (employee contributions + income tax, single employee, no dependents), flagged `is_calculated`.
 - **Currency:** historical values converted at the average rate of the same period.
 - Every curated row has: source name, source URL, retrieved date, confidence. No row without a source.
+- **Nothing manual.** Every number reaches `data/processed/` through code: fetched and parsed by a script in the weekly run. No hand-downloaded files, no hand-typed figures, no manual monthly step. The one-time history load is a script too.
+- Source preference by machine-readability: (1) API / CSV feed, (2) structured file (xlsx, PC-Axis, SDMX) at a stable URL, (3) PDF parsed by script with strict validation (layout change = run fails, last good data kept). Sources that need a login or a person are excluded.
 - Only sources whose terms allow automated access and republishing. No scraping of listing sites.
 
 ## Pipeline
@@ -37,13 +39,12 @@ Design mockups (direction A): https://claude.ai/artifact/Rjr9ejaNv3TmRyC3P4EF7A
 ```
 weekly GitHub Actions (cron) → scripts/fetch_*.py → data/raw/<yyyy-mm-dd>/ (never edited)
                              → scripts/build.py    → data/processed/*.csv (+ sanity checks)
-manual monthly edits         → data/curated/*.csv  (GitHub web editor is fine)
 Power BI Web connector       → raw.githubusercontent.com/aleksandar-anastasov/balkan-gold/main/data/processed/*.csv
 Power BI Service             → weekly scheduled refresh, Publish to Web
 ```
 
 - A failed sanity check stops the run; nothing half-built is committed. GitHub e-mails on failure.
-- GitHub pauses scheduled workflows after 60 days without repo activity: monthly curated commits keep it alive.
+- GitHub pauses scheduled workflows after 60 days without repo activity: the weekly data commits are expected to count; to be confirmed after launch.
 
 ## Power BI
 

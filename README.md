@@ -7,14 +7,14 @@ What does a 70 m² apartment cost in the Balkan capitals, measured in gold, euro
 
 ## How the data stays current
 
-A GitHub Actions workflow runs once a week. It fetches the gold price and exchange rates, stores the raw responses under `data/raw/`, rebuilds the clean tables in `data/processed/`, and commits them. Apartment, salary and inflation figures are added to `data/curated/` when their sources publish. The Power BI report reads the processed CSVs directly from this repository.
+A GitHub Actions workflow runs once a week. It fetches the gold price and exchange rates, stores the raw responses under `data/raw/`, rebuilds the clean tables in `data/processed/`, and commits them. Apartment, salary and inflation figures are fetched and parsed by the same scripts whenever their sources publish. Nothing is entered by hand. The Power BI report reads the processed CSVs directly from this repository.
 
 ## Folders
 
 | Folder | Contents |
 | --- | --- |
 | `data/raw/` | Raw source snapshots, one dated folder per run. Never edited. |
-| `data/curated/` | Hand-checked figures with source, link, date and confidence on every row. |
+| `data/curated/` | Reference tables kept in code review: source list, city definitions, fixed exchange-rate pegs. |
 | `data/processed/` | Clean tables the report reads. Generated, not edited by hand. |
 | `scripts/` | Fetch, build and validation scripts (Python). |
 | `powerbi/` | Theme, DAX measures and Power Query (M) as text. |
