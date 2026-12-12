@@ -51,9 +51,11 @@ Notes:
 - Frankfurter is free, needs no key, has no daily or monthly caps, and allows commercial use. Each provider's figures stay under that provider's own terms.
 - Requests name the provider explicitly (`providers=...`) so every rate traces back to one official source, not a blend. Gold uses BNR only: the Frankfurter blend of 14 providers spread about 5% on 2026-12-11 (€3,370–3,540/oz), too wide to cite as one figure.
 - Sanity check: BNR 2010 average = €29,738/kg; the Dec 2025 report used €29,800/kg for 2010.
+- Reference for checking dates: BNR's own yearly XML, `https://curs.bnr.ro/files/xml/years/nbrfxrates<year>.xml` (XAU in RON per gram; EUR/oz = XAU × 31.1034768 / EUR). Frankfurter's BNR value dated D equals BNR's fixing for D (checked 2026-12-12: same date, largest gap 0.0023%). The older `bnr.ro/files/xml/years/` path redirects to the BNR home page.
 
 Links:
 - [Frankfurter](https://frankfurter.dev/) · [currencies](https://frankfurter.dev/currencies/) · [providers](https://frankfurter.dev/providers/) · [NBRM provider](https://frankfurter.dev/providers/nbrm/) · [XAU](https://frankfurter.dev/currencies/xau/)
+- [BNR yearly XML, 2026](https://curs.bnr.ro/files/xml/years/nbrfxrates2026.xml) (replace the year for others)
 
 ### Considered, not used
 
