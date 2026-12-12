@@ -1,0 +1,114 @@
+"""Compare each price line's primary source with its cross-check source and write qa/crosscheck_<date>.md.
+
+For every city, price type and quarter where both a primary and a cross-check value exist, the gap is
+crosscheck / primary - 1. Gaps above THRESHOLD are flagged in the report. Flags do not fail the run:
+a cross-check is evidence for review, not a gate.
+
+Input:  data/processed/apartment_prices.csv (from build.py)
+Output: qa/crosscheck_<run date>.md
+"""
+
+from __future__ import annotations
+
+import sys
+
+import pandas as pd
+
+from common import PROCESSED_DIR, ROOT, CheckFailed, check, log, run_date, setup_logging
+
+THRESHOLD = 0.10
+KEY = ["city", "price_type", "period"]
+
+
+def compare(prices: pd.DataFrame) -> pd.DataFrame:
+    """One row per city, price type and quarter that has both a primary and a cross-check value."""
+    columns = KEY + ["eur_per_m2", "is_estimated", "level_source"]
+    primary = prices.loc[prices["source_role"] == "primary", columns]
+    crosscheck = prices.loc[prices["source_role"] == "crosscheck", columns]
+    pairs = primary.merge(crosscheck, on=KEY, suffixes=("_primary", "_crosscheck"))
+    pairs["gap"] = pairs["eur_per_m2_crosscheck"] / pairs["eur_per_m2_primary"] - 1
+    pairs["flagged"] = pairs["gap"].abs() > THRESHOLD
+    return pairs.sort_values(KEY).reset_index(drop=True)
+
+
+def line_summary(prices: pd.DataFrame, pairs: pd.DataFrame) -> pd.DataFrame:
+    """Per city and price type: which roles exist, how many quarters overlap, how many are flagged."""
+    rows = []
+    for (city, price_type), group in prices.groupby(["city", "price_type"], sort=True):
+        roles = set(group["source_role"])
+        overlap = pairs[(pairs["city"] == city) & (pairs["price_type"] == price_type)]
+        rows.append({
+            "city": city, "price_type": price_type,
+            "primary": "yes" if "primary" in roles else "no",
+            "crosscheck": "yes" if "crosscheck" in roles else "no",
+            "overlapping quarters": len(overlap),
+            "flagged": int(overlap["flagged"].sum()),
+            "largest gap": f"{overlap['gap'].abs().max():.1%}" if len(overlap) else "-",
+        })
+    return pd.DataFrame(rows)
+
+
+def markdown_table(frame: pd.DataFrame) -> str:
+    header = "| " + " | ".join(frame.columns) + " |"
+    rule = "|" + "|".join("---" for _ in frame.columns) + "|"
+    body = ["| " + " | ".join(str(value) for value in row) + " |" for row in frame.itertuples(index=False)]
+    return "\n".join([header, rule, *body])
+
+
+def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str) -> str:
+    flagged = pairs[pairs["flagged"]]
+    lines = [
+        f"# Cross-check report, {date}",
+        "",
+        f"Primary vs cross-check source per city, price type and quarter. Gap = crosscheck / primary - 1; "
+        f"flagged when the absolute gap is above {THRESHOLD:.0%}. Built from `data/processed/apartment_prices.csv`.",
+        "",
+        f"- Quarters compared: {len(pairs)}",
+        f"- Flagged: {len(flagged)}",
+        "",
+        "## Price lines",
+        "",
+        markdown_table(line_summary(prices, pairs)),
+        "",
+        "## Flagged quarters",
+        "",
+    ]
+    if flagged.empty:
+        lines.append("None." if len(pairs) else "None: no line has both a primary and a cross-check source yet.")
+    else:
+        shown = pd.DataFrame({
+            "city": flagged["city"], "price_type": flagged["price_type"], "period": flagged["period"],
+            "primary EUR/m2": flagged["eur_per_m2_primary"].map("{:,.0f}".format),
+            "crosscheck EUR/m2": flagged["eur_per_m2_crosscheck"].map("{:,.0f}".format),
+            "gap": flagged["gap"].map("{:+.1%}".format),
+            "estimated (primary / crosscheck)": [f"{p} / {c}" for p, c in
+                                                 zip(flagged["is_estimated_primary"], flagged["is_estimated_crosscheck"])],
+        })
+        lines.append(markdown_table(shown))
+    return "\n".join(lines) + "\n"
+
+
+def main() -> int:
+    setup_logging()
+    try:
+        path = PROCESSED_DIR / "apartment_prices.csv"
+        check(path.exists(), "missing apartment_prices.csv: run build.py first")
+        prices = pd.read_csv(path, dtype={"period": "string"})
+        check({"price_type", "source_role"} <= set(prices.columns),
+              "apartment_prices.csv has no price_type/source_role columns: rerun build.py")
+    except CheckFailed as failure:
+        log.error("Cross-check failed: %s", failure)
+        return 1
+
+    pairs = compare(prices)
+    date = run_date()
+    target = ROOT / "qa" / f"crosscheck_{date}.md"
+    target.parent.mkdir(exist_ok=True)
+    target.write_text(report(prices, pairs, date), encoding="utf-8", newline="\n")
+    log.info("Compared %d quarters, %d flagged above %.0f%%; wrote %s", len(pairs), int(pairs["flagged"].sum()),
+             THRESHOLD * 100, target.relative_to(ROOT))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
