@@ -59,10 +59,18 @@ def fetch(url: str, *, method: str = "GET", json_body: dict | None = None) -> re
 
 
 def save_raw(name: str, content: bytes) -> Path:
-    """Store a response byte-for-byte under data/raw/<run date>/. Raw files are never edited."""
+    """Store a response byte-for-byte under data/raw/<run date>/.
+
+    data/raw is append-only: if the name is already taken today, the new snapshot gets a UTC time
+    suffix instead of replacing the earlier one.
+    """
     folder = RAW_DIR / run_date()
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / name
+    if path.exists():
+        stamp = dt.datetime.now(dt.timezone.utc).strftime("%H%M%S")
+        path = folder / f"{path.stem}_{stamp}{path.suffix}"
+        check(not path.exists(), f"raw snapshot {path.name} already exists")
     path.write_bytes(content)
     log.info("Saved raw %s (%d bytes)", path.relative_to(ROOT), len(content))
     return path
