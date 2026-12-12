@@ -7,7 +7,9 @@ a cross-check is evidence for review, not a gate.
 Unpublished sources (reuse not confirmed) take part in the comparison, but the report, which is committed,
 shows only whether each quarter is flagged: neither their EUR/m2 values nor the size of the gap, so their
 figures cannot be worked out from it. Cross-check sources that failed in this run are listed as warnings,
-and daily spikes in gold and exchange rates (fetch_gold_fx.py) are listed with both neighbouring days.
+and daily spikes in gold and exchange rates (fetch_gold_fx.py) not yet in qa/reviewed_spikes.csv are listed
+first, with both neighbouring days; reviewed spikes appear only as a count. Review only changes the report:
+the spike rule itself (drop for exchange rates, keep for gold) is applied in fetch_gold_fx.py either way.
 
 Input:  data/processed/apartment_prices.csv and data/unpublished/apartment_prices_unpublished.csv (build.py)
 Output: qa/crosscheck_<run date>.md
@@ -23,6 +25,10 @@ from common import (PROCESSED_DIR, ROOT, UNPUBLISHED_DIR, CheckFailed, check, da
                     setup_logging, soft_failures)
 
 THRESHOLD = 0.10
+REVIEWED_SPIKES_FILE = ROOT / "qa" / "reviewed_spikes.csv"
+REVIEWED_COLUMNS = ["date", "series", "value", "decision", "note"]
+DECISION_FOR_ACTION = {"dropped": "dropped", "flagged": "kept"}  # what the rule did -> decision in the file
+VALUE_TOLERANCE = 1e-6  # relative; a revised source value makes the spike unreviewed again
 KEY = ["city", "price_type", "period"]
 
 
@@ -65,16 +71,44 @@ def markdown_table(frame: pd.DataFrame) -> str:
     return "\n".join([header, rule, *body])
 
 
+def spike_label(spike: dict) -> str:
+    return f"{spike['series']} ({spike['provider']})"
+
+
+def load_reviewed_spikes() -> pd.DataFrame:
+    reviewed = pd.read_csv(REVIEWED_SPIKES_FILE, dtype={"date": "string", "series": "string", "decision": "string",
+                                                         "note": "string"})
+    check(list(reviewed.columns) == REVIEWED_COLUMNS, f"reviewed_spikes.csv: columns must be {REVIEWED_COLUMNS}")
+    check(reviewed["decision"].isin(set(DECISION_FOR_ACTION.values())).all(),
+          "reviewed_spikes.csv: decision must be 'dropped' or 'kept'")
+    check(reviewed["note"].fillna("").str.strip().ne("").all(), "reviewed_spikes.csv: every row needs a note")
+    check(not reviewed.duplicated(["date", "series"]).any(), "reviewed_spikes.csv: duplicate date and series")
+    pd.to_datetime(reviewed["date"], format="%Y-%m-%d")  # raises on a malformed date
+    return reviewed
+
+
+def is_reviewed(spike: dict, reviewed: pd.DataFrame) -> bool:
+    """Reviewed = same day, series and source value, and the decision matches what the rule did."""
+    match = reviewed[(reviewed["date"] == spike["date"]) & (reviewed["series"] == spike_label(spike))]
+    if match.empty:
+        return False
+    row = match.iloc[0]
+    return (abs(row["value"] / spike["value"] - 1) <= VALUE_TOLERANCE
+            and row["decision"] == DECISION_FOR_ACTION[spike["action"]])
+
+
 def spikes_section(spikes: list[dict] | None) -> list[str]:
-    lines = ["## Daily spikes in gold and exchange rates", "",
+    """New (unreviewed) spikes, in full; placed at the top of the report."""
+    lines = ["## New daily spikes in gold and exchange rates (not yet reviewed)", "",
              "A day more than 3% away from both neighbouring days: dropped before averaging for exchange rates "
-             "(treated as a publication error), flagged only for gold (real moves can be that large).", ""]
+             "(treated as a publication error), flagged only for gold (real moves can be that large). "
+             "Once checked, add each day to `qa/reviewed_spikes.csv`.", ""]
     if spikes is None:
         return lines + ["Not checked: the gold and exchange-rate fetch did not run today."]
     if not spikes:
         return lines + ["None."]
     table = pd.DataFrame({
-        "series": [f"{s['series']} ({s['provider']})" for s in spikes],
+        "series": [spike_label(s) for s in spikes],
         "action": [s["action"] for s in spikes],
         "date": [s["date"] for s in spikes],
         "value": [f"{s['value']:,.4f}" for s in spikes],
@@ -85,9 +119,19 @@ def spikes_section(spikes: list[dict] | None) -> list[str]:
     return lines + [markdown_table(table)]
 
 
+def spike_summary(spikes: list[dict] | None, new: list[dict] | None) -> str:
+    if spikes is None:
+        return "not checked"
+    old = [s for s in spikes if s not in new]
+    counts = lambda group: (f"{sum(s['action'] == 'dropped' for s in group)} dropped, "
+                            f"{sum(s['action'] == 'flagged' for s in group)} flagged")
+    return f"{len(new)} new ({counts(new)}); {len(old)} reviewed ({counts(old)}, see `qa/reviewed_spikes.csv`)"
+
+
 def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str, failures: list[dict],
-           spikes: list[dict] | None) -> str:
+           spikes: list[dict] | None, reviewed: pd.DataFrame) -> str:
     flagged = pairs[pairs["flagged"]]
+    new_spikes = None if spikes is None else [s for s in spikes if not is_reviewed(s, reviewed)]
     lines = [
         f"# Cross-check report, {date}",
         "",
@@ -98,7 +142,9 @@ def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str, failures: list[
         f"- Quarters compared: {len(pairs)}",
         f"- Flagged: {len(flagged)}",
         f"- Cross-check sources failed this run: {len(failures)}",
-        f"- Daily spikes: {'not checked' if spikes is None else f'{sum(s['action'] == 'dropped' for s in spikes)} dropped, {sum(s['action'] == 'flagged' for s in spikes)} flagged'}",
+        f"- Daily spikes: {spike_summary(spikes, new_spikes)}",
+        "",
+        *spikes_section(new_spikes),
         "",
         "## Warnings",
         "",
@@ -126,7 +172,6 @@ def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str, failures: list[
                                                  zip(flagged["is_estimated_primary"], flagged["is_estimated_crosscheck"])],
         })
         lines.append(markdown_table(shown))
-    lines += ["", *spikes_section(spikes)]
     return "\n".join(lines) + "\n"
 
 
@@ -142,6 +187,7 @@ def main() -> int:
         prices = pd.concat(frames, ignore_index=True)
         check({"price_type", "source_role"} <= set(prices.columns),
               "apartment_prices.csv has no price_type/source_role columns: rerun build.py")
+        reviewed = load_reviewed_spikes()
     except CheckFailed as failure:
         log.error("Cross-check failed: %s", failure)
         return 1
@@ -153,7 +199,7 @@ def main() -> int:
     failures = soft_failures()
     for note in failures:
         log.warning("Cross-check source %s failed this run: %s", note["source"], note["message"])
-    target.write_text(report(prices, pairs, date, failures, daily_spikes()), encoding="utf-8", newline="\n")
+    target.write_text(report(prices, pairs, date, failures, daily_spikes(), reviewed), encoding="utf-8", newline="\n")
     log.info("Compared %d quarters, %d flagged above %.0f%%; wrote %s", len(pairs), int(pairs["flagged"].sum()),
              THRESHOLD * 100, target.relative_to(ROOT))
     return 0
