@@ -1,0 +1,142 @@
+"""Fetch BIS detailed residential property price indices for six capitals.
+
+Outputs:
+    data/processed/apartment_index.csv          one row per city and quarter, index as published
+    data/processed/apartment_index_series.csv   one row per series: what it measures, base year, source
+
+Indices keep their published base year (it differs per series); rebasing happens in the model.
+"""
+
+from __future__ import annotations
+
+import io
+import re
+import sys
+from dataclasses import dataclass
+
+import pandas as pd
+
+from common import ROOT, CheckFailed, check, fetch, log, run_date, save_raw, setup_logging, write_processed
+
+BIS_URL = "https://stats.bis.org/api/v1/data/WS_DPP/{key}/all?format=csv"
+MAX_QUARTERLY_CHANGE = 0.20
+MAX_STALENESS_DAYS = 300  # BIS publishes with about one quarter's lag
+SKOPJE_REFERENCE_FILE = ROOT / "qa" / "reference" / "2026-12-11" / "skopje_rppi_bis_QMKN628BIS.csv"
+SKOPJE_REFERENCE_TOLERANCE = 0.01
+
+
+@dataclass(frozen=True)
+class IndexSeries:
+    city: str
+    key: str
+    first_quarter: str  # earliest quarter we rely on; the series may start earlier
+
+    @property
+    def url(self) -> str:
+        return BIS_URL.format(key=self.key)
+
+
+SERIES = [
+    IndexSeries("Athens", "Q.GR.3.8.0.0.1.0", "2010-Q1"),
+    IndexSeries("Sofia", "Q.BG.2.1.0.1.1.0", "2015-Q1"),  # BIS series for Sofia starts in 2015
+    IndexSeries("Bucharest", "Q.RO.2.8.1.1.6.0", "2010-Q1"),
+    IndexSeries("Zagreb", "Q.HR.2.1.0.1.6.0", "2010-Q1"),
+    IndexSeries("Ljubljana", "Q.SI.2.8.1.1.6.0", "2010-Q1"),
+    IndexSeries("Skopje", "Q.MK.2.8.0.0.1.0", "2010-Q1"),
+]
+
+EXPECTED_COLUMNS = {"TIME_PERIOD", "OBS_VALUE", "OBS_STATUS", "UNIT_MEASURE", "TITLE_GRP", "DATA_COMP", "COVERAGE"}
+# BIS unit codes for the bases these series use (codelist CL_BIS_UNIT).
+INDEX_BASES = {"581": "2007", "628": "2010", "801": "2015", "965": "2025"}
+
+
+def load_series(series: IndexSeries, as_of: pd.Timestamp) -> tuple[pd.DataFrame, dict]:
+    response = fetch(series.url)
+    save_raw(f"bis_dpp_{series.key.replace('.', '_')}.csv", response.content)
+    raw = pd.read_csv(io.BytesIO(response.content), dtype=str)
+
+    label = f"{series.city} ({series.key})"
+    check(EXPECTED_COLUMNS.issubset(raw.columns), f"{label}: BIS columns changed, missing {EXPECTED_COLUMNS - set(raw.columns)}")
+    check(not raw.empty, f"{label}: empty response")
+    for column in ("UNIT_MEASURE", "TITLE_GRP", "DATA_COMP", "COVERAGE"):
+        check(raw[column].nunique() == 1, f"{label}: {column} varies within the series")
+    unit = raw["UNIT_MEASURE"].iloc[0]
+    check(unit in INDEX_BASES, f"{label}: unknown unit code {unit} (expected an index base in {sorted(INDEX_BASES)})")
+
+    check(raw["TIME_PERIOD"].str.fullmatch(r"\d{4}-Q[1-4]").all(), f"{label}: unexpected period format")
+    quarters = pd.PeriodIndex(raw["TIME_PERIOD"].str.replace("-", ""), freq="Q")
+    values = pd.to_numeric(raw["OBS_VALUE"], errors="coerce")
+    check(values.notna().all() and (values > 0).all(), f"{label}: missing or non-positive values")
+    check(quarters.is_unique, f"{label}: duplicate quarters")
+
+    data = pd.DataFrame({"quarter": quarters, "index_value": values.to_numpy(),
+                         "obs_status": raw["OBS_STATUS"].to_numpy()}).sort_values("quarter")
+    first = pd.Period(series.first_quarter.replace("-", ""), freq="Q")
+    check(data["quarter"].min() <= first, f"{label}: starts {data['quarter'].min()}, after {first}")
+    data = data[data["quarter"] >= first].reset_index(drop=True)
+
+    expected = pd.period_range(first, data["quarter"].max(), freq="Q")
+    missing = expected.difference(pd.PeriodIndex(data["quarter"]))
+    check(missing.empty, f"{label}: missing quarters {', '.join(map(str, missing))}")
+    change = data["index_value"].pct_change().abs()
+    check(change.max() <= MAX_QUARTERLY_CHANGE,
+          f"{label}: quarter-on-quarter change {change.max():.1%} exceeds ±{MAX_QUARTERLY_CHANGE:.0%} "
+          f"at {data.loc[change.idxmax(), 'quarter']}")
+    latest_end = data["quarter"].max().end_time
+    check((as_of - latest_end).days <= MAX_STALENESS_DAYS, f"{label}: latest quarter {data['quarter'].max()} is stale")
+
+    data.insert(0, "city", series.city)
+    data.insert(1, "series_key", series.key)
+    data["period"] = data["quarter"].astype(str).str.replace("Q", "-Q")
+    data["period_start"] = data["quarter"].map(lambda q: q.start_time.date())
+    data["period_end"] = data["quarter"].map(lambda q: q.end_time.date())
+
+    metadata = {
+        "series_key": series.key,
+        "city": series.city,
+        "title": raw["TITLE_GRP"].iloc[0],
+        "index_base_year": INDEX_BASES[unit],
+        "coverage": raw["COVERAGE"].iloc[0],
+        "price_data": re.sub(r"\s+", " ", raw["DATA_COMP"].iloc[0]).strip(),
+        "first_period": data["period"].iloc[0],
+        "last_period": data["period"].iloc[-1],
+        "source_name": "BIS detailed residential property prices (WS_DPP)",
+        "source_url": series.url,
+        "retrieved_date": run_date(),
+    }
+    log.info("%s: %d quarters %s to %s, base %s", label, len(data), metadata["first_period"],
+             metadata["last_period"], metadata["index_base_year"])
+    return data.drop(columns="quarter"), metadata
+
+
+def check_skopje_reference(values: pd.DataFrame) -> None:
+    """The Skopje series is the one saved from FRED (QMKN628BIS) on 2026-12-11; allow for revisions."""
+    reference = pd.read_csv(SKOPJE_REFERENCE_FILE, parse_dates=["date"])
+    reference["period_start"] = reference["date"].dt.date
+    skopje = values[values["city"] == "Skopje"]
+    joined = skopje.merge(reference, on="period_start")
+    check(len(joined) >= 60, f"Skopje reference: only {len(joined)} quarters overlap")
+    worst = (joined["index_value"] / joined["index_2010_100"] - 1).abs().max()
+    check(worst <= SKOPJE_REFERENCE_TOLERANCE, f"Skopje reference: max deviation {worst:.2%}")
+    log.info("Skopje matches the 2026-12-11 reference over %d quarters (max deviation %.3f%%)", len(joined), worst * 100)
+
+
+def main() -> int:
+    setup_logging()
+    as_of = pd.Timestamp(run_date())
+    try:
+        loaded = [load_series(series, as_of) for series in SERIES]
+        check_skopje_reference(pd.concat([data for data, _ in loaded]))
+    except CheckFailed as failure:
+        log.error("Sanity check failed, nothing written: %s", failure)
+        return 1
+
+    values = pd.concat([data for data, _ in loaded], ignore_index=True)
+    values = values[["city", "series_key", "period", "period_start", "period_end", "index_value", "obs_status"]]
+    series_table = pd.DataFrame([metadata for _, metadata in loaded])
+    write_processed({"apartment_index.csv": values, "apartment_index_series.csv": series_table})
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
