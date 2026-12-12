@@ -1,200 +1,200 @@
-city,price_type,source_role,period,period_start,period_end,eur_per_m2,is_estimated,method,level_source,index_series_key,confidence_cap
-Belgrade,sales,primary,2010-Q1,2010-01-01,2010-03-31,1210.91,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2010-Q2,2010-04-01,2010-06-30,1251.68,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2010-Q3,2010-07-01,2010-09-30,1301.93,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2010-Q4,2010-10-01,2010-12-31,1318.44,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2011-Q1,2011-01-01,2011-03-31,1301.11,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2011-Q2,2011-04-01,2011-06-30,1264.15,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2011-Q3,2011-07-01,2011-09-30,1206.62,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2011-Q4,2011-10-01,2011-12-31,1190.13,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2012-Q1,2012-01-01,2012-03-31,1214.86,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2012-Q2,2012-04-01,2012-06-30,1226.04,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2012-Q3,2012-07-01,2012-09-30,1223.81,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2012-Q4,2012-10-01,2012-12-31,1198.42,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2013-Q1,2013-01-01,2013-03-31,1150.43,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2013-Q2,2013-04-01,2013-06-30,1133.51,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2013-Q3,2013-07-01,2013-09-30,1147.91,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2013-Q4,2013-10-01,2013-12-31,1174.45,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2014-Q1,2014-01-01,2014-03-31,1212.64,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2014-Q2,2014-04-01,2014-06-30,1223.25,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2014-Q3,2014-07-01,2014-09-30,1206.0,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2014-Q4,2014-10-01,2014-12-31,1225.9,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2015-Q1,2015-01-01,2015-03-31,1282.43,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2015-Q2,2015-04-01,2015-06-30,1289.78,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2015-Q3,2015-07-01,2015-09-30,1247.28,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2015-Q4,2015-10-01,2015-12-31,1238.02,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2016-Q1,2016-01-01,2016-03-31,1262.12,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2016-Q2,2016-04-01,2016-06-30,1345.5,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2016-Q3,2016-07-01,2016-09-30,1489.09,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2016-Q4,2016-10-01,2016-12-31,1526.12,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium
-Belgrade,sales,primary,2017-Q1,2017-01-01,2017-03-31,1412.39,True,measured 2019-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium
-Belgrade,sales,primary,2017-Q2,2017-04-01,2017-06-30,1456.61,True,measured 2019-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium
-Belgrade,sales,primary,2017-Q3,2017-07-01,2017-09-30,1500.31,True,measured 2019-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium
-Belgrade,sales,primary,2017-Q4,2017-10-01,2017-12-31,1543.3,True,measured 2019-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium
-Belgrade,sales,primary,2018-Q1,2018-01-01,2018-03-31,1585.58,True,measured 2019-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium
-Belgrade,sales,primary,2018-Q2,2018-04-01,2018-06-30,1628.92,True,measured 2019-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium
-Belgrade,sales,primary,2018-Q3,2018-07-01,2018-09-30,1672.61,True,measured 2019-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium
-Belgrade,sales,primary,2018-Q4,2018-10-01,2018-12-31,1716.31,True,measured 2019-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium
-Belgrade,sales,primary,2019-Q1,2019-01-01,2019-03-31,1798.74,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium
-Belgrade,sales,primary,2019-Q2,2019-04-01,2019-06-30,1798.74,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium
-Belgrade,sales,primary,2019-Q3,2019-07-01,2019-09-30,1856.36,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium
-Belgrade,sales,primary,2019-Q4,2019-10-01,2019-12-31,1856.36,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium
-Belgrade,sales,primary,2020-Q1,2020-01-01,2020-03-31,1927.2,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium
-Belgrade,sales,primary,2020-Q2,2020-04-01,2020-06-30,1927.2,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium
-Belgrade,sales,primary,2020-Q3,2020-07-01,2020-09-30,2012.98,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium
-Belgrade,sales,primary,2020-Q4,2020-10-01,2020-12-31,2012.98,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium
-Belgrade,sales,primary,2021-Q1,2021-01-01,2021-03-31,2150.23,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium
-Belgrade,sales,primary,2021-Q2,2021-04-01,2021-06-30,2150.23,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium
-Belgrade,sales,primary,2021-Q3,2021-07-01,2021-09-30,2194.17,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium
-Belgrade,sales,primary,2021-Q4,2021-10-01,2021-12-31,2194.17,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium
-Belgrade,sales,primary,2022-Q1,2022-01-01,2022-03-31,2468.44,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium
-Belgrade,sales,primary,2022-Q2,2022-04-01,2022-06-30,2468.44,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium
-Belgrade,sales,primary,2022-Q3,2022-07-01,2022-09-30,2701.74,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium
-Belgrade,sales,primary,2022-Q4,2022-10-01,2022-12-31,2701.74,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium
-Belgrade,sales,primary,2023-Q1,2023-01-01,2023-03-31,2684.87,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium
-Belgrade,sales,primary,2023-Q2,2023-04-01,2023-06-30,2684.87,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium
-Belgrade,sales,primary,2023-Q3,2023-07-01,2023-09-30,2622.87,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium
-Belgrade,sales,primary,2023-Q4,2023-10-01,2023-12-31,2622.87,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium
-Belgrade,sales,primary,2024-Q1,2024-01-01,2024-03-31,2623.08,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium
-Belgrade,sales,primary,2024-Q2,2024-04-01,2024-06-30,2623.08,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium
-Belgrade,sales,primary,2024-Q3,2024-07-01,2024-09-30,2674.87,True,measured 2024-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium
-Belgrade,sales,primary,2024-Q4,2024-10-01,2024-12-31,2712.14,True,measured 2024-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium
-Belgrade,sales,primary,2025-Q1,2025-01-01,2025-03-31,2754.27,True,measured 2024-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium
-Belgrade,sales,primary,2025-Q2,2025-04-01,2025-06-30,2803.35,True,measured 2024-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium
-Belgrade,sales,primary,2025-Q3,2025-07-01,2025-09-30,2849.23,True,measured 2024-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium
-Belgrade,sales,primary,2025-Q4,2025-10-01,2025-12-31,2889.41,True,measured 2024-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium
-Belgrade,sales,primary,2026-Q1,2026-01-01,2026-03-31,2926.12,True,measured 2024-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium
-Belgrade,sales,primary,2026-Q2,2026-04-01,2026-06-30,2961.72,True,measured 2024-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium
-Sofia,sales,primary,2010-Q1,2010-01-01,2010-03-31,796.76,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,
-Sofia,sales,primary,2010-Q2,2010-04-01,2010-06-30,796.76,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,
-Sofia,sales,primary,2010-Q3,2010-07-01,2010-09-30,814.27,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,
-Sofia,sales,primary,2010-Q4,2010-10-01,2010-12-31,800.68,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,
-Sofia,sales,primary,2011-Q1,2011-01-01,2011-03-31,765.32,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,
-Sofia,sales,primary,2011-Q2,2011-04-01,2011-06-30,749.45,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,
-Sofia,sales,primary,2011-Q3,2011-07-01,2011-09-30,744.69,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,
-Sofia,sales,primary,2011-Q4,2011-10-01,2011-12-31,743.06,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,
-Sofia,sales,primary,2012-Q1,2012-01-01,2012-03-31,749.21,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,
-Sofia,sales,primary,2012-Q2,2012-04-01,2012-06-30,745.15,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,
-Sofia,sales,primary,2012-Q3,2012-07-01,2012-09-30,740.01,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,
-Sofia,sales,primary,2012-Q4,2012-10-01,2012-12-31,736.52,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,
-Sofia,sales,primary,2013-Q1,2013-01-01,2013-03-31,727.23,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,
-Sofia,sales,primary,2013-Q2,2013-04-01,2013-06-30,733.79,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,
-Sofia,sales,primary,2013-Q3,2013-07-01,2013-09-30,738.73,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,
-Sofia,sales,primary,2013-Q4,2013-10-01,2013-12-31,744.87,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,
-Sofia,sales,primary,2014-Q1,2014-01-01,2014-03-31,748.11,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,
-Sofia,sales,primary,2014-Q2,2014-04-01,2014-06-30,753.48,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,
-Sofia,sales,primary,2014-Q3,2014-07-01,2014-09-30,759.61,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,
-Sofia,sales,primary,2014-Q4,2014-10-01,2014-12-31,767.82,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,
-Sofia,sales,primary,2015-Q1,2015-01-01,2015-03-31,767.82,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2015-Q2,2015-04-01,2015-06-30,778.06,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2015-Q3,2015-07-01,2015-09-30,768.04,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2015-Q4,2015-10-01,2015-12-31,812.34,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2016-Q1,2016-01-01,2016-03-31,817.91,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2016-Q2,2016-04-01,2016-06-30,865.77,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2016-Q3,2016-07-01,2016-09-30,878.24,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2016-Q4,2016-10-01,2016-12-31,906.96,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2017-Q1,2017-01-01,2017-03-31,921.43,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2017-Q2,2017-04-01,2017-06-30,957.72,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2017-Q3,2017-07-01,2017-09-30,977.31,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2017-Q4,2017-10-01,2017-12-31,990.44,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2018-Q1,2018-01-01,2018-03-31,997.56,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2018-Q2,2018-04-01,2018-06-30,1037.64,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2018-Q3,2018-07-01,2018-09-30,1046.1,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2018-Q4,2018-10-01,2018-12-31,1056.34,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2019-Q1,2019-01-01,2019-03-31,1093.29,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2019-Q2,2019-04-01,2019-06-30,1099.08,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2019-Q3,2019-07-01,2019-09-30,1117.11,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2019-Q4,2019-10-01,2019-12-31,1141.16,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2020-Q1,2020-01-01,2020-03-31,1160.52,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2020-Q2,2020-04-01,2020-06-30,1140.71,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2020-Q3,2020-07-01,2020-09-30,1213.28,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2020-Q4,2020-10-01,2020-12-31,1239.11,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2021-Q1,2021-01-01,2021-03-31,1295.65,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2021-Q2,2021-04-01,2021-06-30,1276.51,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2021-Q3,2021-07-01,2021-09-30,1333.05,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2021-Q4,2021-10-01,2021-12-31,1351.31,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2022-Q1,2022-01-01,2022-03-31,1449.93,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2022-Q2,2022-04-01,2022-06-30,1497.57,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2022-Q3,2022-07-01,2022-09-30,1581.05,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2022-Q4,2022-10-01,2022-12-31,1541.43,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2023-Q1,2023-01-01,2023-03-31,1553.89,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2023-Q2,2023-04-01,2023-06-30,1629.81,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2023-Q3,2023-07-01,2023-09-30,1692.37,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2023-Q4,2023-10-01,2023-12-31,1690.58,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2024-Q1,2024-01-01,2024-03-31,1836.4,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2024-Q2,2024-04-01,2024-06-30,1890.5,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2024-Q3,2024-07-01,2024-09-30,1992.46,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2024-Q4,2024-10-01,2024-12-31,2036.54,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2025-Q1,2025-01-01,2025-03-31,2095.09,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2025-Q2,2025-04-01,2025-06-30,2198.83,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2025-Q3,2025-07-01,2025-09-30,2315.04,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2025-Q4,2025-10-01,2025-12-31,2295.89,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2026-Q1,2026-01-01,2026-03-31,2429.69,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Sofia,sales,primary,2026-Q2,2026-04-01,2026-06-30,2489.13,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,
-Podgorica,sales,primary,2010-Q1,2010-01-01,2010-03-31,1098.0,True,half-year average,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2010-Q2,2010-04-01,2010-06-30,1098.0,True,half-year average,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2010-Q3,2010-07-01,2010-09-30,1178.0,True,half-year average,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2010-Q4,2010-10-01,2010-12-31,1178.0,True,half-year average,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2011-Q1,2011-01-01,2011-03-31,1120.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2011-Q2,2011-04-01,2011-06-30,1070.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2011-Q3,2011-07-01,2011-09-30,1184.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2011-Q4,2011-10-01,2011-12-31,1069.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2012-Q1,2012-01-01,2012-03-31,1180.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2012-Q2,2012-04-01,2012-06-30,1087.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2012-Q3,2012-07-01,2012-09-30,1077.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2012-Q4,2012-10-01,2012-12-31,1144.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2013-Q1,2013-01-01,2013-03-31,1071.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2013-Q2,2013-04-01,2013-06-30,1172.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2013-Q3,2013-07-01,2013-09-30,1194.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2013-Q4,2013-10-01,2013-12-31,1113.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2014-Q1,2014-01-01,2014-03-31,1122.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2014-Q2,2014-04-01,2014-06-30,1098.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2014-Q3,2014-07-01,2014-09-30,1079.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2014-Q4,2014-10-01,2014-12-31,1036.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2015-Q1,2015-01-01,2015-03-31,1121.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2015-Q2,2015-04-01,2015-06-30,1105.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2015-Q3,2015-07-01,2015-09-30,1140.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2015-Q4,2015-10-01,2015-12-31,1119.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2016-Q1,2016-01-01,2016-03-31,1101.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2016-Q2,2016-04-01,2016-06-30,1072.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2016-Q3,2016-07-01,2016-09-30,1138.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2016-Q4,2016-10-01,2016-12-31,1069.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2017-Q1,2017-01-01,2017-03-31,1120.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2017-Q2,2017-04-01,2017-06-30,1116.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2017-Q3,2017-07-01,2017-09-30,1146.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2017-Q4,2017-10-01,2017-12-31,1119.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2018-Q1,2018-01-01,2018-03-31,1143.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2018-Q2,2018-04-01,2018-06-30,1021.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2018-Q3,2018-07-01,2018-09-30,1022.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2018-Q4,2018-10-01,2018-12-31,1047.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2019-Q1,2019-01-01,2019-03-31,960.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2019-Q2,2019-04-01,2019-06-30,1204.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2019-Q3,2019-07-01,2019-09-30,1082.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2019-Q4,2019-10-01,2019-12-31,1086.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2020-Q1,2020-01-01,2020-03-31,865.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2020-Q2,2020-04-01,2020-06-30,974.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2020-Q3,2020-07-01,2020-09-30,1100.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2020-Q4,2020-10-01,2020-12-31,985.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2021-Q1,2021-01-01,2021-03-31,1196.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2021-Q2,2021-04-01,2021-06-30,1234.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2021-Q3,2021-07-01,2021-09-30,1182.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2021-Q4,2021-10-01,2021-12-31,1232.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2022-Q1,2022-01-01,2022-03-31,1265.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2022-Q2,2022-04-01,2022-06-30,1393.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2022-Q3,2022-07-01,2022-09-30,1462.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2022-Q4,2022-10-01,2022-12-31,1477.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2023-Q1,2023-01-01,2023-03-31,1407.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2023-Q2,2023-04-01,2023-06-30,1581.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2023-Q3,2023-07-01,2023-09-30,1700.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2023-Q4,2023-10-01,2023-12-31,1862.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2024-Q1,2024-01-01,2024-03-31,1761.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2024-Q2,2024-04-01,2024-06-30,1763.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2024-Q3,2024-07-01,2024-09-30,1824.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2024-Q4,2024-10-01,2024-12-31,1938.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2025-Q1,2025-01-01,2025-03-31,2066.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2025-Q2,2025-04-01,2025-06-30,2108.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2025-Q3,2025-07-01,2025-09-30,2153.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2025-Q4,2025-10-01,2025-12-31,2141.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2026-Q1,2026-01-01,2026-03-31,2395.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2026-Q2,2026-04-01,2026-06-30,2510.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
-Podgorica,sales,primary,2026-Q3,2026-07-01,2026-09-30,2530.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,
+city,price_type,source_role,period,period_start,period_end,eur_per_m2,is_estimated,method,level_source,index_series_key,confidence_cap,crosses_series_break
+Belgrade,sales,primary,2010-Q1,2010-01-01,2010-03-31,1210.91,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2010-Q2,2010-04-01,2010-06-30,1251.68,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2010-Q3,2010-07-01,2010-09-30,1301.93,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2010-Q4,2010-10-01,2010-12-31,1318.44,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2011-Q1,2011-01-01,2011-03-31,1301.11,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2011-Q2,2011-04-01,2011-06-30,1264.15,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2011-Q3,2011-07-01,2011-09-30,1206.62,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2011-Q4,2011-10-01,2011-12-31,1190.13,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2012-Q1,2012-01-01,2012-03-31,1214.86,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2012-Q2,2012-04-01,2012-06-30,1226.04,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2012-Q3,2012-07-01,2012-09-30,1223.81,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2012-Q4,2012-10-01,2012-12-31,1198.42,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2013-Q1,2013-01-01,2013-03-31,1150.43,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2013-Q2,2013-04-01,2013-06-30,1133.51,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2013-Q3,2013-07-01,2013-09-30,1147.91,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2013-Q4,2013-10-01,2013-12-31,1174.45,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2014-Q1,2014-01-01,2014-03-31,1212.64,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2014-Q2,2014-04-01,2014-06-30,1223.25,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2014-Q3,2014-07-01,2014-09-30,1206.0,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2014-Q4,2014-10-01,2014-12-31,1225.9,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2015-Q1,2015-01-01,2015-03-31,1282.43,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2015-Q2,2015-04-01,2015-06-30,1289.78,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2015-Q3,2015-07-01,2015-09-30,1247.28,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2015-Q4,2015-10-01,2015-12-31,1238.02,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2016-Q1,2016-01-01,2016-03-31,1262.12,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2016-Q2,2016-04-01,2016-06-30,1345.5,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2016-Q3,2016-07-01,2016-09-30,1489.09,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2016-Q4,2016-10-01,2016-12-31,1526.12,True,trend from Serbian national index (wider than Belgrade),"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.N.628,Medium,True
+Belgrade,sales,primary,2017-Q1,2017-01-01,2017-03-31,1412.39,True,measured 2019-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium,False
+Belgrade,sales,primary,2017-Q2,2017-04-01,2017-06-30,1456.61,True,measured 2019-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium,False
+Belgrade,sales,primary,2017-Q3,2017-07-01,2017-09-30,1500.31,True,measured 2019-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium,False
+Belgrade,sales,primary,2017-Q4,2017-10-01,2017-12-31,1543.3,True,measured 2019-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium,False
+Belgrade,sales,primary,2018-Q1,2018-01-01,2018-03-31,1585.58,True,measured 2019-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium,False
+Belgrade,sales,primary,2018-Q2,2018-04-01,2018-06-30,1628.92,True,measured 2019-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium,False
+Belgrade,sales,primary,2018-Q3,2018-07-01,2018-09-30,1672.61,True,measured 2019-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium,False
+Belgrade,sales,primary,2018-Q4,2018-10-01,2018-12-31,1716.31,True,measured 2019-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium,False
+Belgrade,sales,primary,2019-Q1,2019-01-01,2019-03-31,1798.74,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium,False
+Belgrade,sales,primary,2019-Q2,2019-04-01,2019-06-30,1798.74,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium,False
+Belgrade,sales,primary,2019-Q3,2019-07-01,2019-09-30,1856.36,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium,False
+Belgrade,sales,primary,2019-Q4,2019-10-01,2019-12-31,1856.36,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium,False
+Belgrade,sales,primary,2020-Q1,2020-01-01,2020-03-31,1927.2,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium,False
+Belgrade,sales,primary,2020-Q2,2020-04-01,2020-06-30,1927.2,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium,False
+Belgrade,sales,primary,2020-Q3,2020-07-01,2020-09-30,2012.98,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium,False
+Belgrade,sales,primary,2020-Q4,2020-10-01,2020-12-31,2012.98,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium,False
+Belgrade,sales,primary,2021-Q1,2021-01-01,2021-03-31,2150.23,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium,False
+Belgrade,sales,primary,2021-Q2,2021-04-01,2021-06-30,2150.23,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium,False
+Belgrade,sales,primary,2021-Q3,2021-07-01,2021-09-30,2194.17,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium,False
+Belgrade,sales,primary,2021-Q4,2021-10-01,2021-12-31,2194.17,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium,False
+Belgrade,sales,primary,2022-Q1,2022-01-01,2022-03-31,2468.44,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium,False
+Belgrade,sales,primary,2022-Q2,2022-04-01,2022-06-30,2468.44,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium,False
+Belgrade,sales,primary,2022-Q3,2022-07-01,2022-09-30,2701.74,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium,False
+Belgrade,sales,primary,2022-Q4,2022-10-01,2022-12-31,2701.74,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium,False
+Belgrade,sales,primary,2023-Q1,2023-01-01,2023-03-31,2684.87,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium,False
+Belgrade,sales,primary,2023-Q2,2023-04-01,2023-06-30,2684.87,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium,False
+Belgrade,sales,primary,2023-Q3,2023-07-01,2023-09-30,2622.87,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium,False
+Belgrade,sales,primary,2023-Q4,2023-10-01,2023-12-31,2622.87,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium,False
+Belgrade,sales,primary,2024-Q1,2024-01-01,2024-03-31,2623.08,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium,False
+Belgrade,sales,primary,2024-Q2,2024-04-01,2024-06-30,2623.08,True,half-year average,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",,Medium,False
+Belgrade,sales,primary,2024-Q3,2024-07-01,2024-09-30,2674.87,True,measured 2024-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium,False
+Belgrade,sales,primary,2024-Q4,2024-10-01,2024-12-31,2712.14,True,measured 2024-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium,False
+Belgrade,sales,primary,2025-Q1,2025-01-01,2025-03-31,2754.27,True,measured 2024-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium,False
+Belgrade,sales,primary,2025-Q2,2025-04-01,2025-06-30,2803.35,True,measured 2024-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium,False
+Belgrade,sales,primary,2025-Q3,2025-07-01,2025-09-30,2849.23,True,measured 2024-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium,False
+Belgrade,sales,primary,2025-Q4,2025-10-01,2025-12-31,2889.41,True,measured 2024-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium,False
+Belgrade,sales,primary,2026-Q1,2026-01-01,2026-03-31,2926.12,True,measured 2024-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium,False
+Belgrade,sales,primary,2026-Q2,2026-04-01,2026-06-30,2961.72,True,measured 2024-H1 carried by index,"Statistical Office of Serbia, average price per m2 of new dwellings, City of Belgrade (open data 05010107IND02)",Q.RS.6.8.0.3.6.0,Medium,False
+Sofia,sales,primary,2010-Q1,2010-01-01,2010-03-31,796.76,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,,False
+Sofia,sales,primary,2010-Q2,2010-04-01,2010-06-30,796.76,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,,False
+Sofia,sales,primary,2010-Q3,2010-07-01,2010-09-30,814.27,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,,False
+Sofia,sales,primary,2010-Q4,2010-10-01,2010-12-31,800.68,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,,False
+Sofia,sales,primary,2011-Q1,2011-01-01,2011-03-31,765.32,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,,False
+Sofia,sales,primary,2011-Q2,2011-04-01,2011-06-30,749.45,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,,False
+Sofia,sales,primary,2011-Q3,2011-07-01,2011-09-30,744.69,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,,False
+Sofia,sales,primary,2011-Q4,2011-10-01,2011-12-31,743.06,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,,False
+Sofia,sales,primary,2012-Q1,2012-01-01,2012-03-31,749.21,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,,False
+Sofia,sales,primary,2012-Q2,2012-04-01,2012-06-30,745.15,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,,False
+Sofia,sales,primary,2012-Q3,2012-07-01,2012-09-30,740.01,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,,False
+Sofia,sales,primary,2012-Q4,2012-10-01,2012-12-31,736.52,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,,False
+Sofia,sales,primary,2013-Q1,2013-01-01,2013-03-31,727.23,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,,False
+Sofia,sales,primary,2013-Q2,2013-04-01,2013-06-30,733.79,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,,False
+Sofia,sales,primary,2013-Q3,2013-07-01,2013-09-30,738.73,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,,False
+Sofia,sales,primary,2013-Q4,2013-10-01,2013-12-31,744.87,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,,False
+Sofia,sales,primary,2014-Q1,2014-01-01,2014-03-31,748.11,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,,False
+Sofia,sales,primary,2014-Q2,2014-04-01,2014-06-30,753.48,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,,False
+Sofia,sales,primary,2014-Q3,2014-07-01,2014-09-30,759.61,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,,False
+Sofia,sales,primary,2014-Q4,2014-10-01,2014-12-31,767.82,False,measured,"NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",,,False
+Sofia,sales,primary,2015-Q1,2015-01-01,2015-03-31,767.82,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2015-Q2,2015-04-01,2015-06-30,778.06,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2015-Q3,2015-07-01,2015-09-30,768.04,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2015-Q4,2015-10-01,2015-12-31,812.34,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2016-Q1,2016-01-01,2016-03-31,817.91,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2016-Q2,2016-04-01,2016-06-30,865.77,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2016-Q3,2016-07-01,2016-09-30,878.24,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2016-Q4,2016-10-01,2016-12-31,906.96,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2017-Q1,2017-01-01,2017-03-31,921.43,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2017-Q2,2017-04-01,2017-06-30,957.72,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2017-Q3,2017-07-01,2017-09-30,977.31,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2017-Q4,2017-10-01,2017-12-31,990.44,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2018-Q1,2018-01-01,2018-03-31,997.56,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2018-Q2,2018-04-01,2018-06-30,1037.64,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2018-Q3,2018-07-01,2018-09-30,1046.1,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2018-Q4,2018-10-01,2018-12-31,1056.34,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2019-Q1,2019-01-01,2019-03-31,1093.29,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2019-Q2,2019-04-01,2019-06-30,1099.08,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2019-Q3,2019-07-01,2019-09-30,1117.11,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2019-Q4,2019-10-01,2019-12-31,1141.16,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2020-Q1,2020-01-01,2020-03-31,1160.52,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2020-Q2,2020-04-01,2020-06-30,1140.71,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2020-Q3,2020-07-01,2020-09-30,1213.28,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2020-Q4,2020-10-01,2020-12-31,1239.11,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2021-Q1,2021-01-01,2021-03-31,1295.65,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2021-Q2,2021-04-01,2021-06-30,1276.51,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2021-Q3,2021-07-01,2021-09-30,1333.05,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2021-Q4,2021-10-01,2021-12-31,1351.31,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2022-Q1,2022-01-01,2022-03-31,1449.93,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2022-Q2,2022-04-01,2022-06-30,1497.57,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2022-Q3,2022-07-01,2022-09-30,1581.05,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2022-Q4,2022-10-01,2022-12-31,1541.43,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2023-Q1,2023-01-01,2023-03-31,1553.89,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2023-Q2,2023-04-01,2023-06-30,1629.81,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2023-Q3,2023-07-01,2023-09-30,1692.37,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2023-Q4,2023-10-01,2023-12-31,1690.58,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2024-Q1,2024-01-01,2024-03-31,1836.4,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2024-Q2,2024-04-01,2024-06-30,1890.5,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2024-Q3,2024-07-01,2024-09-30,1992.46,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2024-Q4,2024-10-01,2024-12-31,2036.54,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2025-Q1,2025-01-01,2025-03-31,2095.09,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2025-Q2,2025-04-01,2025-06-30,2198.83,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2025-Q3,2025-07-01,2025-09-30,2315.04,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2025-Q4,2025-10-01,2025-12-31,2295.89,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2026-Q1,2026-01-01,2026-03-31,2429.69,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Sofia,sales,primary,2026-Q2,2026-04-01,2026-06-30,2489.13,True,"chained to index, no change assumed 2014Q4->2015Q1","NSI, average market prices of dwellings, Sofia (capital), quarterly release 2010Q2",Q.BG.2.1.0.1.1.0,,False
+Podgorica,sales,primary,2010-Q1,2010-01-01,2010-03-31,1098.0,True,half-year average,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2010-Q2,2010-04-01,2010-06-30,1098.0,True,half-year average,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2010-Q3,2010-07-01,2010-09-30,1178.0,True,half-year average,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2010-Q4,2010-10-01,2010-12-31,1178.0,True,half-year average,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2011-Q1,2011-01-01,2011-03-31,1120.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2011-Q2,2011-04-01,2011-06-30,1070.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2011-Q3,2011-07-01,2011-09-30,1184.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2011-Q4,2011-10-01,2011-12-31,1069.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2012-Q1,2012-01-01,2012-03-31,1180.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2012-Q2,2012-04-01,2012-06-30,1087.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2012-Q3,2012-07-01,2012-09-30,1077.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2012-Q4,2012-10-01,2012-12-31,1144.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2013-Q1,2013-01-01,2013-03-31,1071.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2013-Q2,2013-04-01,2013-06-30,1172.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2013-Q3,2013-07-01,2013-09-30,1194.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2013-Q4,2013-10-01,2013-12-31,1113.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2014-Q1,2014-01-01,2014-03-31,1122.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2014-Q2,2014-04-01,2014-06-30,1098.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2014-Q3,2014-07-01,2014-09-30,1079.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2014-Q4,2014-10-01,2014-12-31,1036.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2015-Q1,2015-01-01,2015-03-31,1121.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2015-Q2,2015-04-01,2015-06-30,1105.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2015-Q3,2015-07-01,2015-09-30,1140.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2015-Q4,2015-10-01,2015-12-31,1119.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2016-Q1,2016-01-01,2016-03-31,1101.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2016-Q2,2016-04-01,2016-06-30,1072.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2016-Q3,2016-07-01,2016-09-30,1138.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2016-Q4,2016-10-01,2016-12-31,1069.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2017-Q1,2017-01-01,2017-03-31,1120.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2017-Q2,2017-04-01,2017-06-30,1116.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2017-Q3,2017-07-01,2017-09-30,1146.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2017-Q4,2017-10-01,2017-12-31,1119.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2018-Q1,2018-01-01,2018-03-31,1143.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2018-Q2,2018-04-01,2018-06-30,1021.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2018-Q3,2018-07-01,2018-09-30,1022.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2018-Q4,2018-10-01,2018-12-31,1047.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2019-Q1,2019-01-01,2019-03-31,960.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2019-Q2,2019-04-01,2019-06-30,1204.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2019-Q3,2019-07-01,2019-09-30,1082.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2019-Q4,2019-10-01,2019-12-31,1086.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2020-Q1,2020-01-01,2020-03-31,865.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2020-Q2,2020-04-01,2020-06-30,974.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2020-Q3,2020-07-01,2020-09-30,1100.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2020-Q4,2020-10-01,2020-12-31,985.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2021-Q1,2021-01-01,2021-03-31,1196.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2021-Q2,2021-04-01,2021-06-30,1234.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2021-Q3,2021-07-01,2021-09-30,1182.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2021-Q4,2021-10-01,2021-12-31,1232.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2022-Q1,2022-01-01,2022-03-31,1265.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2022-Q2,2022-04-01,2022-06-30,1393.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2022-Q3,2022-07-01,2022-09-30,1462.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2022-Q4,2022-10-01,2022-12-31,1477.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2023-Q1,2023-01-01,2023-03-31,1407.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2023-Q2,2023-04-01,2023-06-30,1581.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2023-Q3,2023-07-01,2023-09-30,1700.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2023-Q4,2023-10-01,2023-12-31,1862.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2024-Q1,2024-01-01,2024-03-31,1761.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2024-Q2,2024-04-01,2024-06-30,1763.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2024-Q3,2024-07-01,2024-09-30,1824.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2024-Q4,2024-10-01,2024-12-31,1938.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2025-Q1,2025-01-01,2025-03-31,2066.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2025-Q2,2025-04-01,2025-06-30,2108.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2025-Q3,2025-07-01,2025-09-30,2153.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2025-Q4,2025-10-01,2025-12-31,2141.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2026-Q1,2026-01-01,2026-03-31,2395.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2026-Q2,2026-04-01,2026-06-30,2510.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False
+Podgorica,sales,primary,2026-Q3,2026-07-01,2026-09-30,2530.0,False,measured,"MONSTAT, average price per m2 of dwellings in new residential buildings",,,False

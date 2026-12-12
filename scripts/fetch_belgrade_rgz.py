@@ -8,6 +8,7 @@ skipped. Any change to the table, the row or its footnote fails the run.
 
 RGZ reuse terms are not confirmed, so this is an unpublished source (common.UNPUBLISHED_SOURCES): raw PDFs
 and the output stay in the gitignored data/unpublished/ and feed only the cross-check report.
+As a cross-check it fails soft: a failure is a warning in the QA report and the weekly run carries on.
 
 Output: data/unpublished/apartment_level_belgrade_rgz.csv
 """
@@ -22,8 +23,9 @@ from urllib.parse import unquote, urljoin
 import pandas as pd
 import pdfplumber
 
-from common import (PROCESSED_DIR, UNPUBLISHED_DIR, UNPUBLISHED_SOURCES, CheckFailed, check, fetch, log,
-                    run_date, save_raw, setup_logging, write_processed)
+from build import MEASURED_LINES
+from common import (PROCESSED_DIR, UNPUBLISHED_DIR, UNPUBLISHED_SOURCES, check, fetch, log, run_date, run_source,
+                    save_raw, setup_logging, write_processed)
 
 SOURCE_ID = "belgrade_rgz"
 LISTING_URL = "https://www.rgz.gov.rs/kvartalni-polugodi%C5%A1nji-i-godi%C5%A1nji-izve%C5%A1taji"
@@ -87,35 +89,35 @@ def parse_report(content: bytes, quarter: pd.Period) -> dict:
     return {"eur_per_m2": float(average), "median_eur_per_m2": float(to_int(total[0])), "sales": sales}
 
 
+def fetch_and_write() -> None:
+    unpublished = SOURCE_ID in UNPUBLISHED_SOURCES
+    listing = fetch(LISTING_URL)
+    reports = report_links(listing.text)
+    expected = pd.period_range(min(reports), max(reports), freq="Q")
+    missing = expected.difference(pd.PeriodIndex(list(reports)))
+    check(missing.empty, f"RGZ: quarterly reports missing for {', '.join(map(str, missing))}")
+    rows = []
+    for quarter, url in sorted(reports.items()):
+        response = fetch(url)
+        check(response.content.startswith(b"%PDF"), f"RGZ {quarter}: not a PDF")
+        save_raw(f"rgz_quarterly_{quarter.year}Q{quarter.quarter}.pdf", response.content, unpublished=unpublished)
+        parsed = parse_report(response.content, quarter)
+        rows.append({"city": "Belgrade", "period_type": "quarter", "period": f"{quarter.year}-Q{quarter.quarter}",
+                     "period_start": quarter.start_time.date(), "period_end": quarter.end_time.date(),
+                     **parsed, "is_preliminary": False, "dwelling_scope": "all flats, inner urban area",
+                     "source_name": "Republic Geodetic Authority (RGZ), quarterly market report, Table 10, "
+                                    "average price of flats, Belgrade inner urban area",
+                     "source_url": url, "retrieved_date": run_date()})
+        log.info("RGZ %s: %.0f EUR/m2 average, %d sales", quarter, parsed["eur_per_m2"], parsed["sales"])
+    write_processed({f"apartment_level_{SOURCE_ID}.csv": pd.DataFrame(rows)},
+                    UNPUBLISHED_DIR if unpublished else PROCESSED_DIR)
+
+
 def main() -> int:
     setup_logging()
-    unpublished = SOURCE_ID in UNPUBLISHED_SOURCES
-    try:
-        listing = fetch(LISTING_URL)
-        reports = report_links(listing.text)
-        rows = []
-        for quarter, url in sorted(reports.items()):
-            response = fetch(url)
-            check(response.content.startswith(b"%PDF"), f"RGZ {quarter}: not a PDF")
-            save_raw(f"rgz_quarterly_{quarter.year}Q{quarter.quarter}.pdf", response.content, unpublished=unpublished)
-            parsed = parse_report(response.content, quarter)
-            rows.append({"city": "Belgrade", "period_type": "quarter", "period": f"{quarter.year}-Q{quarter.quarter}",
-                         "period_start": quarter.start_time.date(), "period_end": quarter.end_time.date(),
-                         **parsed, "is_preliminary": False, "dwelling_scope": "all flats, inner urban area",
-                         "source_name": "Republic Geodetic Authority (RGZ), quarterly market report, Table 10, "
-                                        "average price of flats, Belgrade inner urban area",
-                         "source_url": url, "retrieved_date": run_date()})
-            log.info("RGZ %s: %.0f EUR/m2 average, %d sales", quarter, parsed["eur_per_m2"], parsed["sales"])
-        table = pd.DataFrame(rows)
-        expected = pd.period_range(min(reports), max(reports), freq="Q")
-        missing = expected.difference(pd.PeriodIndex(list(reports)))
-        check(missing.empty, f"RGZ: quarterly reports missing for {', '.join(map(str, missing))}")
-    except CheckFailed as failure:
-        log.error("Sanity check failed, nothing written: %s", failure)
-        return 1
-
-    write_processed({f"apartment_level_{SOURCE_ID}.csv": table}, UNPUBLISHED_DIR if unpublished else PROCESSED_DIR)
-    return 0
+    # A cross-check (or unpublished) source fails soft; as Belgrade's primary it would fail hard.
+    soft = MEASURED_LINES[SOURCE_ID].source_role == "crosscheck" or SOURCE_ID in UNPUBLISHED_SOURCES
+    return run_source(SOURCE_ID, fetch_and_write, soft=soft)
 
 
 if __name__ == "__main__":

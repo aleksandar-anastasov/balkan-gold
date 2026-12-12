@@ -5,7 +5,8 @@ crosscheck / primary - 1. Gaps above THRESHOLD are flagged in the report. Flags 
 a cross-check is evidence for review, not a gate.
 
 Unpublished sources (reuse not confirmed) take part in the comparison, but the report, which is committed,
-shows only their gap, never their EUR/m2 values.
+shows only whether each quarter is flagged: neither their EUR/m2 values nor the size of the gap, so their
+figures cannot be worked out from it. Cross-check sources that failed in this run are listed as warnings.
 
 Input:  data/processed/apartment_prices.csv and data/unpublished/apartment_prices_unpublished.csv (build.py)
 Output: qa/crosscheck_<run date>.md
@@ -17,7 +18,7 @@ import sys
 
 import pandas as pd
 
-from common import PROCESSED_DIR, ROOT, UNPUBLISHED_DIR, CheckFailed, check, log, run_date, setup_logging
+from common import PROCESSED_DIR, ROOT, UNPUBLISHED_DIR, CheckFailed, check, log, run_date, setup_logging, soft_failures
 
 THRESHOLD = 0.10
 KEY = ["city", "price_type", "period"]
@@ -48,7 +49,9 @@ def line_summary(prices: pd.DataFrame, pairs: pd.DataFrame) -> pd.DataFrame:
                            "yes" if crosscheck["is_published"].all() else "yes (not published)"),
             "overlapping quarters": len(overlap),
             "flagged": int(overlap["flagged"].sum()),
-            "largest gap": f"{overlap['gap'].abs().max():.1%}" if len(overlap) else "-",
+            "largest gap": ("-" if overlap.empty else
+                            "not shown (unpublished)" if not overlap["is_published_crosscheck"].all() else
+                            f"{overlap['gap'].abs().max():.1%}"),
         })
     return pd.DataFrame(rows)
 
@@ -60,17 +63,23 @@ def markdown_table(frame: pd.DataFrame) -> str:
     return "\n".join([header, rule, *body])
 
 
-def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str) -> str:
+def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str, failures: list[dict]) -> str:
     flagged = pairs[pairs["flagged"]]
     lines = [
         f"# Cross-check report, {date}",
         "",
         f"Primary vs cross-check source per city, price type and quarter. Gap = crosscheck / primary - 1; "
         f"flagged when the absolute gap is above {THRESHOLD:.0%}. Built from `data/processed/apartment_prices.csv`; "
-        "unpublished sources (reuse not confirmed) are compared but their EUR/m2 values are not shown.",
+        "for unpublished sources (reuse not confirmed) only flagged / not flagged is shown.",
         "",
         f"- Quarters compared: {len(pairs)}",
         f"- Flagged: {len(flagged)}",
+        f"- Cross-check sources failed this run: {len(failures)}",
+        "",
+        "## Warnings",
+        "",
+        *([f"- **{note['source']}** failed and was skipped this run; published data is unaffected. {note['message']}"
+           for note in failures] or ["None."]),
         "",
         "## Price lines",
         "",
@@ -87,7 +96,8 @@ def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str) -> str:
             "primary EUR/m2": flagged["eur_per_m2_primary"].map("{:,.0f}".format),
             "crosscheck EUR/m2": [f"{value:,.0f}" if shown else "not published" for value, shown in
                                   zip(flagged["eur_per_m2_crosscheck"], flagged["is_published_crosscheck"])],
-            "gap": flagged["gap"].map("{:+.1%}".format),
+            "gap": [f"{gap:+.1%}" if shown else "flagged" for gap, shown in
+                    zip(flagged["gap"], flagged["is_published_crosscheck"])],
             "estimated (primary / crosscheck)": [f"{p} / {c}" for p, c in
                                                  zip(flagged["is_estimated_primary"], flagged["is_estimated_crosscheck"])],
         })
@@ -115,7 +125,10 @@ def main() -> int:
     date = run_date()
     target = ROOT / "qa" / f"crosscheck_{date}.md"
     target.parent.mkdir(exist_ok=True)
-    target.write_text(report(prices, pairs, date), encoding="utf-8", newline="\n")
+    failures = soft_failures()
+    for note in failures:
+        log.warning("Cross-check source %s failed this run: %s", note["source"], note["message"])
+    target.write_text(report(prices, pairs, date, failures), encoding="utf-8", newline="\n")
     log.info("Compared %d quarters, %d flagged above %.0f%%; wrote %s", len(pairs), int(pairs["flagged"].sum()),
              THRESHOLD * 100, target.relative_to(ROOT))
     return 0

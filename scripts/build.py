@@ -35,7 +35,7 @@ from dataclasses import dataclass
 import pandas as pd
 
 from common import (CURATED_DIR, PROCESSED_DIR, UNPUBLISHED_DIR, UNPUBLISHED_SOURCES, CheckFailed, check, log,
-                    setup_logging, write_processed)
+                    clear_soft_failure, record_soft_failure, setup_logging, write_processed)
 
 CAPITALS = ["Skopje", "Belgrade", "Sofia", "Zagreb", "Ljubljana", "Bucharest", "Athens", "Tirana", "Sarajevo",
             "Podgorica", "Pristina"]
@@ -99,10 +99,13 @@ class IndexExtension:
     """A wider index carries a city's index back before its first quarter, chained at that quarter."""
     source_city: str
     method: str
+    has_break: bool  # the wider index itself changes source or coverage before the chaining quarter
 
 
+# BIS documentation of the Serbia series (pp_selected_documentation.pdf): new flats nationwide to 2016-Q4,
+# new and existing flats nationwide (RGZ) from 2017-Q1. Quarters taken from it cross that break.
 INDEX_EXTENSIONS = {("Belgrade", "sales"): IndexExtension(
-    "Serbia", "trend from Serbian national index (wider than Belgrade)")}
+    "Serbia", "trend from Serbian national index (wider than Belgrade)", has_break=True)}
 
 
 @dataclass(frozen=True)
@@ -115,7 +118,8 @@ class Chain:
 CHAINS = {Line("Sofia", "sales", "primary"): Chain(pd.Period("2014Q4", freq="Q"), pd.Period("2015Q1", freq="Q"))}
 
 OUTPUT_COLUMNS = ["city", "price_type", "source_role", "period", "period_start", "period_end", "eur_per_m2",
-                  "is_estimated", "method", "level_source", "index_series_key", "confidence_cap"]
+                  "is_estimated", "method", "level_source", "index_series_key", "confidence_cap",
+                  "crosses_series_break"]
 
 
 def quarters_in(period: str) -> pd.PeriodIndex:
@@ -224,7 +228,7 @@ def line_index(line: Line, indices: pd.DataFrame) -> pd.DataFrame:
         match = (indices["city"] == city) & (indices["price_type"] == line.price_type)
         return indices[match].set_index("quarter")
 
-    own = select(line.city).assign(trend_method=pd.NA)
+    own = select(line.city).assign(trend_method=pd.NA, crosses_break=False)
     extension = INDEX_EXTENSIONS.get((line.city, line.price_type))
     if extension is None or own.empty:
         return own
@@ -234,6 +238,7 @@ def line_index(line: Line, indices: pd.DataFrame) -> pd.DataFrame:
     earlier = wider[wider.index < first].copy()
     earlier["index_value"] = earlier["index_value"] * own.loc[first, "index_value"] / wider.loc[first, "index_value"]
     earlier["trend_method"] = extension.method
+    earlier["crosses_break"] = extension.has_break
     return pd.concat([earlier, own]).sort_index()
 
 
@@ -283,6 +288,7 @@ def extend_with_index(line: Line, measured: pd.DataFrame, indices: pd.DataFrame)
             "eur_per_m2": base_level * span["index_value"].to_numpy() / base_index,
             "is_estimated": True,
             "method": span["trend_method"].fillna(f"measured {period} carried by index").to_numpy(),
+            "crosses_series_break": span["crosses_break"].to_numpy(),
             "level_source": measured["level_source"].iloc[0],
             "index_series_key": span["series_key"].to_numpy(),
         }))
@@ -311,6 +317,7 @@ def from_anchor(line: Line, anchor: pd.Series, indices: pd.DataFrame) -> pd.Data
         "method": "anchor + index",
         "level_source": source,
         "index_series_key": span["series_key"].to_numpy(),
+        "crosses_series_break": span["crosses_break"].to_numpy(),
     })
     if single_quarter:
         derived.loc[derived["quarter"] == anchor_quarters[0], ["is_estimated", "method"]] = [False, "anchor"]
@@ -354,19 +361,31 @@ def build() -> pd.DataFrame:
             log.info("%s: no level source and no anchor yet, skipped", city)
             continue
         for line in lines:
-            if line in measured_lines:
-                table = measured_quarters(measured_lines[line], fx)
-                if line in CHAINS:
-                    table = chain_to_index(line, table, indices, CHAINS[line])
-                elif line in EXTEND_WITH_INDEX:
-                    table = extend_with_index(line, table, indices)
-            else:
-                table = from_anchor(line, anchor_lines[line], indices)
-            validate(line, table)
+            status_id = f"build_{line.city}_{line.price_type}_{line.source_role}"
+            try:
+                if line in measured_lines:
+                    table = measured_quarters(measured_lines[line], fx)
+                    if line in CHAINS:
+                        table = chain_to_index(line, table, indices, CHAINS[line])
+                    elif line in EXTEND_WITH_INDEX:
+                        table = extend_with_index(line, table, indices)
+                else:
+                    table = from_anchor(line, anchor_lines[line], indices)
+                validate(line, table)
+            except CheckFailed as failure:
+                if line.source_role == "primary":
+                    raise
+                # A cross-check line fails soft: noted for the QA report, the published lines carry on.
+                log.warning("%s failed, left out of this run: %s", line, failure)
+                record_soft_failure(status_id, str(failure))
+                continue
+            clear_soft_failure(status_id)
             table.insert(0, "city", line.city)
             table.insert(1, "price_type", line.price_type)
             table.insert(2, "source_role", line.source_role)
             table["confidence_cap"] = CONFIDENCE_CAPS.get((line.city, line.price_type), pd.NA)
+            table["crosses_series_break"] = table.get("crosses_series_break", pd.Series(False, index=table.index)) \
+                .fillna(False).astype(bool)
             table["is_published"] = measured_lines.get(line) not in UNPUBLISHED_SOURCES
             tables.append(table)
             log.info("%s: %d quarters %s to %s, %d estimated", line, len(table), table["quarter"].min(),

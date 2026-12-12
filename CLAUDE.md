@@ -46,7 +46,7 @@ Power BI Web connector       → raw.githubusercontent.com/aleksandar-anastasov/
 Power BI Service             → weekly scheduled refresh, Publish to Web
 ```
 
-- A failed sanity check stops the run; nothing half-built is committed. GitHub e-mails on failure.
+- A failed sanity check on a primary source stops the run; nothing half-built is committed. GitHub e-mails on failure. Cross-check sources fail soft: a warning in `qa/crosscheck_<date>.md`, and publishing carries on.
 - GitHub pauses scheduled workflows after 60 days without repo activity: the weekly data commits are expected to count; to be confirmed after launch.
 
 ## Power BI

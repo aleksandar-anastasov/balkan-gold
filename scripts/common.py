@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import datetime as dt
+import json
 import logging
 import os
 import time
 from pathlib import Path
+from typing import Callable
 
 import pandas as pd
 import requests
@@ -20,6 +22,8 @@ CURATED_DIR = ROOT / "data" / "curated"
 # once its terms allow republishing (docs/sources.md, reuse terms).
 UNPUBLISHED_DIR = ROOT / "data" / "unpublished"
 UNPUBLISHED_SOURCES = {"belgrade_rgz"}
+# Soft failures of cross-check sources in this run, for the QA report (gitignored, one JSON file per source).
+SOFT_FAILURE_DIR = ROOT / "data" / "run_status"
 
 USER_AGENT = "balkan-gold/0.1 (+https://github.com/aleksandar-anastasov/balkan-gold)"
 TIMEOUT_SECONDS = 60
@@ -111,3 +115,45 @@ def write_processed(frames: dict[str, pd.DataFrame], folder: Path = PROCESSED_DI
     for temporary, target in staged:
         temporary.replace(target)
         log.info("Wrote %s (%d rows)", target.relative_to(ROOT), len(frames[target.name]))
+
+
+def record_soft_failure(source: str, message: str) -> None:
+    """Note a cross-check failure for this run's QA report; the run itself carries on."""
+    SOFT_FAILURE_DIR.mkdir(parents=True, exist_ok=True)
+    note = {"source": source, "run_date": run_date(), "message": message}
+    (SOFT_FAILURE_DIR / f"{source}.json").write_text(json.dumps(note) + "\n", encoding="utf-8")
+
+
+def clear_soft_failure(source: str) -> None:
+    (SOFT_FAILURE_DIR / f"{source}.json").unlink(missing_ok=True)
+
+
+def soft_failures() -> list[dict]:
+    """Cross-check failures recorded on today's run date."""
+    notes = [json.loads(path.read_text(encoding="utf-8")) for path in sorted(SOFT_FAILURE_DIR.glob("*.json"))]
+    return [note for note in notes if note["run_date"] == run_date()]
+
+
+def run_source(source: str, body: Callable[[], None], *, soft: bool) -> int:
+    """Run one fetch and return the exit code.
+
+    A primary source fails hard: a failed check exits 1 and nothing is written. A cross-check source
+    fails soft: the failure is logged as a warning and noted for the QA report, and the run carries on.
+    """
+    try:
+        body()
+    except CheckFailed as failure:
+        if not soft:
+            log.error("Sanity check failed, nothing written: %s", failure)
+            return 1
+        log.warning("Cross-check source %s failed, skipped this run: %s", source, failure)
+        record_soft_failure(source, f"check failed: {failure}")
+        return 0
+    except Exception as failure:  # network, PDF or parsing errors: hard for primaries, soft for cross-checks
+        if not soft:
+            raise
+        log.warning("Cross-check source %s failed, skipped this run: %s: %s", source, type(failure).__name__, failure)
+        record_soft_failure(source, f"{type(failure).__name__}: {failure}")
+        return 0
+    clear_soft_failure(source)
+    return 0

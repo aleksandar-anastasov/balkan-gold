@@ -28,3 +28,6 @@ powerbi/**/localSettings.json
 
 # Sources whose reuse terms are not confirmed (scripts/common.py UNPUBLISHED_SOURCES)
 data/unpublished/
+
+# Per-run notes for the QA report (scripts/common.py SOFT_FAILURE_DIR)
+data/run_status/
