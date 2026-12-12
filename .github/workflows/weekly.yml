@@ -1,0 +1,51 @@
+# Weekly data refresh. Started by hand for now; the cron trigger is added after a few clean runs.
+# Each fetch script stops with a non-zero exit when a sanity check fails, which ends the job
+# before the commit step: nothing half-built reaches main.
+name: Weekly data refresh
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Gold and exchange rates
+        run: python scripts/fetch_gold_fx.py
+
+      - name: BIS capital-city indices
+        run: python scripts/fetch_bis_capitals.py
+
+      - name: Podgorica price level
+        run: python scripts/fetch_podgorica.py
+
+      - name: Commit changed data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No data changes."
+            exit 0
+          fi
+          git commit -m "Weekly data refresh $(date -u +%Y-%m-%d)"
+          git pull --rebase origin main
+          git push origin HEAD:main
