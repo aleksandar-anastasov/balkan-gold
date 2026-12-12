@@ -3,3 +3,6 @@
 *.png binary
 *.xlsx binary
 *.pdf binary
+
+# Raw snapshots are stored byte-for-byte as the source served them: no line-ending conversion.
+data/raw/** -text
