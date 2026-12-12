@@ -60,6 +60,7 @@ Tested by `scripts/probe_sources.py` from the local PC and from GitHub Actions (
 | Skopje | AREC Register of Prices and Rents | level | 3 | **timeout in both runs** | blocked |
 | Belgrade | RZS database table 05010105 (data embedded as JSON in the page), Beogradska oblast, RSD/m², 2011–2018 | level | 2 | reachable | tested; 2019+ table still to locate |
 | Sofia | NSI Infostat 1434 / 1439, average market prices of dwellings, district centres | level | none fits | reachable, but no data in the response | blocked: no API (see below) |
+| Sofia | NSI quarterly "HFund" release PDFs, average market prices of dwellings, Sofia (capital), BGN/m², 2010-Q1 to 2014-Q4 (the survey ended in 2014) | level | 3 | reachable | adopted: `scripts/fetch_sofia_nsi.py` (one-time history load) |
 | Zagreb | DZS PxWeb API, table ME_PS14 (City of Zagreb index) | trend | 1 | reachable | tested |
 | Zagreb | DZS release xlsx (URL changes per release) | trend | 2 | 1 of 2 runs (read timeout) | tested, flaky; API preferred |
 | Ljubljana | SiStat PxWeb API, table 0419001S (existing flats, Ljubljana municipality) | trend | 1 | reachable | tested |
@@ -73,7 +74,7 @@ Tested by `scripts/probe_sources.py` from the local PC and from GitHub Actions (
 
 Findings:
 - **Skopje, AREC certificate.** The server sends only its leaf certificate (`*.katastar.gov.mk`, valid to 2027-02-10) without the intermediate *Sectigo Public Server Authentication CA OV R36* (published at `http://crt.sectigo.com/SectigoPublicServerAuthenticationCAOVR36.crt`). No certificate was added: GitHub Actions cannot reach the host at all, so the fix would not make the source usable.
-- **Sofia, NSI.** No API or open-data route found. Infostat renders its table on the server after a form submission; the CSV/Excel buttons build the file in the browser from that table. The national open-data portal API (data.egov.bg) returns 403 to scripts. NSI quarterly housing-price PDFs are the remaining candidate (rank 3), to check once pdfplumber is in.
+- **Sofia, NSI.** No API or open-data route found. Infostat renders its table on the server after a form submission; the CSV/Excel buttons build the file in the browser from that table. The national open-data portal API (data.egov.bg) returns 403 to scripts. Current quarterly PDFs give % changes only. Levels exist in the "HFund" releases up to Q4 2014 and are parsed from PDF; from 2015 the trend is the BIS Sofia index. The two do not overlap: bridging 2014-Q4 to 2015-Q1 is a methodology decision still open.
 - **Athens, Bank of Greece.** Akamai returns 403 from both the PC and GitHub. The Bank of Greece Athens index reaches us through BIS.
 
 Coverage notes:
