@@ -4,7 +4,7 @@ For every city, price type and quarter where both a primary and a cross-check va
 crosscheck / primary - 1. Gaps above THRESHOLD are flagged in the report. Flags do not fail the run:
 a cross-check is evidence for review, not a gate.
 
-Unpublished sources (reuse not confirmed) take part in the comparison, but the report, which is committed,
+Unpublished sources (reuse terms unclear) take part in the comparison, but the report, which is committed,
 shows only whether each quarter is flagged: neither their EUR/m2 values nor the size of the gap, so their
 figures cannot be worked out from it. Cross-check sources that failed in this run are listed as warnings,
 and daily spikes in gold and exchange rates (fetch_gold_fx.py) not yet in qa/reviewed_spikes.csv are listed
@@ -139,7 +139,7 @@ def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str, failures: list[
         "",
         f"Primary vs cross-check source per city, price type and quarter. Gap = crosscheck / primary - 1; "
         f"flagged when the absolute gap is above {THRESHOLD:.0%}. Built from `data/processed/apartment_prices.csv`; "
-        "for unpublished sources (reuse not confirmed) only flagged / not flagged is shown.",
+        "for unpublished sources (reuse terms unclear) only flagged / not flagged is shown.",
         "",
         f"- Quarters compared: {len(pairs)}",
         f"- Flagged: {len(flagged)}",

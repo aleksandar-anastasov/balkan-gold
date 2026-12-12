@@ -43,7 +43,7 @@ jobs:
       - name: Belgrade price level
         run: python scripts/fetch_belgrade.py
 
-      - name: Belgrade cross-check (RGZ, unpublished until reuse is confirmed)
+      - name: Belgrade cross-check (RGZ, unpublished)
         run: python scripts/fetch_belgrade_rgz.py
 
       - name: Build apartment prices

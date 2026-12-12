@@ -36,6 +36,7 @@ Design mockups (direction A): https://claude.ai/artifact/Rjr9ejaNv3TmRyC3P4EF7A
 - Source preference by machine-readability: (1) API / CSV feed, (2) structured file (xlsx, PC-Axis, SDMX) at a stable URL, (3) PDF parsed by script with strict validation (layout change = run fails, last good data kept). Sources that need a login or a person are excluded.
 - Only sources whose terms allow automated access and republishing. No scraping of listing sites.
 - **Non-commercial while BNR data is used.** The BNR gold price may be reproduced only for educational and non-commercial purposes, with the source indicated (BNR Monthly Bulletin). The dashboard, post and any derived product stay non-commercial (no ads, paywall, sponsorship or sale) as long as BNR data is in it.
+- **No outreach to data owners** (no emails or permission requests). A source is used only if its published terms already allow automated access and reuse; otherwise it is either an unpublished cross-check or excluded.
 - **Reuse terms** per source live in `docs/sources.md` (open licence / attribution required / unclear / not allowed). A source with unclear terms may run only as an unpublished cross-check: listed in `UNPUBLISHED_SOURCES` (`scripts/common.py`), kept in the gitignored `data/unpublished/`, never in `data/processed/`.
 
 ## Pipeline

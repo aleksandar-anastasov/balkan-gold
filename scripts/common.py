@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw"
 PROCESSED_DIR = ROOT / "data" / "processed"
 CURATED_DIR = ROOT / "data" / "curated"
-# Sources whose reuse terms are not confirmed: fetched and checked, used for QA only, never committed
+# Sources whose published reuse terms are unclear: fetched and checked, used for QA only, never committed
 # (data/unpublished is gitignored) and never in data/processed. Move a source out of this set only
 # once its terms allow republishing (docs/sources.md, reuse terms).
 UNPUBLISHED_DIR = ROOT / "data" / "unpublished"

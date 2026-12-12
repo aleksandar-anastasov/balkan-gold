@@ -1,6 +1,6 @@
 # Cross-check report, 2026-12-12
 
-Primary vs cross-check source per city, price type and quarter. Gap = crosscheck / primary - 1; flagged when the absolute gap is above 10%. Built from `data/processed/apartment_prices.csv`; for unpublished sources (reuse not confirmed) only flagged / not flagged is shown.
+Primary vs cross-check source per city, price type and quarter. Gap = crosscheck / primary - 1; flagged when the absolute gap is above 10%. Built from `data/processed/apartment_prices.csv`; for unpublished sources (reuse terms unclear) only flagged / not flagged is shown.
 
 - Quarters compared: 2
 - Flagged: 0

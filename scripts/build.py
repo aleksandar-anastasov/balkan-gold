@@ -6,8 +6,8 @@ Each city has up to two price lines, kept apart and never mixed:
 and each line has one primary source plus, optionally, one cross-check source (source_role).
 
 Inputs (data/processed unless noted):
-    apartment_level_<source>.csv          measured levels; line per source in MEASURED_LINES. Sources whose reuse
-                                          is not confirmed are read from data/unpublished (common.UNPUBLISHED_SOURCES)
+    apartment_level_<source>.csv          measured levels; line per source in MEASURED_LINES. Sources whose published
+                                          reuse terms are unclear are read from data/unpublished (common.UNPUBLISHED_SOURCES)
     apartment_index*.csv                  official indices (BIS, Pristina); price type in INDEX_PRICE_TYPE
     fx.csv                                monthly average rates, for levels published in local currency
     data/curated/anchors.csv              one reviewed EUR/m2 figure per city line without a scripted level

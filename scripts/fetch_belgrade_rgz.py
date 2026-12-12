@@ -6,7 +6,7 @@ median, average, a dispersion %, and the number of sales, for all flats, existin
 total average is used. Only the layout used from 2026 is parsed; earlier reports use another table and are
 skipped. Any change to the table, the row or its footnote fails the run.
 
-RGZ reuse terms are not confirmed, so this is an unpublished source (common.UNPUBLISHED_SOURCES): raw PDFs
+RGZ's published reuse terms are unclear (and are not requested), so this is an unpublished source (common.UNPUBLISHED_SOURCES): raw PDFs
 and the output stay in the gitignored data/unpublished/ and feed only the cross-check report.
 As a cross-check it fails soft: a failure is a warning in the QA report and the weekly run carries on.
 
