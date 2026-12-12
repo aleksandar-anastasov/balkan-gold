@@ -41,6 +41,13 @@ RANK_LABELS = {1: "1 API/CSV", 2: "2 structured file", 3: "3 PDF", 4: "4 exclude
 BIS_DPP = "https://stats.bis.org/api/v1/data/WS_DPP/{key}/all?format=csv"
 BIS_CSV_PATTERN = r"TIME_PERIOD.*OBS_VALUE"
 
+# Eurostat uses EL for Greece. The ten countries Eurostat may cover; Bosnia (BA) is not in these datasets.
+EUROSTAT = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/{dataset}?format=JSON&lang=EN&{filters}"
+EUROSTAT_GEOS = "&".join(f"geo={geo}" for geo in "EL BG RO HR SI AL ME MK RS XK BA".split())
+PXWEB_HR = "https://web.dzs.hr/PxWeb/api/v1/en/Tr%C5%BEi%C5%A1te%20rada/Zaposlenost%20i%20pla%C4%87e%20-%20administrativni%20izvori"
+FZS_MEDIA = "https://fzs.ba/?rest_route=/wp/v2/media&search=2.3&per_page=100&orderby=date&order={order}&_fields=source_url"
+FZS_DWELLING_FILE = r"regex:uploads\\/(\d{4})\\/(\d\d)\\/2\.3\.\d(?:-\d)?\.pdf"
+
 
 @dataclass(frozen=True)
 class Source:
@@ -52,6 +59,9 @@ class Source:
     rank: int
     expect: str  # "text:<regex>" must match the body; "bytes:<hex prefix>" must start the body
     note: str = ""
+    # How to read the first and last period from the response (see extract_periods):
+    # "pxweb", "eurostat", "tempo", or "regex:<pattern>" (each match, groups joined by "-", is one period).
+    periods: str = ""
 
 
 SOURCES = [
@@ -123,7 +133,7 @@ SOURCES = [
     Source("boa_survey", "Tirana", "level", "Bank of Albania real-estate market survey page",
            "https://www.bankofalbania.org/Financial_Stability/Analysis_and_studies/Surveys/"
            "Survey_on_the_developments_in_the_real_estate_market_in_Albania.html", 3, r"text:\.pdf",
-           "Survey results as PDF; no time-series file found yet."),
+           "English page stops at H1 2021; the Albanian page lists newer surveys and the time-series xlsx (below)."),
     Source("bhas_q2_2026", "Sarajevo", "level", "BHAS new dwellings sold, Q2 2026 release (PDF)",
            "https://bhas.gov.ba/data/Publikacije/Saopstenja/2026/CON_05_2026_Q2_1_HR.pdf", 3, "bytes:25504446",
            "BiH total only, no Sarajevo figure."),
@@ -136,14 +146,191 @@ SOURCES = [
     Source("ask_ipbn02", "Pristina", "trend", "Kosovo Agency of Statistics PxWeb, HPI Prishtina region (2018=100)",
            "https://askdata.rks-gov.net/api/v1/en/ASKdata/Prices/"
            "Indeksi%20i%20%C3%87mimeve%20t%C3%AB%20Pron%C3%ABs%20Banesore/IPBN02.px", 1, r"text:Prisht",
-           "Metadata via GET; data via PxWeb POST query. Starts 2018."),
+           "Metadata via GET; data via PxWeb POST query.", "pxweb"),
+
+    # --- Inflation, minimum and net wages (probe of 2026-12-12; nothing published from these yet) ---
+    Source("eurostat_hicp", "All", "inflation", "Eurostat API, HICP monthly index 2025=100 (prc_hicp_minr)",
+           EUROSTAT.format(dataset="prc_hicp_minr", filters=f"unit=I25&coicop18=TOTAL&{EUROSTAT_GEOS}"), 1,
+           r"text:\"value\"", "Successor of prc_hicp_midx, which stopped at 2025-12 (ECOICOP ver. 2 from Jan 2026). "
+           "No BA.", "eurostat"),
+    Source("eurostat_hicp_old", "All", "inflation", "Eurostat API, HICP monthly index 2015=100 (prc_hicp_midx, frozen)",
+           EUROSTAT.format(dataset="prc_hicp_midx", filters=f"unit=I15&coicop=CP00&{EUROSTAT_GEOS}"), 1,
+           r"text:\"value\"", "Last update 2026-02-06; ends 2025-12.", "eurostat"),
+    Source("eurostat_mw", "All", "min wage", "Eurostat API, monthly minimum wages, EUR, half-yearly (earn_mw_cur)",
+           EUROSTAT.format(dataset="earn_mw_cur", filters=f"currency=EUR&{EUROSTAT_GEOS}"), 1, r"text:\"value\"",
+           "Gross minimum wages. No XK, no BA.", "eurostat"),
+    Source("eurostat_net", "All", "net wage", "Eurostat API, annual net earnings, single, no children, 100% AW, EUR "
+           "(earn_nt_net)", EUROSTAT.format(dataset="earn_nt_net",
+                                            filters=f"currency=EUR&estruct=NET&ecase=P1_NCH_AW100&{EUROSTAT_GEOS}"),
+           1, r"text:\"value\"", "Model net earnings (tax-benefit calculation), EU members only.", "eurostat"),
+    Source("bhas_cpi", "Sarajevo", "inflation", "BHAS release listing, consumer price index (PDF releases)",
+           "https://bhas.gov.ba/Calendar/Category/10?lang=en", 3, r"text:Consumer price index",
+           "Monthly PDF (2026 file code PRI_01). BiH total only. Listing shows recent releases only; file codes "
+           "changed over the years, so the earliest month is not read here.",
+           r"regex:Consumer price index(?: in Bosnia and Herzegovina)?,\s+([a-z]+\s+\d{4})"),
+    Source("bhas_net_wage", "Sarajevo", "net wage", "BHAS release listing, average monthly net earnings, KM (PDF)",
+           "https://bhas.gov.ba/Calendar/Category/13?lang=en", 3, r"text:net earnings",
+           "Monthly PDF (2026 file code LAB_04). BiH total only, no FBiH or Sarajevo figure. Recent releases only.",
+           r"regex:paid off net earnings of persons in employment,\s+([a-z]+\s+\d{4})"),
+    Source("fzs_net_wage", "Sarajevo", "net wage", "FZS FBiH monthly net and gross wage releases (earliest post)",
+           "https://fzs.ba/?rest_route=/wp/v2/posts&search=PROSJE%C4%8CNA%20MJESE%C4%8CNA%20ISPLA%C4%86ENA%20NETO"
+           "&per_page=1&orderby=date&order=asc&_fields=date", 3, r"text:\"date\"",
+           "FBiH total, PDF + xlsx (file 8.1.N). No canton (Sarajevo) breakdown in the monthly release. "
+           "Periods are publication months (data month = one or two months earlier).",
+           r"regex:\"date\":\"(\d{4})-(\d\d)"),
+    Source("fzs_dwellings_first", "Sarajevo", "level", "FZS prices of sold new dwellings, 2.3.Q releases (earliest)",
+           FZS_MEDIA.format(order="asc"), 2, r"text:2\.3\.\d",
+           "Upload months. Read from the files: 2016/06 holds H1 2015, year 2015 and 2016-Q1; quarterly from "
+           "2016-Q1. Sarajevo canton row in every release; xls copy next to each PDF.", FZS_DWELLING_FILE),
+    Source("fzs_dwellings_latest", "Sarajevo", "level", "FZS prices of sold new dwellings, 2.3.Q releases (latest)",
+           FZS_MEDIA.format(order="desc"), 2, r"text:2\.3\.\d", "Upload months; 2026/11 = 2026-Q3.",
+           FZS_DWELLING_FILE),
+    Source("makstat_net_wage", "Skopje", "net wage", "MakStat PxWeb, average paid net wage per employee, monthly (MKD)",
+           "https://makstat.stat.gov.mk/PXWeb/api/v1/en/MakStat/PazarNaTrud/Plati/MesecnaBrutoNeto/"
+           "175_PazTrud_Mk_neto_ml.px", 1, r"text:net wage", "Net published.", "pxweb"),
+    Source("rzs_net_wage", "Belgrade", "net wage", "RZS database 2403040101, average monthly earnings (net, gross), RSD",
+           "https://data.stat.gov.rs/Home/Result/2403040101?languageCode=en-US", 2,
+           r"text:Average net earnings", "Net published. Period list of the table (Serbia total). Table 24030105 "
+           "has Belgrade region, 2011-2017.", r"regex:\"id\":\"(\d{6})\",\"text\":\"\d{4}/[a-z]+\""),
+    Source("dzs_net_wage", "Zagreb", "net wage", "DZS PxWeb, average monthly gross and net earnings, from 2025 (T01)",
+           f"{PXWEB_HR}/Od%202025/T01.px", 1, r"text:NET", "Net published. Years 2025-2026, monthly (PERIOD). "
+           "2014-2024 not in PxWeb.", "pxweb"),
+    Source("dzs_net_wage_2000", "Zagreb", "net wage", "DZS PxWeb archive, average monthly net earnings 2000-2013 (T2)",
+           f"{PXWEB_HR}/Arhiva%20od%202000-2013/T2_Eng.px", 1, r"text:net earnings", "Monthly.", "pxweb"),
+    Source("surs_net_wage", "Ljubljana", "net wage", "SiStat PxWeb, average monthly gross and net earnings (0701015S)",
+           "https://pxweb.stat.si/SiStatData/api/v1/en/Data/0701015S.px", 1, r"text:Net earnings",
+           "Net published. Earlier: 0701054S (2014M01-2024M03), 0701087S (2005M01-2015M10).", "pxweb"),
+    Source("surs_net_wage_2014", "Ljubljana", "net wage", "SiStat PxWeb, gross and net earnings 2014-2024 (0701054S)",
+           "https://pxweb.stat.si/SiStatData/api/v1/en/Data/0701054S.px", 1, r"text:Net earnings", "", "pxweb"),
+    Source("surs_net_wage_2005", "Ljubljana", "net wage", "SiStat PxWeb, gross and net earnings 2005-2015 (0701087S)",
+           "https://pxweb.stat.si/SiStatData/api/v1/en/Data/0701087S.px", 1, r"text:Net earnings", "", "pxweb"),
+    Source("nsi_wage", "Sofia", "gross wage", "NSI Infostat 2422, average monthly wages, EUR, by district, monthly",
+           "https://www.nsi.bg/en/infostat/2422", 2, r"text:AVERAGE MONTHLY WAGES",
+           "Gross only (NSI publishes no net wage). Title says 2008-2026; BGN tables 689/1058 for 2008-2025. "
+           "Infostat renders after a form POST, like 1434."),
+    Source("ins_net_wage", "Bucharest", "net wage", "INS Tempo FOM106D, average net monthly earnings, CAEN Rev.2",
+           "http://statistici.insse.ro:8077/tempo-ins/matrix/FOM106D", 1, r"text:dimensionsMap",
+           "Net published. Plain HTTP. Ends 2025-12 (CAEN Rev.2).", "tempo"),
+    Source("ins_net_wage_rev3", "Bucharest", "net wage", "INS Tempo FOM106G, average net monthly earnings, CAEN Rev.3",
+           "http://statistici.insse.ro:8077/tempo-ins/matrix/FOM106G", 1, r"text:dimensionsMap",
+           "Continues FOM106D from 2025-01. FOM106H: annual, by county incl. Bucharest (2024-2025).", "tempo"),
+    Source("instat_wage", "Tirana", "gross wage", "INSTAT wages page (quarterly releases, xlsx)",
+           "https://www.instat.gov.al/en/themes/labour-market-and-education/wages/", 2, r"text:\.xlsx",
+           "Gross only. The xlsx holds the last 13 quarters and its URL changes per release.",
+           r"regex:wage-statistics-(q\d)-(\d{4})"),
+    Source("instat_pxweb", "Tirana", "gross wage", "INSTAT PxWeb database API",
+           "https://databaza.instat.gov.al:8083/pxweb/api/v1/en/DST/", 1, r"text:\"dbid\"|\"id\""),
+    Source("monstat_wage_annual", "Podgorica", "net wage", "MONSTAT earnings data page, annual net and gross by sector",
+           "https://monstat.org/DS/ZARADE/Zarade_podaci.html?lang=en", 2, r"text:NETO",
+           "Net published. Data embedded in the page. Monthly: one page per release (Earnings_ME_<Mon>_<YYYY>.html) "
+           "with the last 13 months.", r"regex:\"(\d{4})\":\s*\["),
+    Source("monstat_wage_monthly", "Podgorica", "net wage", "MONSTAT earnings section (link to the latest monthly page)",
+           "https://monstat.org/eng/page.php?id=24&pageid=24", 2, r"text:Earnings_ME_",
+           "Gives the latest release only.", r"regex:Earnings_ME_([A-Za-z]{3})_(\d{4})"),
+    Source("kas_wage", "Pristina", "net wage", "KAS PxWeb, average gross and net salary, annual (tab01)",
+           "https://askdata.rks-gov.net/api/v1/en/ASKdata/Labour%20market/Niveli%20i%20Pagave/tab01.px", 1,
+           r"text:Net", "Net published, annual only.", "pxweb"),
+    Source("boa_survey_sq", "Tirana", "level", "Bank of Albania survey page (Albanian), reports and time-series xlsx",
+           "https://www.bankofalbania.org/Stabiliteti_Financiar/Analiza_dhe_studime/Vrojtime/"
+           "Vrojtim_mbi_Ecuria_e_Tregut_te_Pasurive_te_Paluajtshme_ne_Shqiperi.html", 3, r"text:Seri kohore",
+           "Half-yearly survey reports listed.", r"regex:6M_?(II|I)_(\d{4})"),
+    Source("boa_survey_tables", "Tirana", "level", "Bank of Albania survey time-series tables, 6M I 2026 (xlsx)",
+           "https://www.bankofalbania.org/rc/doc/Tabelat_e_vrojtimi_6M_I_2026_35728.xlsx", 2, "bytes:504b0304",
+           "Linked as 'Seri kohore'. The report cites an index methodology from 2014-Q1."),
 ]
+
+
+MONTHS = {name: number for number, names in enumerate([
+    ("jan", "january", "ianuarie", "januar"), ("feb", "february", "februarie", "februar"),
+    ("mar", "march", "martie", "mart"), ("apr", "april", "aprilie"), ("may", "mai", "maj"),
+    ("jun", "june", "iunie", "juni"), ("jul", "july", "iulie", "juli"), ("aug", "august", "avg"),
+    ("sep", "september", "septembrie", "septembar"), ("oct", "october", "octombrie", "oktobar", "okt"),
+    ("nov", "november", "noiembrie", "novembar"), ("dec", "december", "decembrie", "decembar"),
+], start=1) for name in names}
+
+
+def normalize_period(label: str) -> str | None:
+    """Turn the period labels these sources use into sortable YYYY, YYYY-MM, YYYY-Qn, YYYY-Sn or YYYY-Hn."""
+    text = label.strip()
+    patterns = [
+        (r"(\d{4})M(\d\d)", "{0}-{1}"), (r"(\d{4})-?(\d\d)", "{0}-{1}"), (r"(\d{4})-?Q([1-4])", "{0}-Q{1}"),
+        (r"(\d{4})-?S([12])", "{0}-S{1}"), (r"[Qq]([1-4])-(\d{4})", "{1}-Q{0}"), (r"(\d{4})", "{0}"),
+    ]
+    for pattern, template in patterns:
+        match = re.fullmatch(pattern, text)
+        if match:
+            return template.format(*match.groups())
+    match = re.fullmatch(r"(II|I)-(\d{4})", text)  # Bank of Albania half-years: 6M I / 6M II
+    if match:
+        return f"{match.group(2)}-H{len(match.group(1))}"
+    year = re.search(r"\b(\d{4})\b", text)
+    words = [w for w in re.findall(r"[a-z]+", text.lower()) if w in MONTHS]
+    if year and words:
+        return f"{year.group(1)}-{MONTHS[words[0]]:02d}"
+    if year and re.fullmatch(r"(?i)anul\s+\d{4}", text):
+        return year.group(1)
+    return None
+
+
+def span(labels: list[str]) -> tuple[str, str] | None:
+    periods = sorted({p for p in map(normalize_period, labels) if p})
+    return (periods[0], periods[-1]) if periods else None
+
+
+def extract_periods(spec: str, response: requests.Response) -> dict:
+    """First and last period offered by the source, read from the probe response itself."""
+    kind, _, pattern = spec.partition(":")
+    detail = ""
+    if kind == "regex":
+        labels = ["-".join(m) if isinstance(m, tuple) else m
+                  for m in re.findall(pattern, response.text, re.IGNORECASE)]
+    elif kind == "pxweb":
+        variables = response.json()["variables"]
+        time_var = next((v for v in variables if v.get("time")), None) or next(
+            v for v in variables if re.search(r"(?i)year|viti|godina|month|mesec|месец|period|time|tid", v["code"]))
+        labels = time_var["valueTexts"]
+    elif kind == "tempo":
+        dims = response.json()["dimensionsMap"]
+        time_dim = next(d for d in dims if re.match(r"(?i)(luni|ani|trimestre|perioade)\b", d["label"]))
+        labels = [option["label"] for option in time_dim["options"]]
+    elif kind == "eurostat":
+        return eurostat_periods(response.json())
+    else:
+        raise ValueError(f"unknown periods spec {spec!r}")
+    found = span(labels)
+    if not found:
+        return {"first": None, "last": None, "detail": f"no period in {len(labels)} labels"}
+    return {"first": found[0], "last": found[1], "detail": detail}
+
+
+def eurostat_periods(data: dict) -> dict:
+    """Per country, first and last period with a value (JSON-stat 2.0: values keyed by flat index)."""
+    dims, sizes = data["id"], data["size"]
+    strides = [1] * len(sizes)
+    for i in range(len(sizes) - 2, -1, -1):
+        strides[i] = strides[i + 1] * sizes[i + 1]
+    geo_i, time_i = dims.index("geo"), dims.index("time")
+    geo_of = {i: g for g, i in data["dimension"]["geo"]["category"]["index"].items()}
+    time_of = {i: t for t, i in data["dimension"]["time"]["category"]["index"].items()}
+    per_geo: dict[str, list[str]] = {}
+    for key in data["value"]:
+        flat = int(key)
+        geo = geo_of[(flat // strides[geo_i]) % sizes[geo_i]]
+        per_geo.setdefault(geo, []).append(time_of[(flat // strides[time_i]) % sizes[time_i]])
+    spans = {geo: (min(times), max(times)) for geo, times in per_geo.items()}
+    absent = [g for g in EUROSTAT_GEOS.replace("geo=", "").split("&") if g not in spans]
+    detail = "; ".join(f"{g} {a}..{b}" for g, (a, b) in sorted(spans.items()))
+    if absent:
+        detail += "; none: " + ", ".join(absent)
+    firsts = sorted(a for a, _ in spans.values())
+    lasts = sorted(b for _, b in spans.values())
+    return {"first": firsts[0] if firsts else None, "last": lasts[-1] if lasts else None, "detail": detail}
 
 
 def probe(source: Source) -> dict:
     """Request one source and record what came back. Never raises for network problems."""
     result = {"source_id": source.source_id, "status": None, "content_type": None, "bytes": 0,
-              "seconds": None, "figure_found": False, "error": None}
+              "seconds": None, "figure_found": False, "error": None, "periods": None}
     started = time.monotonic()
     try:
         response = requests.get(source.url, headers={"User-Agent": USER_AGENT}, timeout=TIMEOUT_SECONDS)
@@ -160,6 +347,11 @@ def probe(source: Source) -> dict:
             result["figure_found"] = response.content.startswith(bytes.fromhex(pattern))
         else:
             result["figure_found"] = re.search(pattern, response.text, re.IGNORECASE | re.DOTALL) is not None
+        if source.periods:
+            try:
+                result["periods"] = extract_periods(source.periods, response)
+            except (ValueError, KeyError, StopIteration) as exc:  # a layout surprise is a finding, not a crash
+                result["periods"] = {"first": None, "last": None, "detail": f"{type(exc).__name__}: {exc}"[:200]}
     return result
 
 
@@ -233,6 +425,14 @@ def describe(outcome: dict | None) -> str:
     return "yes" if outcome["figure_found"] else "yes, figure not found"
 
 
+def describe_periods(outcome: dict | None) -> str:
+    periods = (outcome or {}).get("periods")
+    if not periods:
+        return "-"
+    text = f"{periods['first']} to {periods['last']}" if periods["first"] else "not found"
+    return f"{text} ({periods['detail']})" if periods["detail"] else text
+
+
 def write_report(run_date: str) -> Path:
     runs = {}
     for env in ("local", "github"):
@@ -250,8 +450,8 @@ def write_report(run_date: str) -> Path:
         "Runs: " + ", ".join(f"{env} at {at}" for env, (at, _) in runs.items()),
         "",
         "| Source | City | Measure | Rank | Reachable from local PC | Reachable from GitHub Actions "
-        "| Format (content type) | Usable | Notes |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| Format (content type) | Usable | Periods (first to last) | Notes |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for source in SOURCES:
         local = runs.get("local", (None, {}))[1].get(source.source_id)
@@ -262,7 +462,7 @@ def write_report(run_date: str) -> Path:
         lines.append(
             f"| [{source.name}]({source.url}) | {source.city} | {source.measure} | {RANK_LABELS[source.rank]} "
             f"| {describe(local)} | {describe(github)} | {content_type.split(';')[0]} "
-            f"| {'yes' if usable else 'no'} | {source.note} |"
+            f"| {'yes' if usable else 'no'} | {describe_periods(seen)} | {source.note} |"
         )
     path = ROOT / "qa" / f"source_probe_{run_date}.md"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")

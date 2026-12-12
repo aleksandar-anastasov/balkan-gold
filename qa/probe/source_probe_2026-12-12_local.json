@@ -1,132 +1,146 @@
 {
   "env": "local",
-  "run_at_utc": "2026-12-12T09:24:33+00:00",
+  "run_at_utc": "2026-12-12T16:24:29+00:00",
   "results": [
     {
       "source_id": "frankfurter_fx",
       "status": 200,
       "content_type": "application/json; charset=utf-8",
-      "bytes": 252,
-      "seconds": 0.9,
+      "bytes": 251,
+      "seconds": 0.4,
       "figure_found": true,
-      "error": null
+      "error": null,
+      "periods": null
     },
     {
       "source_id": "frankfurter_gold_bnr",
       "status": 200,
       "content_type": "text/csv",
       "bytes": 6083,
-      "seconds": 1.2,
+      "seconds": 0.5,
       "figure_found": true,
-      "error": null
+      "error": null,
+      "periods": null
     },
     {
       "source_id": "bis_spp_mk",
       "status": 200,
       "content_type": "text/csv;charset=UTF-8",
       "bytes": 4064,
-      "seconds": 0.7,
+      "seconds": 0.6,
       "figure_found": true,
-      "error": null
+      "error": null,
+      "periods": null
     },
     {
       "source_id": "fred_qmkn628bis",
       "status": 200,
       "content_type": "application/csv",
       "bytes": 2072,
-      "seconds": 10.1,
+      "seconds": 10.5,
       "figure_found": true,
-      "error": null
+      "error": null,
+      "periods": null
     },
     {
       "source_id": "bis_dpp_athens",
       "status": 200,
       "content_type": "text/csv;charset=UTF-8",
       "bytes": 173566,
-      "seconds": 0.9,
+      "seconds": 0.6,
       "figure_found": true,
-      "error": null
+      "error": null,
+      "periods": null
     },
     {
       "source_id": "bis_dpp_sofia",
       "status": 200,
       "content_type": "text/csv;charset=UTF-8",
       "bytes": 20167,
-      "seconds": 0.8,
+      "seconds": 0.6,
       "figure_found": true,
-      "error": null
+      "error": null,
+      "periods": null
     },
     {
       "source_id": "bis_dpp_bucharest",
       "status": 200,
       "content_type": "text/csv;charset=UTF-8",
       "bytes": 41148,
-      "seconds": 0.9,
+      "seconds": 0.6,
       "figure_found": true,
-      "error": null
+      "error": null,
+      "periods": null
     },
     {
       "source_id": "bis_dpp_zagreb",
       "status": 200,
       "content_type": "text/csv;charset=UTF-8",
       "bytes": 31304,
-      "seconds": 0.8,
+      "seconds": 0.4,
       "figure_found": true,
-      "error": null
+      "error": null,
+      "periods": null
     },
     {
       "source_id": "bis_dpp_ljubljana",
       "status": 200,
       "content_type": "text/csv;charset=UTF-8",
       "bytes": 72954,
-      "seconds": 0.8,
+      "seconds": 0.6,
       "figure_found": true,
-      "error": null
+      "error": null,
+      "periods": null
     },
     {
       "source_id": "bis_dpp_skopje",
       "status": 200,
       "content_type": "text/csv;charset=UTF-8",
       "bytes": 57927,
-      "seconds": 0.9,
+      "seconds": 0.6,
       "figure_found": true,
-      "error": null
+      "error": null,
+      "periods": null
     },
     {
       "source_id": "arec_register",
       "status": null,
       "content_type": null,
       "bytes": 0,
-      "seconds": 0.7,
+      "seconds": 0.5,
       "figure_found": false,
-      "error": "SSLError: HTTPSConnectionPool(host='www.katastar.gov.mk', port=443): Max retries exceeded with url: /registar-ceni-zakupnini-nedviznostite/ (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VER"
+      "error": "SSLError: HTTPSConnectionPool(host='www.katastar.gov.mk', port=443): Max retries exceeded with url: /registar-ceni-zakupnini-nedviznostite/ (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VER",
+      "periods": null
     },
     {
       "source_id": "rzs_05010105",
       "status": 200,
       "content_type": "text/html; charset=utf-8",
-      "bytes": 746609,
-      "seconds": 1.4,
+      "bytes": 747159,
+      "seconds": 1.2,
       "figure_found": true,
-      "error": null
+      "error": null,
+      "periods": null
     },
     {
       "source_id": "nsi_infostat_1434",
       "status": 200,
       "content_type": "text/html; charset=utf-8",
       "bytes": 101681,
-      "seconds": 2.5,
+      "seconds": 2.2,
       "figure_found": false,
-      "error": null
+      "error": null,
+      "periods": null
     },
     {
       "source_id": "dzs_pxweb_me_ps14",
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "bytes": 2351,
-      "seconds": 0.5,
+      "seconds": 0.7,
       "figure_found": true,
-      "error": null
+      "error": null,
+      "periods": null
     },
     {
       "source_id": "dzs_release_xlsx",
@@ -135,97 +149,108 @@
       "bytes": 35124,
       "seconds": 0.7,
       "figure_found": true,
-      "error": null
+      "error": null,
+      "periods": null
     },
     {
       "source_id": "surs_0419001s",
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "bytes": 2486,
-      "seconds": 0.5,
+      "seconds": 0.8,
       "figure_found": true,
-      "error": null
+      "error": null,
+      "periods": null
     },
     {
       "source_id": "gurs_report_2023",
       "status": 200,
       "content_type": "application/pdf",
       "bytes": 18837371,
-      "seconds": 11.0,
+      "seconds": 11.2,
       "figure_found": true,
-      "error": null
+      "error": null,
+      "periods": null
     },
     {
       "source_id": "monstat_q3_2026",
       "status": 200,
       "content_type": "application/vnd.ms-excel",
       "bytes": 27136,
-      "seconds": 0.2,
+      "seconds": 0.5,
       "figure_found": true,
-      "error": null
+      "error": null,
+      "periods": null
     },
     {
       "source_id": "rgz_reports_page",
       "status": 200,
       "content_type": "text/html; charset=UTF-8",
       "bytes": 74247,
-      "seconds": 0.9,
+      "seconds": 1.1,
       "figure_found": true,
-      "error": null
+      "error": null,
+      "periods": null
     },
     {
       "source_id": "rgz_q3_2026",
       "status": 200,
       "content_type": "application/pdf",
       "bytes": 1909037,
-      "seconds": 0.7,
+      "seconds": 0.9,
       "figure_found": true,
-      "error": null
+      "error": null,
+      "periods": null
     },
     {
       "source_id": "bis_dpp_belgrade",
       "status": 200,
       "content_type": "text/csv;charset=UTF-8",
       "bytes": 21953,
-      "seconds": 0.5,
+      "seconds": 1.0,
       "figure_found": true,
-      "error": null
+      "error": null,
+      "periods": null
     },
     {
       "source_id": "bis_spp_rs",
       "status": 200,
       "content_type": "text/csv;charset=UTF-8",
       "bytes": 4079,
-      "seconds": 0.4,
+      "seconds": 0.5,
       "figure_found": true,
-      "error": null
+      "error": null,
+      "periods": null
     },
     {
       "source_id": "boa_survey",
       "status": 200,
       "content_type": "text/html; charset=UTF-8",
       "bytes": 61850,
-      "seconds": 0.5,
+      "seconds": 0.8,
       "figure_found": true,
-      "error": null
+      "error": null,
+      "periods": null
     },
     {
       "source_id": "bhas_q2_2026",
       "status": 200,
       "content_type": "application/pdf",
       "bytes": 449657,
-      "seconds": 0.7,
+      "seconds": 0.8,
       "figure_found": true,
-      "error": null
+      "error": null,
+      "periods": null
     },
     {
       "source_id": "bog_real_estate",
       "status": 403,
       "content_type": "text/html",
-      "bytes": 419,
-      "seconds": 0.8,
+      "bytes": 421,
+      "seconds": 0.6,
       "figure_found": false,
-      "error": null
+      "error": null,
+      "periods": null
     },
     {
       "source_id": "ins_ippr102",
@@ -234,16 +259,374 @@
       "bytes": 6638,
       "seconds": 0.2,
       "figure_found": true,
-      "error": null
+      "error": null,
+      "periods": null
     },
     {
       "source_id": "ask_ipbn02",
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "bytes": 1283,
+      "seconds": 0.5,
+      "figure_found": true,
+      "error": null,
+      "periods": {
+        "first": "2018-Q1",
+        "last": "2026-Q2",
+        "detail": ""
+      }
+    },
+    {
+      "source_id": "eurostat_hicp",
+      "status": 200,
+      "content_type": "application/json",
+      "bytes": 52013,
+      "seconds": 0.6,
+      "figure_found": true,
+      "error": null,
+      "periods": {
+        "first": "1996-01",
+        "last": "2026-11",
+        "detail": "AL 2015-12..2026-10; BG 1996-12..2026-11; EL 1996-01..2026-11; HR 1997-12..2026-11; ME 2014-12..2026-10; MK 2004-12..2026-10; RO 1996-01..2026-10; RS 2005-12..2026-10; SI 1996-01..2026-11; XK 2015-01..2026-10; none: BA"
+      }
+    },
+    {
+      "source_id": "eurostat_hicp_old",
+      "status": 200,
+      "content_type": "application/json",
+      "bytes": 60042,
+      "seconds": 0.7,
+      "figure_found": true,
+      "error": null,
+      "periods": {
+        "first": "1996-01",
+        "last": "2025-12",
+        "detail": "AL 2015-12..2025-12; BG 1996-12..2025-12; EL 1996-01..2025-12; HR 1998-01..2025-12; ME 2014-12..2025-12; MK 2004-12..2025-12; RO 1996-01..2025-12; RS 2005-12..2025-12; SI 1996-01..2025-12; XK 2015-12..2025-12; none: BA"
+      }
+    },
+    {
+      "source_id": "eurostat_mw",
+      "status": 200,
+      "content_type": "application/json",
+      "bytes": 8815,
+      "seconds": 0.6,
+      "figure_found": true,
+      "error": null,
+      "periods": {
+        "first": "1999-S1",
+        "last": "2026-S2",
+        "detail": "AL 1999-S2..2026-S2; BG 1999-S1..2026-S2; EL 1999-S1..2026-S2; HR 2008-S2..2026-S2; ME 2013-S2..2026-S2; MK 2013-S1..2026-S2; RO 1999-S1..2026-S2; RS 1999-S1..2026-S2; SI 1999-S1..2026-S2; none: XK, BA"
+      }
+    },
+    {
+      "source_id": "eurostat_net",
+      "status": 200,
+      "content_type": "application/json",
+      "bytes": 5410,
+      "seconds": 0.6,
+      "figure_found": true,
+      "error": null,
+      "periods": {
+        "first": "2000",
+        "last": "2025",
+        "detail": "BG 2008..2025; EL 2000..2025; HR 2013..2025; RO 2008..2025; SI 2000..2025; none: AL, ME, MK, RS, XK, BA"
+      }
+    },
+    {
+      "source_id": "bhas_cpi",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 64383,
+      "seconds": 0.9,
+      "figure_found": true,
+      "error": null,
+      "periods": {
+        "first": "2026-08",
+        "last": "2026-10",
+        "detail": ""
+      }
+    },
+    {
+      "source_id": "bhas_net_wage",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 68582,
+      "seconds": 1.0,
+      "figure_found": true,
+      "error": null,
+      "periods": {
+        "first": "2026-09",
+        "last": "2026-09",
+        "detail": ""
+      }
+    },
+    {
+      "source_id": "fzs_net_wage",
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "bytes": 33,
+      "seconds": 0.9,
+      "figure_found": true,
+      "error": null,
+      "periods": {
+        "first": "2016-04",
+        "last": "2016-04",
+        "detail": ""
+      }
+    },
+    {
+      "source_id": "fzs_dwellings_first",
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "bytes": 7672,
+      "seconds": 0.9,
+      "figure_found": true,
+      "error": null,
+      "periods": {
+        "first": "2016-06",
+        "last": "2018-11",
+        "detail": ""
+      }
+    },
+    {
+      "source_id": "fzs_dwellings_latest",
+      "status": 200,
+      "content_type": "application/json; charset=UTF-8",
+      "bytes": 7634,
+      "seconds": 0.8,
+      "figure_found": true,
+      "error": null,
+      "periods": {
+        "first": "2023-05",
+        "last": "2026-11",
+        "detail": ""
+      }
+    },
+    {
+      "source_id": "makstat_net_wage",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 6193,
+      "seconds": 0.5,
+      "figure_found": true,
+      "error": null,
+      "periods": {
+        "first": "2005-01",
+        "last": "2026-09",
+        "detail": ""
+      }
+    },
+    {
+      "source_id": "rzs_net_wage",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 777452,
+      "seconds": 1.6,
+      "figure_found": true,
+      "error": null,
+      "periods": {
+        "first": "1977-01",
+        "last": "2026-09",
+        "detail": ""
+      }
+    },
+    {
+      "source_id": "dzs_net_wage",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 5880,
+      "seconds": 0.6,
+      "figure_found": true,
+      "error": null,
+      "periods": {
+        "first": "2025",
+        "last": "2026",
+        "detail": ""
+      }
+    },
+    {
+      "source_id": "dzs_net_wage_2000",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 5634,
+      "seconds": 0.7,
+      "figure_found": true,
+      "error": null,
+      "periods": {
+        "first": "2000",
+        "last": "2013",
+        "detail": ""
+      }
+    },
+    {
+      "source_id": "surs_net_wage",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 1926,
+      "seconds": 0.8,
+      "figure_found": true,
+      "error": null,
+      "periods": {
+        "first": "2023-01",
+        "last": "2026-09",
+        "detail": ""
+      }
+    },
+    {
+      "source_id": "surs_net_wage_2014",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 3414,
+      "seconds": 0.7,
+      "figure_found": true,
+      "error": null,
+      "periods": {
+        "first": "2014-01",
+        "last": "2024-03",
+        "detail": ""
+      }
+    },
+    {
+      "source_id": "surs_net_wage_2005",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 3705,
+      "seconds": 0.7,
+      "figure_found": true,
+      "error": null,
+      "periods": {
+        "first": "2005-01",
+        "last": "2015-10",
+        "detail": ""
+      }
+    },
+    {
+      "source_id": "nsi_wage",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 128550,
+      "seconds": 2.2,
+      "figure_found": true,
+      "error": null,
+      "periods": null
+    },
+    {
+      "source_id": "ins_net_wage",
+      "status": 200,
+      "content_type": "application/json;charset=UTF-8",
+      "bytes": 41058,
+      "seconds": 0.4,
+      "figure_found": true,
+      "error": null,
+      "periods": {
+        "first": "2000-01",
+        "last": "2025-12",
+        "detail": ""
+      }
+    },
+    {
+      "source_id": "ins_net_wage_rev3",
+      "status": 200,
+      "content_type": "application/json;charset=UTF-8",
+      "bytes": 21918,
       "seconds": 0.3,
       "figure_found": true,
-      "error": null
+      "error": null,
+      "periods": {
+        "first": "2025-01",
+        "last": "2026-09",
+        "detail": ""
+      }
+    },
+    {
+      "source_id": "instat_wage",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 87371,
+      "seconds": 0.8,
+      "figure_found": true,
+      "error": null,
+      "periods": {
+        "first": "2024-Q1",
+        "last": "2026-Q3",
+        "detail": ""
+      }
+    },
+    {
+      "source_id": "instat_pxweb",
+      "status": 500,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 1959,
+      "seconds": 0.6,
+      "figure_found": false,
+      "error": null,
+      "periods": null
+    },
+    {
+      "source_id": "monstat_wage_annual",
+      "status": 200,
+      "content_type": "text/html",
+      "bytes": 83054,
+      "seconds": 0.7,
+      "figure_found": true,
+      "error": null,
+      "periods": {
+        "first": "2012",
+        "last": "2025",
+        "detail": ""
+      }
+    },
+    {
+      "source_id": "monstat_wage_monthly",
+      "status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "bytes": 98234,
+      "seconds": 1.0,
+      "figure_found": true,
+      "error": null,
+      "periods": {
+        "first": "2026-10",
+        "last": "2026-10",
+        "detail": ""
+      }
+    },
+    {
+      "source_id": "kas_wage",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 541,
+      "seconds": 0.5,
+      "figure_found": true,
+      "error": null,
+      "periods": {
+        "first": "2012",
+        "last": "2025",
+        "detail": ""
+      }
+    },
+    {
+      "source_id": "boa_survey_sq",
+      "status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "bytes": 88420,
+      "seconds": 0.6,
+      "figure_found": true,
+      "error": null,
+      "periods": {
+        "first": "2020-H1",
+        "last": "2026-H1",
+        "detail": ""
+      }
+    },
+    {
+      "source_id": "boa_survey_tables",
+      "status": 404,
+      "content_type": "text/html",
+      "bytes": 545,
+      "seconds": 0.5,
+      "figure_found": false,
+      "error": null,
+      "periods": null
     }
   ]
 }
