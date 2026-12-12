@@ -374,7 +374,7 @@ def run_probe(env: str, run_date: str) -> Path:
 def save_results(payload: dict, run_date: str) -> Path:
     PROBE_DIR.mkdir(parents=True, exist_ok=True)
     path = PROBE_DIR / f"source_probe_{run_date}_{payload['env']}.json"
-    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
     return path
 
 
@@ -465,7 +465,7 @@ def write_report(run_date: str) -> Path:
             f"| {'yes' if usable else 'no'} | {describe_periods(seen)} | {source.note} |"
         )
     path = ROOT / "qa" / f"source_probe_{run_date}.md"
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     return path
 
 
