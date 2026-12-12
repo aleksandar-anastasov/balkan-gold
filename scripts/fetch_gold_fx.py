@@ -6,6 +6,10 @@ Outputs (all values per 1 EUR, monthly averages since 2010 plus weekly closes si
 
 Daily rates are fetched and averaged here rather than with Frankfurter's group=month, which
 rounds the average, and because gold must be averaged as a price (EUR/oz), not as a rate (oz/EUR).
+
+Daily spike test: a day more than SPIKE_THRESHOLD away from both neighbouring days is treated as a
+publication error in an exchange rate and dropped before averaging. Gold can genuinely move that much in a
+day, so a gold spike is only flagged. Both kinds go to the cross-check report (qa/crosscheck_<date>.md).
 """
 
 from __future__ import annotations
@@ -16,8 +20,8 @@ from dataclasses import dataclass
 
 import pandas as pd
 
-from common import (CURATED_DIR, ROOT, CheckFailed, check, check_no_month_gaps, fetch, log, run_date,
-                    save_raw, setup_logging, write_processed)
+from common import (CURATED_DIR, ROOT, CheckFailed, check, check_no_month_gaps, fetch, log, record_daily_spikes,
+                    run_date, save_raw, setup_logging, write_processed)
 
 HISTORY_FROM = "2010-01-01"
 WEEKLY_FROM = "2026-12-01"  # weekly closes start shortly before launch (2026-12-26)
@@ -33,6 +37,7 @@ GOLD_REFERENCE_TOLERANCE = 0.005  # reference holds Frankfurter's rounded monthl
 GOLD_MAX_MONTHLY_CHANGE = 0.25
 FX_MAX_MONTHLY_CHANGE = 0.10
 MAX_STALENESS_DAYS = 10
+SPIKE_THRESHOLD = 0.03  # a day this far from both neighbours: dropped for FX, flagged for gold
 
 
 @dataclass(frozen=True)
@@ -50,12 +55,35 @@ class Series:
 GOLD = Series("XAU", "bnr", "National Bank of Romania gold price, via Frankfurter")
 FX_SERIES = [
     Series("MKD", "nbrm", "National Bank of the Republic of North Macedonia, via Frankfurter"),
-    Series("RSD", "nbs", "National Bank of Serbia, official middle rate, via Frankfurter"),
+    # Banca d'Italia, not the National Bank of Serbia: NBS reuse needs prior written consent (docs/sources.md).
+    Series("RSD", "bdi", "Banca d'Italia official exchange rate, via Frankfurter"),
     # Bank of Albania is not a Frankfurter provider; Banca d'Italia publishes an official ALL rate.
     Series("ALL", "bdi", "Banca d'Italia official exchange rate, via Frankfurter"),
     Series("RON", "ecb", "European Central Bank reference rate, via Frankfurter"),
     Series("HRK", "ecb", "European Central Bank reference rate, via Frankfurter", valid_to="2022-12-31"),
 ]
+
+
+def find_spikes(daily: pd.DataFrame, value: str) -> pd.Series:
+    """True for a day more than SPIKE_THRESHOLD away from both its neighbouring days (first and last day: never)."""
+    previous, following = daily[value].shift(1), daily[value].shift(-1)
+    return ((daily[value] / previous - 1).abs() > SPIKE_THRESHOLD) & \
+           ((daily[value] / following - 1).abs() > SPIKE_THRESHOLD)
+
+
+def spike_records(series: Series, daily: pd.DataFrame, value: str, action: str) -> list[dict]:
+    """One record per spike, with the source value and both neighbours, for the QA report."""
+    spikes = find_spikes(daily, value)
+    records = []
+    for position in [daily.index.get_loc(i) for i in daily.index[spikes]]:
+        before, day, after = daily.iloc[position - 1], daily.iloc[position], daily.iloc[position + 1]
+        records.append({"series": series.quote, "provider": series.provider, "unit": value, "action": action,
+                        "date": str(day["date"].date()), "value": round(float(day[value]), 6),
+                        "previous_date": str(before["date"].date()), "previous": round(float(before[value]), 6),
+                        "next_date": str(after["date"].date()), "next": round(float(after[value]), 6)})
+        log.warning("%s (%s): %s %s on %s (%s before, %s after)", series.quote, series.provider, action,
+                    records[-1]["value"], records[-1]["date"], records[-1]["previous"], records[-1]["next"])
+    return records
 
 
 def load_daily(series: Series) -> pd.DataFrame:
@@ -69,10 +97,14 @@ def load_daily(series: Series) -> pd.DataFrame:
     check((daily["base"] == "EUR").all() and (daily["quote"] == series.quote).all(), f"{series.quote}: wrong base/quote")
     check(daily["rate"].notna().all() and (daily["rate"] > 0).all(), f"{series.quote}: missing or non-positive rates")
     check(daily["date"].is_unique, f"{series.quote}: duplicate dates")
-    daily = daily[daily["date"] >= HISTORY_FROM]
     if series.valid_to:
         daily = daily[daily["date"] <= series.valid_to]
+    # Kept before HISTORY_FROM for now, so the first day of 2010 has a neighbour in the spike test.
     return daily[["date", "rate"]].sort_values("date").reset_index(drop=True)
+
+
+def from_history_start(daily: pd.DataFrame) -> pd.DataFrame:
+    return daily[daily["date"] >= HISTORY_FROM].reset_index(drop=True)
 
 
 def summarise(daily: pd.DataFrame, value: str, as_of: pd.Timestamp) -> pd.DataFrame:
@@ -106,9 +138,11 @@ def check_monthly_moves(monthly: pd.DataFrame, column: str, limit: float, label:
                           f"(at {monthly.loc[change.idxmax(), 'period_start']})")
 
 
-def build_gold(as_of: pd.Timestamp) -> pd.DataFrame:
+def build_gold(as_of: pd.Timestamp, spikes: list[dict]) -> pd.DataFrame:
     daily = load_daily(GOLD)
     daily["eur_per_troy_oz"] = 1 / daily["rate"]
+    spikes += [s for s in spike_records(GOLD, daily, "eur_per_troy_oz", "flagged") if s["date"] >= HISTORY_FROM]
+    daily = from_history_start(daily)
     check((pd.Timestamp(as_of) - daily["date"].max()).days <= MAX_STALENESS_DAYS,
           f"gold: latest value {daily['date'].max().date()} is older than {MAX_STALENESS_DAYS} days")
 
@@ -145,10 +179,13 @@ def check_gold_reference(monthly: pd.DataFrame) -> None:
     log.info("Gold matches the 2026-12-11 reference over %d months (max deviation %.3f%%)", len(joined), worst * 100)
 
 
-def build_fx(as_of: pd.Timestamp) -> pd.DataFrame:
+def build_fx(as_of: pd.Timestamp, spikes: list[dict]) -> pd.DataFrame:
     frames = []
     for series in FX_SERIES:
         daily = load_daily(series)
+        spiked = find_spikes(daily, "rate")
+        spikes += [s for s in spike_records(series, daily, "rate", "dropped") if s["date"] >= HISTORY_FROM]
+        daily = from_history_start(daily[~spiked])
         if series.valid_to is None:
             check((as_of - daily["date"].max()).days <= MAX_STALENESS_DAYS,
                   f"{series.quote}: latest value {daily['date'].max().date()} is older than {MAX_STALENESS_DAYS} days")
@@ -192,12 +229,14 @@ def expand_pegs(as_of: pd.Timestamp) -> pd.DataFrame:
 def main() -> int:
     setup_logging()
     as_of = pd.Timestamp(run_date())
+    spikes: list[dict] = []
     try:
-        outputs = {"gold.csv": build_gold(as_of), "fx.csv": build_fx(as_of)}
+        outputs = {"gold.csv": build_gold(as_of, spikes), "fx.csv": build_fx(as_of, spikes)}
     except CheckFailed as failure:
         log.error("Sanity check failed, nothing written: %s", failure)
         return 1
     write_processed(outputs)
+    record_daily_spikes(spikes)
     return 0
 
 

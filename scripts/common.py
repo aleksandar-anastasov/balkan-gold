@@ -22,8 +22,11 @@ CURATED_DIR = ROOT / "data" / "curated"
 # once its terms allow republishing (docs/sources.md, reuse terms).
 UNPUBLISHED_DIR = ROOT / "data" / "unpublished"
 UNPUBLISHED_SOURCES = {"belgrade_rgz"}
-# Soft failures of cross-check sources in this run, for the QA report (gitignored, one JSON file per source).
-SOFT_FAILURE_DIR = ROOT / "data" / "run_status"
+# Per-run notes for the QA report (gitignored): soft failures of cross-check sources, one JSON file per
+# source, and the daily spikes found in gold and exchange rates.
+RUN_STATUS_DIR = ROOT / "data" / "run_status"
+SOFT_FAILURE_DIR = RUN_STATUS_DIR / "soft_failures"
+DAILY_SPIKES_FILE = RUN_STATUS_DIR / "daily_spikes.json"
 
 USER_AGENT = "balkan-gold/0.1 (+https://github.com/aleksandar-anastasov/balkan-gold)"
 TIMEOUT_SECONDS = 60
@@ -157,3 +160,18 @@ def run_source(source: str, body: Callable[[], None], *, soft: bool) -> int:
         return 0
     clear_soft_failure(source)
     return 0
+
+
+def record_daily_spikes(spikes: list[dict]) -> None:
+    """Replace this run's list of daily spikes (dropped or flagged) for the QA report."""
+    RUN_STATUS_DIR.mkdir(parents=True, exist_ok=True)
+    note = {"run_date": run_date(), "spikes": spikes}
+    DAILY_SPIKES_FILE.write_text(json.dumps(note, indent=1) + "\n", encoding="utf-8")
+
+
+def daily_spikes() -> list[dict] | None:
+    """Spikes recorded on today's run date, or None if the gold/FX fetch has not run today."""
+    if not DAILY_SPIKES_FILE.exists():
+        return None
+    note = json.loads(DAILY_SPIKES_FILE.read_text(encoding="utf-8"))
+    return note["spikes"] if note["run_date"] == run_date() else None

@@ -6,7 +6,8 @@ a cross-check is evidence for review, not a gate.
 
 Unpublished sources (reuse not confirmed) take part in the comparison, but the report, which is committed,
 shows only whether each quarter is flagged: neither their EUR/m2 values nor the size of the gap, so their
-figures cannot be worked out from it. Cross-check sources that failed in this run are listed as warnings.
+figures cannot be worked out from it. Cross-check sources that failed in this run are listed as warnings,
+and daily spikes in gold and exchange rates (fetch_gold_fx.py) are listed with both neighbouring days.
 
 Input:  data/processed/apartment_prices.csv and data/unpublished/apartment_prices_unpublished.csv (build.py)
 Output: qa/crosscheck_<run date>.md
@@ -18,7 +19,8 @@ import sys
 
 import pandas as pd
 
-from common import PROCESSED_DIR, ROOT, UNPUBLISHED_DIR, CheckFailed, check, log, run_date, setup_logging, soft_failures
+from common import (PROCESSED_DIR, ROOT, UNPUBLISHED_DIR, CheckFailed, check, daily_spikes, log, run_date,
+                    setup_logging, soft_failures)
 
 THRESHOLD = 0.10
 KEY = ["city", "price_type", "period"]
@@ -63,7 +65,28 @@ def markdown_table(frame: pd.DataFrame) -> str:
     return "\n".join([header, rule, *body])
 
 
-def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str, failures: list[dict]) -> str:
+def spikes_section(spikes: list[dict] | None) -> list[str]:
+    lines = ["## Daily spikes in gold and exchange rates", "",
+             "A day more than 3% away from both neighbouring days: dropped before averaging for exchange rates "
+             "(treated as a publication error), flagged only for gold (real moves can be that large).", ""]
+    if spikes is None:
+        return lines + ["Not checked: the gold and exchange-rate fetch did not run today."]
+    if not spikes:
+        return lines + ["None."]
+    table = pd.DataFrame({
+        "series": [f"{s['series']} ({s['provider']})" for s in spikes],
+        "action": [s["action"] for s in spikes],
+        "date": [s["date"] for s in spikes],
+        "value": [f"{s['value']:,.4f}" for s in spikes],
+        "previous day": [f"{s['previous_date']}: {s['previous']:,.4f}" for s in spikes],
+        "next day": [f"{s['next_date']}: {s['next']:,.4f}" for s in spikes],
+        "unit": ["EUR per troy oz" if s["unit"] == "eur_per_troy_oz" else f"{s['series']} per EUR" for s in spikes],
+    })
+    return lines + [markdown_table(table)]
+
+
+def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str, failures: list[dict],
+           spikes: list[dict] | None) -> str:
     flagged = pairs[pairs["flagged"]]
     lines = [
         f"# Cross-check report, {date}",
@@ -75,6 +98,7 @@ def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str, failures: list[
         f"- Quarters compared: {len(pairs)}",
         f"- Flagged: {len(flagged)}",
         f"- Cross-check sources failed this run: {len(failures)}",
+        f"- Daily spikes: {'not checked' if spikes is None else f'{sum(s['action'] == 'dropped' for s in spikes)} dropped, {sum(s['action'] == 'flagged' for s in spikes)} flagged'}",
         "",
         "## Warnings",
         "",
@@ -102,6 +126,7 @@ def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str, failures: list[
                                                  zip(flagged["is_estimated_primary"], flagged["is_estimated_crosscheck"])],
         })
         lines.append(markdown_table(shown))
+    lines += ["", *spikes_section(spikes)]
     return "\n".join(lines) + "\n"
 
 
@@ -128,7 +153,7 @@ def main() -> int:
     failures = soft_failures()
     for note in failures:
         log.warning("Cross-check source %s failed this run: %s", note["source"], note["message"])
-    target.write_text(report(prices, pairs, date, failures), encoding="utf-8", newline="\n")
+    target.write_text(report(prices, pairs, date, failures, daily_spikes()), encoding="utf-8", newline="\n")
     log.info("Compared %d quarters, %d flagged above %.0f%%; wrote %s", len(pairs), int(pairs["flagged"].sum()),
              THRESHOLD * 100, target.relative_to(ROOT))
     return 0

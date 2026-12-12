@@ -39,6 +39,14 @@ Draft. Filled in during the data build (Phase 2).
 
 ## Salaries (gross to net)
 ## Gold and exchange rates
+
+- Source per series (`scripts/fetch_gold_fx.py`, via Frankfurter): gold from the National Bank of Romania; MKD from the National Bank of North Macedonia; RSD and ALL from Banca d'Italia; RON and HRK from the ECB; BAM and BGN at their fixed pegs. Daily values are averaged per month in code; gold is averaged as a price (EUR per troy ounce).
+- **Daily spike test.** A day is a spike when its value is more than 3% away from both the previous and the next published day.
+  - **Exchange rates:** the day is dropped before the monthly average, as a publication error. Exchange rates of these currencies do not move 3% in one day and back the next.
+  - **Gold:** the day is kept and only flagged. Gold can genuinely move more than 3% in a day (for example 2022-02-24).
+  - Every dropped or flagged day is listed in `qa/crosscheck_<date>.md` with its value and both neighbouring days; the raw file in `data/raw/` keeps the value as published.
+  - Applied to the whole series from 2010 on every run. The first and last day of a series have only one neighbour and are not tested. An error lasting two or more days in a row is not caught, because each bad day has a bad neighbour; the monthly checks (no gaps, month-on-month change within ±10% for exchange rates, ±25% for gold) still apply.
+- As of 2026-12-12 the test drops one day: RSD (Banca d'Italia) on 2015-03-12, 114.22 against 120.48 the day before and 120.44 the day after. Without it, March 2015 differs from the National Bank of Serbia average by 0.02% instead of 0.22%. Over 2010–2026 the Banca d'Italia monthly RSD averages stay within 0.22% of the NBS ones.
 ## Inflation
 ## Confidence rating
 ## Known limitations
