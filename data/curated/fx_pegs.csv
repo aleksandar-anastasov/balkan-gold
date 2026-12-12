@@ -1,0 +1,3 @@
+currency,units_per_eur,valid_from,valid_to,source_name,source_url,retrieved_date,confidence
+BAM,1.95583,2010-01-01,,Central Bank of Bosnia and Herzegovina (currency board: fixed rate to the euro),https://www.cbbh.ba/?lang=en,2026-12-12,High
+BGN,1.95583,2010-01-01,2025-12-31,Bulgarian National Bank (currency board rate; euro adopted 2026-01-01 at the same rate),https://www.bnb.bg/BankNotesAndCoins/euro-adoption/index.htm,2026-12-12,High

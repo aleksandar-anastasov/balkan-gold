@@ -8,19 +8,20 @@ Status: proposed → tested → adopted.
 
 | Measure | Use | Source | Format and access | Tier | Status |
 | --- | --- | --- | --- | --- | --- |
-| Gold price, 2010 to today (monthly history and weekly refresh) | History and weekly refresh | National Bank of Romania (BNR) official gold price, via Frankfurter API v2 `quotes=XAU&providers=bnr` | JSON/CSV, no API key; monthly series 2010-01 onward confirmed 2026-12-11 | A | adopted |
+| Gold price, 2010 to today (monthly history and weekly refresh) | History and weekly refresh | National Bank of Romania (BNR) official gold price, via Frankfurter API v2 `quotes=XAU&providers=bnr` | JSON/CSV, no API key; daily series 2010 onward; 2010 average €29,737/kg checked on every run | A | adopted |
 | Gold price, monthly average | Cross-check only | World Bank Commodity Price Data ("Pink Sheet"), gold (UK), 99.5% fine, London afternoon fixing, USD/troy oz | Monthly Excel, free download | A | proposed |
 | EUR/USD, monthly average | Convert Pink Sheet USD to EUR | ECB euro reference rates (via Frankfurter, `providers=ecb`) | JSON/CSV, no key | A | proposed |
-| MKD per EUR | North Macedonia | National Bank of the Republic of North Macedonia (Frankfurter `providers=nbrm`, 1993–present) | JSON/CSV, no key | A | proposed |
-| RSD per EUR | Serbia | National Bank of Serbia (Frankfurter provider) | JSON/CSV, no key | A | proposed |
-| ALL per EUR | Albania | Bank of Albania (Frankfurter provider) | JSON/CSV, no key | A | proposed |
-| BAM per EUR | Bosnia and Herzegovina | Fixed peg, 1.95583 BAM = 1 EUR (currency board) | Constant | A | proposed |
-| RON per EUR | Romania | ECB reference rate (Frankfurter `providers=ecb`) | JSON/CSV, no key | A | proposed |
-| BGN per EUR | Bulgaria to 2025 | Fixed at 1.95583 BGN = 1 EUR; euro from 2026 | Constant | A | proposed |
-| EUR | Montenegro, Kosovo, Greece, Croatia (from 2023), Slovenia | No conversion; HRK history at 7.53450 HRK = 1 EUR | Constant | A | proposed |
+| MKD per EUR | North Macedonia | National Bank of the Republic of North Macedonia (Frankfurter `providers=nbrm`, 1993–present) | JSON/CSV, no key | A | adopted |
+| RSD per EUR | Serbia | National Bank of Serbia, official middle rate (Frankfurter `providers=nbs`) | JSON/CSV, no key | A | adopted |
+| ALL per EUR | Albania | Banca d'Italia official rate (Frankfurter `providers=bdi`). Bank of Albania is not a Frankfurter provider | JSON/CSV, no key | A | adopted |
+| BAM per EUR | Bosnia and Herzegovina | Fixed peg, 1.95583 BAM = 1 EUR (currency board), `data/curated/fx_pegs.csv` | Constant | A | adopted |
+| RON per EUR | Romania | ECB reference rate (Frankfurter `providers=ecb`) | JSON/CSV, no key | A | adopted |
+| BGN per EUR | Bulgaria to 2025 | Fixed at 1.95583 BGN = 1 EUR; euro from 2026, `data/curated/fx_pegs.csv` | Constant | A | adopted |
+| HRK per EUR | Croatia to 2022 | ECB reference rate (Frankfurter `providers=ecb`), monthly average. Not the 7.53450 conversion rate: HRK floated until 2023 | JSON/CSV, no key | A | adopted |
+| EUR | Montenegro, Kosovo, Greece, Croatia (from 2023), Slovenia | No conversion | Constant | A | adopted |
 
 Notes:
-- Probe 2026-12-11: the Frankfurter rates endpoint is reachable from the PC and GitHub Actions. Provider-specific FX requests are tested in the fetch script (step 2).
+- `scripts/fetch_gold_fx.py` fetches daily rates per provider and averages them per month itself (Frankfurter's `group=month` rounds the average; gold must be averaged as EUR/oz, not oz/EUR). Weekly rows hold the last trading-day close.
 - Frankfurter is free, needs no key, has no daily or monthly caps, and allows commercial use. Each provider's figures stay under that provider's own terms.
 - Requests name the provider explicitly (`providers=...`) so every rate traces back to one official source, not a blend. Gold uses BNR only: the Frankfurter blend of 14 providers spread about 5% on 2026-12-11 (€3,370–3,540/oz), too wide to cite as one figure.
 - Sanity check: BNR 2010 average = €29,738/kg; the Dec 2025 report used €29,800/kg for 2010.
@@ -36,7 +37,7 @@ Approach: a price level (€/m², official where possible) anchors each city; an
 
 | Country | Capital | Level (€/m²) candidate | Trend candidate | Years | Tier (expected) | Open questions |
 | --- | --- | --- | --- | --- | --- | --- |
-| North Macedonia | Skopje | Real Estate Cadastre Agency (AREC), Register of Prices and Rents: achieved (transaction) prices per m² by municipality, quarterly and annual, from 2015. 2025 annual: Centar €1,692, Aerodrom €1,558, Karposh €1,419 | NBRM index for Skopje via BIS (FRED QMKN628BIS), quarterly, 2010 = 100, **built from advertised asking prices** | 2010– (transactions 2015–) | A (AREC level) / B (NBRM trend) | AREC report PDFs not reachable from this session: to be downloaded on the local PC into data/raw/sources/arec/ |
+| North Macedonia | Skopje | Real Estate Cadastre Agency (AREC), Register of Prices and Rents: achieved (transaction) prices per m² by municipality, quarterly and annual, from 2015. 2025 annual: Centar €1,692, Aerodrom €1,558, Karposh €1,419 | NBRM index for Skopje via BIS (FRED QMKN628BIS), quarterly, 2010 = 100, **built from advertised asking prices** | 2010– (transactions 2015–) | A (AREC level) / B (NBRM trend) | AREC site blocked from GitHub Actions (timeout, 2026-12-11); level source undecided |
 | Serbia | Belgrade | Statistical Office (RZS), new dwellings, half-yearly, RSD/m², 2011– (since 2019 from Republic Geodetic Authority sales data) | BIS series (RZS + RGA) | 2011– | A | Belgrade city figure: RZS database tables 050105 / 05010107; RGA market reports |
 | Bulgaria | Sofia | NSI, average market prices of dwellings by district centre (Sofia included, to confirm) | NSI / BIS index | 2010– (to confirm) | A | Currency BGN to 2025; transaction or notary basis |
 | Croatia | Zagreb | DZS, average price of sold new dwellings (annual; Zagreb split to confirm) | DZS house price index **for City of Zagreb**, quarterly, 2008– (base 2025 = 100) | 2008– | A/B | Level for existing dwellings |
