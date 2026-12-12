@@ -1,13 +1,13 @@
 {
   "env": "local",
-  "run_at_utc": "2026-12-12T16:24:29+00:00",
+  "run_at_utc": "2026-12-12T18:52:52+00:00",
   "results": [
     {
       "source_id": "frankfurter_fx",
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "bytes": 251,
-      "seconds": 0.4,
+      "seconds": 0.6,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -17,7 +17,7 @@
       "status": 200,
       "content_type": "text/csv",
       "bytes": 6083,
-      "seconds": 0.5,
+      "seconds": 0.6,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -27,7 +27,7 @@
       "status": 200,
       "content_type": "text/csv;charset=UTF-8",
       "bytes": 4064,
-      "seconds": 0.6,
+      "seconds": 0.7,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -37,7 +37,7 @@
       "status": 200,
       "content_type": "application/csv",
       "bytes": 2072,
-      "seconds": 10.5,
+      "seconds": 9.2,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -47,7 +47,7 @@
       "status": 200,
       "content_type": "text/csv;charset=UTF-8",
       "bytes": 173566,
-      "seconds": 0.6,
+      "seconds": 1.6,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -77,7 +77,7 @@
       "status": 200,
       "content_type": "text/csv;charset=UTF-8",
       "bytes": 31304,
-      "seconds": 0.4,
+      "seconds": 0.9,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -87,7 +87,7 @@
       "status": 200,
       "content_type": "text/csv;charset=UTF-8",
       "bytes": 72954,
-      "seconds": 0.6,
+      "seconds": 0.7,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -97,7 +97,7 @@
       "status": 200,
       "content_type": "text/csv;charset=UTF-8",
       "bytes": 57927,
-      "seconds": 0.6,
+      "seconds": 0.8,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -107,7 +107,7 @@
       "status": null,
       "content_type": null,
       "bytes": 0,
-      "seconds": 0.5,
+      "seconds": 0.4,
       "figure_found": false,
       "error": "SSLError: HTTPSConnectionPool(host='www.katastar.gov.mk', port=443): Max retries exceeded with url: /registar-ceni-zakupnini-nedviznostite/ (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VER",
       "periods": null
@@ -117,7 +117,7 @@
       "status": 200,
       "content_type": "text/html; charset=utf-8",
       "bytes": 747159,
-      "seconds": 1.2,
+      "seconds": 1.6,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -127,7 +127,7 @@
       "status": 200,
       "content_type": "text/html; charset=utf-8",
       "bytes": 101681,
-      "seconds": 2.2,
+      "seconds": 4.5,
       "figure_found": false,
       "error": null,
       "periods": null
@@ -147,7 +147,7 @@
       "status": 200,
       "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       "bytes": 35124,
-      "seconds": 0.7,
+      "seconds": 1.0,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -167,7 +167,7 @@
       "status": 200,
       "content_type": "application/pdf",
       "bytes": 18837371,
-      "seconds": 11.2,
+      "seconds": 12.2,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -177,7 +177,7 @@
       "status": 200,
       "content_type": "application/vnd.ms-excel",
       "bytes": 27136,
-      "seconds": 0.5,
+      "seconds": 0.7,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -197,7 +197,7 @@
       "status": 200,
       "content_type": "application/pdf",
       "bytes": 1909037,
-      "seconds": 0.9,
+      "seconds": 0.8,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -207,7 +207,7 @@
       "status": 200,
       "content_type": "text/csv;charset=UTF-8",
       "bytes": 21953,
-      "seconds": 1.0,
+      "seconds": 0.6,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -217,7 +217,7 @@
       "status": 200,
       "content_type": "text/csv;charset=UTF-8",
       "bytes": 4079,
-      "seconds": 0.5,
+      "seconds": 0.6,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -237,7 +237,7 @@
       "status": 200,
       "content_type": "application/pdf",
       "bytes": 449657,
-      "seconds": 0.8,
+      "seconds": 0.9,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -247,7 +247,7 @@
       "status": 403,
       "content_type": "text/html",
       "bytes": 421,
-      "seconds": 0.6,
+      "seconds": 0.7,
       "figure_found": false,
       "error": null,
       "periods": null
@@ -267,7 +267,7 @@
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "bytes": 1283,
-      "seconds": 0.5,
+      "seconds": 0.6,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -281,7 +281,7 @@
       "status": 200,
       "content_type": "application/json",
       "bytes": 52013,
-      "seconds": 0.6,
+      "seconds": 0.7,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -295,7 +295,7 @@
       "status": 200,
       "content_type": "application/json",
       "bytes": 60042,
-      "seconds": 0.7,
+      "seconds": 0.8,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -309,7 +309,7 @@
       "status": 200,
       "content_type": "application/json",
       "bytes": 8815,
-      "seconds": 0.6,
+      "seconds": 0.8,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -323,7 +323,7 @@
       "status": 200,
       "content_type": "application/json",
       "bytes": 5410,
-      "seconds": 0.6,
+      "seconds": 0.7,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -331,6 +331,16 @@
         "last": "2025",
         "detail": "BG 2008..2025; EL 2000..2025; HR 2013..2025; RO 2008..2025; SI 2000..2025; none: AL, ME, MK, RS, XK, BA"
       }
+    },
+    {
+      "source_id": "eurostat_cpc_pslm",
+      "status": 404,
+      "content_type": "application/json",
+      "bytes": 132,
+      "seconds": 0.6,
+      "figure_found": false,
+      "error": null,
+      "periods": null
     },
     {
       "source_id": "bhas_cpi",
@@ -351,7 +361,7 @@
       "status": 200,
       "content_type": "text/html; charset=utf-8",
       "bytes": 68582,
-      "seconds": 1.0,
+      "seconds": 0.9,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -393,7 +403,7 @@
       "status": 200,
       "content_type": "application/json; charset=UTF-8",
       "bytes": 7634,
-      "seconds": 0.8,
+      "seconds": 0.9,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -407,7 +417,7 @@
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "bytes": 6193,
-      "seconds": 0.5,
+      "seconds": 0.6,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -421,7 +431,7 @@
       "status": 200,
       "content_type": "text/html; charset=utf-8",
       "bytes": 777452,
-      "seconds": 1.6,
+      "seconds": 1.7,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -449,7 +459,7 @@
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "bytes": 5634,
-      "seconds": 0.7,
+      "seconds": 0.6,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -463,7 +473,7 @@
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "bytes": 1926,
-      "seconds": 0.8,
+      "seconds": 0.7,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -477,7 +487,7 @@
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "bytes": 3414,
-      "seconds": 0.7,
+      "seconds": 0.6,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -491,7 +501,7 @@
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "bytes": 3705,
-      "seconds": 0.7,
+      "seconds": 0.9,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -543,7 +553,7 @@
       "status": 200,
       "content_type": "text/html; charset=utf-8",
       "bytes": 87371,
-      "seconds": 0.8,
+      "seconds": 0.9,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -557,7 +567,7 @@
       "status": 500,
       "content_type": "text/html; charset=utf-8",
       "bytes": 1959,
-      "seconds": 0.6,
+      "seconds": 0.7,
       "figure_found": false,
       "error": null,
       "periods": null
@@ -567,7 +577,7 @@
       "status": 200,
       "content_type": "text/html",
       "bytes": 83054,
-      "seconds": 0.7,
+      "seconds": 0.8,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -581,7 +591,7 @@
       "status": 200,
       "content_type": "text/html; charset=UTF-8",
       "bytes": 98234,
-      "seconds": 1.0,
+      "seconds": 0.9,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -609,7 +619,7 @@
       "status": 200,
       "content_type": "text/html; charset=UTF-8",
       "bytes": 88420,
-      "seconds": 0.6,
+      "seconds": 0.5,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -623,7 +633,7 @@
       "status": 404,
       "content_type": "text/html",
       "bytes": 545,
-      "seconds": 0.5,
+      "seconds": 0.6,
       "figure_found": false,
       "error": null,
       "periods": null

@@ -163,6 +163,10 @@ SOURCES = [
            "(earn_nt_net)", EUROSTAT.format(dataset="earn_nt_net",
                                             filters=f"currency=EUR&estruct=NET&ecase=P1_NCH_AW100&{EUROSTAT_GEOS}"),
            1, r"text:\"value\"", "Model net earnings (tax-benefit calculation), EU members only.", "eurostat"),
+    Source("eurostat_cpc_pslm", "All", "gross wage", "Eurostat API, candidate countries labour market (cpc_pslm)",
+           EUROSTAT.format(dataset="cpc_pslm", filters=EUROSTAT_GEOS), 1, r"text:\"value\"",
+           "Discontinued: 404 'not available for dissemination'. No successor with wage levels for AL, BA, ME, "
+           "MK, RS, XK in the Eurostat catalogue (2026-12-12).", "eurostat"),
     Source("bhas_cpi", "Sarajevo", "inflation", "BHAS release listing, consumer price index (PDF releases)",
            "https://bhas.gov.ba/Calendar/Category/10?lang=en", 3, r"text:Consumer price index",
            "Monthly PDF (2026 file code PRI_01). BiH total only. Listing shows recent releases only; file codes "
