@@ -105,7 +105,7 @@ class IndexExtension:
 # BIS documentation of the Serbia series (pp_selected_documentation.pdf): new flats nationwide to 2016-Q4,
 # new and existing flats nationwide (RGZ) from 2017-Q1. Quarters taken from it cross that break.
 INDEX_EXTENSIONS = {("Belgrade", "sales"): IndexExtension(
-    "Serbia", "trend from Serbian national index (wider than Belgrade)", has_break=True)}
+    "Serbia", "trend from Serbian national new-flats index (wider than Belgrade; series break at 2017)", has_break=True)}
 
 
 @dataclass(frozen=True)
