@@ -10,6 +10,7 @@ figures cannot be worked out from it. Cross-check sources that failed in this ru
 and daily spikes in gold and exchange rates (fetch_gold_fx.py) not yet in qa/reviewed_spikes.csv are listed
 first, with both neighbouring days; reviewed spikes appear only as a count. Review only changes the report:
 the spike rule itself (drop for exchange rates, keep for gold) is applied in fetch_gold_fx.py either way.
+A missing or malformed reviewed_spikes.csv is a warning, not a failure: every spike is then shown as new.
 
 Input:  data/processed/apartment_prices.csv and data/unpublished/apartment_prices_unpublished.csv (build.py)
 Output: qa/crosscheck_<run date>.md
@@ -76,6 +77,7 @@ def spike_label(spike: dict) -> str:
 
 
 def load_reviewed_spikes() -> pd.DataFrame:
+    check(REVIEWED_SPIKES_FILE.exists(), "reviewed_spikes.csv: file missing")
     reviewed = pd.read_csv(REVIEWED_SPIKES_FILE, dtype={"date": "string", "series": "string", "decision": "string",
                                                          "note": "string"})
     check(list(reviewed.columns) == REVIEWED_COLUMNS, f"reviewed_spikes.csv: columns must be {REVIEWED_COLUMNS}")
@@ -129,7 +131,7 @@ def spike_summary(spikes: list[dict] | None, new: list[dict] | None) -> str:
 
 
 def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str, failures: list[dict],
-           spikes: list[dict] | None, reviewed: pd.DataFrame) -> str:
+           spikes: list[dict] | None, reviewed: pd.DataFrame, warnings: list[str]) -> str:
     flagged = pairs[pairs["flagged"]]
     new_spikes = None if spikes is None else [s for s in spikes if not is_reviewed(s, reviewed)]
     lines = [
@@ -149,7 +151,7 @@ def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str, failures: list[
         "## Warnings",
         "",
         *([f"- **{note['source']}** failed and was skipped this run; published data is unaffected. {note['message']}"
-           for note in failures] or ["None."]),
+           for note in failures] + [f"- {warning}" for warning in warnings] or ["None."]),
         "",
         "## Price lines",
         "",
@@ -187,10 +189,18 @@ def main() -> int:
         prices = pd.concat(frames, ignore_index=True)
         check({"price_type", "source_role"} <= set(prices.columns),
               "apartment_prices.csv has no price_type/source_role columns: rerun build.py")
-        reviewed = load_reviewed_spikes()
     except CheckFailed as failure:
         log.error("Cross-check failed: %s", failure)
         return 1
+
+    warnings = []
+    try:
+        reviewed = load_reviewed_spikes()
+    except (CheckFailed, ValueError, pd.errors.ParserError) as problem:
+        # A curated QA file must not block publishing: warn and treat every spike as unreviewed.
+        log.warning("qa/reviewed_spikes.csv ignored this run: %s", problem)
+        warnings.append(f"**qa/reviewed_spikes.csv** could not be used ({problem}); every spike is listed as new.")
+        reviewed = pd.DataFrame(columns=REVIEWED_COLUMNS)
 
     pairs = compare(prices)
     date = run_date()
@@ -199,7 +209,8 @@ def main() -> int:
     failures = soft_failures()
     for note in failures:
         log.warning("Cross-check source %s failed this run: %s", note["source"], note["message"])
-    target.write_text(report(prices, pairs, date, failures, daily_spikes(), reviewed), encoding="utf-8", newline="\n")
+    target.write_text(report(prices, pairs, date, failures, daily_spikes(), reviewed, warnings),
+                      encoding="utf-8", newline="\n")
     log.info("Compared %d quarters, %d flagged above %.0f%%; wrote %s", len(pairs), int(pairs["flagged"].sum()),
              THRESHOLD * 100, target.relative_to(ROOT))
     return 0

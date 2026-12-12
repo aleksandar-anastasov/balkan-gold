@@ -3,7 +3,7 @@ date,series,value,decision,note
 2011-08-25,XAU (bnr),1191.1001,kept,Real move: gold sell-off after the August 2011 record high. Kept.
 2011-09-26,XAU (bnr),1198.954512,kept,Real move: gold sell-off in late September 2011. Kept.
 2015-03-12,RSD (bdi),114.224327,dropped,Publication error in the Banca d'Italia series: 114.22 between 120.48 and 120.44; the National Bank of Serbia had 120.71 that day. Dropped.
-2022-02-24,XAU (bnr),1761.61787,kept,Real move: Russia's invasion of Ukraine. Kept.
-2026-01-29,XAU (bnr),4609.356995,kept,"Real move: record high on 29 Jan 2026, followed by a ~9.5% fall on 30 Jan (Reuters, 31 Jan 2026). Kept."
-2026-01-30,XAU (bnr),4268.214606,kept,"Real move: ~9.5% fall, the steepest since 1983, after the Fed chair nomination (Reuters, 31 Jan 2026); -7.4% in the BNR EUR series. Kept."
-2026-02-02,XAU (bnr),3936.233025,kept,"Real move: further fall on the next trading day after the 30 Jan drop, partly reversed on 3 Feb (BNR series). Kept."
+2022-02-24,XAU (bnr),1761.61787,kept,Real move: Russia's invasion of Ukraine. BNR's midday fixing came after the invasion began that morning. Kept.
+2026-01-29,XAU (bnr),4609.356995,kept,"BNR midday price near the record high reached on 29 Jan 2026; real market move (Reuters, 31 Jan 2026)."
+2026-01-30,XAU (bnr),4268.214606,kept,"Start of the sell-off after the Fed chair nomination. BNR's midday fixing catches only part of the ~9.5% USD fall of 30 Jan (Reuters, 31 Jan 2026); −7.4% in EUR."
+2026-02-02,XAU (bnr),3936.233025,kept,"Rest of the same sell-off: the part of the 30 Jan fall after BNR's midday fixing, plus Monday's further drop. Partly reversed on 3 Feb. From BNR data."
