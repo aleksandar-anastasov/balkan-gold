@@ -46,7 +46,7 @@ Approach: a price level (€/m², official where possible) anchors each city; an
 | Greece | Athens | Bank of Greece (to confirm whether €/m² is published) | Bank of Greece apartment price index **for Athens**, quarterly | 2010– | B | Level anchor source |
 | Albania | Tirana | Bank of Albania real-estate survey (230 developers and agencies), half-yearly, 2013– | Bank of Albania housing price index | 2013– | B/C | Survey, not transactions; Tirana split |
 | Bosnia and Herzegovina | Sarajevo | BHAS, new dwellings sold, quarterly, KM/m² (BiH total only: 3,311 KM in Q2 2026) | none found | to confirm | B/C | No Sarajevo figure at state level; check FBiH statistics institute |
-| Montenegro | Podgorica | MONSTAT, new dwellings, quarterly, **Podgorica** €/m² (2,395 in Q1 2026) | MONSTAT series itself | to confirm | A | Series start year |
+| Montenegro | Podgorica | MONSTAT, new dwellings, quarterly, **Podgorica** €/m² (2,395 in Q1 2026) | MONSTAT series itself | 2006– (quarterly 2011–) | A | New dwellings only |
 | Kosovo | Pristina | Kosovo Agency of Statistics (RPPI in development with IMF support, 2023–2025) | to confirm | short | C | Likely listings or press data only |
 
 ### Script probe, 2026-12-11
@@ -64,7 +64,7 @@ Tested by `scripts/probe_sources.py` from the local PC and from GitHub Actions (
 | Zagreb | DZS release xlsx (URL changes per release) | trend | 2 | 1 of 2 runs (read timeout) | tested, flaky; API preferred |
 | Ljubljana | SiStat PxWeb API, table 0419001S (existing flats, Ljubljana municipality) | trend | 1 | reachable | tested |
 | Ljubljana | GURS annual report PDF | level | 3 | reachable | tested |
-| Podgorica | MONSTAT quarterly xls (predictable path) | level | 2 | reachable | tested; parse with xlrd |
+| Podgorica | MONSTAT cumulative workbook ("Data" link on the release page, URL changes per quarter): half-years 2006–2010, quarters 2011–, annual averages | level | 2 | reachable | adopted: `scripts/fetch_podgorica.py` |
 | Tirana | Bank of Albania survey PDF | level | 3 | reachable | tested; no time-series file found |
 | Sarajevo | BHAS release PDF (BiH total only) | level | 3 | reachable | tested; no Sarajevo figure |
 | Athens | Bank of Greece statistics page | level | – | **403 in both runs** (also locally) | blocked; trend via BIS instead |
