@@ -40,6 +40,9 @@ jobs:
       - name: Pristina index
         run: python scripts/fetch_kosovo.py
 
+      - name: Belgrade price level
+        run: python scripts/fetch_belgrade.py
+
       - name: Commit changed data
         run: |
           git config user.name "github-actions[bot]"

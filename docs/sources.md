@@ -58,7 +58,8 @@ Tested by `scripts/probe_sources.py` from the local PC and from GitHub Actions (
 | Athens, Sofia, Bucharest, Zagreb, Ljubljana, Skopje | BIS detailed residential property prices (`WS_DPP`), capital-city series: GR `Q.GR.3.8.0.0.1.0` (Athens + suburbs, flats, Bank of Greece), BG `Q.BG.2.1.0.1.1.0` (Sofia, 2015–), RO `Q.RO.2.8.1.1.6.0` (Bucharest, existing flats), HR `Q.HR.2.1.0.1.6.0` (Zagreb), SI `Q.SI.2.8.1.1.6.0` (Ljubljana, existing flats), MK `Q.MK.2.8.0.0.1.0` (Skopje, asking prices) | trend (index; base years differ) | 1 | reachable | tested |
 | Skopje | BIS `WS_SPP` `Q.MK.N.628` (national, 2010 = 100); FRED mirror QMKN628BIS for cross-check | trend | 1 | reachable | tested |
 | Skopje | AREC Register of Prices and Rents | level | 3 | **timeout in both runs** | blocked |
-| Belgrade | RZS database table 05010105 (data embedded as JSON in the page), Beogradska oblast, RSD/m², 2011–2018 | level | 2 | reachable | tested; 2019+ table still to locate |
+| Belgrade | SORS open data 05010107IND02 (CSV download link), City of Belgrade (Grad Beograd), new dwellings, RSD/m², half-years and annual, 2019-H1 to 2024-H1 | level | 1 | not yet tested from GitHub | adopted: `scripts/fetch_belgrade.py`. Dataset last updated Sep 2024 |
+| Belgrade | SORS table 05010105, Beogradska oblast, 2011–2018 | level | none fits | page embeds only 2018; full table only through the form-based viewer | blocked: no download route |
 | Sofia | NSI Infostat 1434 / 1439, average market prices of dwellings, district centres | level | none fits | reachable, but no data in the response | blocked: no API (see below) |
 | Sofia | NSI quarterly "HFund" release PDFs, average market prices of dwellings, Sofia (capital), BGN/m², 2010-Q1 to 2014-Q4 (the survey ended in 2014) | level | 3 | reachable | adopted: `scripts/fetch_sofia_nsi.py` (one-time history load) |
 | Zagreb | DZS PxWeb API, table ME_PS14 (City of Zagreb index) | trend | 1 | reachable | tested |
