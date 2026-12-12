@@ -6,8 +6,9 @@ Each city has up to two price lines, kept apart and never mixed:
 and each line has one primary source plus, optionally, one cross-check source (source_role).
 
 Inputs (data/processed unless noted):
-    apartment_level_<city>.csv            measured levels (Podgorica, Sofia, Belgrade); line in MEASURED_LINES
-    apartment_index*.csv                  official indices (BIS capitals, Pristina); price type in INDEX_PRICE_TYPE
+    apartment_level_<source>.csv          measured levels; line per source in MEASURED_LINES. Sources whose reuse
+                                          is not confirmed are read from data/unpublished (common.UNPUBLISHED_SOURCES)
+    apartment_index*.csv                  official indices (BIS, Pristina); price type in INDEX_PRICE_TYPE
     fx.csv                                monthly average rates, for levels published in local currency
     data/curated/anchors.csv              one reviewed EUR/m2 figure per city line without a scripted level
 
@@ -15,11 +16,14 @@ Rules (CLAUDE.md, docs/methodology.md):
     - A line with a measured level source uses it; an anchor for the same line is an error.
     - Half-year values are spread over their two quarters and flagged is_estimated.
     - Sofia: measured to 2014-Q4, then chained to the BIS index assuming no change 2014-Q4 -> 2015-Q1.
+    - Belgrade: the measured span (2019-2024) is carried back to 2010 and forward to the latest quarter by the
+      index (BIS Belgrade from 2017, extended before 2017 by the Serbian national index).
     - An anchored line: level = anchor x index / index at the anchor period, using an index of the same
       price type; all is_estimated except a quarter that is itself the anchor period.
     - A city with no level source and no anchor is skipped, not failed.
+    - An unpublished source may only be a cross-check: its rows go to data/unpublished, never to data/processed.
 
-Output: data/processed/apartment_prices.csv
+Outputs: data/processed/apartment_prices.csv, data/unpublished/apartment_prices_unpublished.csv
 """
 
 from __future__ import annotations
@@ -30,7 +34,8 @@ from dataclasses import dataclass
 
 import pandas as pd
 
-from common import CURATED_DIR, PROCESSED_DIR, CheckFailed, check, log, setup_logging, write_processed
+from common import (CURATED_DIR, PROCESSED_DIR, UNPUBLISHED_DIR, UNPUBLISHED_SOURCES, CheckFailed, check, log,
+                    setup_logging, write_processed)
 
 CAPITALS = ["Skopje", "Belgrade", "Sofia", "Zagreb", "Ljubljana", "Bucharest", "Athens", "Tirana", "Sarajevo",
             "Podgorica", "Pristina"]
@@ -39,12 +44,12 @@ SOURCE_ROLES = ["primary", "crosscheck"]
 FIRST_QUARTER = pd.Period("2010Q1", freq="Q")
 ANCHOR_COLUMNS = ["city", "price_type", "source_role", "eur_per_m2", "period", "basis", "source_name",
                   "source_url", "published_date", "confidence", "notes"]
-ANCHOR_BASES = {"transactions", "asking", "new dwellings"}
-BASIS_PRICE_TYPE = {"transactions": "sales", "asking": "asking"}  # "new dwellings" can be either
+ANCHOR_BASES = {"transactions", "asking", "new dwellings", "bank valuations"}
+BASIS_PRICE_TYPE = {"transactions": "sales", "bank valuations": "sales", "asking": "asking"}  # "new dwellings": either
 ANCHOR_CONFIDENCE = {"High", "Medium", "Low"}
 PERIOD_FORMAT = re.compile(r"^(\d{4})(?:-(Q[1-4]|H[12]))?$")
 PLAUSIBLE_EUR_PER_M2 = (200, 15_000)
-LOCAL_CURRENCY = {"Belgrade": "RSD"}
+LOCAL_CURRENCY = {"belgrade": "RSD"}  # level files without an eur_per_m2 column, by source
 
 
 @dataclass(frozen=True, order=True)
@@ -57,11 +62,22 @@ class Line:
         return f"{self.city} {self.price_type} {self.source_role}"
 
 
-# Price line fed by each measured level file apartment_level_<city>.csv.
+# Price line fed by each measured level file apartment_level_<source>.csv.
+# RGZ becomes Belgrade's primary (and SORS its cross-check) only once RGZ confirms reuse; see UNPUBLISHED_SOURCES.
 MEASURED_LINES = {
-    "Belgrade": Line("Belgrade", "sales", "primary"),    # SORS, contract prices of new dwellings
-    "Sofia": Line("Sofia", "sales", "primary"),          # NSI, average market prices of dwellings
-    "Podgorica": Line("Podgorica", "sales", "primary"),  # MONSTAT, prices of new dwellings sold
+    "belgrade": Line("Belgrade", "sales", "primary"),         # SORS, contract prices of new dwellings
+    "belgrade_rgz": Line("Belgrade", "sales", "crosscheck"),  # RGZ Table 10, inner urban area, recorded sales
+    "sofia": Line("Sofia", "sales", "primary"),               # NSI, average market prices of dwellings
+    "podgorica": Line("Podgorica", "sales", "primary"),       # MONSTAT, prices of new dwellings sold
+}
+
+# Measured lines whose span is carried back to 2010 and forward to the latest index quarter.
+EXTEND_WITH_INDEX = {Line("Belgrade", "sales", "primary")}
+
+# Caps on the confidence rating of a city's price line, with the reason in docs/methodology.md.
+CONFIDENCE_CAPS = {
+    ("Belgrade", "sales"): "Medium",  # level 2019-2024 only; 2010-2016 trend from the national index
+    ("Athens", "sales"): "Medium",    # index built from bank valuations, not transactions
 }
 
 # Price type of each index series, from the price-data description in apartment_index_series*.csv.
@@ -72,8 +88,21 @@ INDEX_PRICE_TYPE = {
     "Q.HR.2.1.0.1.6.0": "sales",   # DZS: all transactions
     "Q.SI.2.8.1.1.6.0": "sales",   # SURS: transaction data
     "Q.MK.2.8.0.0.1.0": "asking",  # NBRM: notices of sale published by agencies
-    "ASK.IPBN02.0": "sales",       # Kosovo Agency of Statistics HPI; basis not stated in the table
+    "ASK.IPBN02.0": "sales",       # KAS RPPI: registered transactions (Kosovo Cadastral Agency)
+    "Q.RS.6.8.0.3.6.0": "sales",   # RGZ index, Belgrade: recorded sales, hedonic
+    "Q.RS.N.628": "sales",         # Serbia, whole country; extends Belgrade before 2017
 }
+
+
+@dataclass(frozen=True)
+class IndexExtension:
+    """A wider index carries a city's index back before its first quarter, chained at that quarter."""
+    source_city: str
+    method: str
+
+
+INDEX_EXTENSIONS = {("Belgrade", "sales"): IndexExtension(
+    "Serbia", "trend from Serbian national index (wider than Belgrade)")}
 
 
 @dataclass(frozen=True)
@@ -86,7 +115,7 @@ class Chain:
 CHAINS = {Line("Sofia", "sales", "primary"): Chain(pd.Period("2014Q4", freq="Q"), pd.Period("2015Q1", freq="Q"))}
 
 OUTPUT_COLUMNS = ["city", "price_type", "source_role", "period", "period_start", "period_end", "eur_per_m2",
-                  "is_estimated", "method", "level_source", "index_series_key"]
+                  "is_estimated", "method", "level_source", "index_series_key", "confidence_cap"]
 
 
 def quarters_in(period: str) -> pd.PeriodIndex:
@@ -145,28 +174,31 @@ def load_anchors() -> pd.DataFrame:
     return anchors
 
 
-def to_eur(levels: pd.DataFrame, city: str, fx: pd.DataFrame) -> pd.Series:
+def to_eur(levels: pd.DataFrame, source: str, fx: pd.DataFrame) -> pd.Series:
     """Convert a local-currency level at the average monthly rate of the same period."""
-    currency = LOCAL_CURRENCY.get(city)
-    if currency is None:
+    if "eur_per_m2" in levels.columns:
         return levels["eur_per_m2"]
+    currency = LOCAL_CURRENCY.get(source)
+    check(currency is not None, f"{source}: no eur_per_m2 column and no LOCAL_CURRENCY entry")
     column = f"{currency.lower()}_per_m2"
     monthly = fx[(fx["currency"] == currency) & (fx["period_type"] == "month")]
     rates = []
     for row in levels.itertuples():
         window = monthly[(monthly["period_start"] >= row.period_start) & (monthly["period_end"] <= row.period_end)]
         expected_months = (row.period_end.year - row.period_start.year) * 12 + row.period_end.month - row.period_start.month + 1
-        check(len(window) == expected_months, f"{city}: {currency} rates incomplete for {row.period}")
+        check(len(window) == expected_months, f"{source}: {currency} rates incomplete for {row.period}")
         rates.append(window["units_per_eur"].mean())
     return levels[column] / pd.Series(rates, index=levels.index)
 
 
-def measured_quarters(city: str, fx: pd.DataFrame) -> pd.DataFrame:
+def measured_quarters(source: str, fx: pd.DataFrame) -> pd.DataFrame:
     """Quarterly rows from a measured level file: quarters as published, half-years spread over two quarters."""
-    levels = read_csv(f"apartment_level_{city.lower()}.csv")
+    folder = UNPUBLISHED_DIR if source in UNPUBLISHED_SOURCES else PROCESSED_DIR
+    levels = pd.read_csv(folder / f"apartment_level_{source}.csv", dtype={"period": "string"},
+                         parse_dates=["period_start", "period_end"])
     levels = levels[levels["period_type"].isin(["quarter", "half_year"])].copy()
-    levels["eur"] = to_eur(levels, city, fx)
-    source = levels["source_name"].iloc[0]
+    levels["eur"] = to_eur(levels, source, fx)
+    source_name = levels["source_name"].iloc[0]
 
     rows = []
     for row in levels.itertuples():
@@ -174,7 +206,8 @@ def measured_quarters(city: str, fx: pd.DataFrame) -> pd.DataFrame:
         for quarter in quarters:
             rows.append({"quarter": quarter, "eur_per_m2": row.eur, "is_estimated": row.period_type != "quarter",
                          "method": "measured" if row.period_type == "quarter" else "half-year average",
-                         "level_source": source, "index_series_key": pd.NA, "is_quarterly": row.period_type == "quarter"})
+                         "level_source": source_name, "index_series_key": pd.NA, "source_period": row.period,
+                         "is_quarterly": row.period_type == "quarter"})
     table = pd.DataFrame(rows)
     # Where a quarter is both published itself and covered by a half-year, the quarter wins.
     table = table.sort_values("is_quarterly").drop_duplicates("quarter", keep="last").drop(columns="is_quarterly")
@@ -182,9 +215,26 @@ def measured_quarters(city: str, fx: pd.DataFrame) -> pd.DataFrame:
 
 
 def line_index(line: Line, indices: pd.DataFrame) -> pd.DataFrame:
-    """The city's index of the line's price type, by quarter (empty if there is none)."""
-    match = (indices["city"] == line.city) & (indices["price_type"] == line.price_type)
-    return indices[match].set_index("quarter")
+    """The city's index of the line's price type, by quarter (empty if there is none).
+
+    Column trend_method is empty for the city's own index and names the extension where a wider index
+    (INDEX_EXTENSIONS) carries it back, rescaled to match the city's index at its first quarter.
+    """
+    def select(city: str) -> pd.DataFrame:
+        match = (indices["city"] == city) & (indices["price_type"] == line.price_type)
+        return indices[match].set_index("quarter")
+
+    own = select(line.city).assign(trend_method=pd.NA)
+    extension = INDEX_EXTENSIONS.get((line.city, line.price_type))
+    if extension is None or own.empty:
+        return own
+    wider = select(extension.source_city)
+    first = own.index.min()
+    check(first in wider.index, f"{line}: {extension.source_city} index has no value for {first} to chain at")
+    earlier = wider[wider.index < first].copy()
+    earlier["index_value"] = earlier["index_value"] * own.loc[first, "index_value"] / wider.loc[first, "index_value"]
+    earlier["trend_method"] = extension.method
+    return pd.concat([earlier, own]).sort_index()
 
 
 def chain_to_index(line: Line, measured: pd.DataFrame, indices: pd.DataFrame, chain: Chain) -> pd.DataFrame:
@@ -204,6 +254,39 @@ def chain_to_index(line: Line, measured: pd.DataFrame, indices: pd.DataFrame, ch
         "index_series_key": later["series_key"].to_numpy(),
     })
     return pd.concat([measured[measured["quarter"] <= chain.last_measured], chained], ignore_index=True)
+
+
+def extend_with_index(line: Line, measured: pd.DataFrame, indices: pd.DataFrame) -> pd.DataFrame:
+    """Carry the first and last measured periods back to 2010 and forward with the line's index.
+
+    level(q) = level(period) x index(q) / mean index over that period's quarters, so a half-year is matched
+    to the average of its two index quarters.
+    """
+    index = line_index(line, indices)
+    check(not index.empty, f"{line}: no {line.price_type} index to extend the measured span with")
+    first_period, last_period = measured["source_period"].iloc[0], measured["source_period"].iloc[-1]
+    parts = [measured]
+    for period, side in ((first_period, "before"), (last_period, "after")):
+        if side == "before":
+            span = index[(index.index < measured["quarter"].min()) & (index.index >= FIRST_QUARTER)]
+        else:
+            span = index[index.index > measured["quarter"].max()]
+        if span.empty:  # e.g. the level is already newer than the latest index quarter
+            continue
+        block = measured[measured["source_period"] == period]
+        missing = pd.PeriodIndex(block["quarter"]).difference(index.index)
+        check(missing.empty, f"{line}: index has no value for {', '.join(map(str, missing))}")
+        base_level = block["eur_per_m2"].mean()
+        base_index = index.loc[block["quarter"], "index_value"].mean()
+        parts.append(pd.DataFrame({
+            "quarter": span.index,
+            "eur_per_m2": base_level * span["index_value"].to_numpy() / base_index,
+            "is_estimated": True,
+            "method": span["trend_method"].fillna(f"measured {period} carried by index").to_numpy(),
+            "level_source": measured["level_source"].iloc[0],
+            "index_series_key": span["series_key"].to_numpy(),
+        }))
+    return pd.concat(parts, ignore_index=True).sort_values("quarter").reset_index(drop=True)
 
 
 def from_anchor(line: Line, anchor: pd.Series, indices: pd.DataFrame) -> pd.DataFrame:
@@ -248,11 +331,18 @@ def build() -> pd.DataFrame:
     indices = load_indices()
     anchors = load_anchors()
     anchor_lines = {Line(row["city"], row["price_type"], row["source_role"]): row for _, row in anchors.iterrows()}
-    measured_cities = {path.stem.removeprefix("apartment_level_").capitalize()
-                       for path in PROCESSED_DIR.glob("apartment_level_*.csv")}
-    unmapped = measured_cities - set(MEASURED_LINES)
+    published = {p.stem.removeprefix("apartment_level_") for p in PROCESSED_DIR.glob("apartment_level_*.csv")}
+    unpublished = {p.stem.removeprefix("apartment_level_") for p in UNPUBLISHED_DIR.glob("apartment_level_*.csv")}
+    check(not published & UNPUBLISHED_SOURCES,
+          f"data/processed holds unpublished sources {sorted(published & UNPUBLISHED_SOURCES)}: remove them")
+    sources = published | (unpublished & UNPUBLISHED_SOURCES)
+    unmapped = sources - set(MEASURED_LINES)
     check(not unmapped, f"level files without a declared price line: {sorted(unmapped)} (add to MEASURED_LINES)")
-    measured_lines = {MEASURED_LINES[city]: city for city in measured_cities}
+    measured_lines = {MEASURED_LINES[source]: source for source in sources}
+    check(len(measured_lines) == len(sources), "MEASURED_LINES: two level sources feed the same line")
+    for line, source in measured_lines.items():
+        check(source not in UNPUBLISHED_SOURCES or line.source_role == "crosscheck",
+              f"{source} is unpublished and can only be a cross-check, not {line}")
     conflicts = set(measured_lines) & set(anchor_lines)
     check(not conflicts, f"anchors.csv: {sorted(map(str, conflicts))} already have a measured level source")
 
@@ -265,15 +355,19 @@ def build() -> pd.DataFrame:
             continue
         for line in lines:
             if line in measured_lines:
-                table = measured_quarters(city, fx)
+                table = measured_quarters(measured_lines[line], fx)
                 if line in CHAINS:
                     table = chain_to_index(line, table, indices, CHAINS[line])
+                elif line in EXTEND_WITH_INDEX:
+                    table = extend_with_index(line, table, indices)
             else:
                 table = from_anchor(line, anchor_lines[line], indices)
             validate(line, table)
             table.insert(0, "city", line.city)
             table.insert(1, "price_type", line.price_type)
             table.insert(2, "source_role", line.source_role)
+            table["confidence_cap"] = CONFIDENCE_CAPS.get((line.city, line.price_type), pd.NA)
+            table["is_published"] = measured_lines.get(line) not in UNPUBLISHED_SOURCES
             tables.append(table)
             log.info("%s: %d quarters %s to %s, %d estimated", line, len(table), table["quarter"].min(),
                      table["quarter"].max(), int(table["is_estimated"].sum()))
@@ -283,7 +377,7 @@ def build() -> pd.DataFrame:
     prices["period_start"] = prices["quarter"].map(lambda q: q.start_time.date())
     prices["period_end"] = prices["quarter"].map(lambda q: q.end_time.normalize().date())
     prices["eur_per_m2"] = prices["eur_per_m2"].round(2)
-    return prices[OUTPUT_COLUMNS]
+    return prices[OUTPUT_COLUMNS + ["is_published"]]
 
 
 def main() -> int:
@@ -293,7 +387,9 @@ def main() -> int:
     except (CheckFailed, ValueError) as failure:
         log.error("Build failed, nothing written: %s", failure)
         return 1
-    write_processed({"apartment_prices.csv": prices})
+    is_published = prices.pop("is_published")
+    write_processed({"apartment_prices.csv": prices[is_published]})
+    write_processed({"apartment_prices_unpublished.csv": prices[~is_published]}, UNPUBLISHED_DIR)
     return 0
 
 

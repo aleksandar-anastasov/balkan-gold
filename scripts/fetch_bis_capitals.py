@@ -1,4 +1,7 @@
-"""Fetch BIS detailed residential property price indices for six capitals.
+"""Fetch BIS residential property price indices: six capitals, Belgrade, and Serbia as a whole.
+
+Serbia's national index (WS_SPP, from 2000) extends the Belgrade index (WS_DPP, from 2017) back to 2010
+in build.py; it is stored under city "Serbia".
 
 Outputs:
     data/processed/apartment_index.csv          one row per city and quarter, index as published
@@ -18,7 +21,11 @@ import pandas as pd
 
 from common import ROOT, CheckFailed, check, fetch, log, run_date, save_raw, setup_logging, write_processed
 
-BIS_URL = "https://stats.bis.org/api/v1/data/WS_DPP/{key}/all?format=csv"
+BIS_URL = "https://stats.bis.org/api/v1/data/{dataflow}/{key}/all?format=csv"
+SOURCE_NAMES = {"WS_DPP": "BIS detailed residential property prices (WS_DPP)",
+                "WS_SPP": "BIS selected residential property prices (WS_SPP)"}
+# Metadata columns differ per dataflow: (title, price data description or None).
+METADATA_COLUMNS = {"WS_DPP": ("TITLE_GRP", "DATA_COMP"), "WS_SPP": ("TITLE_TS", None)}
 MAX_QUARTERLY_CHANGE = 0.20
 MAX_STALENESS_DAYS = 300  # BIS publishes with about one quarter's lag
 SKOPJE_REFERENCE_FILE = ROOT / "qa" / "reference" / "2026-12-11" / "skopje_rppi_bis_QMKN628BIS.csv"
@@ -30,10 +37,11 @@ class IndexSeries:
     city: str
     key: str
     first_quarter: str  # earliest quarter we rely on; the series may start earlier
+    dataflow: str = "WS_DPP"
 
     @property
     def url(self) -> str:
-        return BIS_URL.format(key=self.key)
+        return BIS_URL.format(dataflow=self.dataflow, key=self.key)
 
 
 SERIES = [
@@ -43,23 +51,27 @@ SERIES = [
     IndexSeries("Zagreb", "Q.HR.2.1.0.1.6.0", "2010-Q1"),
     IndexSeries("Ljubljana", "Q.SI.2.8.1.1.6.0", "2010-Q1"),
     IndexSeries("Skopje", "Q.MK.2.8.0.0.1.0", "2010-Q1"),
+    IndexSeries("Belgrade", "Q.RS.6.8.0.3.6.0", "2017-Q1"),  # RGZ index, all flats, Belgrade; starts 2017
+    IndexSeries("Serbia", "Q.RS.N.628", "2010-Q1", dataflow="WS_SPP"),  # whole country, extends Belgrade to 2010
 ]
 
-EXPECTED_COLUMNS = {"TIME_PERIOD", "OBS_VALUE", "OBS_STATUS", "UNIT_MEASURE", "TITLE_GRP", "DATA_COMP", "COVERAGE"}
+EXPECTED_COLUMNS = {"TIME_PERIOD", "OBS_VALUE", "OBS_STATUS", "UNIT_MEASURE", "COVERAGE"}
 # BIS unit codes for the bases these series use (codelist CL_BIS_UNIT).
-INDEX_BASES = {"581": "2007", "628": "2010", "801": "2015", "965": "2025"}
+INDEX_BASES = {"581": "2007", "628": "2010", "801": "2015", "912": "2019", "965": "2025"}
 
 
 def load_series(series: IndexSeries, as_of: pd.Timestamp) -> tuple[pd.DataFrame, dict]:
     response = fetch(series.url)
-    save_raw(f"bis_dpp_{series.key.replace('.', '_')}.csv", response.content)
+    save_raw(f"bis_{series.dataflow[3:].lower()}_{series.key.replace('.', '_')}.csv", response.content)
     raw = pd.read_csv(io.BytesIO(response.content), dtype=str)
 
     label = f"{series.city} ({series.key})"
-    check(EXPECTED_COLUMNS.issubset(raw.columns), f"{label}: BIS columns changed, missing {EXPECTED_COLUMNS - set(raw.columns)}")
+    title_column, data_column = METADATA_COLUMNS[series.dataflow]
+    expected = EXPECTED_COLUMNS | {title_column} | ({data_column} if data_column else set())
+    check(expected.issubset(raw.columns), f"{label}: BIS columns changed, missing {expected - set(raw.columns)}")
     check(not raw.empty, f"{label}: empty response")
-    for column in ("UNIT_MEASURE", "TITLE_GRP", "DATA_COMP", "COVERAGE"):
-        check(raw[column].nunique() == 1, f"{label}: {column} varies within the series")
+    for column in expected - {"TIME_PERIOD", "OBS_VALUE", "OBS_STATUS"}:
+        check(raw[column].nunique(dropna=False) == 1, f"{label}: {column} varies within the series")
     unit = raw["UNIT_MEASURE"].iloc[0]
     check(unit in INDEX_BASES, f"{label}: unknown unit code {unit} (expected an index base in {sorted(INDEX_BASES)})")
 
@@ -94,13 +106,13 @@ def load_series(series: IndexSeries, as_of: pd.Timestamp) -> tuple[pd.DataFrame,
     metadata = {
         "series_key": series.key,
         "city": series.city,
-        "title": raw["TITLE_GRP"].iloc[0],
+        "title": raw[title_column].iloc[0],
         "index_base_year": INDEX_BASES[unit],
         "coverage": raw["COVERAGE"].iloc[0],
-        "price_data": re.sub(r"\s+", " ", raw["DATA_COMP"].iloc[0]).strip(),
+        "price_data": re.sub(r"\s+", " ", raw[data_column].iloc[0]).strip() if data_column else pd.NA,
         "first_period": data["period"].iloc[0],
         "last_period": data["period"].iloc[-1],
-        "source_name": "BIS detailed residential property prices (WS_DPP)",
+        "source_name": SOURCE_NAMES[series.dataflow],
         "source_url": series.url,
         "retrieved_date": run_date(),
     }

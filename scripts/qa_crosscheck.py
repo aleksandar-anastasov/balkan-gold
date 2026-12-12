@@ -4,7 +4,10 @@ For every city, price type and quarter where both a primary and a cross-check va
 crosscheck / primary - 1. Gaps above THRESHOLD are flagged in the report. Flags do not fail the run:
 a cross-check is evidence for review, not a gate.
 
-Input:  data/processed/apartment_prices.csv (from build.py)
+Unpublished sources (reuse not confirmed) take part in the comparison, but the report, which is committed,
+shows only their gap, never their EUR/m2 values.
+
+Input:  data/processed/apartment_prices.csv and data/unpublished/apartment_prices_unpublished.csv (build.py)
 Output: qa/crosscheck_<run date>.md
 """
 
@@ -14,7 +17,7 @@ import sys
 
 import pandas as pd
 
-from common import PROCESSED_DIR, ROOT, CheckFailed, check, log, run_date, setup_logging
+from common import PROCESSED_DIR, ROOT, UNPUBLISHED_DIR, CheckFailed, check, log, run_date, setup_logging
 
 THRESHOLD = 0.10
 KEY = ["city", "price_type", "period"]
@@ -22,7 +25,7 @@ KEY = ["city", "price_type", "period"]
 
 def compare(prices: pd.DataFrame) -> pd.DataFrame:
     """One row per city, price type and quarter that has both a primary and a cross-check value."""
-    columns = KEY + ["eur_per_m2", "is_estimated", "level_source"]
+    columns = KEY + ["eur_per_m2", "is_estimated", "level_source", "is_published"]
     primary = prices.loc[prices["source_role"] == "primary", columns]
     crosscheck = prices.loc[prices["source_role"] == "crosscheck", columns]
     pairs = primary.merge(crosscheck, on=KEY, suffixes=("_primary", "_crosscheck"))
@@ -36,11 +39,13 @@ def line_summary(prices: pd.DataFrame, pairs: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for (city, price_type), group in prices.groupby(["city", "price_type"], sort=True):
         roles = set(group["source_role"])
+        crosscheck = group[group["source_role"] == "crosscheck"]
         overlap = pairs[(pairs["city"] == city) & (pairs["price_type"] == price_type)]
         rows.append({
             "city": city, "price_type": price_type,
             "primary": "yes" if "primary" in roles else "no",
-            "crosscheck": "yes" if "crosscheck" in roles else "no",
+            "crosscheck": ("no" if crosscheck.empty else
+                           "yes" if crosscheck["is_published"].all() else "yes (not published)"),
             "overlapping quarters": len(overlap),
             "flagged": int(overlap["flagged"].sum()),
             "largest gap": f"{overlap['gap'].abs().max():.1%}" if len(overlap) else "-",
@@ -61,7 +66,8 @@ def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str) -> str:
         f"# Cross-check report, {date}",
         "",
         f"Primary vs cross-check source per city, price type and quarter. Gap = crosscheck / primary - 1; "
-        f"flagged when the absolute gap is above {THRESHOLD:.0%}. Built from `data/processed/apartment_prices.csv`.",
+        f"flagged when the absolute gap is above {THRESHOLD:.0%}. Built from `data/processed/apartment_prices.csv`; "
+        "unpublished sources (reuse not confirmed) are compared but their EUR/m2 values are not shown.",
         "",
         f"- Quarters compared: {len(pairs)}",
         f"- Flagged: {len(flagged)}",
@@ -79,7 +85,8 @@ def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str) -> str:
         shown = pd.DataFrame({
             "city": flagged["city"], "price_type": flagged["price_type"], "period": flagged["period"],
             "primary EUR/m2": flagged["eur_per_m2_primary"].map("{:,.0f}".format),
-            "crosscheck EUR/m2": flagged["eur_per_m2_crosscheck"].map("{:,.0f}".format),
+            "crosscheck EUR/m2": [f"{value:,.0f}" if shown else "not published" for value, shown in
+                                  zip(flagged["eur_per_m2_crosscheck"], flagged["is_published_crosscheck"])],
             "gap": flagged["gap"].map("{:+.1%}".format),
             "estimated (primary / crosscheck)": [f"{p} / {c}" for p, c in
                                                  zip(flagged["is_estimated_primary"], flagged["is_estimated_crosscheck"])],
@@ -93,7 +100,11 @@ def main() -> int:
     try:
         path = PROCESSED_DIR / "apartment_prices.csv"
         check(path.exists(), "missing apartment_prices.csv: run build.py first")
-        prices = pd.read_csv(path, dtype={"period": "string"})
+        frames = [pd.read_csv(path, dtype={"period": "string"}).assign(is_published=True)]
+        unpublished = UNPUBLISHED_DIR / "apartment_prices_unpublished.csv"
+        if unpublished.exists():
+            frames.append(pd.read_csv(unpublished, dtype={"period": "string"}).assign(is_published=False))
+        prices = pd.concat(frames, ignore_index=True)
         check({"price_type", "source_role"} <= set(prices.columns),
               "apartment_prices.csv has no price_type/source_role columns: rerun build.py")
     except CheckFailed as failure:

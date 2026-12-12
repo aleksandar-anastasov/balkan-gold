@@ -25,3 +25,6 @@ powerbi/**/localSettings.json
 # Build and temp
 *.log
 *.tmp
+
+# Sources whose reuse terms are not confirmed (scripts/common.py UNPUBLISHED_SOURCES)
+data/unpublished/

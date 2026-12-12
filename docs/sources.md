@@ -4,6 +4,36 @@ Working source matrix. Phase 1 (source research) cut-off: 2026-12-16.
 Tier: A = official statistic for the measure itself, B = official but derived/anchored, C = listings or crowd-sourced.
 Status: proposed → tested → adopted.
 
+## Reuse terms
+
+`reuse_terms` per source: **open licence** · **attribution required** · **unclear** · **not allowed**. "Unclear" means no terms page was found or read yet, or the terms do not clearly cover automated access and republishing. Rule (CLAUDE.md): only sources whose terms allow automated access and republishing; a source marked unclear can run as an unpublished cross-check (`UNPUBLISHED_SOURCES`, `scripts/common.py`) but not as published data. Checked 2026-12-12.
+
+| Source | Used for | reuse_terms | Terms link | Notes |
+| --- | --- | --- | --- | --- |
+| BIS residential property prices (WS_DPP, WS_SPP) | Trend: Athens, Sofia, Bucharest, Zagreb, Ljubljana, Skopje, Belgrade, Serbia | attribution required | [BIS terms for statistics](https://www.bis.org/terms_statistics.htm) | Cite the BIS as source; no implied endorsement. Underlying national compilers are named per series |
+| ECB euro reference rates (via Frankfurter) | FX: RON, HRK | attribution required | [ESCB statistics reuse policy](https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html) | "Source: ECB statistics." Monthly averages are our derivation and are labelled as such |
+| National Bank of Romania, gold price (via Frankfurter) | Gold | unclear | [BNR reuse of ESCB statistics](https://bnro.ro/apage.aspx?pid=8453) | BNR publishes the ESCB reuse policy; whether it covers the gold price is not confirmed |
+| National Bank of the Republic of North Macedonia (via Frankfurter) | FX: MKD | unclear | [NBRM](https://www.nbrm.mk/) | Terms page not read yet |
+| National Bank of Serbia (via Frankfurter) | FX: RSD | unclear | [NBS](https://www.nbs.rs/en/) | Terms page not read yet |
+| Banca d'Italia (via Frankfurter) | FX: ALL | unclear | [Banca d'Italia](https://www.bancaditalia.it/) | Legal notes not read yet |
+| Frankfurter API | Delivery of the rates above | unclear | [Frankfurter](https://frankfurter.dev/) | Site says free, no key, commercial use allowed; no licence text read. Each provider's figures stay under that provider's terms |
+| Fixed pegs (BAM, BGN) | FX | not needed | [CBBH](https://www.cbbh.ba/) · [BNB](https://www.bnb.bg/) | Conversion rates set by law, not a dataset |
+| World Bank Pink Sheet | Gold cross-check (proposed) | open licence | [World Bank dataset terms](https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets) | CC BY 4.0 |
+| FRED mirror of BIS QMKN628BIS | Skopje cross-check of the BIS series (QA only) | unclear | [FRED terms](https://fred.stlouisfed.org/legal/) | Reference copy only; the published series is BIS |
+| Statistical Office of Serbia (SORS), open data 05010107IND02 | Level: Belgrade (published) | attribution required | [SORS copyright](https://www.stat.gov.rs/en-us/copyright/) | Commercial and non-commercial reuse; cite SORS and mark changes (EUR conversion, quarter split) |
+| Republic Geodetic Authority (RGZ), quarterly market reports | Belgrade cross-check (unpublished) | unclear | [RGZ](https://www.rgz.gov.rs/) | Site footer: "Сва права задржана" (all rights reserved); no reuse statement found. Reuse request pending with RGZ |
+| MONSTAT, prices of new dwellings | Level: Podgorica (published) | unclear | [MONSTAT](https://monstat.org/eng/) | Terms page not read yet |
+| NSI Bulgaria, HFund releases 2010–2014 | Level: Sofia (published) | unclear | [NSI](https://www.nsi.bg/en) | Terms page not read yet |
+| Kosovo Agency of Statistics (KAS/ASK), RPPI table IPBN02 | Trend: Pristina | unclear | [ASK](https://ask.rks-gov.net/en/) | Terms page not read yet |
+| DZS Croatia (PxWeb, release xlsx) | Zagreb (tested, not used; BIS used) | unclear | [DZS](https://podaci.dzs.hr/en/) | Terms page not read yet |
+| SURS Slovenia (SiStat) | Ljubljana (tested, not used; BIS used) | unclear | [SURS](https://www.stat.si/StatWeb/en) | Terms page not read yet |
+| GURS Slovenia, annual market reports | Ljubljana level (tested) | unclear | [e-prostor](https://www.e-prostor.gov.si/) | Terms page not read yet |
+| INS Romania, Tempo IPPR102 | Bucharest (tested, not used; BIS used) | unclear | [INS](https://insse.ro/) | Terms page not read yet |
+| Bank of Greece | Athens level (blocked, 403) | unclear | [Bank of Greece](https://www.bankofgreece.gr/en) | Not reachable by script |
+| Bank of Albania, real-estate survey | Tirana level (tested) | unclear | [Bank of Albania](https://www.bankofalbania.org/) | Terms page not read yet |
+| BHAS, new dwellings sold | Sarajevo (tested; BiH total only) | unclear | [BHAS](https://bhas.gov.ba/) | Terms page not read yet |
+| AREC North Macedonia, Register of Prices and Rents | Skopje level (blocked from GitHub) | unclear | [AREC](https://www.katastar.gov.mk/) | Not reachable from GitHub Actions |
+
 ## Gold and exchange rates
 
 | Measure | Use | Source | Format and access | Tier | Status |
@@ -38,7 +68,7 @@ Approach: a price level (€/m², official where possible) anchors each city; an
 | Country | Capital | Level (€/m²) candidate | Trend candidate | Years | Tier (expected) | Open questions |
 | --- | --- | --- | --- | --- | --- | --- |
 | North Macedonia | Skopje | Real Estate Cadastre Agency (AREC), Register of Prices and Rents: achieved (transaction) prices per m² by municipality, quarterly and annual, from 2015. 2025 annual: Centar €1,692, Aerodrom €1,558, Karposh €1,419 | NBRM index for Skopje via BIS (FRED QMKN628BIS), quarterly, 2010 = 100, **built from advertised asking prices** | 2010– (transactions 2015–) | A (AREC level) / B (NBRM trend) | AREC site blocked from GitHub Actions (timeout, 2026-12-11); level source undecided |
-| Serbia | Belgrade | Statistical Office (RZS), new dwellings, half-yearly, RSD/m², 2011– (since 2019 from Republic Geodetic Authority sales data) | BIS series (RZS + RGA) | 2011– | A | Belgrade city figure: RZS database tables 050105 / 05010107; RGA market reports |
+| Serbia | Belgrade | Statistical Office (RZS), new dwellings, half-yearly, RSD/m², 2019-H1 to 2024-H1 (adopted). Cross-check: RGZ quarterly reports, Table 10, inner urban area, 2026– (unpublished) | BIS Belgrade index (RGZ, 2019-Q1 = 100) from 2017; BIS Serbia national index before 2017 | 2010– (level 2019–2024) | A level / B trend | RGZ reuse terms |
 | Bulgaria | Sofia | NSI, average market prices of dwellings by district centre (Sofia included, to confirm) | NSI / BIS index | 2010– (to confirm) | A | Currency BGN to 2025; transaction or notary basis |
 | Croatia | Zagreb | DZS, average price of sold new dwellings (annual; Zagreb split to confirm) | DZS house price index **for City of Zagreb**, quarterly, 2008– (base 2025 = 100) | 2008– | A/B | Level for existing dwellings |
 | Slovenia | Ljubljana | Surveying and Mapping Authority (GURS), annual market reports, used flats in Ljubljana €/m², 2009– | SURS / BIS index | 2009– | A | Report extraction is manual (PDF per year) |
@@ -47,7 +77,7 @@ Approach: a price level (€/m², official where possible) anchors each city; an
 | Albania | Tirana | Bank of Albania real-estate survey (230 developers and agencies), half-yearly, 2013– | Bank of Albania housing price index | 2013– | B/C | Survey, not transactions; Tirana split |
 | Bosnia and Herzegovina | Sarajevo | BHAS, new dwellings sold, quarterly, KM/m² (BiH total only: 3,311 KM in Q2 2026) | none found | to confirm | B/C | No Sarajevo figure at state level; check FBiH statistics institute |
 | Montenegro | Podgorica | MONSTAT, new dwellings, quarterly, **Podgorica** €/m² (2,395 in Q1 2026) | MONSTAT series itself | 2006– (quarterly 2011–) | A | New dwellings only |
-| Kosovo | Pristina | Kosovo Agency of Statistics (RPPI in development with IMF support, 2023–2025) | to confirm | short | C | Likely listings or press data only |
+| Kosovo | Pristina | none found | Kosovo Agency of Statistics RPPI, Prishtina region, 2018 = 100, quarterly from 2018: "based on actual market transactions" registered by the Kosovo Cadastral Agency (KAS, [RPPI Q3 2025, 28.01.2026](https://askapi.rks-gov.net/Custom/a101cc8d-242e-470f-9c27-27c205831e03.pdf)) | 2018– | B | Level anchor source |
 
 ### Script probe, 2026-12-11
 
@@ -71,7 +101,9 @@ Tested by `scripts/probe_sources.py` from the local PC and from GitHub Actions (
 | Sarajevo | BHAS release PDF (BiH total only) | level | 3 | reachable | tested; no Sarajevo figure |
 | Athens | Bank of Greece statistics page | level | – | **403 in both runs** (also locally) | blocked; trend via BIS instead |
 | Bucharest | INS Tempo API, IPPR102 (Bucharest existing flats, 2016–) | trend | 1 | reachable | tested (plain HTTP only) |
-| Pristina | Kosovo Agency of Statistics PxWeb, IPBN02 (Prishtina region, 2018 = 100) | trend | 1 | 1 of 2 runs (connection error) | tested, flaky: fetch needs retries |
+| Pristina | Kosovo Agency of Statistics PxWeb, IPBN02 (Prishtina region, 2018 = 100) | trend | 1 | 1 of 2 runs (connection error) | adopted: `scripts/fetch_kosovo.py` (with retries). Sales line: registered transactions (KAS RPPI Q3 2025 publication) |
+| Belgrade | BIS `WS_DPP` `Q.RS.6.8.0.3.6.0` (Belgrade, all flats, RGZ, 2017–) and `WS_SPP` `Q.RS.N.628` (Serbia, whole country, 2000–) | trend | 1 | reachable (2026-12-12) | adopted: `scripts/fetch_bis_capitals.py` |
+| Belgrade | RGZ quarterly market reports (PDF, links read from the listing page), Table 10, Belgrade inner urban area | level | 3 | reachable (2026-12-12) | adopted as unpublished cross-check: `scripts/fetch_belgrade_rgz.py` (2026 layout only) |
 
 Findings:
 - **Skopje, AREC certificate.** The server sends only its leaf certificate (`*.katastar.gov.mk`, valid to 2027-02-10) without the intermediate *Sectigo Public Server Authentication CA OV R36* (published at `http://crt.sectigo.com/SectigoPublicServerAuthenticationCAOVR36.crt`). No certificate was added: GitHub Actions cannot reach the host at all, so the fix would not make the source usable.
@@ -80,7 +112,7 @@ Findings:
 
 Coverage notes:
 - BIS covers 7 of the 11 countries (BG, HR, GR, MK, RO, RS, SI). Not covered: BA, AL, ME, XK.
-- BIS detailed series give a capital-city trend for 6 capitals; Belgrade has only "big cities" in BIS.
+- BIS detailed series give a capital-city trend for 7 capitals, Belgrade included (from 2017). There is no "big cities" series for Serbia in BIS; RGZ's "bigger cities" (Belgrade, Novi Sad, Niš, Kragujevac) appear only as an image table in its index PDF.
 - Several level sources cover **new dwellings only** (RS, HR, BA, ME); others cover all dwellings. Definition per city goes into the methodology and the confidence rating.
 
 Links:

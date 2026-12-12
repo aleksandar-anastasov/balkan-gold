@@ -15,6 +15,11 @@ ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw"
 PROCESSED_DIR = ROOT / "data" / "processed"
 CURATED_DIR = ROOT / "data" / "curated"
+# Sources whose reuse terms are not confirmed: fetched and checked, used for QA only, never committed
+# (data/unpublished is gitignored) and never in data/processed. Move a source out of this set only
+# once its terms allow republishing (docs/sources.md, reuse terms).
+UNPUBLISHED_DIR = ROOT / "data" / "unpublished"
+UNPUBLISHED_SOURCES = {"belgrade_rgz"}
 
 USER_AGENT = "balkan-gold/0.1 (+https://github.com/aleksandar-anastasov/balkan-gold)"
 TIMEOUT_SECONDS = 60
@@ -58,13 +63,13 @@ def fetch(url: str, *, method: str = "GET", json_body: dict | None = None) -> re
     raise AssertionError("unreachable")
 
 
-def save_raw(name: str, content: bytes) -> Path:
-    """Store a response byte-for-byte under data/raw/<run date>/.
+def save_raw(name: str, content: bytes, *, unpublished: bool = False) -> Path:
+    """Store a response byte-for-byte under data/raw/<run date>/ (data/unpublished/raw/ if unpublished).
 
     data/raw is append-only: if the name is already taken today, the new snapshot gets a UTC time
     suffix instead of replacing the earlier one.
     """
-    folder = RAW_DIR / run_date()
+    folder = (UNPUBLISHED_DIR / "raw" if unpublished else RAW_DIR) / run_date()
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / name
     if path.exists():
@@ -90,16 +95,16 @@ def check_no_month_gaps(months: pd.Series, label: str) -> None:
     check(missing.empty, f"{label}: missing months {', '.join(map(str, missing[:12]))}")
 
 
-def write_processed(frames: dict[str, pd.DataFrame]) -> None:
+def write_processed(frames: dict[str, pd.DataFrame], folder: Path = PROCESSED_DIR) -> None:
     """Write all outputs of one script together, only after every check has passed.
 
     Each file goes to a temporary name first and is then swapped in, so an error mid-way never
-    leaves a half-written CSV behind.
+    leaves a half-written CSV behind. Unpublished outputs pass folder=UNPUBLISHED_DIR.
     """
-    PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+    folder.mkdir(parents=True, exist_ok=True)
     staged = []
     for name, frame in frames.items():
-        target = PROCESSED_DIR / name
+        target = folder / name
         temporary = target.with_suffix(target.suffix + ".tmp")
         frame.to_csv(temporary, index=False, lineterminator="\n")
         staged.append((temporary, target))
