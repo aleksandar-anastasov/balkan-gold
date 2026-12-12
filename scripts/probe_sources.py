@@ -104,7 +104,21 @@ SOURCES = [
     Source("monstat_q3_2026", "Podgorica", "level", "MONSTAT prices of new dwellings, Q3 2026 (xls)",
            "https://monstat.org/uploads/files/gradjevinarstvo/Cijene%20stanova%20u%20novogradnji/2026/3/"
            "price_of_dwellings_in_new_residential_buildings_iii_quarter_2026.xls", 2, "bytes:d0cf11e0",
-           "One xls per quarter at a predictable path. Parsing .xls needs xlrd (not yet approved)."),
+           "One xls per quarter at a predictable path. Parsed with xlrd (adopted)."),
+    Source("rgz_reports_page", "Belgrade", "level", "RGZ quarterly, half-year and annual market reports (listing)",
+           "https://www.rgz.gov.rs/kvartalni-polugodi%C5%A1nji-i-godi%C5%A1nji-izve%C5%A1taji", 3,
+           r"text:href=\"[^\"]*\.pdf\"",
+           "File names are irregular (Cyrillic, suffixes like 'n'); a script must read links from this page."),
+    Source("rgz_q3_2026", "Belgrade", "level", "RGZ quarterly market report Q3 2026 (PDF, Table 10 BEOGRAD*)",
+           "https://www.rgz.gov.rs/content/docs/000/000/007/"
+           "%D0%9A%D0%B2%D0%B0%D1%80%D1%82%D0%B0%D0%BB%D0%BD%D0%B8%20%D0%B8%D0%B7%D0%B2%D0%B5%D1%88%D1%82%D0%B0%D1%98"
+           "%20III%202026.pdf", 3, "bytes:25504446",
+           "2026 layout: inner urban area of Belgrade, median and average EUR/m2, existing/new/total."),
+    Source("bis_dpp_belgrade", "Belgrade", "trend", "BIS detailed, Belgrade, all flats (RGZ index, 2019-Q1=100)",
+           BIS_DPP.format(key="Q.RS.6.8.0.3.6.0"), 1, f"text:{BIS_CSV_PATTERN}", "Starts 2017-Q1."),
+    Source("bis_spp_rs", "Belgrade", "trend", "BIS selected property prices, Serbia, whole country (2010=100)",
+           "https://stats.bis.org/api/v1/data/WS_SPP/Q.RS.N.628/all?format=csv", 1, f"text:{BIS_CSV_PATTERN}",
+           "National, not Belgrade. Covers 2010-2016 where the Belgrade index has no data."),
     Source("boa_survey", "Tirana", "level", "Bank of Albania real-estate market survey page",
            "https://www.bankofalbania.org/Financial_Stability/Analysis_and_studies/Surveys/"
            "Survey_on_the_developments_in_the_real_estate_market_in_Albania.html", 3, r"text:\.pdf",

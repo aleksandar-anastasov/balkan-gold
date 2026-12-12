@@ -1,0 +1,249 @@
+{
+  "env": "local",
+  "run_at_utc": "2026-12-12T09:24:33+00:00",
+  "results": [
+    {
+      "source_id": "frankfurter_fx",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 252,
+      "seconds": 0.9,
+      "figure_found": true,
+      "error": null
+    },
+    {
+      "source_id": "frankfurter_gold_bnr",
+      "status": 200,
+      "content_type": "text/csv",
+      "bytes": 6083,
+      "seconds": 1.2,
+      "figure_found": true,
+      "error": null
+    },
+    {
+      "source_id": "bis_spp_mk",
+      "status": 200,
+      "content_type": "text/csv;charset=UTF-8",
+      "bytes": 4064,
+      "seconds": 0.7,
+      "figure_found": true,
+      "error": null
+    },
+    {
+      "source_id": "fred_qmkn628bis",
+      "status": 200,
+      "content_type": "application/csv",
+      "bytes": 2072,
+      "seconds": 10.1,
+      "figure_found": true,
+      "error": null
+    },
+    {
+      "source_id": "bis_dpp_athens",
+      "status": 200,
+      "content_type": "text/csv;charset=UTF-8",
+      "bytes": 173566,
+      "seconds": 0.9,
+      "figure_found": true,
+      "error": null
+    },
+    {
+      "source_id": "bis_dpp_sofia",
+      "status": 200,
+      "content_type": "text/csv;charset=UTF-8",
+      "bytes": 20167,
+      "seconds": 0.8,
+      "figure_found": true,
+      "error": null
+    },
+    {
+      "source_id": "bis_dpp_bucharest",
+      "status": 200,
+      "content_type": "text/csv;charset=UTF-8",
+      "bytes": 41148,
+      "seconds": 0.9,
+      "figure_found": true,
+      "error": null
+    },
+    {
+      "source_id": "bis_dpp_zagreb",
+      "status": 200,
+      "content_type": "text/csv;charset=UTF-8",
+      "bytes": 31304,
+      "seconds": 0.8,
+      "figure_found": true,
+      "error": null
+    },
+    {
+      "source_id": "bis_dpp_ljubljana",
+      "status": 200,
+      "content_type": "text/csv;charset=UTF-8",
+      "bytes": 72954,
+      "seconds": 0.8,
+      "figure_found": true,
+      "error": null
+    },
+    {
+      "source_id": "bis_dpp_skopje",
+      "status": 200,
+      "content_type": "text/csv;charset=UTF-8",
+      "bytes": 57927,
+      "seconds": 0.9,
+      "figure_found": true,
+      "error": null
+    },
+    {
+      "source_id": "arec_register",
+      "status": null,
+      "content_type": null,
+      "bytes": 0,
+      "seconds": 0.7,
+      "figure_found": false,
+      "error": "SSLError: HTTPSConnectionPool(host='www.katastar.gov.mk', port=443): Max retries exceeded with url: /registar-ceni-zakupnini-nedviznostite/ (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VER"
+    },
+    {
+      "source_id": "rzs_05010105",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 746609,
+      "seconds": 1.4,
+      "figure_found": true,
+      "error": null
+    },
+    {
+      "source_id": "nsi_infostat_1434",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 101681,
+      "seconds": 2.5,
+      "figure_found": false,
+      "error": null
+    },
+    {
+      "source_id": "dzs_pxweb_me_ps14",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 2351,
+      "seconds": 0.5,
+      "figure_found": true,
+      "error": null
+    },
+    {
+      "source_id": "dzs_release_xlsx",
+      "status": 200,
+      "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "bytes": 35124,
+      "seconds": 0.7,
+      "figure_found": true,
+      "error": null
+    },
+    {
+      "source_id": "surs_0419001s",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 2486,
+      "seconds": 0.5,
+      "figure_found": true,
+      "error": null
+    },
+    {
+      "source_id": "gurs_report_2023",
+      "status": 200,
+      "content_type": "application/pdf",
+      "bytes": 18837371,
+      "seconds": 11.0,
+      "figure_found": true,
+      "error": null
+    },
+    {
+      "source_id": "monstat_q3_2026",
+      "status": 200,
+      "content_type": "application/vnd.ms-excel",
+      "bytes": 27136,
+      "seconds": 0.2,
+      "figure_found": true,
+      "error": null
+    },
+    {
+      "source_id": "rgz_reports_page",
+      "status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "bytes": 74247,
+      "seconds": 0.9,
+      "figure_found": true,
+      "error": null
+    },
+    {
+      "source_id": "rgz_q3_2026",
+      "status": 200,
+      "content_type": "application/pdf",
+      "bytes": 1909037,
+      "seconds": 0.7,
+      "figure_found": true,
+      "error": null
+    },
+    {
+      "source_id": "bis_dpp_belgrade",
+      "status": 200,
+      "content_type": "text/csv;charset=UTF-8",
+      "bytes": 21953,
+      "seconds": 0.5,
+      "figure_found": true,
+      "error": null
+    },
+    {
+      "source_id": "bis_spp_rs",
+      "status": 200,
+      "content_type": "text/csv;charset=UTF-8",
+      "bytes": 4079,
+      "seconds": 0.4,
+      "figure_found": true,
+      "error": null
+    },
+    {
+      "source_id": "boa_survey",
+      "status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "bytes": 61850,
+      "seconds": 0.5,
+      "figure_found": true,
+      "error": null
+    },
+    {
+      "source_id": "bhas_q2_2026",
+      "status": 200,
+      "content_type": "application/pdf",
+      "bytes": 449657,
+      "seconds": 0.7,
+      "figure_found": true,
+      "error": null
+    },
+    {
+      "source_id": "bog_real_estate",
+      "status": 403,
+      "content_type": "text/html",
+      "bytes": 419,
+      "seconds": 0.8,
+      "figure_found": false,
+      "error": null
+    },
+    {
+      "source_id": "ins_ippr102",
+      "status": 200,
+      "content_type": "application/json;charset=UTF-8",
+      "bytes": 6638,
+      "seconds": 0.2,
+      "figure_found": true,
+      "error": null
+    },
+    {
+      "source_id": "ask_ipbn02",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 1283,
+      "seconds": 0.3,
+      "figure_found": true,
+      "error": null
+    }
+  ]
+}
