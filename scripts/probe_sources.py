@@ -32,6 +32,7 @@ TIMEOUT_SECONDS = 60
 PAUSE_SECONDS = 1  # be polite: one request at a time, short pause between hosts
 GITHUB_REPO = "aleksandar-anastasov/balkan-gold"
 ANNOTATION_TITLE = "source-probe-result"
+ANNOTATION_CHUNK = 8  # results per annotation; keeps each message under GitHub's 4096-character cut
 
 # Rank per CLAUDE.md: 1 API/CSV feed, 2 structured file at a stable URL, 3 PDF parsed by script,
 # 4 needs a login or a person (excluded).
@@ -186,10 +187,19 @@ def save_results(payload: dict, run_date: str) -> Path:
 
 
 def print_annotation(payload: dict) -> None:
-    """Emit the whole result as one GitHub Actions notice (workflow-command escaping: % CR LF)."""
-    message = json.dumps(payload, separators=(",", ":"))
-    message = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-    print(f"::notice title={ANNOTATION_TITLE}::{message}", flush=True)
+    """Emit the result as GitHub Actions notices (workflow-command escaping: % CR LF).
+
+    GitHub cuts an annotation message at 4096 characters, so the results go out in chunks,
+    each one a complete JSON document that pull_github merges back together.
+    """
+    results = payload["results"]
+    for start in range(0, len(results), ANNOTATION_CHUNK):
+        chunk = {**payload, "results": results[start:start + ANNOTATION_CHUNK]}
+        message = json.dumps(chunk, separators=(",", ":"))
+        if len(message) > 4000:
+            raise SystemExit(f"Annotation chunk is {len(message)} characters; lower ANNOTATION_CHUNK")
+        message = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        print(f"::notice title={ANNOTATION_TITLE}::{message}", flush=True)
 
 
 def pull_github(commit_sha: str) -> Path:
@@ -199,13 +209,17 @@ def pull_github(commit_sha: str) -> Path:
     runs = requests.get(f"{api}/commits/{commit_sha}/check-runs", headers=headers, timeout=TIMEOUT_SECONDS)
     runs.raise_for_status()
     for check_run in runs.json()["check_runs"]:
-        notes = requests.get(f"{api}/check-runs/{check_run['id']}/annotations", headers=headers,
+        notes = requests.get(f"{api}/check-runs/{check_run['id']}/annotations?per_page=100", headers=headers,
                              timeout=TIMEOUT_SECONDS)
         notes.raise_for_status()
-        for note in notes.json():
-            if note.get("title") == ANNOTATION_TITLE:
-                payload = json.loads(note["message"])
-                return save_results(payload, payload["run_at_utc"][:10])
+        chunks = [json.loads(note["message"]) for note in notes.json() if note.get("title") == ANNOTATION_TITLE]
+        if chunks:
+            payload = {**chunks[0], "results": [r for chunk in chunks for r in chunk["results"]]}
+            expected = {source.source_id for source in SOURCES}
+            missing = expected - {r["source_id"] for r in payload["results"]}
+            if missing:
+                raise SystemExit(f"GitHub probe results incomplete; missing: {sorted(missing)}")
+            return save_results(payload, payload["run_at_utc"][:10])
     raise SystemExit(f"No '{ANNOTATION_TITLE}' annotation found for commit {commit_sha}")
 
 
