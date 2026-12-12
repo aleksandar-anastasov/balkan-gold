@@ -1,13 +1,23 @@
 {
   "env": "github",
-  "run_at_utc": "2026-12-12T16:28:24+00:00",
+  "run_at_utc": "2026-12-12T18:56:50+00:00",
   "results": [
+    {
+      "source_id": "instat_pxweb",
+      "status": 500,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 1959,
+      "seconds": 0.8,
+      "figure_found": false,
+      "error": null,
+      "periods": null
+    },
     {
       "source_id": "monstat_wage_annual",
       "status": 200,
       "content_type": "text/html",
       "bytes": 83054,
-      "seconds": 0.8,
+      "seconds": 0.9,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -21,7 +31,7 @@
       "status": 200,
       "content_type": "text/html; charset=UTF-8",
       "bytes": 98234,
-      "seconds": 1.0,
+      "seconds": 1.1,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -35,7 +45,7 @@
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "bytes": 541,
-      "seconds": 0.5,
+      "seconds": 0.6,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -49,7 +59,7 @@
       "status": 200,
       "content_type": "text/html; charset=UTF-8",
       "bytes": 88420,
-      "seconds": 0.7,
+      "seconds": 0.8,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -63,17 +73,31 @@
       "status": 404,
       "content_type": "text/html",
       "bytes": 545,
-      "seconds": 0.7,
+      "seconds": 1.4,
       "figure_found": false,
       "error": null,
       "periods": null
+    },
+    {
+      "source_id": "dzs_net_wage_2000",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 5634,
+      "seconds": 0.8,
+      "figure_found": true,
+      "error": null,
+      "periods": {
+        "first": "2000",
+        "last": "2013",
+        "detail": ""
+      }
     },
     {
       "source_id": "surs_net_wage",
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "bytes": 1926,
-      "seconds": 0.9,
+      "seconds": 1.2,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -87,7 +111,7 @@
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "bytes": 3414,
-      "seconds": 0.8,
+      "seconds": 0.9,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -101,7 +125,7 @@
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "bytes": 3705,
-      "seconds": 0.8,
+      "seconds": 1.0,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -115,7 +139,7 @@
       "status": 200,
       "content_type": "text/html; charset=utf-8",
       "bytes": 128550,
-      "seconds": 1.5,
+      "seconds": 1.6,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -125,7 +149,7 @@
       "status": 200,
       "content_type": "application/json;charset=UTF-8",
       "bytes": 41058,
-      "seconds": 1.3,
+      "seconds": 1.7,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -139,7 +163,7 @@
       "status": 200,
       "content_type": "application/json;charset=UTF-8",
       "bytes": 21918,
-      "seconds": 1.4,
+      "seconds": 1.5,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -153,7 +177,7 @@
       "status": 200,
       "content_type": "text/html; charset=utf-8",
       "bytes": 87371,
-      "seconds": 1.2,
+      "seconds": 2.0,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -163,21 +187,25 @@
       }
     },
     {
-      "source_id": "instat_pxweb",
-      "status": 500,
+      "source_id": "bhas_cpi",
+      "status": 200,
       "content_type": "text/html; charset=utf-8",
-      "bytes": 1959,
-      "seconds": 2.6,
-      "figure_found": false,
+      "bytes": 64383,
+      "seconds": 1.6,
+      "figure_found": true,
       "error": null,
-      "periods": null
+      "periods": {
+        "first": "2026-08",
+        "last": "2026-10",
+        "detail": ""
+      }
     },
     {
       "source_id": "bhas_net_wage",
       "status": 200,
       "content_type": "text/html; charset=utf-8",
       "bytes": 68582,
-      "seconds": 1.7,
+      "seconds": 2.3,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -191,7 +219,7 @@
       "status": 200,
       "content_type": "application/json; charset=UTF-8",
       "bytes": 33,
-      "seconds": 0.8,
+      "seconds": 0.9,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -219,7 +247,7 @@
       "status": 200,
       "content_type": "application/json; charset=UTF-8",
       "bytes": 7634,
-      "seconds": 0.6,
+      "seconds": 0.7,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -233,7 +261,7 @@
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "bytes": 6193,
-      "seconds": 1.1,
+      "seconds": 3.7,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -247,7 +275,7 @@
       "status": 200,
       "content_type": "text/html; charset=utf-8",
       "bytes": 777452,
-      "seconds": 2.4,
+      "seconds": 2.8,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -271,25 +299,11 @@
       }
     },
     {
-      "source_id": "dzs_net_wage_2000",
-      "status": 200,
-      "content_type": "application/json; charset=utf-8",
-      "bytes": 5634,
-      "seconds": 0.8,
-      "figure_found": true,
-      "error": null,
-      "periods": {
-        "first": "2000",
-        "last": "2013",
-        "detail": ""
-      }
-    },
-    {
       "source_id": "bog_real_estate",
       "status": 403,
       "content_type": "text/html",
       "bytes": 421,
-      "seconds": 0.4,
+      "seconds": 0.3,
       "figure_found": false,
       "error": null,
       "periods": null
@@ -299,7 +313,7 @@
       "status": 200,
       "content_type": "application/json;charset=UTF-8",
       "bytes": 6638,
-      "seconds": 1.0,
+      "seconds": 0.8,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -309,7 +323,7 @@
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "bytes": 1283,
-      "seconds": 0.8,
+      "seconds": 0.9,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -323,7 +337,7 @@
       "status": 200,
       "content_type": "application/json",
       "bytes": 52013,
-      "seconds": 0.8,
+      "seconds": 0.9,
       "figure_found": true,
       "error": null,
       "periods": {
@@ -375,25 +389,21 @@
       }
     },
     {
-      "source_id": "bhas_cpi",
-      "status": 200,
-      "content_type": "text/html; charset=utf-8",
-      "bytes": 64383,
-      "seconds": 1.6,
-      "figure_found": true,
+      "source_id": "eurostat_cpc_pslm",
+      "status": 404,
+      "content_type": "application/json",
+      "bytes": 132,
+      "seconds": 0.5,
+      "figure_found": false,
       "error": null,
-      "periods": {
-        "first": "2026-08",
-        "last": "2026-10",
-        "detail": ""
-      }
+      "periods": null
     },
     {
       "source_id": "gurs_report_2023",
       "status": 200,
       "content_type": "application/pdf",
       "bytes": 18837371,
-      "seconds": 22.3,
+      "seconds": 25.7,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -403,7 +413,7 @@
       "status": 200,
       "content_type": "application/vnd.ms-excel",
       "bytes": 27136,
-      "seconds": 0.6,
+      "seconds": 0.9,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -413,7 +423,7 @@
       "status": 200,
       "content_type": "text/html; charset=UTF-8",
       "bytes": 74247,
-      "seconds": 4.1,
+      "seconds": 1.8,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -423,7 +433,7 @@
       "status": 200,
       "content_type": "application/pdf",
       "bytes": 1909037,
-      "seconds": 2.2,
+      "seconds": 2.0,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -443,7 +453,7 @@
       "status": 200,
       "content_type": "text/csv;charset=UTF-8",
       "bytes": 4079,
-      "seconds": 0.4,
+      "seconds": 0.5,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -453,7 +463,7 @@
       "status": 200,
       "content_type": "text/html; charset=UTF-8",
       "bytes": 61850,
-      "seconds": 0.4,
+      "seconds": 0.8,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -463,7 +473,7 @@
       "status": 200,
       "content_type": "application/pdf",
       "bytes": 449657,
-      "seconds": 1.9,
+      "seconds": 2.0,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -503,7 +513,7 @@
       "status": 200,
       "content_type": "text/html; charset=utf-8",
       "bytes": 747159,
-      "seconds": 4.0,
+      "seconds": 3.0,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -513,7 +523,7 @@
       "status": 200,
       "content_type": "text/html; charset=utf-8",
       "bytes": 101681,
-      "seconds": 2.0,
+      "seconds": 1.9,
       "figure_found": false,
       "error": null,
       "periods": null
@@ -523,7 +533,7 @@
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "bytes": 2351,
-      "seconds": 1.1,
+      "seconds": 0.9,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -533,7 +543,7 @@
       "status": 200,
       "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       "bytes": 35124,
-      "seconds": 1.2,
+      "seconds": 1.4,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -543,7 +553,7 @@
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "bytes": 2486,
-      "seconds": 0.9,
+      "seconds": 1.1,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -553,7 +563,7 @@
       "status": 200,
       "content_type": "application/json; charset=utf-8",
       "bytes": 251,
-      "seconds": 0.4,
+      "seconds": 0.5,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -563,7 +573,7 @@
       "status": 200,
       "content_type": "text/csv",
       "bytes": 6083,
-      "seconds": 0.7,
+      "seconds": 0.5,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -583,7 +593,7 @@
       "status": 200,
       "content_type": "application/csv",
       "bytes": 2072,
-      "seconds": 9.4,
+      "seconds": 10.5,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -593,7 +603,7 @@
       "status": 200,
       "content_type": "text/csv;charset=UTF-8",
       "bytes": 173566,
-      "seconds": 1.2,
+      "seconds": 1.5,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -603,7 +613,7 @@
       "status": 200,
       "content_type": "text/csv;charset=UTF-8",
       "bytes": 20167,
-      "seconds": 0.5,
+      "seconds": 1.3,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -613,7 +623,7 @@
       "status": 200,
       "content_type": "text/csv;charset=UTF-8",
       "bytes": 41148,
-      "seconds": 0.4,
+      "seconds": 0.5,
       "figure_found": true,
       "error": null,
       "periods": null
@@ -623,7 +633,7 @@
       "status": 200,
       "content_type": "text/csv;charset=UTF-8",
       "bytes": 31304,
-      "seconds": 0.4,
+      "seconds": 0.5,
       "figure_found": true,
       "error": null,
       "periods": null
