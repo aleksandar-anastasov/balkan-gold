@@ -11,6 +11,8 @@ and daily spikes in gold and exchange rates (fetch_gold_fx.py) not yet in qa/rev
 first, with both neighbouring days; reviewed spikes appear only as a count. Review only changes the report:
 the spike rule itself (drop for exchange rates, keep for gold) is applied in fetch_gold_fx.py either way.
 A missing or malformed reviewed_spikes.csv is a warning, not a failure: every spike is then shown as new.
+Period-on-period jumps in wages, minimum wages and inflation (common.find_period_jumps) work the same way
+against qa/reviewed_jumps.csv: new ones in full, reviewed ones as a count. Values are never changed by review.
 
 Input:  data/processed/apartment_prices.csv and data/unpublished/apartment_prices_unpublished.csv (build.py)
 Output: qa/crosscheck_<run date>.md
@@ -22,8 +24,8 @@ import sys
 
 import pandas as pd
 
-from common import (PROCESSED_DIR, ROOT, UNPUBLISHED_DIR, CheckFailed, check, daily_spikes, log, run_date,
-                    setup_logging, soft_failures)
+from common import (PROCESSED_DIR, ROOT, UNPUBLISHED_DIR, CheckFailed, check, daily_spikes, log, period_jumps,
+                    run_date, setup_logging, soft_failures)
 
 THRESHOLD = 0.10
 REVIEWED_SPIKES_FILE = ROOT / "qa" / "reviewed_spikes.csv"
@@ -31,6 +33,8 @@ REVIEWED_COLUMNS = ["date", "series", "value", "decision", "note"]
 DECISION_FOR_ACTION = {"dropped": "dropped", "flagged": "kept"}  # what the rule did -> decision in the file
 VALUE_TOLERANCE = 1e-6  # relative; a revised source value makes the spike unreviewed again
 KEY = ["city", "price_type", "period"]
+REVIEWED_JUMPS_FILE = ROOT / "qa" / "reviewed_jumps.csv"
+REVIEWED_JUMP_COLUMNS = ["dataset", "series", "period", "value", "note"]
 
 
 def compare(prices: pd.DataFrame) -> pd.DataFrame:
@@ -99,6 +103,39 @@ def is_reviewed(spike: dict, reviewed: pd.DataFrame) -> bool:
             and row["decision"] == DECISION_FOR_ACTION[spike["action"]])
 
 
+def load_reviewed_jumps() -> pd.DataFrame:
+    check(REVIEWED_JUMPS_FILE.exists(), "reviewed_jumps.csv: file missing")
+    reviewed = pd.read_csv(REVIEWED_JUMPS_FILE, dtype={c: "string" for c in REVIEWED_JUMP_COLUMNS if c != "value"})
+    check(list(reviewed.columns) == REVIEWED_JUMP_COLUMNS, f"reviewed_jumps.csv: columns must be {REVIEWED_JUMP_COLUMNS}")
+    check(reviewed["note"].fillna("").str.strip().ne("").all(), "reviewed_jumps.csv: every row needs a note")
+    check(not reviewed.duplicated(["dataset", "series", "period"]).any(),
+          "reviewed_jumps.csv: duplicate dataset, series and period")
+    return reviewed
+
+
+def jump_is_reviewed(jump: dict, reviewed: pd.DataFrame) -> bool:
+    """Reviewed = same dataset, series, period and value (a revised value makes it new again)."""
+    match = reviewed[(reviewed["dataset"] == jump["dataset"]) & (reviewed["series"] == jump["series"])
+                     & (reviewed["period"] == jump["period"])]
+    return not match.empty and abs(match.iloc[0]["value"] / jump["value"] - 1) <= VALUE_TOLERANCE
+
+
+def jumps_section(jumps: list[dict]) -> list[str]:
+    lines = ["## New period-on-period jumps (not yet reviewed)", "",
+             "A change from one period to the next above the source's review threshold (20% for wages and minimum "
+             "wages, 3% a month for inflation). Values are kept as published. Once checked, add each jump to "
+             "`qa/reviewed_jumps.csv`.", ""]
+    if not jumps:
+        return lines + ["None."]
+    table = pd.DataFrame({
+        "dataset": [j["dataset"] for j in jumps], "series": [j["series"] for j in jumps],
+        "from": [f"{j['previous_period']}: {j['previous']:,.2f}" for j in jumps],
+        "to": [f"{j['period']}: {j['value']:,.2f}" for j in jumps],
+        "change": [f"{j['change']:+.1%}" for j in jumps],
+    })
+    return lines + [markdown_table(table)]
+
+
 def spikes_section(spikes: list[dict] | None) -> list[str]:
     """New (unreviewed) spikes, in full; placed at the top of the report."""
     lines = ["## New daily spikes in gold and exchange rates (not yet reviewed)", "",
@@ -131,9 +168,11 @@ def spike_summary(spikes: list[dict] | None, new: list[dict] | None) -> str:
 
 
 def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str, failures: list[dict],
-           spikes: list[dict] | None, reviewed: pd.DataFrame, warnings: list[str]) -> str:
+           spikes: list[dict] | None, reviewed: pd.DataFrame, jumps: list[dict], reviewed_jumps: pd.DataFrame,
+           warnings: list[str]) -> str:
     flagged = pairs[pairs["flagged"]]
     new_spikes = None if spikes is None else [s for s in spikes if not is_reviewed(s, reviewed)]
+    new_jumps = [j for j in jumps if not jump_is_reviewed(j, reviewed_jumps)]
     lines = [
         f"# Cross-check report, {date}",
         "",
@@ -145,8 +184,11 @@ def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str, failures: list[
         f"- Flagged: {len(flagged)}",
         f"- Cross-check sources failed this run: {len(failures)}",
         f"- Daily spikes: {spike_summary(spikes, new_spikes)}",
+        f"- Period jumps: {len(new_jumps)} new; {len(jumps) - len(new_jumps)} reviewed (see `qa/reviewed_jumps.csv`)",
         "",
         *spikes_section(new_spikes),
+        "",
+        *jumps_section(new_jumps),
         "",
         "## Warnings",
         "",
@@ -201,6 +243,12 @@ def main() -> int:
         log.warning("qa/reviewed_spikes.csv ignored this run: %s", problem)
         warnings.append(f"**qa/reviewed_spikes.csv** could not be used ({problem}); every spike is listed as new.")
         reviewed = pd.DataFrame(columns=REVIEWED_COLUMNS)
+    try:
+        reviewed_jumps = load_reviewed_jumps()
+    except (CheckFailed, ValueError, pd.errors.ParserError) as problem:
+        log.warning("qa/reviewed_jumps.csv ignored this run: %s", problem)
+        warnings.append(f"**qa/reviewed_jumps.csv** could not be used ({problem}); every jump is listed as new.")
+        reviewed_jumps = pd.DataFrame(columns=REVIEWED_JUMP_COLUMNS)
 
     pairs = compare(prices)
     date = run_date()
@@ -209,7 +257,8 @@ def main() -> int:
     failures = soft_failures()
     for note in failures:
         log.warning("Cross-check source %s failed this run: %s", note["source"], note["message"])
-    target.write_text(report(prices, pairs, date, failures, daily_spikes(), reviewed, warnings),
+    target.write_text(report(prices, pairs, date, failures, daily_spikes(), reviewed, period_jumps(),
+                             reviewed_jumps, warnings),
                       encoding="utf-8", newline="\n")
     log.info("Compared %d quarters, %d flagged above %.0f%%; wrote %s", len(pairs), int(pairs["flagged"].sum()),
              THRESHOLD * 100, target.relative_to(ROOT))

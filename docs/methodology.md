@@ -44,6 +44,12 @@ Draft. Filled in during the data build (Phase 2).
 - The two series do not overlap. They are chained at the 2014-Q4 → 2015-Q1 boundary assuming no price change between those two quarters: the 2015-Q1 level equals the 2014-Q4 level, and later quarters follow the index. 2015-Q1 and every later quarter are flagged `is_estimated`.
 
 ## Salaries (gross to net)
+
+- **Sources per country** are in `docs/sources.md` (Final source matrix). Fetchers keep each source's own frequency and currency; annual averages and the conversion to EUR happen in the build.
+- **Breaks are kept, not adjusted.** A value the source marks as a break in the series is published as is and flagged `is_break`; the dashboard marks it.
+  - **Athens and Bucharest** (Eurostat model net earnings, `earn_nt_net`): Eurostat flags 2024 as a break for every country (flag `b`). The values change method in 2024 (+11% Greece, +21% Romania on 2023, against +7% and +16% in 2023), so part of the 2024 rise is the method, not wages. The dashboard marks the 2024 point for both cities.
+  - **Belgrade** (SORS): breaks in 2009-01 and 2018-01.
+- **Large jumps** between periods (above 20% for wages and minimum wages) are listed in the QA report until reviewed in `qa/reviewed_jumps.csv`. Review changes only the report, never the value.
 ## Gold and exchange rates
 
 - Source per series (`scripts/fetch_gold_fx.py`, via Frankfurter): gold from the National Bank of Romania; MKD from the National Bank of North Macedonia; RSD and ALL from Banca d'Italia; RON and HRK from the ECB; BAM and BGN at their fixed pegs. Daily values are averaged per month in code; gold is averaged as a price (EUR per troy ounce).

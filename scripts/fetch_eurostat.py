@@ -13,8 +13,9 @@ earn_nt_net covers EU members only. Missing measures are marked "pending" or "no
 build, never here.
 
 A structural problem (missing country, gap, stale data, non-positive value) stops the run. Large jumps
-between periods are logged as warnings for review: minimum wages in non-euro currencies move with the
-exchange rate, and some legal increases are large.
+between periods are logged and listed in the QA report until they are in qa/reviewed_jumps.csv: minimum
+wages in non-euro currencies move with the exchange rate, and some legal increases are large. Values are
+kept as published; is_break marks Eurostat's break flag (b), e.g. earn_nt_net 2024.
 
 Outputs:
     data/processed/inflation_eurostat.csv
@@ -32,7 +33,8 @@ from urllib.parse import urlencode
 
 import pandas as pd
 
-from common import CheckFailed, check, fetch, log, run_date, save_raw, setup_logging, write_processed
+from common import (CheckFailed, check, fetch, find_period_jumps, log, record_period_jumps, run_date, save_raw,
+                    setup_logging, write_processed)
 
 API = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/{dataset}?"
 CAPITALS = {"EL": "Athens", "BG": "Sofia", "RO": "Bucharest", "HR": "Zagreb", "SI": "Ljubljana", "AL": "Tirana",
@@ -113,12 +115,12 @@ def label(period: pd.Period, frequency: str) -> str:
     return str(period.year)
 
 
-def validate(data: pd.DataFrame, dataset: Dataset, as_of: pd.Timestamp) -> list[str]:
-    """Stop on structural problems; return warnings for large period-on-period changes."""
+def validate(data: pd.DataFrame, dataset: Dataset, as_of: pd.Timestamp) -> list[dict]:
+    """Stop on structural problems; return large period-on-period changes for review."""
     missing = set(dataset.geos) - set(data["geo"])
     check(not missing, f"{dataset.code}: no data for {sorted(missing)}")
     check((data["value"] > 0).all(), f"{dataset.code}: non-positive values")
-    warnings = []
+    jumps = []
     for geo, rows in data.groupby("geo"):
         periods = pd.PeriodIndex(rows["period"])
         check(periods.is_unique, f"{dataset.code} {geo}: duplicate periods")
@@ -127,25 +129,18 @@ def validate(data: pd.DataFrame, dataset: Dataset, as_of: pd.Timestamp) -> list[
         check(gaps.empty, f"{dataset.code} {geo}: missing periods {', '.join(map(str, gaps[:6]))}")
         check((as_of - periods.max().end_time).days <= dataset.max_staleness_days,
               f"{dataset.code} {geo}: latest period {periods.max()} is stale")
-        change = rows["value"].pct_change()
-        for index in change.index[change.abs() > dataset.warn_change]:
-            position = rows.index.get_loc(index)
-            before, after = rows.iloc[position - 1], rows.iloc[position]
-            message = (f"{dataset.code} {geo}: {label(before['period'], dataset.frequency)} {before['value']:g} -> "
-                       f"{label(after['period'], dataset.frequency)} {after['value']:g} ({change[index]:+.1%})")
-            check(abs(change[index]) <= dataset.fail_change, message)
-            warnings.append(message)
-    return warnings
+        jumps += find_period_jumps(dataset.code, geo, [label(p, dataset.frequency) for p in rows["period"]],
+                                   rows["value"].tolist(), warn=dataset.warn_change, fail=dataset.fail_change)
+    return jumps
 
 
-def load(dataset: Dataset, as_of: pd.Timestamp) -> pd.DataFrame:
+def load(dataset: Dataset, as_of: pd.Timestamp) -> tuple[pd.DataFrame, list[dict]]:
     response = fetch(dataset.url)
     save_raw(f"eurostat_{dataset.code}.json", response.content)
     data = parse_jsonstat(json.loads(response.content), dataset)
     data["period"] = data["time"].map(lambda t: to_period(t, dataset.frequency))
     data = data.sort_values(["geo", "period"]).reset_index(drop=True)
-    for warning in validate(data, dataset, as_of):
-        log.warning("Review: %s", warning)
+    jumps = validate(data, dataset, as_of)
 
     out = pd.DataFrame({
         "city": data["geo"].map(CAPITALS),
@@ -156,24 +151,26 @@ def load(dataset: Dataset, as_of: pd.Timestamp) -> pd.DataFrame:
         "period_end": data["period"].map(lambda p: p.end_time.date()),
         dataset.value_column: data["value"],
         "obs_status": data["obs_status"],
+        "is_break": data["obs_status"].str.contains("b"),  # Eurostat flag b: break in time series
         "source_name": f"{SOURCE_PREFIX}, {dataset.title} ({dataset.code})",
         "source_url": dataset.url,
         "retrieved_date": run_date(),
     })
     for geo, rows in out.groupby("country_code"):
         log.info("%s %s: %d rows %s to %s", dataset.code, geo, len(rows), rows["period"].iloc[0], rows["period"].iloc[-1])
-    return out
+    return out, jumps
 
 
 def main() -> int:
     setup_logging()
     as_of = pd.Timestamp(run_date())
     try:
-        frames = {dataset.output: load(dataset, as_of) for dataset in DATASETS}
+        loaded = {dataset.output: load(dataset, as_of) for dataset in DATASETS}
     except CheckFailed as failure:
         log.error("Sanity check failed, nothing written: %s", failure)
         return 1
-    write_processed(frames)
+    write_processed({name: frame for name, (frame, _) in loaded.items()})
+    record_period_jumps("eurostat", [jump for _, jumps in loaded.values() for jump in jumps])
     return 0
 
 

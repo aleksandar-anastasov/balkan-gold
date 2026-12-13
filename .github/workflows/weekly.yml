@@ -34,6 +34,12 @@ jobs:
       - name: Inflation, minimum wages, net earnings (Eurostat)
         run: python scripts/fetch_eurostat.py
 
+      - name: Serbia net wage (SORS)
+        run: python scripts/fetch_wages_serbia.py
+
+      - name: Montenegro net wage (MONSTAT)
+        run: python scripts/fetch_wages_montenegro.py
+
       - name: BIS capital-city indices
         run: python scripts/fetch_bis_capitals.py
 

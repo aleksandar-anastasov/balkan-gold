@@ -17,7 +17,7 @@ Decided 2026-12-13. One row per city and measure. Nothing below is built yet unl
 | Skopje | Minimum wage | Eurostat `earn_mw_cur` | – | half-yearly | 2013-S1 (gap 2010–2012) | gross; net calculated | attribution required | Medium |
 | Skopje | Inflation | Eurostat HICP `prc_hicp_minr` | – | monthly | 2004-12 | – | attribution required | High |
 | Belgrade | Price | SORS open data `05010107IND02` (City of Belgrade, 2019-H1 to 2024-H1), carried by BIS `Q.RS.6.8.0.3.6.0` and `Q.RS.N.628` (adopted) | new-build sales | half-yearly level, quarterly index | 2010-Q1 (index) | – | attribution required: SORS; trend "BIS, based on RGZ Serbia" (before 2017 "BIS, based on Serbian national sources") | Medium |
-| Belgrade | Average net wage | RZS database `2403040101` (Serbia) | – | monthly | 1977-01 | net | attribution required | High |
+| Belgrade | Average net wage | SORS open data `2403040101IND01` (Serbia), adopted: `scripts/fetch_wages_serbia.py`; breaks 2009-01, 2018-01 | – | monthly | 1977-01 (kept from 2009-01) | net | attribution required | High |
 | Belgrade | Minimum wage | Eurostat `earn_mw_cur` | – | half-yearly | 1999-S1 | gross; net calculated | attribution required | Medium |
 | Belgrade | Inflation | Eurostat HICP `prc_hicp_minr` | – | monthly | 2005-12 | – | attribution required | High |
 | Sofia | Price | NSI HFund releases (Sofia, 2010-Q1 to 2014-Q4), then BIS `Q.BG.2.1.0.1.1.0` from 2015-Q1 (adopted) | sales | quarterly | 2010-Q1 | – | attribution required: NSI; from 2015 "BIS, based on NSI Bulgaria" | Medium |
@@ -49,7 +49,7 @@ Decided 2026-12-13. One row per city and measure. Nothing below is built yet unl
 | Sarajevo | Minimum wage | no national minimum wage (Eurostat) | – | – | – | – | – | – |
 | Sarajevo | Inflation | BHAS CPI monthly release, BiH total (PDF); earliest month still to read | – | monthly | to confirm | – | attribution required | High |
 | Podgorica | Price | MONSTAT prices of new dwellings, Podgorica (adopted) | new-build sales | half-yearly 2006–2010, quarterly from 2011 | 2006-H1 | – | open licence | Medium |
-| Podgorica | Average net wage | MONSTAT earnings data page (annual) | – | annual (monthly releases too) | 2012 (gap 2010–2011) | net | open licence | Medium |
+| Podgorica | Average net wage | MONSTAT earnings data page (annual), adopted: `scripts/fetch_wages_montenegro.py` | – | annual (monthly releases too) | 2012 (gap 2010–2011) | net | open licence | Medium |
 | Podgorica | Minimum wage | Eurostat `earn_mw_cur` | – | half-yearly | 2013-S2 (gap 2010–2013) | gross; net calculated | attribution required | Medium |
 | Podgorica | Inflation | Eurostat HICP `prc_hicp_minr` | – | monthly | 2014-12 (gap 2010–2014) | – | attribution required | Medium |
 | Pristina | Price | KAS RPPI `IPBN02` (Prishtina region, registered transactions, adopted); level anchor still to set | sales | quarterly | 2018-Q1 (gap 2010–2017) | – | attribution required | Medium |

@@ -27,6 +27,7 @@ UNPUBLISHED_SOURCES = {"belgrade_rgz"}
 RUN_STATUS_DIR = ROOT / "data" / "run_status"
 SOFT_FAILURE_DIR = RUN_STATUS_DIR / "soft_failures"
 DAILY_SPIKES_FILE = RUN_STATUS_DIR / "daily_spikes.json"
+PERIOD_JUMPS_DIR = RUN_STATUS_DIR / "period_jumps"  # one JSON file per source
 
 USER_AGENT = "balkan-gold/0.1 (+https://github.com/aleksandar-anastasov/balkan-gold)"
 TIMEOUT_SECONDS = 60
@@ -175,3 +176,36 @@ def daily_spikes() -> list[dict] | None:
         return None
     note = json.loads(DAILY_SPIKES_FILE.read_text(encoding="utf-8"))
     return note["spikes"] if note["run_date"] == run_date() else None
+
+
+def find_period_jumps(dataset: str, series: str, periods: list[str], values: list[float], *,
+                      warn: float, fail: float) -> list[dict]:
+    """Changes from one period to the next above `warn` (for review); a change above `fail` stops the run.
+
+    `periods` and `values` must be in time order. Each jump names the dataset, the series (country code),
+    both periods and both values, so the QA report can match it against qa/reviewed_jumps.csv.
+    """
+    jumps = []
+    for (before, previous), (period, value) in zip(zip(periods, values), list(zip(periods, values))[1:]):
+        change = value / previous - 1
+        if abs(change) <= warn:
+            continue
+        message = f"{dataset} {series}: {before} {previous:g} -> {period} {value:g} ({change:+.1%})"
+        check(abs(change) <= fail, message)
+        log.warning("Review: %s", message)
+        jumps.append({"dataset": dataset, "series": series, "period": period, "value": value,
+                      "previous_period": before, "previous": previous, "change": change})
+    return jumps
+
+
+def record_period_jumps(source: str, jumps: list[dict]) -> None:
+    """Replace this run's list of period-on-period jumps for one source, for the QA report."""
+    PERIOD_JUMPS_DIR.mkdir(parents=True, exist_ok=True)
+    note = {"run_date": run_date(), "jumps": jumps}
+    (PERIOD_JUMPS_DIR / f"{source}.json").write_text(json.dumps(note, indent=1) + "\n", encoding="utf-8")
+
+
+def period_jumps() -> list[dict]:
+    """Jumps recorded on today's run date, across all sources."""
+    notes = [json.loads(path.read_text(encoding="utf-8")) for path in sorted(PERIOD_JUMPS_DIR.glob("*.json"))]
+    return [jump for note in notes if note["run_date"] == run_date() for jump in note["jumps"]]
