@@ -31,6 +31,9 @@ jobs:
       - name: Gold and exchange rates
         run: python scripts/fetch_gold_fx.py
 
+      - name: Inflation, minimum wages, net earnings (Eurostat)
+        run: python scripts/fetch_eurostat.py
+
       - name: BIS capital-city indices
         run: python scripts/fetch_bis_capitals.py
 

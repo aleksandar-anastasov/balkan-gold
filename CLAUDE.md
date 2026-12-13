@@ -44,6 +44,8 @@ Design mockups (direction A): https://claude.ai/artifact/Rjr9ejaNv3TmRyC3P4EF7A
 - Salaries: annual net averages, nationwide. Tirana and Sofia net calculated from gross (`is_calculated`).
 - Tirana: no reusable official price source, so no price line.
 - Minimum wage: none for Sarajevo and Pristina (no national minimum wage in Eurostat).
+- BIS series are published under the BIS terms, attributed "BIS, based on <national compiler>" (Athens and Bucharest included).
+- Until a measure has data, the processed output marks it "pending", never a blank or a guess.
 
 ## Pipeline
 

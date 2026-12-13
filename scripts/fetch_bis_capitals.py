@@ -22,8 +22,8 @@ import pandas as pd
 from common import ROOT, CheckFailed, check, fetch, log, run_date, save_raw, setup_logging, write_processed
 
 BIS_URL = "https://stats.bis.org/api/v1/data/{dataflow}/{key}/all?format=csv"
-SOURCE_NAMES = {"WS_DPP": "BIS detailed residential property prices (WS_DPP)",
-                "WS_SPP": "BIS selected residential property prices (WS_SPP)"}
+# Attribution per BIS terms for statistics: cite the BIS, naming the national compiler of each series.
+SOURCE_NAME = "BIS, based on {compiler}"
 # Metadata columns differ per dataflow: (title, price data description or None).
 METADATA_COLUMNS = {"WS_DPP": ("TITLE_GRP", "DATA_COMP"), "WS_SPP": ("TITLE_TS", None)}
 MAX_QUARTERLY_CHANGE = 0.20
@@ -37,6 +37,7 @@ class IndexSeries:
     city: str
     key: str
     first_quarter: str  # earliest quarter we rely on; the series may start earlier
+    compiler: str  # national compiler named in the attribution
     dataflow: str = "WS_DPP"
 
     @property
@@ -45,14 +46,15 @@ class IndexSeries:
 
 
 SERIES = [
-    IndexSeries("Athens", "Q.GR.3.8.0.0.1.0", "2010-Q1"),
-    IndexSeries("Sofia", "Q.BG.2.1.0.1.1.0", "2015-Q1"),  # BIS series for Sofia starts in 2015
-    IndexSeries("Bucharest", "Q.RO.2.8.1.1.6.0", "2010-Q1"),
-    IndexSeries("Zagreb", "Q.HR.2.1.0.1.6.0", "2010-Q1"),
-    IndexSeries("Ljubljana", "Q.SI.2.8.1.1.6.0", "2010-Q1"),
-    IndexSeries("Skopje", "Q.MK.2.8.0.0.1.0", "2010-Q1"),
-    IndexSeries("Belgrade", "Q.RS.6.8.0.3.6.0", "2017-Q1"),  # RGZ index, all flats, Belgrade; starts 2017
-    IndexSeries("Serbia", "Q.RS.N.628", "2010-Q1", dataflow="WS_SPP"),  # whole country, extends Belgrade to 2010
+    IndexSeries("Athens", "Q.GR.3.8.0.0.1.0", "2010-Q1", "Bank of Greece"),
+    IndexSeries("Sofia", "Q.BG.2.1.0.1.1.0", "2015-Q1", "NSI Bulgaria"),  # BIS series for Sofia starts in 2015
+    IndexSeries("Bucharest", "Q.RO.2.8.1.1.6.0", "2010-Q1", "INS Romania"),
+    IndexSeries("Zagreb", "Q.HR.2.1.0.1.6.0", "2010-Q1", "DZS Croatia"),
+    IndexSeries("Ljubljana", "Q.SI.2.8.1.1.6.0", "2010-Q1", "SURS Slovenia"),
+    IndexSeries("Skopje", "Q.MK.2.8.0.0.1.0", "2010-Q1", "National Bank of the Republic of North Macedonia"),
+    IndexSeries("Belgrade", "Q.RS.6.8.0.3.6.0", "2017-Q1", "RGZ Serbia"),  # RGZ index, all flats, Belgrade; starts 2017
+    # Whole country, extends Belgrade to 2010. BIS documents another national source before 2017.
+    IndexSeries("Serbia", "Q.RS.N.628", "2010-Q1", "Serbian national sources (RGZ from 2017)", dataflow="WS_SPP"),
 ]
 
 EXPECTED_COLUMNS = {"TIME_PERIOD", "OBS_VALUE", "OBS_STATUS", "UNIT_MEASURE", "COVERAGE"}
@@ -112,7 +114,7 @@ def load_series(series: IndexSeries, as_of: pd.Timestamp) -> tuple[pd.DataFrame,
         "price_data": re.sub(r"\s+", " ", raw[data_column].iloc[0]).strip() if data_column else pd.NA,
         "first_period": data["period"].iloc[0],
         "last_period": data["period"].iloc[-1],
-        "source_name": SOURCE_NAMES[series.dataflow],
+        "source_name": SOURCE_NAME.format(compiler=series.compiler),
         "source_url": series.url,
         "retrieved_date": run_date(),
     }
