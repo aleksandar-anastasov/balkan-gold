@@ -66,7 +66,7 @@ Zagreb,2022,available,1015.35,12,True,False,False,False,True,"Croatian Bureau of
 Zagreb,2023,available,1147.67,12,True,False,False,False,False,"Croatian Bureau of Statistics (DZS), Statistika u nizu, table 9.3.1 (JOPPD forms), average monthly paid net earnings, total",
 Zagreb,2024,available,1316.92,12,True,False,False,False,False,"Croatian Bureau of Statistics (DZS), Statistika u nizu, table 9.3.1 (JOPPD forms), average monthly paid net earnings, total",
 Zagreb,2025,available,1449.25,12,True,False,False,False,False,"Croatian Bureau of Statistics (DZS), Statistika u nizu, table 9.3.1 (JOPPD forms), average monthly paid net earnings, total",
-Zagreb,2026,pending,,,,,,,,,"DZS workbook ends 2025-12 (NKD 2007); 2026 is only in DZS PxWeb T01, used as a cross-check"
+Zagreb,2026,available,1542.0,9,False,False,False,False,False,"Croatian Bureau of Statistics (DZS), average monthly net earnings per person in paid employment in legal entities, total (T01, JOPPD forms, 2025 onward)","T01, same basis as workbook 9.3.1"
 Ljubljana,2010,available,966.63,12,True,False,False,False,False,"SURS, average monthly net earnings, legal persons, public and private sector (0701087S, 2005-2015)",
 Ljubljana,2011,available,987.34,12,True,False,False,False,False,"SURS, average monthly net earnings, legal persons, public and private sector (0701087S, 2005-2015)",
 Ljubljana,2012,available,991.47,12,True,False,False,False,False,"SURS, average monthly net earnings, legal persons, public and private sector (0701087S, 2005-2015)",

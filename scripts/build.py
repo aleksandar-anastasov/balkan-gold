@@ -107,6 +107,10 @@ LINE_BADGES = {
 }
 assert set(LINE_BADGES.values()) <= PRICE_BADGES
 
+# Lines the dashboard shows as annual averages (with a 4-quarter moving average for charts), because single
+# quarters rest on small samples (Sarajevo: 50-60 dwellings sold in some quarters).
+ANNUAL_DISPLAY = {Line("Sarajevo", "sales", "primary")}
+
 # Price type of each index series, from the price-data description in apartment_index_series*.csv.
 INDEX_PRICE_TYPE = {
     "Q.GR.3.8.0.0.1.0": "sales",   # Bank of Greece: bank valuations of financed flats, closest to sales
@@ -146,7 +150,7 @@ CHAINS = {Line("Sofia", "sales", "primary"): Chain(pd.Period("2014Q4", freq="Q")
 
 OUTPUT_COLUMNS = ["city", "price_type", "source_role", "price_badge", "period", "period_start", "period_end",
                   "eur_per_m2", "is_estimated", "method", "level_source", "index_series_key", "confidence_cap",
-                  "crosses_series_break"]
+                  "crosses_series_break", "eur_per_m2_ma4", "eur_per_m2_year_avg", "year_quarters", "display_basis"]
 
 
 def quarters_in(period: str) -> pd.PeriodIndex:
@@ -424,8 +428,23 @@ def build() -> pd.DataFrame:
     prices["period"] = prices["quarter"].map(lambda q: f"{q.year}-Q{q.quarter}")
     prices["period_start"] = prices["quarter"].map(lambda q: q.start_time.date())
     prices["period_end"] = prices["quarter"].map(lambda q: q.end_time.normalize().date())
+    prices = add_smoothing(prices)
     prices["eur_per_m2"] = prices["eur_per_m2"].round(2)
     return prices[OUTPUT_COLUMNS + ["is_published"]]
+
+
+def add_smoothing(prices: pd.DataFrame) -> pd.DataFrame:
+    """Per line: trailing 4-quarter moving average (from the 4th quarter) and the average of each year's quarters."""
+    prices = prices.sort_values(["city", "price_type", "source_role", "quarter"]).reset_index(drop=True)
+    by_line = prices.groupby(["city", "price_type", "source_role"], sort=False)["eur_per_m2"]
+    prices["eur_per_m2_ma4"] = by_line.transform(lambda s: s.rolling(4, min_periods=4).mean()).round(2)
+    year = prices["quarter"].map(lambda q: q.year)
+    by_year = prices.groupby(["city", "price_type", "source_role", year], sort=False)["eur_per_m2"]
+    prices["eur_per_m2_year_avg"] = by_year.transform("mean").round(2)
+    prices["year_quarters"] = by_year.transform("size")
+    lines = [Line(*key) for key in zip(prices["city"], prices["price_type"], prices["source_role"])]
+    prices["display_basis"] = ["annual average" if line in ANNUAL_DISPLAY else "quarterly" for line in lines]
+    return prices
 
 
 def main() -> int:

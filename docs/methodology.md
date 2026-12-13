@@ -56,7 +56,8 @@ Draft. Filled in during the data build (Phase 2).
 
 - **Level:** FZS (Institute for Statistics of FBiH), average price per m² of sold new dwellings, the row labelled "Sarajevo" (the release contrasts it with "other municipalities" and does not define the area), first results. Half-years 2015-H1 and 2015-H2, spread over their quarters (`is_estimated`); quarters from 2016-Q1. KM converted at the fixed rate 1.95583 KM = 1 EUR.
 - No index carries it before 2015, so 2010–2014 are not available; the line starts in 2015-Q1.
-- Small samples: some quarters rest on 50–60 dwellings sold (`dwellings_sold`), and the price moves with the mix (2021-Q2 +52%, 2022-Q2 +34%, 2025-Q3 +20%). Values are kept as published; moves above 20% go to the QA review.
+- Small samples: some quarters rest on 50–60 dwellings sold (`dwellings_sold`), and the price moves with the mix (2021-Q2 +52%, 2022-Q2 +34%, 2025-Q3 +20%). Values are kept as published; moves above 20% go to the QA review (2021-Q2, 2022-Q2 and 2025-Q3 reviewed: "small sample, 53–63 dwellings; kept as published").
+- **Display:** the dashboard shows Sarajevo as annual averages (`eur_per_m2_year_avg`, `display_basis` = "annual average"; `year_quarters` says how many quarters the year has so far) and charts a trailing 4-quarter moving average (`eur_per_m2_ma4`, from the fourth quarter of the series). Quarterly values stay in the file.
 - Confidence capped at Medium (new dwellings only, from 2015).
 
 ## Salaries (gross to net)
@@ -66,7 +67,7 @@ Draft. Filled in during the data build (Phase 2).
   - **Athens and Bucharest** (Eurostat model net earnings, `earn_nt_net`): Eurostat flags 2024 as a break for every country (flag `b`). The values change method in 2024 (+11% Greece, +21% Romania on 2023, against +7% and +16% in 2023), so part of the 2024 rise is the method, not wages. The dashboard marks the 2024 point for both cities.
   - **Belgrade** (SORS): breaks in 2009-01 and 2018-01.
   - **Ljubljana** (SURS): three overlapping tables; each month comes from the newest. Breaks at 2014-01 (+0.3% on the older table over the overlap) and 2023-01 (+1.3% on average, single months up to +16%, December 2023).
-  - **Zagreb** (DZS "Statistika u nizu"): old method to 2014-12, JOPPD forms from 2015-01, break at 2015-01 (about −2.0% against the old method over 2015). Kuna years (to 2022-12) are rebuilt from DZS's euro figures at 7.53450 (`is_reconstructed`, "kuna rebuilt from DZS euro figures at 7.53450; rounding error under 0.1%") and then converted at the period's average rate. The DZS PxWeb tables are a cross-check only (flagged above 1%).
+  - **Zagreb** (DZS "Statistika u nizu"): old method to 2014-12, JOPPD forms from 2015-01, break at 2015-01 (about −2.0% against the old method over 2015). Kuna years (to 2022-12) are rebuilt from DZS's euro figures at 7.53450 (`is_reconstructed`, "kuna rebuilt from DZS euro figures at 7.53450; rounding error under 0.1%") and then converted at the period's average rate. The DZS PxWeb tables are a cross-check only (flagged above 1%) for the months the workbook covers. Months after the workbook's last month (2026 so far) come from PxWeb `T01`, same JOPPD basis as sheet 9.3.1, noted "T01, same basis as workbook 9.3.1"; once the workbook covers them, it takes over automatically.
 - **Large jumps** between periods (above 20% for wages and minimum wages) are listed in the QA report until reviewed in `qa/reviewed_jumps.csv`. Review changes only the report, never the value.
 ## Gold and exchange rates
 

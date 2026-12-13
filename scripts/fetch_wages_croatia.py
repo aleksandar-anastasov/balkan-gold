@@ -10,8 +10,10 @@ euros. For months before 2023-01 the kuna value is rebuilt (euro x 7.53450), fla
 converted later at the period's average rate like every other currency.
 
 Cross-check (fails soft): the DZS PxWeb tables T2_Eng (to 2013, kuna) and T01 (2025 onward, euro) are compared
-month by month where they overlap; a gap above CROSSCHECK_TOLERANCE is listed in the QA report. They do not
-feed the published series.
+month by month where they overlap; a gap above CROSSCHECK_TOLERANCE is listed in the QA report.
+Extension: months after the workbook's last month come from T01 (JOPPD forms, same basis as sheet 9.3.1), noted
+"T01, same basis as workbook 9.3.1". Once the workbook covers a month, the workbook value is used. If PxWeb
+cannot be reached, the run publishes the workbook months only and notes a soft failure.
 
 Outputs: data/processed/net_wage_croatia.csv, data/processed/net_wage_croatia_crosscheck.csv
 """
@@ -39,6 +41,8 @@ LAST_MONTH_AT_LEAST = pd.Period("2025-12", freq="M")  # the NKD 2007 series ends
 EURO_FROM = pd.Period("2023-01", freq="M")
 HRK_PER_EUR = 7.53450
 RECONSTRUCTED_NOTE = "kuna rebuilt from DZS euro figures at 7.53450; rounding error under 0.1%"
+EXTENSION_NOTE = "T01, same basis as workbook 9.3.1"
+EXTENSION_TABLE = "dzs_T01"
 PLAUSIBLE_EUR = (400, 4000)
 CROSSCHECK_TOLERANCE = 0.01
 JUMP_WARN, JUMP_FAIL = 0.20, 0.50
@@ -127,11 +131,27 @@ def splice(old: pd.Series, joppd: pd.Series) -> pd.DataFrame:
     return frame
 
 
-def crosscheck(published: pd.DataFrame) -> pd.DataFrame:
-    """PxWeb values against the published series, in the same currency, for every overlapping month."""
+def pxweb_months() -> dict[str, list[tuple[pd.Period, float]]]:
+    return {table.name: query(table, fetch(table.url).json()) for table in CROATIA_TABLES}
+
+
+def extension(frame: pd.DataFrame, pxweb: dict) -> pd.DataFrame:
+    """T01 months after the workbook's last month, in EUR."""
+    last = frame["period"].max()
+    months = [(month, value) for month, value in pxweb[EXTENSION_TABLE] if month > last]
+    if not months:
+        return frame.iloc[0:0]
+    extra = pd.DataFrame({"period": [m for m, _ in months], "eur": [v for _, v in months]})
+    check(extra["period"].min() == last + 1, f"Croatia wages: T01 does not continue from {last}")
+    check(extra["eur"].between(*PLAUSIBLE_EUR).all(), f"Croatia wages: T01 values outside {PLAUSIBLE_EUR} EUR")
+    return extra.assign(net_wage=extra["eur"], currency="EUR", is_reconstructed=False, is_break=False)
+
+
+def crosscheck(published: pd.DataFrame, pxweb: dict) -> pd.DataFrame:
+    """PxWeb values against the published workbook series, in the same currency, for every overlapping month."""
     rows = []
     for table in CROATIA_TABLES:
-        for month, value in query(table, fetch(table.url).json()):
+        for month, value in pxweb[table.name]:
             match = published[published["period"] == month]
             if match.empty:
                 continue
@@ -157,6 +177,20 @@ def main() -> int:
         save_raw("dzs_statistika_u_nizu_place.xlsx", response.content)
         book = zipfile.ZipFile(io.BytesIO(response.content))
         frame = splice(monthly_total(book, OLD_SHEET), monthly_total(book, JOPPD_SHEET))
+        frame["from_t01"] = False
+        try:
+            pxweb = pxweb_months()
+            clear_soft_failure("croatia_wages_pxweb")
+        except Exception as failure:  # PxWeb only extends and cross-checks: fail soft
+            log.warning("Croatia PxWeb failed, workbook months only this run: %s: %s", type(failure).__name__, failure)
+            record_soft_failure("croatia_wages_pxweb", f"{type(failure).__name__}: {failure}")
+            pxweb = None
+        workbook = frame.copy()
+        if pxweb is not None:
+            extra = extension(frame, pxweb)
+            frame = pd.concat([frame, extra.assign(from_t01=True)], ignore_index=True)
+            log.info("Croatia wages: %d months from T01 after the workbook (%s)", len(extra),
+                     f"{extra['period'].min()} to {extra['period'].max()}" if len(extra) else "none")
         jumps = []
         for _, rows in frame.groupby("currency", sort=False):  # no jump test across the HRK -> EUR switch
             jumps += find_period_jumps("dzs_place_9_3", "HR", [str(p) for p in rows["period"]],
@@ -177,20 +211,24 @@ def main() -> int:
         "obs_status": "",
         "is_break": frame["is_break"],
         "is_reconstructed": frame["is_reconstructed"],
-        "note": frame["is_reconstructed"].map({True: RECONSTRUCTED_NOTE, False: ""}),
-        "source_name": frame["period"].map(lambda p: "Croatian Bureau of Statistics (DZS), Statistika u nizu, "
-                                           + ("table 9.3.2 (old method)" if p < JOPPD_FROM else "table 9.3.1 (JOPPD forms)")
-                                           + ", average monthly paid net earnings, total"),
-        "source_url": url,
+        "note": [EXTENSION_NOTE if t01 else RECONSTRUCTED_NOTE if rebuilt else ""
+                 for t01, rebuilt in zip(frame["from_t01"], frame["is_reconstructed"])],
+        "source_name": [next(t.source_name for t in CROATIA_TABLES if t.name == EXTENSION_TABLE) if t01 else
+                        "Croatian Bureau of Statistics (DZS), Statistika u nizu, "
+                        + ("table 9.3.2 (old method)" if p < JOPPD_FROM else "table 9.3.1 (JOPPD forms)")
+                        + ", average monthly paid net earnings, total"
+                        for p, t01 in zip(frame["period"], frame["from_t01"])],
+        "source_url": [next(t.url for t in CROATIA_TABLES if t.name == EXTENSION_TABLE) if t01 else url
+                       for t01 in frame["from_t01"]],
         "retrieved_date": run_date(),
     })
     outputs = {"net_wage_croatia.csv": out}
-    try:
-        outputs["net_wage_croatia_crosscheck.csv"] = crosscheck(frame)
-        clear_soft_failure("croatia_wages_pxweb")
-    except Exception as failure:  # cross-check fails soft
-        log.warning("Croatia cross-check failed, skipped this run: %s: %s", type(failure).__name__, failure)
-        record_soft_failure("croatia_wages_pxweb", f"{type(failure).__name__}: {failure}")
+    if pxweb is not None:
+        try:
+            outputs["net_wage_croatia_crosscheck.csv"] = crosscheck(workbook, pxweb)
+        except CheckFailed as failure:  # cross-check fails soft
+            log.warning("Croatia cross-check failed, skipped this run: %s", failure)
+            record_soft_failure("croatia_wages_pxweb", str(failure))
     log.info("Croatia wages: %d months %s to %s (%d rebuilt from euro)", len(out), out["period"].iloc[0],
              out["period"].iloc[-1], int(out["is_reconstructed"].sum()))
     write_processed(outputs)

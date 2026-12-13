@@ -56,7 +56,7 @@ NOT_APPLICABLE_MIN_WAGE = {"Sarajevo", "Pristina"}  # no national minimum wage (
 NO_PRICE_SOURCE = {"Tirana"}                        # no reusable official price source
 NET_MIN_WAGE_PENDING = "net calculated from Eurostat gross (fetcher #6 gross-to-net)"
 NOT_YET_PUBLISHED = "not yet published by the source"
-AFTER_LAST = {"Zagreb": "DZS workbook ends 2025-12 (NKD 2007); 2026 is only in DZS PxWeb T01, used as a cross-check"}
+AFTER_LAST: dict[str, str] = {}  # city -> note for years after the source's last year, if not the default
 
 
 def read(name: str) -> pd.DataFrame:
