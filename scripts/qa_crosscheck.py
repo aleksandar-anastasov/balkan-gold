@@ -15,9 +15,10 @@ Period-on-period jumps in wages, minimum wages and inflation (common.find_period
 against qa/reviewed_jumps.csv: new ones in full, reviewed ones as a count. Values are never changed by review.
 Wage cross-checks (net_wage_<country>_crosscheck.csv, e.g. Croatia's PxWeb tables against the DZS workbook)
 list every month whose gap is above the fetcher's tolerance.
-Index cross-checks (INDEX_CROSSCHECKS) compare a measured level line with an index that does not feed it, by annual
-change: each year's change in the source's annual average against the change in the index's average over the same
-four quarters. A year is flagged when the two changes differ by more than INDEX_THRESHOLD (percentage points).
+Index cross-checks (INDEX_CROSSCHECKS) compare a measured level line with an index that does not feed it, by
+cumulative change over rolling INDEX_WINDOW_YEARS years: the change in the source's annual average from year Y-3 to
+year Y against the change in the index's annual average (complete years of four quarters) over the same span.
+A window is flagged when the two changes differ by more than INDEX_THRESHOLD (percentage points).
 
 Input:  data/processed/apartment_prices.csv and data/unpublished/apartment_prices_unpublished.csv (build.py)
 Output: qa/crosscheck_<run date>.md
@@ -40,7 +41,8 @@ VALUE_TOLERANCE = 1e-6  # relative; a revised source value makes the spike unrev
 KEY = ["city", "price_type", "period"]
 REVIEWED_JUMPS_FILE = ROOT / "qa" / "reviewed_jumps.csv"
 REVIEWED_JUMP_COLUMNS = ["dataset", "series", "period", "value", "note"]
-INDEX_THRESHOLD = 0.10
+INDEX_THRESHOLD = 0.15
+INDEX_WINDOW_YEARS = 3
 # city: (level file with period_type "year" rows, index series that does not feed the published line)
 INDEX_CROSSCHECKS = {"Zagreb": ("apartment_level_zagreb.csv", "Q.HR.2.1.0.1.6.0")}
 
@@ -168,10 +170,11 @@ def wage_crosscheck_section() -> tuple[str, list[str]]:
 
 
 def index_crosscheck_section() -> tuple[str, list[str]]:
-    """Annual change of each measured level against the index that does not feed it."""
+    """Rolling multi-year change of each measured level against the index that does not feed it."""
     lines = ["## Index cross-checks", "",
-             f"Annual change of the published level against an index that does not feed it; flagged when the two "
-             f"changes differ by more than {INDEX_THRESHOLD:.0%} points. Complete years only.", ""]
+             f"Cumulative change over rolling {INDEX_WINDOW_YEARS} years of the published level against an index that "
+             f"does not feed it; flagged when the two changes differ by more than {INDEX_THRESHOLD:.0%} points. "
+             "Annual averages, complete years only.", ""]
     summaries, tables = [], []
     for city, (level_file, series_key) in INDEX_CROSSCHECKS.items():
         level_path, index_path = PROCESSED_DIR / level_file, PROCESSED_DIR / "apartment_index.csv"
@@ -189,16 +192,18 @@ def index_crosscheck_section() -> tuple[str, list[str]]:
         counts = index.groupby("year")["index_value"].size()
         index_avg = index.groupby("year")["index_value"].mean()[counts == 4]
         common = sorted(set(level.index) & set(index_avg.index))
-        rows = [{"year": y, "level change": level[y] / level[y - 1] - 1, "index change": index_avg[y] / index_avg[y - 1] - 1}
-                for y in common if y - 1 in common]
+        back = INDEX_WINDOW_YEARS
+        rows = [{"years": f"{y - back}-{y}", "level change": level[y] / level[y - back] - 1,
+                 "index change": index_avg[y] / index_avg[y - back] - 1}
+                for y in common if y - back in common]
         frame = pd.DataFrame(rows)
         frame["difference"] = frame["index change"] - frame["level change"]
         frame["flagged"] = frame["difference"].abs() > INDEX_THRESHOLD
-        summaries.append(f"{city}: {len(frame)} years compared, {int(frame['flagged'].sum())} flagged")
+        summaries.append(f"{city}: {len(frame)} {back}-year windows compared, {int(frame['flagged'].sum())} flagged")
         tables.append(f"**{city}**: {level_file} (annual) against index `{series_key}`")
         tables.append("")
         tables.append(markdown_table(pd.DataFrame({
-            "year": frame["year"],
+            "years": frame["years"],
             "level change": frame["level change"].map("{:+.1%}".format),
             "index change": frame["index change"].map("{:+.1%}".format),
             "difference (points)": frame["difference"].map(lambda d: f"{d * 100:+.1f}"),
