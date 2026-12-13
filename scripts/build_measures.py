@@ -1,0 +1,320 @@
+"""Build the annual salary, minimum-wage and inflation tables and the coverage table for all 11 capitals.
+
+Every city and year from 2010 to the run year has a row. A value is never guessed: where there is no data, the
+value is empty and its status says why (docs/sources.md, Final source matrix):
+    available       value present (current year: is_complete = False until all its periods are in)
+    pending         a planned source or step will fill it (the note names it)
+    not available   no source covers it (e.g. before a source's first year)
+    not applicable  the measure does not exist (no national minimum wage)
+
+Inputs (data/processed): net_wage_<country>.csv, net_earnings_eurostat.csv, minimum_wage_eurostat.csv,
+inflation_eurostat.csv, fx.csv, apartment_prices.csv (for the coverage table).
+Outputs (data/processed): salaries_annual.csv, minimum_wage_annual.csv, inflation_annual.csv, coverage.csv
+
+Rules (docs/methodology.md):
+    - Monthly wages in local currency are converted at the same month's average rate, then averaged per year.
+    - Eurostat model net earnings (Athens, Bucharest) are annual: divided by 12 for a monthly figure.
+    - Breaks are kept as published; a year containing a flagged period is is_break.
+    - Minimum wage: Eurostat gross; the annual figure is the average of the two half-years. Net is pending
+      (gross-to-net calculation).
+    - Inflation: HICP annual average (2025 = 100); cumulative inflation since 2010 = index / index 2010 - 1.
+"""
+
+from __future__ import annotations
+
+import sys
+
+import pandas as pd
+
+from common import PROCESSED_DIR, CheckFailed, check, log, run_date, setup_logging, write_processed
+
+CAPITALS = ["Skopje", "Belgrade", "Sofia", "Zagreb", "Ljubljana", "Bucharest", "Athens", "Tirana", "Sarajevo",
+            "Podgorica", "Pristina"]
+FIRST_YEAR = 2010
+EUR_CURRENCIES = {"EUR"}
+PLAUSIBLE_NET_WAGE_EUR = (150, 5000)
+PLAUSIBLE_MIN_WAGE_EUR = (50, 3000)
+
+# Monthly or annual national net wage files (fetch_wages_*.py), by city.
+NET_WAGE_FILES = {
+    "Skopje": "net_wage_north_macedonia.csv", "Belgrade": "net_wage_serbia.csv", "Zagreb": "net_wage_croatia.csv",
+    "Ljubljana": "net_wage_slovenia.csv", "Podgorica": "net_wage_montenegro.csv", "Pristina": "net_wage_kosovo.csv",
+}
+EUROSTAT_NET_CITIES = {"Athens": "EL", "Bucharest": "RO"}  # earn_nt_net, model net (single, 100% AW)
+
+# Why a measure has no data yet, per city (planned steps from the fetcher list in docs/sources.md).
+PENDING = {
+    ("Sofia", "salary"): "net calculated from NSI gross (fetchers #6 gross-to-net and #8 NSI)",
+    ("Tirana", "salary"): "net calculated from INSTAT gross (fetchers #6 gross-to-net and #7 INSTAT)",
+    ("Sarajevo", "salary"): "BHAS monthly net wage (fetcher #9)",
+    ("Sarajevo", "inflation"): "BHAS CPI (fetcher #9)",
+    ("Sarajevo", "price"): "FZS new dwellings, Sarajevo canton (fetcher #5)",
+    ("Tirana", "inflation_before"): "national CPI before HICP starts (fetcher #10)",
+    ("Podgorica", "inflation_before"): "national CPI before HICP starts (fetcher #10)",
+    ("Pristina", "inflation_before"): "national CPI before HICP starts (fetcher #10)",
+}
+NOT_APPLICABLE_MIN_WAGE = {"Sarajevo", "Pristina"}  # no national minimum wage (Eurostat)
+NO_PRICE_SOURCE = {"Tirana"}                        # no reusable official price source
+NET_MIN_WAGE_PENDING = "net calculated from Eurostat gross (fetcher #6 gross-to-net)"
+NOT_YET_PUBLISHED = "not yet published by the source"
+AFTER_LAST = {"Zagreb": "DZS workbook ends 2025-12 (NKD 2007); 2026 is only in DZS PxWeb T01, used as a cross-check"}
+
+
+def read(name: str) -> pd.DataFrame:
+    path = PROCESSED_DIR / name
+    check(path.exists(), f"missing data/processed/{name}: run its fetch script first")
+    return pd.read_csv(path, dtype={"period": "string", "obs_status": "string"}, keep_default_na=False,
+                       na_values={"net_wage": [""], "eur_per_year_net": [""]})
+
+
+def monthly_fx() -> pd.DataFrame:
+    fx = read("fx.csv")
+    fx = fx[fx["period_type"] == "month"]
+    return pd.DataFrame({"month": pd.PeriodIndex(fx["period_start"], freq="M"), "currency": fx["currency"],
+                         "units_per_eur": fx["units_per_eur"].astype(float)})
+
+
+def years() -> range:
+    return range(FIRST_YEAR, int(run_date()[:4]) + 1)
+
+
+def frame_for(city: str, rows: list[dict], columns: list[str], missing_status: str, missing_note: str,
+              after_note: str = NOT_YET_PUBLISHED) -> list[dict]:
+    """One row per year from 2010 to the run year.
+
+    Years with data keep their row, except a past year with only part of its periods (e.g. HICP starting in
+    December), which is treated as missing. Missing years before the source's last year get missing_status and
+    missing_note; years after it are pending (not yet published).
+    """
+    current = years()[-1]
+    by_year = {}
+    for row in rows:
+        if row["status"] == "available" and not row["is_complete"] and row["year"] < current:
+            row = {"year": row["year"], "status": missing_status,
+                   "note": f"only {row['periods']} period(s) of the year in the source; {missing_note}"}
+        by_year[row["year"]] = row
+    last = max((y for y, r in by_year.items() if r["status"] == "available"), default=None)
+    out = []
+    for year in years():
+        if year in by_year:
+            row = by_year[year]
+        elif last is not None and year > last:
+            row = {"year": year, "status": "pending", "note": after_note}
+        else:
+            row = {"year": year, "status": missing_status, "note": missing_note}
+        out.append({"city": city, **{column: row.get(column, pd.NA) for column in columns}, **row})
+    return out
+
+
+def monthly_wage_years(city: str, data: pd.DataFrame, fx: pd.DataFrame) -> list[dict]:
+    data = data.assign(month=pd.PeriodIndex(data["period"], freq="M"))
+    data = data[data["month"].dt.year >= FIRST_YEAR]
+    local = data[~data["currency"].isin(EUR_CURRENCIES)].merge(fx, on=["month", "currency"], how="left")
+    check(local["units_per_eur"].notna().all(),
+          f"{city}: no average rate for {sorted(set(local.loc[local['units_per_eur'].isna(), 'period']))[:6]}")
+    data = data.merge(fx, on=["month", "currency"], how="left")
+    data["eur"] = data["net_wage"].where(data["currency"].isin(EUR_CURRENCIES), data["net_wage"] / data["units_per_eur"])
+    rows = []
+    for year, group in data.groupby(data["month"].dt.year):
+        flags = group.get("is_reconstructed", pd.Series(False, index=group.index)).astype(str).eq("True")
+        rows.append({
+            "year": int(year), "status": "available", "net_wage_eur": round(group["eur"].mean(), 2),
+            "periods": len(group), "is_complete": len(group) == 12,
+            "is_break": group["is_break"].astype(str).eq("True").any(), "is_calculated": False, "is_model": False,
+            "is_reconstructed": bool(flags.any()),
+            "source_name": "; ".join(dict.fromkeys(group["source_name"])),
+            "note": "; ".join(n for n in dict.fromkeys(group.get("note", pd.Series([], dtype=str))) if n),
+        })
+    return rows
+
+
+def annual_wage_years(data: pd.DataFrame, value: str, divisor: int, model: bool) -> list[dict]:
+    rows = []
+    for _, row in data.iterrows():
+        year = int(row["period"])
+        if year < FIRST_YEAR:
+            continue
+        rows.append({
+            "year": year, "status": "available", "net_wage_eur": round(float(row[value]) / divisor, 2),
+            "periods": 1, "is_complete": True, "is_break": str(row["is_break"]) == "True",
+            "is_calculated": False, "is_model": model, "is_reconstructed": False,
+            "source_name": row["source_name"],
+            "note": "annual net earnings / 12 (Eurostat tax-benefit model)" if model else "",
+        })
+    return rows
+
+
+SALARY_COLUMNS = ["year", "status", "net_wage_eur", "periods", "is_complete", "is_break", "is_calculated",
+                  "is_model", "is_reconstructed", "source_name", "note"]
+
+
+def salaries(fx: pd.DataFrame) -> pd.DataFrame:
+    eurostat = read("net_earnings_eurostat.csv")
+    out = []
+    for city in CAPITALS:
+        if city in NET_WAGE_FILES:
+            data = read(NET_WAGE_FILES[city])
+            rows = (monthly_wage_years(city, data, fx) if (data["period_type"] == "month").all()
+                    else annual_wage_years(data, "net_wage", 1, model=False))
+        elif city in EUROSTAT_NET_CITIES:
+            rows = annual_wage_years(eurostat[eurostat["country_code"] == EUROSTAT_NET_CITIES[city]],
+                                     "eur_per_year_net", 12, model=True)
+        else:
+            rows = []
+        if rows:
+            out += frame_for(city, rows, SALARY_COLUMNS, "not available", "not covered by the source",
+                             AFTER_LAST.get(city, NOT_YET_PUBLISHED))
+        else:
+            out += frame_for(city, [], SALARY_COLUMNS, "pending", PENDING[(city, "salary")])
+    table = pd.DataFrame(out)[["city"] + SALARY_COLUMNS]
+    present = table[table["status"] == "available"]
+    check(present["net_wage_eur"].between(*PLAUSIBLE_NET_WAGE_EUR).all(),
+          f"salaries: EUR values outside {PLAUSIBLE_NET_WAGE_EUR}")
+    return table
+
+
+MIN_WAGE_COLUMNS = ["year", "status", "gross_eur", "net_eur", "net_status", "periods", "is_complete", "is_calculated",
+                    "source_name", "note"]
+
+
+def minimum_wages() -> pd.DataFrame:
+    data = read("minimum_wage_eurostat.csv")
+    data["year"] = data["period"].str[:4].astype(int)
+    out = []
+    for city in CAPITALS:
+        if city in NOT_APPLICABLE_MIN_WAGE:
+            rows = [{"year": y, "status": "not applicable", "net_status": "not applicable",
+                     "note": "no national minimum wage (Eurostat)"} for y in years()]
+            out += frame_for(city, rows, MIN_WAGE_COLUMNS, "", "")
+            continue
+        own = data[(data["city"] == city) & (data["year"] >= FIRST_YEAR)]
+        rows = [{"year": int(year), "status": "available", "gross_eur": round(group["eur_per_month_gross"].mean(), 2),
+                 "net_eur": pd.NA, "net_status": "pending", "periods": len(group), "is_complete": len(group) == 2,
+                 "is_calculated": False, "source_name": group["source_name"].iloc[0],
+                 "note": f"gross: average of the half-years; net: {NET_MIN_WAGE_PENDING}"}
+                for year, group in own.groupby("year")]
+        check(rows, f"minimum wage: no Eurostat data for {city}")
+        out += [r if r.get("status") == "available" else {**r, "net_status": r["status"]}
+                for r in frame_for(city, rows, MIN_WAGE_COLUMNS, "not available", "not covered by Eurostat")]
+    table = pd.DataFrame(out)[["city"] + MIN_WAGE_COLUMNS]
+    present = table[table["status"] == "available"]
+    check(present["gross_eur"].between(*PLAUSIBLE_MIN_WAGE_EUR).all(),
+          f"minimum wage: EUR values outside {PLAUSIBLE_MIN_WAGE_EUR}")
+    return table
+
+
+INFLATION_COLUMNS = ["year", "status", "hicp_avg_2025_100", "cumulative_since_2010", "cumulative_status", "periods",
+                     "is_complete", "source_name", "note"]
+
+
+def inflation() -> pd.DataFrame:
+    data = read("inflation_eurostat.csv")
+    data["year"] = data["period"].str[:4].astype(int)
+    out = []
+    for city in CAPITALS:
+        own = data[(data["city"] == city) & (data["year"] >= FIRST_YEAR)]
+        if own.empty:
+            out += [{**r, "cumulative_status": r["status"]}
+                    for r in frame_for(city, [], INFLATION_COLUMNS, "pending", PENDING[(city, "inflation")])]
+            continue
+        annual = own.groupby("year").agg(avg=("hicp_index_2025", "mean"), periods=("period", "size"),
+                                         source_name=("source_name", "first"))
+        base = annual.loc[FIRST_YEAR, "avg"] if FIRST_YEAR in annual.index and annual.loc[FIRST_YEAR, "periods"] == 12 else None
+        rows = []
+        for year, row in annual.iterrows():
+            rows.append({
+                "year": int(year), "status": "available", "hicp_avg_2025_100": round(row["avg"], 3),
+                "cumulative_since_2010": round(row["avg"] / base - 1, 4) if base else pd.NA,
+                "cumulative_status": "available" if base else "pending",
+                "periods": int(row["periods"]), "is_complete": row["periods"] == 12,
+                "source_name": row["source_name"],
+                "note": "" if base else f"HICP starts after 2010; base year from {PENDING[(city, 'inflation_before')]}",
+            })
+        before_note = PENDING.get((city, "inflation_before"), "not covered by Eurostat")
+        out += [r if r.get("status") == "available" else {**r, "cumulative_status": r["status"]}
+                for r in frame_for(city, rows, INFLATION_COLUMNS,
+                                   "pending" if (city, "inflation_before") in PENDING else "not available", before_note)]
+    return pd.DataFrame(out)[["city"] + INFLATION_COLUMNS]
+
+
+def year_runs(values: list[int]) -> str:
+    """[2010, 2011, 2026] -> '2010-2011, 2026'."""
+    runs, start = [], None
+    for i, year in enumerate(sorted(values)):
+        if start is None:
+            start = year
+        if i + 1 == len(values) or sorted(values)[i + 1] != year + 1:
+            runs.append(str(start) if start == year else f"{start}-{year}")
+            start = None
+    return ", ".join(runs)
+
+
+def span(rows: pd.DataFrame, value_status: str = "status") -> tuple[str, str]:
+    present = rows[rows[value_status] == "available"]
+    return (str(present["year"].min()), str(present["year"].max())) if len(present) else ("", "")
+
+
+def coverage(salary: pd.DataFrame, minimum: pd.DataFrame, prices_by_city: dict, inflation_: pd.DataFrame) -> pd.DataFrame:
+    """One row per city and measure: overall status, first and last period with data, and what is missing."""
+    rows = []
+    for city in CAPITALS:
+        line = prices_by_city.get(city)
+        if line is not None:
+            rows.append({"city": city, "measure": "price", "status": "available", "first": line["first"],
+                         "last": line["last"], "note": f"type badge: {line['badge']}"})
+        elif city in NO_PRICE_SOURCE:
+            rows.append({"city": city, "measure": "price", "status": "not available", "first": "", "last": "",
+                         "note": "no reusable official price source"})
+        else:
+            rows.append({"city": city, "measure": "price", "status": "pending", "first": "", "last": "",
+                         "note": PENDING.get((city, "price"), "level anchor still to set (data/curated/anchors.csv)")})
+        for measure, table, status_column in [("average net wage", salary, "status"),
+                                              ("minimum wage (gross)", minimum, "status"),
+                                              ("minimum wage (net)", minimum, "net_status"),
+                                              ("inflation", inflation_, "status"),
+                                              ("cumulative inflation since 2010", inflation_, "cumulative_status")]:
+            own = table[table["city"] == city]
+            statuses = own[status_column]
+            first, last = span(own, status_column)
+            if (statuses == "available").all():
+                status, note = "available", ""
+            else:
+                missing = own[statuses != "available"]
+                status = ("partial" if (statuses == "available").any() else
+                          "pending" if (statuses == "pending").any() else statuses.iloc[0])
+                note = "; ".join(f"{s} {year_runs(g['year'].tolist())}: {g['note'].iloc[0]}"
+                                 for s, g in missing.groupby(status_column, sort=False))
+            rows.append({"city": city, "measure": measure, "status": status, "first": first, "last": last, "note": note})
+    return pd.DataFrame(rows)
+
+
+def price_lines() -> dict:
+    prices = read("apartment_prices.csv")
+    prices = prices[prices["source_role"] == "primary"]
+    return {city: {"first": group["period"].min(), "last": group["period"].max(), "badge": group["price_badge"].iloc[0]}
+            for city, group in prices.groupby("city")}
+
+
+def main() -> int:
+    setup_logging()
+    try:
+        salary = salaries(monthly_fx())
+        minimum = minimum_wages()
+        inflation_ = inflation()
+        cover = coverage(salary, minimum, price_lines(), inflation_)
+        for name, table in [("salaries", salary), ("minimum wage", minimum), ("inflation", inflation_)]:
+            check(len(table) == len(CAPITALS) * len(years()), f"{name}: expected one row per city and year")
+            check(table["status"].ne("").all() and table["status"].notna().all(), f"{name}: row without a status")
+    except CheckFailed as failure:
+        log.error("Build failed, nothing written: %s", failure)
+        return 1
+    for _, row in cover.iterrows():
+        log.info("%-10s %-32s %-14s %s-%s %s", row["city"], row["measure"], row["status"], row["first"], row["last"],
+                 row["note"])
+    write_processed({"salaries_annual.csv": salary, "minimum_wage_annual.csv": minimum,
+                     "inflation_annual.csv": inflation_, "coverage.csv": cover})
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

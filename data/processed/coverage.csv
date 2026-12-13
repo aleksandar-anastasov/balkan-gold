@@ -1,0 +1,67 @@
+city,measure,status,first,last,note
+Skopje,price,pending,,,level anchor still to set (data/curated/anchors.csv)
+Skopje,average net wage,available,2010,2026,
+Skopje,minimum wage (gross),partial,2013,2026,not available 2010-2012: not covered by Eurostat
+Skopje,minimum wage (net),pending,,,not available 2010-2012: not covered by Eurostat; pending 2013-2026: gross: average of the half-years; net: net calculated from Eurostat gross (fetcher #6 gross-to-net)
+Skopje,inflation,available,2010,2026,
+Skopje,cumulative inflation since 2010,available,2010,2026,
+Belgrade,price,available,2010-Q1,2026-Q2,type badge: new-build sales
+Belgrade,average net wage,available,2010,2026,
+Belgrade,minimum wage (gross),available,2010,2026,
+Belgrade,minimum wage (net),pending,,,pending 2010-2026: gross: average of the half-years; net: net calculated from Eurostat gross (fetcher #6 gross-to-net)
+Belgrade,inflation,available,2010,2026,
+Belgrade,cumulative inflation since 2010,available,2010,2026,
+Sofia,price,available,2010-Q1,2026-Q2,type badge: sales
+Sofia,average net wage,pending,,,pending 2010-2026: net calculated from NSI gross (fetchers #6 gross-to-net and #8 NSI)
+Sofia,minimum wage (gross),available,2010,2026,
+Sofia,minimum wage (net),pending,,,pending 2010-2026: gross: average of the half-years; net: net calculated from Eurostat gross (fetcher #6 gross-to-net)
+Sofia,inflation,available,2010,2026,
+Sofia,cumulative inflation since 2010,available,2010,2026,
+Zagreb,price,pending,,,level anchor still to set (data/curated/anchors.csv)
+Zagreb,average net wage,partial,2010,2025,"pending 2026: DZS workbook ends 2025-12 (NKD 2007); 2026 is only in DZS PxWeb T01, used as a cross-check"
+Zagreb,minimum wage (gross),available,2010,2026,
+Zagreb,minimum wage (net),pending,,,pending 2010-2026: gross: average of the half-years; net: net calculated from Eurostat gross (fetcher #6 gross-to-net)
+Zagreb,inflation,available,2010,2026,
+Zagreb,cumulative inflation since 2010,available,2010,2026,
+Ljubljana,price,pending,,,level anchor still to set (data/curated/anchors.csv)
+Ljubljana,average net wage,available,2010,2026,
+Ljubljana,minimum wage (gross),available,2010,2026,
+Ljubljana,minimum wage (net),pending,,,pending 2010-2026: gross: average of the half-years; net: net calculated from Eurostat gross (fetcher #6 gross-to-net)
+Ljubljana,inflation,available,2010,2026,
+Ljubljana,cumulative inflation since 2010,available,2010,2026,
+Bucharest,price,pending,,,level anchor still to set (data/curated/anchors.csv)
+Bucharest,average net wage,partial,2010,2025,pending 2026: not yet published by the source
+Bucharest,minimum wage (gross),available,2010,2026,
+Bucharest,minimum wage (net),pending,,,pending 2010-2026: gross: average of the half-years; net: net calculated from Eurostat gross (fetcher #6 gross-to-net)
+Bucharest,inflation,available,2010,2026,
+Bucharest,cumulative inflation since 2010,available,2010,2026,
+Athens,price,pending,,,level anchor still to set (data/curated/anchors.csv)
+Athens,average net wage,partial,2010,2025,pending 2026: not yet published by the source
+Athens,minimum wage (gross),available,2010,2026,
+Athens,minimum wage (net),pending,,,pending 2010-2026: gross: average of the half-years; net: net calculated from Eurostat gross (fetcher #6 gross-to-net)
+Athens,inflation,available,2010,2026,
+Athens,cumulative inflation since 2010,available,2010,2026,
+Tirana,price,not available,,,no reusable official price source
+Tirana,average net wage,pending,,,pending 2010-2026: net calculated from INSTAT gross (fetchers #6 gross-to-net and #7 INSTAT)
+Tirana,minimum wage (gross),available,2010,2026,
+Tirana,minimum wage (net),pending,,,pending 2010-2026: gross: average of the half-years; net: net calculated from Eurostat gross (fetcher #6 gross-to-net)
+Tirana,inflation,partial,2016,2026,pending 2010-2015: national CPI before HICP starts (fetcher #10)
+Tirana,cumulative inflation since 2010,pending,,,pending 2010-2026: national CPI before HICP starts (fetcher #10)
+Sarajevo,price,pending,,,"FZS new dwellings, Sarajevo canton (fetcher #5)"
+Sarajevo,average net wage,pending,,,pending 2010-2026: BHAS monthly net wage (fetcher #9)
+Sarajevo,minimum wage (gross),not applicable,,,not applicable 2010-2026: no national minimum wage (Eurostat)
+Sarajevo,minimum wage (net),not applicable,,,not applicable 2010-2026: no national minimum wage (Eurostat)
+Sarajevo,inflation,pending,,,pending 2010-2026: BHAS CPI (fetcher #9)
+Sarajevo,cumulative inflation since 2010,pending,,,pending 2010-2026: BHAS CPI (fetcher #9)
+Podgorica,price,available,2010-Q1,2026-Q3,type badge: new-build sales
+Podgorica,average net wage,partial,2012,2025,not available 2010-2011: not covered by the source; pending 2026: not yet published by the source
+Podgorica,minimum wage (gross),partial,2014,2026,not available 2010-2013: not covered by Eurostat
+Podgorica,minimum wage (net),pending,,,not available 2010-2013: not covered by Eurostat; pending 2014-2026: gross: average of the half-years; net: net calculated from Eurostat gross (fetcher #6 gross-to-net)
+Podgorica,inflation,partial,2015,2026,pending 2010-2014: national CPI before HICP starts (fetcher #10)
+Podgorica,cumulative inflation since 2010,pending,,,pending 2010-2026: national CPI before HICP starts (fetcher #10)
+Pristina,price,pending,,,level anchor still to set (data/curated/anchors.csv)
+Pristina,average net wage,partial,2012,2025,not available 2010-2011: not covered by the source; pending 2026: not yet published by the source
+Pristina,minimum wage (gross),not applicable,,,not applicable 2010-2026: no national minimum wage (Eurostat)
+Pristina,minimum wage (net),not applicable,,,not applicable 2010-2026: no national minimum wage (Eurostat)
+Pristina,inflation,partial,2015,2026,pending 2010-2014: national CPI before HICP starts (fetcher #10)
+Pristina,cumulative inflation since 2010,pending,,,pending 2010-2026: national CPI before HICP starts (fetcher #10)

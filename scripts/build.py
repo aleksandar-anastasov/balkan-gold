@@ -74,11 +74,37 @@ MEASURED_LINES = {
 # Measured lines whose span is carried back to 2010 and forward to the latest index quarter.
 EXTEND_WITH_INDEX = {Line("Belgrade", "sales", "primary")}
 
-# Caps on the confidence rating of a city's price line, with the reason in docs/methodology.md.
+# Caps on the confidence rating of a city's price line (docs/sources.md, Final source matrix): Low for asking
+# prices; Medium for new-build only, valuations, a level carried by an index, or a series starting after 2010.
 CONFIDENCE_CAPS = {
-    ("Belgrade", "sales"): "Medium",  # level 2019-2024 only; 2010-2016 trend from the national index
-    ("Athens", "sales"): "Medium",    # index built from bank valuations, not transactions
+    ("Skopje", "asking"): "Low",        # asking prices (NBRM notices of sale)
+    ("Belgrade", "sales"): "Medium",    # new dwellings, level 2019-2024 only; 2010-2016 from the national index
+    ("Sofia", "sales"): "Medium",       # measured to 2014, then chained to the BIS index (no-change assumption)
+    ("Zagreb", "sales"): "Medium",      # one anchor carried by the index
+    ("Ljubljana", "sales"): "Medium",   # one anchor carried by the index
+    ("Bucharest", "sales"): "Medium",   # one anchor carried by the index
+    ("Athens", "sales"): "Medium",      # index built from bank valuations, not transactions
+    ("Sarajevo", "sales"): "Medium",    # new dwellings only, canton, from 2015
+    ("Podgorica", "sales"): "Medium",   # new dwellings only
+    ("Pristina", "sales"): "Medium",    # one anchor carried by the index, from 2018
 }
+
+# Type badge of each price line, shown next to every EUR level (docs/sources.md, Final source matrix).
+PRICE_BADGES = {"sales", "new-build sales", "valuation", "survey", "asking"}
+LINE_BADGES = {
+    Line("Skopje", "asking", "primary"): "asking",
+    Line("Belgrade", "sales", "primary"): "new-build sales",
+    Line("Belgrade", "sales", "crosscheck"): "sales",          # RGZ, all flats sold, inner urban area
+    Line("Sofia", "sales", "primary"): "sales",
+    Line("Zagreb", "sales", "primary"): "sales",
+    Line("Ljubljana", "sales", "primary"): "sales",
+    Line("Bucharest", "sales", "primary"): "sales",
+    Line("Athens", "sales", "primary"): "valuation",
+    Line("Sarajevo", "sales", "primary"): "new-build sales",
+    Line("Podgorica", "sales", "primary"): "new-build sales",
+    Line("Pristina", "sales", "primary"): "sales",
+}
+assert set(LINE_BADGES.values()) <= PRICE_BADGES
 
 # Price type of each index series, from the price-data description in apartment_index_series*.csv.
 INDEX_PRICE_TYPE = {
@@ -117,8 +143,8 @@ class Chain:
 
 CHAINS = {Line("Sofia", "sales", "primary"): Chain(pd.Period("2014Q4", freq="Q"), pd.Period("2015Q1", freq="Q"))}
 
-OUTPUT_COLUMNS = ["city", "price_type", "source_role", "period", "period_start", "period_end", "eur_per_m2",
-                  "is_estimated", "method", "level_source", "index_series_key", "confidence_cap",
+OUTPUT_COLUMNS = ["city", "price_type", "source_role", "price_badge", "period", "period_start", "period_end",
+                  "eur_per_m2", "is_estimated", "method", "level_source", "index_series_key", "confidence_cap",
                   "crosses_series_break"]
 
 
@@ -383,6 +409,8 @@ def build() -> pd.DataFrame:
             table.insert(0, "city", line.city)
             table.insert(1, "price_type", line.price_type)
             table.insert(2, "source_role", line.source_role)
+            check(line in LINE_BADGES, f"{line}: no type badge declared (add to LINE_BADGES)")
+            table.insert(3, "price_badge", LINE_BADGES[line])
             table["confidence_cap"] = CONFIDENCE_CAPS.get((line.city, line.price_type), pd.NA)
             table["crosses_series_break"] = table.get("crosses_series_break", pd.Series(False, index=table.index)) \
                 .fillna(False).astype(bool)

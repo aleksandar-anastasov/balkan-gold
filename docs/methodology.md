@@ -9,6 +9,14 @@ Draft. Filled in during the data build (Phase 2).
 - **The index since 2010 is the main city comparison** (page A3). Each city's price line is rebased to its own first quarter from 2010 (= 100), so cities are compared on how prices moved, not on their € level. A city whose line starts later (Pristina 2018-Q1) is rebased to its first quarter and labelled with that start.
 - **€ levels carry a "bases differ" note** wherever they are shown side by side (pages A, A2, A4). Price lines differ in type (sales, new-build sales, valuation, asking; badge per city in `docs/sources.md`, Final source matrix) and in area (city, canton, region). A € gap between two cities can come from the basis as much as from the market.
 
+### Missing data: pending, never blank
+
+`scripts/build_measures.py` writes one row per city and year from 2010 for salaries, minimum wages and inflation (`salaries_annual.csv`, `minimum_wage_annual.csv`, `inflation_annual.csv`), and one row per city and measure in `coverage.csv`. A missing value is empty and its status says why: **pending** (a planned source or step will fill it, or the source has not published that year yet), **not available** (no source covers it, e.g. before the source's first year), **not applicable** (no national minimum wage). A past year with only part of its periods in the source (e.g. HICP from December 2015 for Albania) counts as missing; the current year is shown with `is_complete = false`.
+
+- Monthly wages in local currency are converted at the same month's average rate, then averaged per year. Eurostat model net earnings are annual and divided by 12.
+- Minimum wage: average of the two Eurostat half-years (gross); the net figure is pending until the gross-to-net step.
+- Inflation: annual average of the monthly HICP (2025 = 100); cumulative inflation since 2010 = annual index / 2010 index − 1, pending where HICP starts after 2010.
+
 ## Apartment prices
 
 `scripts/build.py` produces quarterly EUR/m² series per capital (`data/processed/apartment_prices.csv`).
@@ -17,7 +25,8 @@ Draft. Filled in during the data build (Phase 2).
 - **One primary source per line, optionally one cross-check** (`source_role = primary | crosscheck`). The dashboard shows primary rows; cross-check rows exist only to test them.
 - Each scripted source declares its line in `build.py` (`MEASURED_LINES` for level files, `INDEX_PRICE_TYPE` for indices); an undeclared source stops the build. An anchor is only carried by an index of the same price type.
 - **Unpublished sources.** A source whose terms do not yet clearly allow republishing (`reuse_terms` in `docs/sources.md`) can run only as a cross-check. Its raw files and rows stay in the gitignored `data/unpublished/`, never in `data/processed/`, and the cross-check report shows only whether each quarter is flagged, not its values or the size of the gap, so its figures cannot be worked out from the report (`UNPUBLISHED_SOURCES` in `scripts/common.py`).
-- **Confidence caps.** A price line can carry a cap on its confidence rating (`confidence_cap`): Belgrade sales and Athens sales are capped at Medium (reasons below).
+- **Type badge.** Every price line carries `price_badge` (sales, new-build sales, valuation, survey, asking), shown next to its € level.
+- **Confidence caps.** Each price line carries a cap on its confidence rating (`confidence_cap`): Low for asking prices (Skopje); Medium for new-build only (Belgrade, Sarajevo, Podgorica), valuations (Athens), a level carried by an index from one anchor (Zagreb, Ljubljana, Bucharest, Pristina) or a measured series chained to an index (Sofia).
 - **Cross-check QA.** `scripts/qa_crosscheck.py` compares the two roles for every city, price type and quarter they share and writes `qa/crosscheck_<date>.md`. A gap above 10% (crosscheck / primary − 1) is flagged for review; it does not stop the run.
 - **Failures.** A primary source that fails its checks stops the run and nothing is published. A cross-check source fails soft: its fetch or its build line is skipped, the failure is listed under Warnings in the cross-check report, and the published lines carry on.
 
