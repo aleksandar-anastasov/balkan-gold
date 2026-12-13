@@ -3,6 +3,12 @@
 Draft. Filled in during the data build (Phase 2).
 
 ## Measures
+
+### Comparing cities
+
+- **The index since 2010 is the main city comparison** (page A3). Each city's price line is rebased to its own first quarter from 2010 (= 100), so cities are compared on how prices moved, not on their € level. A city whose line starts later (Pristina 2018-Q1) is rebased to its first quarter and labelled with that start.
+- **€ levels carry a "bases differ" note** wherever they are shown side by side (pages A, A2, A4). Price lines differ in type (sales, new-build sales, valuation, asking; badge per city in `docs/sources.md`, Final source matrix) and in area (city, canton, region). A € gap between two cities can come from the basis as much as from the market.
+
 ## Apartment prices
 
 `scripts/build.py` produces quarterly EUR/m² series per capital (`data/processed/apartment_prices.csv`).

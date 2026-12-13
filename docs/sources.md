@@ -1,6 +1,70 @@
 # Sources
 
-Working source matrix. Phase 1 (source research) cut-off: 2026-12-16.
+## Final source matrix
+
+Decided 2026-12-13. One row per city and measure. Nothing below is built yet unless the fetcher is named in the sections further down; data in `data/processed/` is unchanged.
+
+- **Type badge** (prices only): **sales** = recorded transactions, all or existing dwellings · **new-build sales** = sold new dwellings only · **valuation** = bank valuations · **survey** = survey of developers or agents (none adopted: the Bank of Albania survey is excluded) · **asking** = listing prices.
+- **Salaries:** annual net averages, nationwide (the dashboard uses the annual average of monthly figures). Tirana and Sofia: net calculated from gross (`is_calculated`). Athens and Bucharest: Eurostat model net earnings (single, no children, 100% of the average wage).
+- **Minimum wage:** Eurostat publishes gross minimum wages only; net is calculated for every country (`is_calculated`).
+- **Confidence cap** = the highest rating the row can get. High: official, measured, the measure itself. Medium: one level figure carried by an index, new-build only, valuation, model or calculated net, or a gap before 2010-01. Low: asking prices.
+- **First period** = first period the source offers; "gap" = years from 2010 it does not cover.
+
+| City | Measure | Source | Type badge | Frequency | First period | Gross or net | reuse_terms | Confidence cap |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Skopje | Price | BIS `Q.MK.2.8.0.0.1.0` (NBRM, flats, Skopje); level anchor still to set | asking | quarterly | 2010-Q1 | – | attribution required (BIS, NBRM) | Low |
+| Skopje | Average net wage | MakStat PxWeb `175_PazTrud_Mk_neto_ml` | – | monthly | 2005-01 | net | attribution required | High |
+| Skopje | Minimum wage | Eurostat `earn_mw_cur` | – | half-yearly | 2013-S1 (gap 2010–2012) | gross; net calculated | attribution required | Medium |
+| Skopje | Inflation | Eurostat HICP `prc_hicp_minr` | – | monthly | 2004-12 | – | attribution required | High |
+| Belgrade | Price | SORS open data `05010107IND02` (City of Belgrade, 2019-H1 to 2024-H1), carried by BIS `Q.RS.6.8.0.3.6.0` and `Q.RS.N.628` (adopted) | new-build sales | half-yearly level, quarterly index | 2010-Q1 (index) | – | attribution required (SORS, BIS) | Medium |
+| Belgrade | Average net wage | RZS database `2403040101` (Serbia) | – | monthly | 1977-01 | net | attribution required | High |
+| Belgrade | Minimum wage | Eurostat `earn_mw_cur` | – | half-yearly | 1999-S1 | gross; net calculated | attribution required | Medium |
+| Belgrade | Inflation | Eurostat HICP `prc_hicp_minr` | – | monthly | 2005-12 | – | attribution required | High |
+| Sofia | Price | NSI HFund releases (Sofia, 2010-Q1 to 2014-Q4), then BIS `Q.BG.2.1.0.1.1.0` from 2015-Q1 (adopted) | sales | quarterly | 2010-Q1 | – | attribution required (NSI, BIS) | Medium |
+| Sofia | Average net wage | NSI Infostat 2422 (average gross wage) | – | monthly / annual | 2008 | gross; net calculated | attribution required | Medium |
+| Sofia | Minimum wage | Eurostat `earn_mw_cur` | – | half-yearly | 1999-S1 | gross; net calculated | attribution required | Medium |
+| Sofia | Inflation | Eurostat HICP `prc_hicp_minr` | – | monthly | 1996-12 | – | attribution required | High |
+| Zagreb | Price | BIS `Q.HR.2.1.0.1.6.0` (DZS, all dwellings, City of Zagreb); level anchor still to set | sales | quarterly | 2010-Q1 | – | attribution required (DZS, BIS) | Medium |
+| Zagreb | Average net wage | DZS PxWeb `T2_Eng` (2000–2013) and `T01` (2025–); 2014–2024 not in PxWeb, route still to find | – | monthly | 2000-01 (gap 2014–2024) | net | attribution required | High |
+| Zagreb | Minimum wage | Eurostat `earn_mw_cur` | – | half-yearly | 2008-S2 | gross; net calculated | attribution required | Medium |
+| Zagreb | Inflation | Eurostat HICP `prc_hicp_minr` | – | monthly | 1997-12 | – | attribution required | High |
+| Ljubljana | Price | BIS `Q.SI.2.8.1.1.6.0` (SURS, existing flats, Ljubljana); level anchor still to set | sales | quarterly | 2010-Q1 | – | attribution required (SURS, BIS) | Medium |
+| Ljubljana | Average net wage | SiStat `0701087S` (2005–2015), `0701054S` (2014–2024), `0701015S` (2023–) | – | monthly | 2005-01 | net | attribution required | High |
+| Ljubljana | Minimum wage | Eurostat `earn_mw_cur` | – | half-yearly | 1999-S1 | gross; net calculated | attribution required | Medium |
+| Ljubljana | Inflation | Eurostat HICP `prc_hicp_minr` | – | monthly | 1996-01 | – | attribution required | High |
+| Bucharest | Price | BIS `Q.RO.2.8.1.1.6.0` (INS, existing flats, Bucharest); level anchor still to set | sales | quarterly | 2010-Q1 | – | attribution required (BIS); compiler INS: not usable (re-use by request), see note | Medium |
+| Bucharest | Average net wage | Eurostat `earn_nt_net` (model net, 100% AW) | – | annual | 2008 | net (model) | attribution required | Medium |
+| Bucharest | Minimum wage | Eurostat `earn_mw_cur` | – | half-yearly | 1999-S1 | gross; net calculated | attribution required | Medium |
+| Bucharest | Inflation | Eurostat HICP `prc_hicp_minr` | – | monthly | 1996-01 | – | attribution required | High |
+| Athens | Price | BIS `Q.GR.3.8.0.0.1.0` (Bank of Greece, flats, Greater Athens); level anchor still to set | valuation | quarterly | 2010-Q1 | – | attribution required (BIS); compiler Bank of Greece: unclear, see note | Medium |
+| Athens | Average net wage | Eurostat `earn_nt_net` (model net, 100% AW) | – | annual | 2000 | net (model) | attribution required | Medium |
+| Athens | Minimum wage | Eurostat `earn_mw_cur` | – | half-yearly | 1999-S1 | gross; net calculated | attribution required | Medium |
+| Athens | Inflation | Eurostat HICP `prc_hicp_minr` | – | monthly | 1996-01 | – | attribution required | High |
+| Tirana | Price | no reusable official price source | – | – | – | – | – | – |
+| Tirana | Average net wage | INSTAT wage release xlsx (last 13 quarters per file); history before 2024 still to find (PxWeb API returns 500) | – | quarterly | 2024-Q1 (gap 2010–2023) | gross; net calculated | attribution required | Medium |
+| Tirana | Minimum wage | Eurostat `earn_mw_cur` | – | half-yearly | 1999-S2 | gross; net calculated | attribution required | Medium |
+| Tirana | Inflation | Eurostat HICP `prc_hicp_minr` | – | monthly | 2015-12 (gap 2010–2015) | – | attribution required | Medium |
+| Sarajevo | Price | FZS 2.3.Q releases, Sarajevo canton (PDF with xls copy) | new-build sales | quarterly | 2015 (annual and H1); quarterly from 2016-Q1 (gap 2010–2014) | – | attribution required | Medium |
+| Sarajevo | Average net wage | BHAS monthly release, BiH total (PDF); earliest month still to read | – | monthly | to confirm | net | attribution required | High |
+| Sarajevo | Minimum wage | no national minimum wage (Eurostat) | – | – | – | – | – | – |
+| Sarajevo | Inflation | BHAS CPI monthly release, BiH total (PDF); earliest month still to read | – | monthly | to confirm | – | attribution required | High |
+| Podgorica | Price | MONSTAT prices of new dwellings, Podgorica (adopted) | new-build sales | half-yearly 2006–2010, quarterly from 2011 | 2006-H1 | – | open licence | Medium |
+| Podgorica | Average net wage | MONSTAT earnings data page (annual) | – | annual (monthly releases too) | 2012 (gap 2010–2011) | net | open licence | Medium |
+| Podgorica | Minimum wage | Eurostat `earn_mw_cur` | – | half-yearly | 2013-S2 (gap 2010–2013) | gross; net calculated | attribution required | Medium |
+| Podgorica | Inflation | Eurostat HICP `prc_hicp_minr` | – | monthly | 2014-12 (gap 2010–2014) | – | attribution required | Medium |
+| Pristina | Price | KAS RPPI `IPBN02` (Prishtina region, registered transactions, adopted); level anchor still to set | sales | quarterly | 2018-Q1 (gap 2010–2017) | – | attribution required | Medium |
+| Pristina | Average net wage | KAS PxWeb `tab01` | – | annual | 2012 (gap 2010–2011) | net | attribution required | Medium |
+| Pristina | Minimum wage | no national minimum wage (Eurostat) | – | – | – | – | – | – |
+| Pristina | Inflation | Eurostat HICP `prc_hicp_minr` | – | monthly | 2015-01 (gap 2010–2014) | – | attribution required | Medium |
+
+Notes:
+- **BIS relays two compilers whose own terms do not clear reuse:** INS Romania (not usable, re-use by request) for Bucharest and the Bank of Greece (unclear) for Athens. The BIS terms allow reuse with attribution and name the national compiler per series. Whether the BIS terms are enough for these two lines is open; until it is settled they are recorded here as decided but not published.
+- **Levels still needed** (one anchor each in `data/curated/anchors.csv`): Skopje, Zagreb, Ljubljana, Bucharest, Athens, Pristina. Without one, a city's price line is skipped.
+- Minimum wages in North Macedonia, Serbia and Montenegro are set in net terms by law; Eurostat reports their gross equivalent, so the calculated net is a round trip and should land close to the legal net figure (a useful check).
+
+## Working notes
+
+Phase 1 (source research) cut-off: 2026-12-16.
 Tier: A = official statistic for the measure itself, B = official but derived/anchored, C = listings or crowd-sourced.
 Status: proposed → tested → adopted.
 

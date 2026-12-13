@@ -39,6 +39,12 @@ Design mockups (direction A): https://claude.ai/artifact/Rjr9ejaNv3TmRyC3P4EF7A
 - **No outreach to data owners** (no emails or permission requests). A source is used only if its published terms already allow automated access and reuse; otherwise it is either an unpublished cross-check or excluded.
 - **Reuse terms** per source live in `docs/sources.md` (open licence / attribution required / unclear / not allowed). A source with unclear terms may run only as an unpublished cross-check: listed in `UNPUBLISHED_SOURCES` (`scripts/common.py`), kept in the gitignored `data/unpublished/`, never in `data/processed/`.
 
+**Source decisions (final, 2026-12-13; matrix in `docs/sources.md`):**
+- Prices: one line per city, with a type badge (sales / new-build sales / valuation / survey / asking). The index since 2010 is the main comparison; € levels carry a "bases differ" note.
+- Salaries: annual net averages, nationwide. Tirana and Sofia net calculated from gross (`is_calculated`).
+- Tirana: no reusable official price source, so no price line.
+- Minimum wage: none for Sarajevo and Pristina (no national minimum wage in Eurostat).
+
 ## Pipeline
 
 ```
