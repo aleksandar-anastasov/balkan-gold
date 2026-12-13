@@ -52,6 +52,13 @@ Draft. Filled in during the data build (Phase 2).
 - From 2015-Q1: the BIS residential property price index for Sofia (NSI, all dwellings) carries the level forward.
 - The two series do not overlap. They are chained at the 2014-Q4 → 2015-Q1 boundary assuming no price change between those two quarters: the 2015-Q1 level equals the 2014-Q4 level, and later quarters follow the index. 2015-Q1 and every later quarter are flagged `is_estimated`.
 
+### Sarajevo
+
+- **Level:** FZS (Institute for Statistics of FBiH), average price per m² of sold new dwellings, the row labelled "Sarajevo" (the release contrasts it with "other municipalities" and does not define the area), first results. Half-years 2015-H1 and 2015-H2, spread over their quarters (`is_estimated`); quarters from 2016-Q1. KM converted at the fixed rate 1.95583 KM = 1 EUR.
+- No index carries it before 2015, so 2010–2014 are not available; the line starts in 2015-Q1.
+- Small samples: some quarters rest on 50–60 dwellings sold (`dwellings_sold`), and the price moves with the mix (2021-Q2 +52%, 2022-Q2 +34%, 2025-Q3 +20%). Values are kept as published; moves above 20% go to the QA review.
+- Confidence capped at Medium (new dwellings only, from 2015).
+
 ## Salaries (gross to net)
 
 - **Sources per country** are in `docs/sources.md` (Final source matrix). Fetchers keep each source's own frequency and currency; annual averages and the conversion to EUR happen in the build.

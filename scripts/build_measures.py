@@ -48,7 +48,6 @@ PENDING = {
     ("Tirana", "salary"): "net calculated from INSTAT gross (fetchers #6 gross-to-net and #7 INSTAT)",
     ("Sarajevo", "salary"): "BHAS monthly net wage (fetcher #9)",
     ("Sarajevo", "inflation"): "BHAS CPI (fetcher #9)",
-    ("Sarajevo", "price"): "FZS new dwellings, Sarajevo canton (fetcher #5)",
     ("Tirana", "inflation_before"): "national CPI before HICP starts (fetcher #10)",
     ("Podgorica", "inflation_before"): "national CPI before HICP starts (fetcher #10)",
     ("Pristina", "inflation_before"): "national CPI before HICP starts (fetcher #10)",
@@ -260,8 +259,11 @@ def coverage(salary: pd.DataFrame, minimum: pd.DataFrame, prices_by_city: dict, 
     for city in CAPITALS:
         line = prices_by_city.get(city)
         if line is not None:
-            rows.append({"city": city, "measure": "price", "status": "available", "first": line["first"],
-                         "last": line["last"], "note": f"type badge: {line['badge']}"})
+            late = line["first"] > f"{FIRST_YEAR}-Q1"
+            rows.append({"city": city, "measure": "price", "status": "partial" if late else "available",
+                         "first": line["first"], "last": line["last"],
+                         "note": f"type badge: {line['badge']}"
+                                 + (f"; not available before {line['first']}: the source starts then" if late else "")})
         elif city in NO_PRICE_SOURCE:
             rows.append({"city": city, "measure": "price", "status": "not available", "first": "", "last": "",
                          "note": "no reusable official price source"})

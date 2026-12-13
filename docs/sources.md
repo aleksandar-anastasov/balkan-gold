@@ -44,7 +44,7 @@ Decided 2026-12-13. One row per city and measure. Nothing below is built yet unl
 | Tirana | Average net wage | INSTAT wage release xlsx (last 13 quarters per file); history before 2024 still to find (PxWeb API returns 500) | – | quarterly | 2024-Q1 (gap 2010–2023) | gross; net calculated | attribution required | Medium |
 | Tirana | Minimum wage | Eurostat `earn_mw_cur` | – | half-yearly | 1999-S2 | gross; net calculated | attribution required | Medium |
 | Tirana | Inflation | Eurostat HICP `prc_hicp_minr` | – | monthly | 2015-12 (gap 2010–2015) | – | attribution required | Medium |
-| Sarajevo | Price | FZS 2.3.Q releases, Sarajevo canton (PDF with xls copy) | new-build sales | quarterly | 2015 (annual and H1); quarterly from 2016-Q1 (gap 2010–2014) | – | attribution required | Medium |
+| Sarajevo | Price | FZS prices of sold new dwellings, row "Sarajevo" (area not defined in the release; shown against "other municipalities"), first results; xls link read from each release post (WordPress API), adopted: `scripts/fetch_sarajevo.py` | new-build sales | half-yearly 2015, quarterly from 2016-Q1 | 2015-H1 (gap 2010–2014) | – | attribution required | Medium |
 | Sarajevo | Average net wage | BHAS monthly release, BiH total (PDF); earliest month still to read | – | monthly | to confirm | net | attribution required | High |
 | Sarajevo | Minimum wage | no national minimum wage (Eurostat) | – | – | – | – | – | – |
 | Sarajevo | Inflation | BHAS CPI monthly release, BiH total (PDF); earliest month still to read | – | monthly | to confirm | – | attribution required | High |

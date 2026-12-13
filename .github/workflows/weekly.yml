@@ -55,6 +55,9 @@ jobs:
       - name: Pristina index
         run: python scripts/fetch_kosovo.py
 
+      - name: Sarajevo price level (FZS)
+        run: python scripts/fetch_sarajevo.py
+
       - name: Belgrade price level
         run: python scripts/fetch_belgrade.py
 

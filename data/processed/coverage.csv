@@ -47,7 +47,7 @@ Tirana,minimum wage (gross),available,2010,2026,
 Tirana,minimum wage (net),pending,,,pending 2010-2026: gross: average of the half-years; net: net calculated from Eurostat gross (fetcher #6 gross-to-net)
 Tirana,inflation,partial,2016,2026,pending 2010-2015: national CPI before HICP starts (fetcher #10)
 Tirana,cumulative inflation since 2010,pending,,,pending 2010-2026: national CPI before HICP starts (fetcher #10)
-Sarajevo,price,pending,,,"FZS new dwellings, Sarajevo canton (fetcher #5)"
+Sarajevo,price,partial,2015-Q1,2026-Q3,type badge: new-build sales; not available before 2015-Q1: the source starts then
 Sarajevo,average net wage,pending,,,pending 2010-2026: BHAS monthly net wage (fetcher #9)
 Sarajevo,minimum wage (gross),not applicable,,,not applicable 2010-2026: no national minimum wage (Eurostat)
 Sarajevo,minimum wage (net),not applicable,,,not applicable 2010-2026: no national minimum wage (Eurostat)

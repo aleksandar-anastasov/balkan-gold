@@ -49,7 +49,7 @@ BASIS_PRICE_TYPE = {"transactions": "sales", "bank valuations": "sales", "asking
 ANCHOR_CONFIDENCE = {"High", "Medium", "Low"}
 PERIOD_FORMAT = re.compile(r"^(\d{4})(?:-(Q[1-4]|H[12]))?$")
 PLAUSIBLE_EUR_PER_M2 = (200, 15_000)
-LOCAL_CURRENCY = {"belgrade": "RSD"}  # level files without an eur_per_m2 column, by source
+LOCAL_CURRENCY = {"belgrade": "RSD", "sarajevo": "BAM"}  # level files without an eur_per_m2 column, by source
 
 
 @dataclass(frozen=True, order=True)
@@ -69,6 +69,7 @@ MEASURED_LINES = {
     "belgrade_rgz": Line("Belgrade", "sales", "crosscheck"),  # RGZ Table 10, inner urban area, recorded sales
     "sofia": Line("Sofia", "sales", "primary"),               # NSI, average market prices of dwellings
     "podgorica": Line("Podgorica", "sales", "primary"),       # MONSTAT, prices of new dwellings sold
+    "sarajevo": Line("Sarajevo", "sales", "primary"),         # FZS, prices of sold new dwellings (first results)
 }
 
 # Measured lines whose span is carried back to 2010 and forward to the latest index quarter.
