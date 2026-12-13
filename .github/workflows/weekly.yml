@@ -40,6 +40,9 @@ jobs:
       - name: Montenegro net wage (MONSTAT)
         run: python scripts/fetch_wages_montenegro.py
 
+      - name: Net wages, PxWeb (MakStat, SiStat, DZS, KAS)
+        run: python scripts/fetch_wages_pxweb.py
+
       - name: BIS capital-city indices
         run: python scripts/fetch_bis_capitals.py
 

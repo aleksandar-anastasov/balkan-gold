@@ -49,6 +49,8 @@ Draft. Filled in during the data build (Phase 2).
 - **Breaks are kept, not adjusted.** A value the source marks as a break in the series is published as is and flagged `is_break`; the dashboard marks it.
   - **Athens and Bucharest** (Eurostat model net earnings, `earn_nt_net`): Eurostat flags 2024 as a break for every country (flag `b`). The values change method in 2024 (+11% Greece, +21% Romania on 2023, against +7% and +16% in 2023), so part of the 2024 rise is the method, not wages. The dashboard marks the 2024 point for both cities.
   - **Belgrade** (SORS): breaks in 2009-01 and 2018-01.
+  - **Ljubljana** (SURS): three overlapping tables; each month comes from the newest. Breaks at 2014-01 (+0.3% on the older table over the overlap) and 2023-01 (+1.3% on average, single months up to +16%, December 2023).
+  - **Zagreb** (DZS): 2010–2013 in kuna, 2025 onward in euro (JOPPD forms), break at 2025-01; 2014–2024 pending.
 - **Large jumps** between periods (above 20% for wages and minimum wages) are listed in the QA report until reviewed in `qa/reviewed_jumps.csv`. Review changes only the report, never the value.
 ## Gold and exchange rates
 
