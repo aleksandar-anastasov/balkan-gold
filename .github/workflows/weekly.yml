@@ -58,6 +58,12 @@ jobs:
       - name: Sarajevo price level (FZS)
         run: python scripts/fetch_sarajevo.py
 
+      - name: Zagreb price level (DZS, new dwellings sold)
+        run: python scripts/fetch_zagreb.py
+
+      - name: Ljubljana price anchor (GURS market report)
+        run: python scripts/fetch_ljubljana.py
+
       - name: Belgrade price level
         run: python scripts/fetch_belgrade.py
 

@@ -57,16 +57,16 @@ def workbook_url() -> str:
     return urljoin(INDEX_PAGE, links[0])
 
 
-def read_sheet(book: zipfile.ZipFile, name: str) -> dict[tuple[str, int], str]:
-    """Cells of one sheet as {(column, row): text}, shared strings resolved."""
+def read_sheet(book: zipfile.ZipFile, name: str, label: str = "Croatia wages") -> dict[tuple[str, int], str]:
+    """Cells of one sheet as {(column, row): text}, shared strings resolved. Empty cells (<c .../>) are skipped."""
     strings = [" ".join(re.sub(r"<[^>]+>", "", s).split()) for s in
                re.findall(r"<si>(.*?)</si>", book.read("xl/sharedStrings.xml").decode("utf-8"), re.S)]
     sheets = dict(re.findall(r'<sheet [^>]*name="([^"]+)"[^>]*r:id="([^"]+)"', book.read("xl/workbook.xml").decode()))
-    check(name in sheets, f"Croatia wages: sheet {name} missing (sheets: {sorted(sheets)})")
+    check(name in sheets, f"{label}: sheet {name} missing (sheets: {sorted(sheets)})")
     rels = dict(re.findall(r'Id="([^"]+)"[^>]*Target="([^"]+)"', book.read("xl/_rels/workbook.xml.rels").decode()))
     xml = book.read("xl/" + rels[sheets[name]].removeprefix("/xl/")).decode("utf-8")
     cells = {}
-    for attributes, body in re.findall(r"<c ([^>]*)>(.*?)</c>", xml, re.S):
+    for attributes, body in re.findall(r"<c ([^>]*?)(?:/>|>(.*?)</c>)", xml, re.S):
         ref, value = re.search(r'r="([A-Z]+)(\d+)"', attributes), re.search(r"<v>(.*?)</v>", body)
         if value:
             cells[(ref[1], int(ref[2]))] = strings[int(value[1])] if 't="s"' in attributes else value[1]

@@ -69,9 +69,12 @@ def releases() -> list[dict]:
     return found
 
 
-def store_raw(url: str, content: bytes) -> None:
+def raw_name(url: str) -> str:
+    return "fzs_" + url.split("/uploads/")[-1].replace("/", "_")
+
+
+def store_raw(name: str, content: bytes) -> None:
     """Keep a raw copy only if no earlier copy of this file has the same bytes."""
-    name = "fzs_" + url.split("/uploads/")[-1].replace("/", "_")
     digest = hashlib.sha256(content).hexdigest()
     stem = name.rsplit(".", 1)[0]
     for earlier in sorted(RAW_DIR.glob(f"*/{stem}*")):
@@ -118,7 +121,7 @@ def main() -> int:
         rows = []
         for release in releases():
             content = fetch(release["url"]).content
-            store_raw(release["url"], content)
+            store_raw(raw_name(release["url"]), content)
             price, dwellings = parse(content, release["period"])
             rows.append({**release, "bam_per_m2": price, "dwellings_sold": dwellings})
         data = pd.DataFrame(rows).sort_values("period_start").reset_index(drop=True)

@@ -17,13 +17,13 @@ Sofia,minimum wage (gross),available,2010,2026,
 Sofia,minimum wage (net),pending,,,pending 2010-2026: gross: average of the half-years; net: net calculated from Eurostat gross (fetcher #6 gross-to-net)
 Sofia,inflation,available,2010,2026,
 Sofia,cumulative inflation since 2010,available,2010,2026,
-Zagreb,price,pending,,,level anchor still to set (data/curated/anchors.csv)
+Zagreb,price,available,2010-Q1,2026-Q2,type badge: new-build sales
 Zagreb,average net wage,available,2010,2026,
 Zagreb,minimum wage (gross),available,2010,2026,
 Zagreb,minimum wage (net),pending,,,pending 2010-2026: gross: average of the half-years; net: net calculated from Eurostat gross (fetcher #6 gross-to-net)
 Zagreb,inflation,available,2010,2026,
 Zagreb,cumulative inflation since 2010,available,2010,2026,
-Ljubljana,price,pending,,,level anchor still to set (data/curated/anchors.csv)
+Ljubljana,price,available,2010-Q1,2026-Q2,type badge: sales
 Ljubljana,average net wage,available,2010,2026,
 Ljubljana,minimum wage (gross),available,2010,2026,
 Ljubljana,minimum wage (net),pending,,,pending 2010-2026: gross: average of the half-years; net: net calculated from Eurostat gross (fetcher #6 gross-to-net)

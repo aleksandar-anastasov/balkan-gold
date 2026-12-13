@@ -26,11 +26,12 @@ Draft. Filled in during the data build (Phase 2).
 - Each scripted source declares its line in `build.py` (`MEASURED_LINES` for level files, `INDEX_PRICE_TYPE` for indices); an undeclared source stops the build. An anchor is only carried by an index of the same price type.
 - **Unpublished sources.** A source whose terms do not yet clearly allow republishing (`reuse_terms` in `docs/sources.md`) can run only as a cross-check. Its raw files and rows stay in the gitignored `data/unpublished/`, never in `data/processed/`, and the cross-check report shows only whether each quarter is flagged, not its values or the size of the gap, so its figures cannot be worked out from the report (`UNPUBLISHED_SOURCES` in `scripts/common.py`).
 - **Type badge.** Every price line carries `price_badge` (sales, new-build sales, valuation, survey, asking), shown next to its € level.
-- **Confidence caps.** Each price line carries a cap on its confidence rating (`confidence_cap`): Low for asking prices (Skopje); Medium for new-build only (Belgrade, Sarajevo, Podgorica), valuations (Athens), a level carried by an index from one anchor (Zagreb, Ljubljana, Bucharest, Pristina) or a measured series chained to an index (Sofia).
-- **Cross-check QA.** `scripts/qa_crosscheck.py` compares the two roles for every city, price type and quarter they share and writes `qa/crosscheck_<date>.md`. A gap above 10% (crosscheck / primary − 1) is flagged for review; it does not stop the run.
+- **Confidence caps.** Each price line carries a cap on its confidence rating (`confidence_cap`): Low for asking prices (Skopje); Medium for new-build only (Belgrade, Zagreb, Sarajevo, Podgorica), valuations (Athens), a level carried by an index from one anchor (Ljubljana, Bucharest, Pristina) or a measured series chained to an index (Sofia).
+- **Cross-check QA.** `scripts/qa_crosscheck.py` compares the two roles for every city, price type and quarter they share and writes `qa/crosscheck_<date>.md`. A gap above 10% (crosscheck / primary − 1) is flagged for review; it does not stop the run. Where the cross-check is an index that does not feed the line (Zagreb: BIS), the report compares annual changes instead: the source's annual average against the index's average over the same four quarters, flagged when the two changes differ by more than 10 percentage points.
 - **Failures.** A primary source that fails its checks stops the run and nothing is published. A cross-check source fails soft: its fetch or its build line is skipped, the failure is listed under Warnings in the cross-check report, and the published lines carry on.
 
 - **Measured levels** (Podgorica, Sofia to 2014, Belgrade) are used as published. Values in local currency are converted at the average monthly rate of the same period. A half-year value is applied to both of its quarters and flagged `is_estimated`.
+- **Scripted anchors.** Where a report with a level can be parsed by script but carries no history (Ljubljana), the fetcher writes one anchor row per report to `data/processed/apartment_anchor_<source>.csv` (same columns as `anchors.csv`), and the build uses the newest one whose quarters the index already covers. It is then carried by the index exactly like a curated anchor.
 - **Anchors.** Where no level source is reachable by script, one reviewed figure per city line (city, price_type, source_role) in `data/curated/anchors.csv` sets the level. The city's official index of the same price type carries it to every other quarter: level(q) = anchor × index(q) / index(anchor period), where index(anchor period) is the average of the index over the anchor's quarters. Every derived quarter is `is_estimated`; only an anchor given for a single quarter is not. A city with an anchor but no index shows the anchor period only. Cities with neither are left out until an anchor is added.
 
 ### Belgrade
@@ -51,6 +52,20 @@ Draft. Filled in during the data build (Phase 2).
 - 2010-Q1 to 2014-Q4: NSI average market prices of dwellings for Sofia (capital), BGN/m², from the quarterly releases. Converted to EUR at the fixed rate 1.95583 BGN = 1 EUR.
 - From 2015-Q1: the BIS residential property price index for Sofia (NSI, all dwellings) carries the level forward.
 - The two series do not overlap. They are chained at the 2014-Q4 → 2015-Q1 boundary assuming no price change between those two quarters: the 2015-Q1 level equals the 2014-Q4 level, and later quarters follow the index. 2015-Q1 and every later quarter are flagged `is_estimated`.
+
+### Zagreb
+
+- **Level:** DZS (Croatian Bureau of Statistics), average price per m² of new dwellings sold, City of Zagreb, all sellers (POS, the state-subsidised scheme, included), half-years from 2010-H1 ("Statistika u nizu", table 3.1.8). The source is half-yearly throughout, so each half-year is a measurement (`is_estimated = false`, method "measured half-year"), applied to both of its quarters; the dashboard shows Zagreb half-yearly (`display_basis`).
+- **Currency:** to 2022 the kuna figures DZS publishes are converted at the same period's average rate; from 2023 the euro figures are used as published. The fetcher checks that DZS's euro figure × 7.53450 equals its kuna figure for every kuna period, which confirms the unit.
+- **Cross-check:** the BIS index for Zagreb (all dwellings) does not feed the line. The QA report compares annual changes and flags years more than 10 points apart (first run: 4 of 15 years, 2016, 2017, 2019 and 2022; new dwellings move differently from all dwellings).
+- Confidence capped at Medium (new dwellings only).
+
+### Ljubljana
+
+- **Level:** GURS (Geodetska uprava Republike Slovenije) market reports: the median price per m² of used flats sold in Ljubljana, from the newest report whose period the index covers (2026-12-13: 2026-H1, €5,630, 742 sales). GURS publishes the median, not the average; the line is labelled "median, used flats".
+- **Trend:** BIS index for Ljubljana, existing flats (SURS), carries the anchor back to 2010 and to the latest quarter. Every quarter is `is_estimated`.
+- **Caveat:** carried back, the anchor gives €3,117 for 2010-Q1, while GURS's own 2010-H2 report shows a median of €2,410 (mean €2,470). The SURS index and the GURS median have not moved together (the index is mix-adjusted; the median is not), so the level of early years rests on the index.
+- The fetcher stops the run if the caption, the unit (€/m², quartiles and median), the period or the Ljubljana row cannot be identified, or if the table's period does not match the report. Confidence capped at Medium.
 
 ### Sarajevo
 

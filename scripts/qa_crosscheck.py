@@ -15,6 +15,9 @@ Period-on-period jumps in wages, minimum wages and inflation (common.find_period
 against qa/reviewed_jumps.csv: new ones in full, reviewed ones as a count. Values are never changed by review.
 Wage cross-checks (net_wage_<country>_crosscheck.csv, e.g. Croatia's PxWeb tables against the DZS workbook)
 list every month whose gap is above the fetcher's tolerance.
+Index cross-checks (INDEX_CROSSCHECKS) compare a measured level line with an index that does not feed it, by annual
+change: each year's change in the source's annual average against the change in the index's average over the same
+four quarters. A year is flagged when the two changes differ by more than INDEX_THRESHOLD (percentage points).
 
 Input:  data/processed/apartment_prices.csv and data/unpublished/apartment_prices_unpublished.csv (build.py)
 Output: qa/crosscheck_<run date>.md
@@ -37,6 +40,9 @@ VALUE_TOLERANCE = 1e-6  # relative; a revised source value makes the spike unrev
 KEY = ["city", "price_type", "period"]
 REVIEWED_JUMPS_FILE = ROOT / "qa" / "reviewed_jumps.csv"
 REVIEWED_JUMP_COLUMNS = ["dataset", "series", "period", "value", "note"]
+INDEX_THRESHOLD = 0.10
+# city: (level file with period_type "year" rows, index series that does not feed the published line)
+INDEX_CROSSCHECKS = {"Zagreb": ("apartment_level_zagreb.csv", "Q.HR.2.1.0.1.6.0")}
 
 
 def compare(prices: pd.DataFrame) -> pd.DataFrame:
@@ -161,6 +167,47 @@ def wage_crosscheck_section() -> tuple[str, list[str]]:
     return "; ".join(summaries), lines + [f"- {s}" for s in summaries] + [""] + (flagged_tables or ["Flagged: none."])
 
 
+def index_crosscheck_section() -> tuple[str, list[str]]:
+    """Annual change of each measured level against the index that does not feed it."""
+    lines = ["## Index cross-checks", "",
+             f"Annual change of the published level against an index that does not feed it; flagged when the two "
+             f"changes differ by more than {INDEX_THRESHOLD:.0%} points. Complete years only.", ""]
+    summaries, tables = [], []
+    for city, (level_file, series_key) in INDEX_CROSSCHECKS.items():
+        level_path, index_path = PROCESSED_DIR / level_file, PROCESSED_DIR / "apartment_index.csv"
+        if not level_path.exists() or not index_path.exists():
+            summaries.append(f"{city}: inputs missing")
+            continue
+        levels = pd.read_csv(level_path, dtype={"period": "string"})
+        if str(levels["retrieved_date"].iloc[0]) != run_date():
+            summaries.append(f"{city}: not checked this run")
+            continue
+        years = levels[levels["period_type"] == "year"].assign(year=lambda f: f["period"].astype(int))
+        level = years.set_index("year")["eur_per_m2"]
+        index = pd.read_csv(index_path, dtype={"period": "string"})
+        index = index[index["series_key"] == series_key].assign(year=lambda f: f["period"].str[:4].astype(int))
+        counts = index.groupby("year")["index_value"].size()
+        index_avg = index.groupby("year")["index_value"].mean()[counts == 4]
+        common = sorted(set(level.index) & set(index_avg.index))
+        rows = [{"year": y, "level change": level[y] / level[y - 1] - 1, "index change": index_avg[y] / index_avg[y - 1] - 1}
+                for y in common if y - 1 in common]
+        frame = pd.DataFrame(rows)
+        frame["difference"] = frame["index change"] - frame["level change"]
+        frame["flagged"] = frame["difference"].abs() > INDEX_THRESHOLD
+        summaries.append(f"{city}: {len(frame)} years compared, {int(frame['flagged'].sum())} flagged")
+        tables.append(f"**{city}**: {level_file} (annual) against index `{series_key}`")
+        tables.append("")
+        tables.append(markdown_table(pd.DataFrame({
+            "year": frame["year"],
+            "level change": frame["level change"].map("{:+.1%}".format),
+            "index change": frame["index change"].map("{:+.1%}".format),
+            "difference (points)": frame["difference"].map(lambda d: f"{d * 100:+.1f}"),
+            "flagged": frame["flagged"].map({True: "yes", False: ""}),
+        })))
+        tables.append("")
+    return "; ".join(summaries) or "none configured", lines + [f"- {s}" for s in summaries] + [""] + tables
+
+
 def spikes_section(spikes: list[dict] | None) -> list[str]:
     """New (unreviewed) spikes, in full; placed at the top of the report."""
     lines = ["## New daily spikes in gold and exchange rates (not yet reviewed)", "",
@@ -199,6 +246,7 @@ def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str, failures: list[
     new_spikes = None if spikes is None else [s for s in spikes if not is_reviewed(s, reviewed)]
     new_jumps = [j for j in jumps if not jump_is_reviewed(j, reviewed_jumps)]
     wage_summary, wage_section = wage_crosscheck_section()
+    index_summary, index_section = index_crosscheck_section()
     lines = [
         f"# Cross-check report, {date}",
         "",
@@ -211,6 +259,7 @@ def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str, failures: list[
         f"- Cross-check sources failed this run: {len(failures)}",
         f"- Daily spikes: {spike_summary(spikes, new_spikes)}",
         f"- Wage cross-checks: {wage_summary}",
+        f"- Index cross-checks: {index_summary}",
         f"- Period jumps: {len(new_jumps)} new; {len(jumps) - len(new_jumps)} reviewed (see `qa/reviewed_jumps.csv`)",
         "",
         *spikes_section(new_spikes),
@@ -218,6 +267,8 @@ def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str, failures: list[
         *jumps_section(new_jumps),
         "",
         *wage_section,
+        "",
+        *index_section,
         "",
         "## Warnings",
         "",
