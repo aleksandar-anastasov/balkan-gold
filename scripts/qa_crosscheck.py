@@ -13,6 +13,8 @@ the spike rule itself (drop for exchange rates, keep for gold) is applied in fet
 A missing or malformed reviewed_spikes.csv is a warning, not a failure: every spike is then shown as new.
 Period-on-period jumps in wages, minimum wages and inflation (common.find_period_jumps) work the same way
 against qa/reviewed_jumps.csv: new ones in full, reviewed ones as a count. Values are never changed by review.
+Wage cross-checks (net_wage_<country>_crosscheck.csv, e.g. Croatia's PxWeb tables against the DZS workbook)
+list every month whose gap is above the fetcher's tolerance.
 
 Input:  data/processed/apartment_prices.csv and data/unpublished/apartment_prices_unpublished.csv (build.py)
 Output: qa/crosscheck_<run date>.md
@@ -136,6 +138,29 @@ def jumps_section(jumps: list[dict]) -> list[str]:
     return lines + [markdown_table(table)]
 
 
+def wage_crosscheck_section() -> tuple[str, list[str]]:
+    """Summary line and section for the wage cross-check files written by the fetchers this run."""
+    lines = ["## Wage cross-checks", ""]
+    files = sorted(PROCESSED_DIR.glob("net_wage_*_crosscheck.csv"))
+    if not files:
+        return "none", lines + ["None."]
+    summaries, flagged_tables = [], []
+    for path in files:
+        country = path.stem.removeprefix("net_wage_").removesuffix("_crosscheck")
+        frame = pd.read_csv(path, dtype={"period": "string"})
+        if frame.empty or str(frame["retrieved_date"].iloc[0]) != run_date():
+            summaries.append(f"{country}: not checked this run")
+            continue
+        flagged = frame[frame["flagged"]]
+        summaries.append(f"{country}: {len(frame)} months compared, {len(flagged)} flagged")
+        if not flagged.empty:
+            flagged_tables.append(markdown_table(pd.DataFrame({
+                "country": country, "period": flagged["period"], "table": flagged["table"],
+                "currency": flagged["currency"], "cross-check": flagged["pxweb_net_wage"],
+                "published": flagged["published_net_wage"], "gap": flagged["gap"].map("{:+.2%}".format)})))
+    return "; ".join(summaries), lines + [f"- {s}" for s in summaries] + [""] + (flagged_tables or ["Flagged: none."])
+
+
 def spikes_section(spikes: list[dict] | None) -> list[str]:
     """New (unreviewed) spikes, in full; placed at the top of the report."""
     lines = ["## New daily spikes in gold and exchange rates (not yet reviewed)", "",
@@ -173,6 +198,7 @@ def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str, failures: list[
     flagged = pairs[pairs["flagged"]]
     new_spikes = None if spikes is None else [s for s in spikes if not is_reviewed(s, reviewed)]
     new_jumps = [j for j in jumps if not jump_is_reviewed(j, reviewed_jumps)]
+    wage_summary, wage_section = wage_crosscheck_section()
     lines = [
         f"# Cross-check report, {date}",
         "",
@@ -184,11 +210,14 @@ def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str, failures: list[
         f"- Flagged: {len(flagged)}",
         f"- Cross-check sources failed this run: {len(failures)}",
         f"- Daily spikes: {spike_summary(spikes, new_spikes)}",
+        f"- Wage cross-checks: {wage_summary}",
         f"- Period jumps: {len(new_jumps)} new; {len(jumps) - len(new_jumps)} reviewed (see `qa/reviewed_jumps.csv`)",
         "",
         *spikes_section(new_spikes),
         "",
         *jumps_section(new_jumps),
+        "",
+        *wage_section,
         "",
         "## Warnings",
         "",

@@ -2,18 +2,17 @@
 
     North Macedonia  MakStat 175_PazTrud_Mk_neto_ml   monthly, MKD, 2005-01 onward (total of all sectors)
     Slovenia         SiStat 0701087S, 0701054S, 0701015S   monthly, EUR, legal persons, public + private sector
-    Croatia          DZS T2_Eng (2000-2013, HRK) and T01 (2025 onward, EUR, JOPPD forms)
     Kosovo           KAS tab01                         annual, EUR, average salary of all sectors
 
 Months from 2009-01 are kept (2009 gives 2010 a previous period to compare with); Kosovo starts in 2012.
 Slovenia's three tables overlap: each month is taken from the newest table that has it. Single months can
 differ a lot between tables (2023-12: +16% in 0701015S, which times payments differently), so only the average
 over the overlap must agree within OVERLAP_TOLERANCE, or the run stops. The first period taken from a newer
-table is flagged is_break (Slovenia 2014-01 and 2023-01, Croatia 2025-01). Croatia has no table for 2014-2024 in PxWeb;
-that gap is left open (the build marks it pending), and the two tables are never bridged.
-Conversion to EUR (MKD, HRK) and annual averages happen in build.py.
+table is flagged is_break (Slovenia 2014-01 and 2023-01).
+Croatia's two DZS tables (CROATIA_TABLES) only feed the cross-check in fetch_wages_croatia.py.
+Conversion to EUR (MKD) and annual averages happen in the build.
 
-Outputs: data/processed/net_wage_<north_macedonia|slovenia|croatia|kosovo>.csv
+Outputs: data/processed/net_wage_<north_macedonia|slovenia|kosovo>.csv
 """
 
 from __future__ import annotations
@@ -66,6 +65,19 @@ def slovenia_table(code: str, first: str) -> Table:
                  f"SURS, average monthly net earnings, legal persons, public and private sector ({code}, {first})")
 
 
+# Croatia: cross-check only (fetch_wages_croatia.py); the published series comes from the DZS workbook.
+CROATIA_TABLES = [
+    # T2: YEAR codes 0..13 = 2000..2013; MONTH 0 = I-XII (annual), 1..12 = months
+    Table("dzs_T2_Eng", f"{DZS}/Arhiva%20od%202000-2013/T2_Eng.px", {"ACTIVITY": ["RH"]},
+          lambda key: None if key[2] == "0" else pd.Period(f"{2000 + int(key[1])}-{int(key[2]):02d}", freq="M"),
+          "HRK", "Croatian Bureau of Statistics (DZS), average monthly net earnings, total (T2, 2000-2013)"),
+    # T01: PERIOD 0 = I-XII, 1..12 = months, 13..18 = quarters and half-years
+    Table("dzs_T01", f"{DZS}/Od%202025/T01.px", {"DJELATNOST": ["000"], "PLAĆA": ["2"]},
+          lambda key: pd.Period(f"{key[1]}-{int(key[2]):02d}", freq="M") if 1 <= int(key[2]) <= 12 else None,
+          "EUR", "Croatian Bureau of Statistics (DZS), average monthly net earnings per person in paid "
+                 "employment in legal entities, total (T01, JOPPD forms, 2025 onward)"),
+]
+
 COUNTRIES = [
     Country("net_wage_north_macedonia.csv", "Skopje", "MK", "month", [
         Table("makstat_175_neto", "https://makstat.stat.gov.mk/PXWeb/api/v1/en/MakStat/PazarNaTrud/Plati/"
@@ -76,17 +88,6 @@ COUNTRIES = [
     Country("net_wage_slovenia.csv", "Ljubljana", "SI", "month", [
         slovenia_table("0701087S", "2005-2015"), slovenia_table("0701054S", "2014-2024"),
         slovenia_table("0701015S", "2023 onward"),
-    ]),
-    Country("net_wage_croatia.csv", "Zagreb", "HR", "month", [
-        # T2: YEAR codes 0..13 = 2000..2013; MONTH 0 = I-XII (annual), 1..12 = months
-        Table("dzs_T2_Eng", f"{DZS}/Arhiva%20od%202000-2013/T2_Eng.px", {"ACTIVITY": ["RH"]},
-              lambda key: None if key[2] == "0" else pd.Period(f"{2000 + int(key[1])}-{int(key[2]):02d}", freq="M"),
-              "HRK", "Croatian Bureau of Statistics (DZS), average monthly net earnings, total (T2, 2000-2013)"),
-        # T01: PERIOD 0 = I-XII, 1..12 = months, 13..18 = quarters and half-years
-        Table("dzs_T01", f"{DZS}/Od%202025/T01.px", {"DJELATNOST": ["000"], "PLAĆA": ["2"]},
-              lambda key: pd.Period(f"{key[1]}-{int(key[2]):02d}", freq="M") if 1 <= int(key[2]) <= 12 else None,
-              "EUR", "Croatian Bureau of Statistics (DZS), average monthly net earnings per person in paid "
-                     "employment in legal entities, total (T01, JOPPD forms, 2025 onward)"),
     ]),
     Country("net_wage_kosovo.csv", "Pristina", "XK", "year", [
         # Viti codes 0.. = 2025 down to 2012, so the year is read from the metadata text
@@ -144,7 +145,7 @@ def splice(country: Country, per_table: list[list[tuple[pd.Period, float]]]) -> 
 def validate(country: Country, frame: pd.DataFrame, as_of: pd.Timestamp) -> list[dict]:
     check((frame["value"] > 0).all(), f"{country.code}: non-positive values")
     check(frame["period"].is_unique, f"{country.code}: duplicate periods")
-    # No gaps inside the span of each table; Croatia's 2014-2024 lies between tables and stays open.
+    # No gaps inside the span of each table.
     for table, rows in frame.groupby(frame["table"].map(lambda t: t.name), sort=False):
         periods = pd.PeriodIndex(rows["period"])
         gaps = pd.period_range(periods.min(), periods.max(), freq=periods.freq).difference(periods)
