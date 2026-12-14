@@ -27,11 +27,11 @@ MAX_STALENESS_DAYS = 150  # SORS publishes about two months after the reference 
 JUMP_WARN, JUMP_FAIL = 0.20, 0.50  # December bonuses lift the month by about 10-15%
 
 
-def parse(content: bytes) -> pd.DataFrame:
+def parse(content: bytes, dataset_id: str = DATASET_ID, indicator: str = "Average net earnings") -> pd.DataFrame:
     raw = pd.read_csv(io.StringIO(content.decode("utf-8-sig")), dtype=str, keep_default_na=False)
     check(list(raw.columns) == COLUMNS, f"Serbia wages: unexpected columns {list(raw.columns)}")
-    check((raw["idindikator"] == DATASET_ID).all(), "Serbia wages: unexpected indicator id")
-    check((raw["Indikator"] == "Average net earnings").all(), "Serbia wages: not the average net earnings indicator")
+    check((raw["idindikator"] == dataset_id).all(), "Serbia wages: unexpected indicator id")
+    check((raw["Indikator"] == indicator).all(), f"Serbia wages: not the {indicator.lower()} indicator")
     check((raw["IDTer"] == "RS").all(), "Serbia wages: territory other than the Republic of Serbia")
     check((raw["idJedinicaMere"] == "RSD").all(), "Serbia wages: unit other than RSD")
     raw["month"] = pd.PeriodIndex(raw["god"] + "-" + raw["mes"], freq="M")

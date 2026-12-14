@@ -169,6 +169,46 @@ def wage_crosscheck_section() -> tuple[str, list[str]]:
     return "; ".join(summaries), lines + [f"- {s}" for s in summaries] + [""] + (flagged_tables or ["Flagged: none."])
 
 
+def net_validation_section() -> tuple[str, list[str]]:
+    """Gross-to-net validation (gross_to_net.py): calculated vs official net; every comparison, warnings in bold."""
+    lines = ["## Gross-to-net validation", "",
+             "Net calculated from official gross with `data/curated/tax_parameters.csv`, against the official net "
+             "(average wage: annual average of the months; minimum wage: the legally set net). Gap = calculated / "
+             "official - 1; above 2% is a warning, above 5% stops the run.", ""]
+    path = PROCESSED_DIR / "net_validation.csv"
+    if not path.exists():
+        return "not run", lines + ["Not run."]
+    frame = pd.read_csv(path, dtype={"period": "string"}, keep_default_na=False)
+    if str(frame["run_date"].iloc[0]) != run_date():
+        return "not run this run", lines + ["Not run this run."]
+    compared = frame[frame["status"] == "compared"].copy()
+    compared["gap"] = compared["gap"].astype(float)
+    warnings = compared[compared["flag"] != ""]
+    pending = frame[frame["status"] == "pending"]
+    summary = f"{len(compared)} compared, {len(warnings)} above 2%, {len(pending)} pending"
+    groups = []
+    for (code, check_), group in compared.groupby(["country_code", "check"], sort=True):
+        worst = group.loc[group["gap"].abs().idxmax()]
+        groups.append({"country": code, "check": check_, "periods": f"{group['period'].min()} to {group['period'].max()}",
+                       "compared": len(group), "largest gap": f"{worst['gap']:+.2%} ({worst['period']})",
+                       "above 2%": int((group["flag"] != "").sum())})
+    for (code, check_), group in pending.groupby(["country_code", "check"], sort=True):
+        groups.append({"country": code, "check": check_, "periods": f"{group['period'].min()} to {group['period'].max()}",
+                       "compared": 0, "largest gap": f"pending ({len(group)}): {group['note'].iloc[0]}", "above 2%": 0})
+    for row in frame[frame["status"] == "not compared"].itertuples():
+        groups.append({"country": row.country_code, "check": row.check, "periods": "", "compared": 0,
+                       "largest gap": f"not compared: {row.note}", "above 2%": 0})
+    lines += [markdown_table(pd.DataFrame(groups)), ""]
+    if warnings.empty:
+        lines.append("Above 2%: none.")
+    else:
+        lines.append(markdown_table(pd.DataFrame({
+            "country": warnings["country_code"], "check": warnings["check"], "period": warnings["period"],
+            "calculated": warnings["calculated_net"], "official": warnings["official_net"],
+            "currency": warnings["currency"], "gap": warnings["gap"].map("{:+.2%}".format)})))
+    return summary, lines
+
+
 def index_crosscheck_section() -> tuple[str, list[str]]:
     """Rolling multi-year change of each measured level against the index that does not feed it."""
     lines = ["## Index cross-checks", "",
@@ -252,6 +292,7 @@ def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str, failures: list[
     new_jumps = [j for j in jumps if not jump_is_reviewed(j, reviewed_jumps)]
     wage_summary, wage_section = wage_crosscheck_section()
     index_summary, index_section = index_crosscheck_section()
+    net_summary, net_section = net_validation_section()
     lines = [
         f"# Cross-check report, {date}",
         "",
@@ -265,6 +306,7 @@ def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str, failures: list[
         f"- Daily spikes: {spike_summary(spikes, new_spikes)}",
         f"- Wage cross-checks: {wage_summary}",
         f"- Index cross-checks: {index_summary}",
+        f"- Gross-to-net validation: {net_summary}",
         f"- Period jumps: {len(new_jumps)} new; {len(jumps) - len(new_jumps)} reviewed (see `qa/reviewed_jumps.csv`)",
         "",
         *spikes_section(new_spikes),
@@ -274,6 +316,8 @@ def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str, failures: list[
         *wage_section,
         "",
         *index_section,
+        "",
+        *net_section,
         "",
         "## Warnings",
         "",

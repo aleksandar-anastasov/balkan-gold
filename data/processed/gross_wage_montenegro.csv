@@ -1,0 +1,15 @@
+city,country_code,period_type,period,period_start,period_end,gross_wage,currency,source_name,source_url,retrieved_date
+Podgorica,ME,year,2012,2012-01-01,2012-12-31,727.0,EUR,"MONSTAT, average gross earnings, Montenegro, annual average (earnings data page)",https://monstat.org/DS/ZARADE/Zarade_podaci.html?lang=en,2026-12-13
+Podgorica,ME,year,2013,2013-01-01,2013-12-31,726.0,EUR,"MONSTAT, average gross earnings, Montenegro, annual average (earnings data page)",https://monstat.org/DS/ZARADE/Zarade_podaci.html?lang=en,2026-12-13
+Podgorica,ME,year,2014,2014-01-01,2014-12-31,723.0,EUR,"MONSTAT, average gross earnings, Montenegro, annual average (earnings data page)",https://monstat.org/DS/ZARADE/Zarade_podaci.html?lang=en,2026-12-13
+Podgorica,ME,year,2015,2015-01-01,2015-12-31,725.0,EUR,"MONSTAT, average gross earnings, Montenegro, annual average (earnings data page)",https://monstat.org/DS/ZARADE/Zarade_podaci.html?lang=en,2026-12-13
+Podgorica,ME,year,2016,2016-01-01,2016-12-31,751.0,EUR,"MONSTAT, average gross earnings, Montenegro, annual average (earnings data page)",https://monstat.org/DS/ZARADE/Zarade_podaci.html?lang=en,2026-12-13
+Podgorica,ME,year,2017,2017-01-01,2017-12-31,765.0,EUR,"MONSTAT, average gross earnings, Montenegro, annual average (earnings data page)",https://monstat.org/DS/ZARADE/Zarade_podaci.html?lang=en,2026-12-13
+Podgorica,ME,year,2018,2018-01-01,2018-12-31,766.0,EUR,"MONSTAT, average gross earnings, Montenegro, annual average (earnings data page)",https://monstat.org/DS/ZARADE/Zarade_podaci.html?lang=en,2026-12-13
+Podgorica,ME,year,2019,2019-01-01,2019-12-31,773.0,EUR,"MONSTAT, average gross earnings, Montenegro, annual average (earnings data page)",https://monstat.org/DS/ZARADE/Zarade_podaci.html?lang=en,2026-12-13
+Podgorica,ME,year,2020,2020-01-01,2020-12-31,783.0,EUR,"MONSTAT, average gross earnings, Montenegro, annual average (earnings data page)",https://monstat.org/DS/ZARADE/Zarade_podaci.html?lang=en,2026-12-13
+Podgorica,ME,year,2021,2021-01-01,2021-12-31,793.0,EUR,"MONSTAT, average gross earnings, Montenegro, annual average (earnings data page)",https://monstat.org/DS/ZARADE/Zarade_podaci.html?lang=en,2026-12-13
+Podgorica,ME,year,2022,2022-01-01,2022-12-31,883.0,EUR,"MONSTAT, average gross earnings, Montenegro, annual average (earnings data page)",https://monstat.org/DS/ZARADE/Zarade_podaci.html?lang=en,2026-12-13
+Podgorica,ME,year,2023,2023-01-01,2023-12-31,987.0,EUR,"MONSTAT, average gross earnings, Montenegro, annual average (earnings data page)",https://monstat.org/DS/ZARADE/Zarade_podaci.html?lang=en,2026-12-13
+Podgorica,ME,year,2024,2024-01-01,2024-12-31,1083.0,EUR,"MONSTAT, average gross earnings, Montenegro, annual average (earnings data page)",https://monstat.org/DS/ZARADE/Zarade_podaci.html?lang=en,2026-12-13
+Podgorica,ME,year,2025,2025-01-01,2025-12-31,1206.0,EUR,"MONSTAT, average gross earnings, Montenegro, annual average (earnings data page)",https://monstat.org/DS/ZARADE/Zarade_podaci.html?lang=en,2026-12-13

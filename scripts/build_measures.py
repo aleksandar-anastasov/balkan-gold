@@ -8,15 +8,17 @@ value is empty and its status says why (docs/sources.md, Final source matrix):
     not applicable  the measure does not exist (no national minimum wage)
 
 Inputs (data/processed): net_wage_<country>.csv, net_earnings_eurostat.csv, minimum_wage_eurostat.csv,
-inflation_eurostat.csv, fx.csv, apartment_prices.csv (for the coverage table).
+minimum_wage_eurostat_nac.csv, inflation_eurostat.csv, fx.csv, apartment_prices.csv (for the coverage table);
+data/curated/tax_parameters.csv (gross-to-net rules, scripts/gross_to_net.py).
 Outputs (data/processed): salaries_annual.csv, minimum_wage_annual.csv, inflation_annual.csv, coverage.csv
 
 Rules (docs/methodology.md):
     - Monthly wages in local currency are converted at the same month's average rate, then averaged per year.
     - Eurostat model net earnings (Athens, Bucharest) are annual: divided by 12 for a monthly figure.
     - Breaks are kept as published; a year containing a flagged period is is_break.
-    - Minimum wage: Eurostat gross; the annual figure is the average of the two half-years. Net is pending
-      (gross-to-net calculation).
+    - Minimum wage: Eurostat gross; the annual figure is the average of the two half-years. Net is calculated
+      (is_calculated) per half-year: gross EUR x (net / gross in national currency, from the tax rules in force at
+      the half-year start). A year's net needs both half-years calculated; otherwise it stays pending.
     - Inflation: HICP annual average (2025 = 100); cumulative inflation since 2010 = index / index 2010 - 1.
 """
 
@@ -27,6 +29,7 @@ import sys
 import pandas as pd
 
 from common import PROCESSED_DIR, CheckFailed, check, log, run_date, setup_logging, write_processed
+from gross_to_net import load_rules, minimum_wage_net
 
 CAPITALS = ["Skopje", "Belgrade", "Sofia", "Zagreb", "Ljubljana", "Bucharest", "Athens", "Tirana", "Sarajevo",
             "Podgorica", "Pristina"]
@@ -54,7 +57,7 @@ PENDING = {
 }
 NOT_APPLICABLE_MIN_WAGE = {"Sarajevo", "Pristina"}  # no national minimum wage (Eurostat)
 NO_PRICE_SOURCE = {"Tirana"}                        # no reusable official price source
-NET_MIN_WAGE_PENDING = "net calculated from Eurostat gross (fetcher #6 gross-to-net)"
+NET_MIN_WAGE_PENDING = "no tax rows yet for every half-year (data/curated/tax_parameters.csv)"
 NOT_YET_PUBLISHED = "not yet published by the source"
 AFTER_LAST: dict[str, str] = {}  # city -> note for years after the source's last year, if not the default
 
@@ -176,9 +179,35 @@ MIN_WAGE_COLUMNS = ["year", "status", "gross_eur", "net_eur", "net_status", "per
                     "source_name", "note"]
 
 
+def net_shares() -> dict[tuple[str, str], float]:
+    """(country_code, half-year) -> net / gross of the minimum wage, where tax rules cover the half-year."""
+    rules = load_rules()
+    shares = {}
+    for row in read("minimum_wage_eurostat_nac.csv").itertuples():
+        result = minimum_wage_net(rules, row.country_code, pd.Timestamp(row.period_start), float(row.nac_per_month_gross))
+        if result is not None:
+            _, gross, net = result
+            shares[(row.country_code, row.period)] = net / gross
+    return shares
+
+
+def minimum_wage_row(year: int, group: pd.DataFrame, shares: dict) -> dict:
+    gross_eur = group["eur_per_month_gross"].astype(float)
+    halves = [shares.get((code, period)) for code, period in zip(group["country_code"], group["period"])]
+    calculated = all(h is not None for h in halves) and len(group) == 2
+    net_eur = round(sum(g * h for g, h in zip(gross_eur, halves)) / len(group), 2) if calculated else pd.NA
+    return {"year": int(year), "status": "available", "gross_eur": round(gross_eur.mean(), 2), "net_eur": net_eur,
+            "net_status": "available" if calculated else "pending", "periods": len(group),
+            "is_complete": len(group) == 2, "is_calculated": calculated, "source_name": group["source_name"].iloc[0],
+            "note": "gross: average of the half-years; net: " +
+                    ("calculated from gross with the tax rules in force (gross_to_net.py)" if calculated
+                     else NET_MIN_WAGE_PENDING)}
+
+
 def minimum_wages() -> pd.DataFrame:
     data = read("minimum_wage_eurostat.csv")
     data["year"] = data["period"].str[:4].astype(int)
+    shares = net_shares()
     out = []
     for city in CAPITALS:
         if city in NOT_APPLICABLE_MIN_WAGE:
@@ -187,11 +216,7 @@ def minimum_wages() -> pd.DataFrame:
             out += frame_for(city, rows, MIN_WAGE_COLUMNS, "", "")
             continue
         own = data[(data["city"] == city) & (data["year"] >= FIRST_YEAR)]
-        rows = [{"year": int(year), "status": "available", "gross_eur": round(group["eur_per_month_gross"].mean(), 2),
-                 "net_eur": pd.NA, "net_status": "pending", "periods": len(group), "is_complete": len(group) == 2,
-                 "is_calculated": False, "source_name": group["source_name"].iloc[0],
-                 "note": f"gross: average of the half-years; net: {NET_MIN_WAGE_PENDING}"}
-                for year, group in own.groupby("year")]
+        rows = [minimum_wage_row(year, group, shares) for year, group in own.groupby("year")]
         check(rows, f"minimum wage: no Eurostat data for {city}")
         out += [r if r.get("status") == "available" else {**r, "net_status": r["status"]}
                 for r in frame_for(city, rows, MIN_WAGE_COLUMNS, "not available", "not covered by Eurostat")]
@@ -199,6 +224,8 @@ def minimum_wages() -> pd.DataFrame:
     present = table[table["status"] == "available"]
     check(present["gross_eur"].between(*PLAUSIBLE_MIN_WAGE_EUR).all(),
           f"minimum wage: EUR values outside {PLAUSIBLE_MIN_WAGE_EUR}")
+    net = present["net_eur"].dropna().astype(float)
+    check(((net > 0) & (net < present.loc[net.index, "gross_eur"])).all(), "minimum wage: net not between 0 and gross")
     return table
 
 

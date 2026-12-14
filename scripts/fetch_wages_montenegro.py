@@ -23,15 +23,17 @@ from common import (CheckFailed, check, fetch, find_period_jumps, log, record_pe
 PAGE_URL = "https://monstat.org/DS/ZARADE/Zarade_podaci.html?lang=en"
 SECTORS = re.compile(r"^const SEC=(\[.*\]);$", re.MULTILINE)
 NET = re.compile(r"^const NETO=(\{.*\});$", re.MULTILINE)
+GROSS = re.compile(r"^const BRUTO=(\{.*\});$", re.MULTILINE)
 FIRST_YEAR = 2012
 MAX_YEARS_BEHIND = 2  # the annual average for year Y is published during Y+1
 JUMP_WARN, JUMP_FAIL = 0.20, 0.50
 
 
-def parse(content: bytes) -> pd.DataFrame:
+def parse(content: bytes, values: re.Pattern = NET) -> pd.DataFrame:
+    """Annual totals of NETO (net, default) or BRUTO (gross)."""
     text = content.decode("utf-8")
-    sectors, net = SECTORS.search(text), NET.search(text)
-    check(sectors is not None and net is not None, "Montenegro wages: SEC or NETO not found (page layout changed?)")
+    sectors, net = SECTORS.search(text), values.search(text)
+    check(sectors is not None and net is not None, "Montenegro wages: SEC or the value table not found (page layout changed?)")
     sectors, net = json.loads(sectors[1]), json.loads(net[1])
     check(sectors[0][:3] == ["", "Ukupno", "Total"], f"Montenegro wages: first sector is {sectors[0][:3]}, not the total")
     check(all(len(values) == len(sectors) for values in net.values()),

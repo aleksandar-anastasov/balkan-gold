@@ -58,11 +58,12 @@ class Country:
     tables: list[Table] = field(default_factory=list)  # oldest first; newer tables win on overlap
 
 
-def slovenia_table(code: str, first: str) -> Table:
-    return Table(f"sistat_{code}", f"{SISTAT}/{code}.px",
-                 {"SEKTOR": ["TOT"], "PLAČE": ["2"], "MERITVE": ["1"]},
+def slovenia_table(code: str, first: str, earnings: str = "net") -> Table:
+    """earnings: "net" (PLAČE 2) or "gross" (PLAČE 1)."""
+    return Table(f"sistat_{code}" + ("" if earnings == "net" else "_gross"), f"{SISTAT}/{code}.px",
+                 {"SEKTOR": ["TOT"], "PLAČE": ["2" if earnings == "net" else "1"], "MERITVE": ["1"]},
                  lambda key: next(month_from_code(k) for k in key if len(k) == 7 and k[4] == "M"), "EUR",
-                 f"SURS, average monthly net earnings, legal persons, public and private sector ({code}, {first})")
+                 f"SURS, average monthly {earnings} earnings, legal persons, public and private sector ({code}, {first})")
 
 
 # Croatia: cross-check only (fetch_wages_croatia.py); the published series comes from the DZS workbook.

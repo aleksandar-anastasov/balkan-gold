@@ -200,6 +200,15 @@ Links:
 | Country | Measure | Years | Net or gross | Source | Link | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 
+### Gross wages and tax rules (gross-to-net, adopted 2026-12-13)
+
+- **Gross wages** (`scripts/fetch_gross_wages.py`, same publishers and terms as the net series): MakStat 125_PazTrud_Mk_bruto_ml; SORS 2403040101IND02 "Average gross earnings"; MONSTAT `BRUTO`; DZS `place.xlsx` sheets 9.3.4 and 9.3.3; SiStat gross tables. Output `gross_wage_<country>.csv`.
+- **Minimum wage in national currency**: Eurostat `earn_mw_cur`, `currency=NAC` (`minimum_wage_eurostat_nac.csv`); HR before 2023 and BG before 2026 are stated in euro at the fixed rates.
+- **Tax rules** (`data/curated/tax_parameters.csv`, reviewed 2026-12-13):
+  - North Macedonia: [UJP yearly allowance notices](https://ujp.gov.mk/mk/plakjanje/licno_osloboduvanje/2026) (one URL per year, with the Sluzben vesnik number) and the [UJP contribution-rate table](https://www.ujp.gov.mk/mk/javnost/soopstenija/pogledni/987).
+  - Serbia: the [Personal Income Tax Law register](https://pravno-informacioni-sistem.rs/eli/rep/sgrs/skupstina/zakon/2001/24/1/reg) (amendments by Sl. glasnik number), Government notices 5/2016 and 4/2019, the [contributions law](https://pravno-informacioni-sistem.rs/SlGlasnikPortal/eli/rep/sgrs/skupstina/zakon/2004/84/7/reg), and Government and Ministry pages for the hourly minimum wage 2020–2026.
+  - Cross-checks only: PwC tax summaries, Paragraf archive.
+
 ## Inflation (CPI)
 
 | Country | Years | Source | Link | Notes |

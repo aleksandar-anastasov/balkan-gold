@@ -46,6 +46,12 @@ jobs:
       - name: Croatia net wage (DZS workbook, PxWeb cross-check)
         run: python scripts/fetch_wages_croatia.py
 
+      - name: Gross wages (MakStat, SORS, MONSTAT, DZS, SiStat)
+        run: python scripts/fetch_gross_wages.py
+
+      - name: Gross-to-net validation (tax_parameters.csv against official net)
+        run: python scripts/gross_to_net.py
+
       - name: BIS capital-city indices
         run: python scripts/fetch_bis_capitals.py
 

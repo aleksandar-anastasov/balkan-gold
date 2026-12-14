@@ -3,7 +3,9 @@
 Datasets:
     prc_hicp_minr   HICP, all items (ECOICOP ver. 2), monthly index 2025 = 100. Successor of prc_hicp_midx,
                     which stopped at 2025-12; it carries the full history back to the 1990s.
-    earn_mw_cur     Monthly minimum wage, gross, EUR, half-yearly (S1 = January, S2 = July).
+    earn_mw_cur     Monthly minimum wage, gross, EUR, half-yearly (S1 = January, S2 = July); also in national
+                    currency (NAC), the input of the gross-to-net calculator. Eurostat states NAC for countries that
+                    have since adopted the euro in euro at the fixed conversion rate (HR before 2023, BG before 2026).
     earn_nt_net     Annual net earnings, single person without children at 100% of the average wage, EUR
                     (Eurostat tax-benefit model). Athens and Bucharest use it; BG, HR and SI are kept to check
                     the gross-to-net calculation and the national series.
@@ -21,6 +23,7 @@ Outputs:
     data/processed/inflation_eurostat.csv
     data/processed/minimum_wage_eurostat.csv
     data/processed/net_earnings_eurostat.csv
+    data/processed/minimum_wage_eurostat_nac.csv
 """
 
 from __future__ import annotations
@@ -76,6 +79,10 @@ DATASETS = [
             "Annual net earnings, single person without children, 100% of average wage, EUR",
             {"currency": "EUR", "estruct": "NET", "ecase": "P1_NCH_AW100"}, ("EL", "BG", "RO", "HR", "SI"),
             "A", "eur_per_year_net", max_staleness_days=800, warn_change=0.20, fail_change=0.50),
+    # Same series in national currency; its jumps are reviewed on the EUR series, so only a doubling stops the run.
+    Dataset("earn_mw_cur", "minimum_wage_eurostat_nac.csv", "Monthly minimum wage, gross, national currency",
+            {"currency": "NAC"}, ("EL", "BG", "RO", "HR", "SI", "AL", "ME", "MK", "RS"),
+            "S", "nac_per_month_gross", max_staleness_days=400, warn_change=1.00, fail_change=1.00),
 ]
 
 
@@ -136,7 +143,8 @@ def validate(data: pd.DataFrame, dataset: Dataset, as_of: pd.Timestamp) -> list[
 
 def load(dataset: Dataset, as_of: pd.Timestamp) -> tuple[pd.DataFrame, list[dict]]:
     response = fetch(dataset.url)
-    save_raw(f"eurostat_{dataset.code}.json", response.content)
+    save_raw(f"eurostat_{dataset.code}_{dataset.filters.get('currency', '').lower()}.json".replace("_.json", ".json"),
+             response.content)
     data = parse_jsonstat(json.loads(response.content), dataset)
     data["period"] = data["time"].map(lambda t: to_period(t, dataset.frequency))
     data = data.sort_values(["geo", "period"]).reset_index(drop=True)

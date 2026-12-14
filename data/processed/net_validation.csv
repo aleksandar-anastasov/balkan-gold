@@ -1,0 +1,169 @@
+country_code,check,period,status,gross,calculated_net,official_net,currency,gap,flag,note,run_date
+MK,average wage,2010,compared,30225.83,20561.87,20553.67,MKD,0.0004,,,2026-12-13
+MK,average wage,2011,compared,30603.33,20837.99,20847.83,MKD,-0.00047,,,2026-12-13
+MK,average wage,2012,compared,30670.17,20897.3,20902.58,MKD,-0.00025,,,2026-12-13
+MK,average wage,2013,compared,31025.5,21110.65,21145.83,MKD,-0.00166,,,2026-12-13
+MK,average wage,2014,compared,31324.75,21307.96,21393.58,MKD,-0.004,,,2026-12-13
+MK,average wage,2015,compared,32171.08,21868.4,21903.92,MKD,-0.00162,,,2026-12-13
+MK,average wage,2016,compared,32821.25,22299.26,22341.92,MKD,-0.00191,,,2026-12-13
+MK,average wage,2017,compared,33687.17,22878.07,22927.08,MKD,-0.00214,,,2026-12-13
+MK,average wage,2018,compared,35625.92,24159.33,24276.42,MKD,-0.00482,,,2026-12-13
+MK,average wage,2019,compared,37448.67,25235.26,25214.5,MKD,0.00082,,,2026-12-13
+MK,average wage,2020,compared,40569.08,27111.57,27183.92,MKD,-0.00266,,,2026-12-13
+MK,average wage,2021,compared,42885.83,28633.82,28717.42,MKD,-0.00291,,,2026-12-13
+MK,average wage,2022,compared,47651.25,31756.81,31867.92,MKD,-0.00349,,,2026-12-13
+MK,average wage,2023,compared,54927.67,36496.93,36622.17,MKD,-0.00342,,,2026-12-13
+MK,average wage,2024,compared,61994.75,41126.6,41246.08,MKD,-0.0029,,,2026-12-13
+MK,average wage,2025,compared,67957.33,45063.35,45202.25,MKD,-0.00307,,,2026-12-13
+RS,average wage,2010,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+RS,average wage,2011,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+RS,average wage,2012,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+RS,average wage,2013,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+RS,average wage,2014,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+RS,average wage,2015,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+RS,average wage,2016,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+RS,average wage,2017,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+RS,average wage,2018,compared,68618.67,49601.69,49642.58,RSD,-0.00082,,,2026-12-13
+RS,average wage,2019,compared,75798.17,54662.01,54908.25,RSD,-0.00448,,,2026-12-13
+RS,average wage,2020,compared,82962.83,59786.95,60057.08,RSD,-0.0045,,,2026-12-13
+RS,average wage,2021,compared,90755.25,65449.43,65843.5,RSD,-0.00598,,,2026-12-13
+RS,average wage,2022,compared,103288.58,74335.3,74912.83,RSD,-0.00771,,,2026-12-13
+RS,average wage,2023,compared,118581.5,85296.83,85994.17,RSD,-0.00811,,,2026-12-13
+RS,average wage,2024,compared,135394.83,97411.78,98137.42,RSD,-0.00739,,,2026-12-13
+RS,average wage,2025,compared,151093.25,108758.67,109467.83,RSD,-0.00648,,,2026-12-13
+ME,average wage,2012,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+ME,average wage,2013,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+ME,average wage,2014,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+ME,average wage,2015,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+ME,average wage,2016,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+ME,average wage,2017,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+ME,average wage,2018,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+ME,average wage,2019,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+ME,average wage,2020,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+ME,average wage,2021,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+ME,average wage,2022,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+ME,average wage,2023,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+ME,average wage,2024,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+ME,average wage,2025,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+HR,average wage,2010,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+HR,average wage,2011,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+HR,average wage,2012,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+HR,average wage,2013,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+HR,average wage,2014,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+HR,average wage,2015,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+HR,average wage,2016,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+HR,average wage,2017,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+HR,average wage,2018,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+HR,average wage,2019,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+HR,average wage,2020,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+HR,average wage,2021,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+HR,average wage,2022,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+HR,average wage,2023,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+HR,average wage,2024,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+HR,average wage,2025,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+SI,average wage,2010,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+SI,average wage,2011,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+SI,average wage,2012,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+SI,average wage,2013,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+SI,average wage,2014,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+SI,average wage,2015,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+SI,average wage,2016,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+SI,average wage,2017,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+SI,average wage,2018,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+SI,average wage,2019,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+SI,average wage,2020,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+SI,average wage,2021,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+SI,average wage,2022,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+SI,average wage,2023,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+SI,average wage,2024,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+SI,average wage,2025,pending,,,,,,,no tax rows for every month of the year,2026-12-13
+BA,average wage,,not compared,,,,,,,no official Sarajevo wage source yet (fetcher #9),2026-12-13
+ME,legal net minimum wage,2013-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+ME,legal net minimum wage,2014-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+ME,legal net minimum wage,2014-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+ME,legal net minimum wage,2015-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+ME,legal net minimum wage,2015-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+ME,legal net minimum wage,2016-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+ME,legal net minimum wage,2016-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+ME,legal net minimum wage,2017-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+ME,legal net minimum wage,2017-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+ME,legal net minimum wage,2018-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+ME,legal net minimum wage,2018-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+ME,legal net minimum wage,2019-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+ME,legal net minimum wage,2019-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+ME,legal net minimum wage,2020-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+ME,legal net minimum wage,2020-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+ME,legal net minimum wage,2021-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+ME,legal net minimum wage,2021-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+ME,legal net minimum wage,2022-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+ME,legal net minimum wage,2022-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+ME,legal net minimum wage,2023-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+ME,legal net minimum wage,2023-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+ME,legal net minimum wage,2024-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+ME,legal net minimum wage,2024-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+ME,legal net minimum wage,2025-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+ME,legal net minimum wage,2025-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+ME,legal net minimum wage,2026-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+ME,legal net minimum wage,2026-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2013-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2013-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2014-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2014-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2015-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2015-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2016-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2016-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2017-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2017-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2018-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2018-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2019-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2019-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2020-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2020-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2021-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2021-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2022-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2022-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2023-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2023-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2024-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2024-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2025-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2025-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2026-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+MK,legal net minimum wage,2026-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+RS,legal net minimum wage,2010-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+RS,legal net minimum wage,2010-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+RS,legal net minimum wage,2011-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+RS,legal net minimum wage,2011-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+RS,legal net minimum wage,2012-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+RS,legal net minimum wage,2012-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+RS,legal net minimum wage,2013-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+RS,legal net minimum wage,2013-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+RS,legal net minimum wage,2014-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+RS,legal net minimum wage,2014-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+RS,legal net minimum wage,2015-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+RS,legal net minimum wage,2015-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+RS,legal net minimum wage,2016-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+RS,legal net minimum wage,2016-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+RS,legal net minimum wage,2017-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+RS,legal net minimum wage,2017-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+RS,legal net minimum wage,2018-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+RS,legal net minimum wage,2018-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+RS,legal net minimum wage,2019-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+RS,legal net minimum wage,2019-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
+RS,legal net minimum wage,2020-H1,compared,40502.0,30021.9,30021.96,RSD,-0.0,,,2026-12-13
+RS,legal net minimum wage,2020-H2,compared,40502.0,30021.9,30021.96,RSD,-0.0,,,2026-12-13
+RS,legal net minimum wage,2021-H1,compared,43044.0,32003.84,32003.82,RSD,0.0,,,2026-12-13
+RS,legal net minimum wage,2021-H2,compared,43044.0,32003.84,32003.82,RSD,0.0,,,2026-12-13
+RS,legal net minimum wage,2022-H1,compared,47193.0,35012.29,35012.28,RSD,0.0,,,2026-12-13
+RS,legal net minimum wage,2022-H2,compared,47193.0,35012.29,35012.28,RSD,0.0,,,2026-12-13
+RS,legal net minimum wage,2023-H1,compared,53993.0,40020.29,40020.0,RSD,1e-05,,,2026-12-13
+RS,legal net minimum wage,2023-H2,compared,53993.0,40020.29,40020.0,RSD,1e-05,,,2026-12-13
+RS,legal net minimum wage,2024-H1,compared,63700.0,47153.7,47154.0,RSD,-1e-05,,,2026-12-13
+RS,legal net minimum wage,2024-H2,compared,63700.0,47153.7,47154.0,RSD,-1e-05,,,2026-12-13
+RS,legal net minimum wage,2025-H1,compared,72396.0,53591.9,53592.0,RSD,-0.0,,,2026-12-13
+RS,legal net minimum wage,2025-H2,compared,72396.0,53591.9,53592.0,RSD,-0.0,,,2026-12-13
+RS,legal net minimum wage,2026-H1,compared,87207.0,64554.21,64554.0,RSD,0.0,,,2026-12-13
+RS,legal net minimum wage,2026-H2,compared,87207.0,64554.21,64554.0,RSD,0.0,,,2026-12-13

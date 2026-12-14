@@ -14,7 +14,7 @@ Draft. Filled in during the data build (Phase 2).
 `scripts/build_measures.py` writes one row per city and year from 2010 for salaries, minimum wages and inflation (`salaries_annual.csv`, `minimum_wage_annual.csv`, `inflation_annual.csv`), and one row per city and measure in `coverage.csv`. A missing value is empty and its status says why: **pending** (a planned source or step will fill it, or the source has not published that year yet), **not available** (no source covers it, e.g. before the source's first year), **not applicable** (no national minimum wage). A past year with only part of its periods in the source (e.g. HICP from December 2015 for Albania) counts as missing; the current year is shown with `is_complete = false`.
 
 - Monthly wages in local currency are converted at the same month's average rate, then averaged per year. Eurostat model net earnings are annual and divided by 12.
-- Minimum wage: average of the two Eurostat half-years (gross); the net figure is pending until the gross-to-net step.
+- Minimum wage: average of the two Eurostat half-years (gross). Net per half-year = gross EUR × (net / gross in national currency, from the tax rules in force at the half-year start), flagged `is_calculated`; a year's net needs both half-years covered by tax rows, otherwise it stays pending.
 - Inflation: annual average of the monthly HICP (2025 = 100); cumulative inflation since 2010 = annual index / 2010 index − 1, pending where HICP starts after 2010.
 
 ## Apartment prices
@@ -76,6 +76,14 @@ Draft. Filled in during the data build (Phase 2).
 - Confidence capped at Medium (new dwellings only, from 2015).
 
 ## Salaries (gross to net)
+
+- **Gross-to-net calculator** (`scripts/gross_to_net.py`). Rules come from `data/curated/tax_parameters.csv`, the second documented exception to "nothing manual" (see CLAUDE.md). There is one row per country per period the rules were in force, each citing a law, gazette or official ministry or tax-authority page. Scope: a single employee, no dependants, standard rates. For each month: contributions = rate × gross; tax = 10% (or the bracket rates) × (gross − contributions, or gross, by country − monthly allowance); net = gross − contributions − tax. The month's rules are those in force on its first day.
+- **Validation, every run.** Each month's official gross (`scripts/fetch_gross_wages.py`) is turned into net, and the annual average is compared with the official net. Eurostat's gross minimum wage is turned into net and compared with the legally set net (MK, RS, ME). Gap above 2%: warning in the QA report. Above 5%: the run stops. Results are in `data/processed/net_validation.csv`.
+- **Rows so far (2026-12-13).**
+  - **North Macedonia**, 2010 onward: allowance from the UJP yearly notice; contributions from the UJP rate table (27.0% to 2018, 27.5% in 2019, 28.0% from 2020); flat 10%, tax base gross less contributions. Average-wage gap −0.48% to +0.08%.
+  - **Serbia**: 10% on gross above the tax-free amount, contributions 19.9%. Rows cover 2016-02 to 2017-01 and 2018-01 onward; the indexed amounts for 2010–2015 and 2017 are in Government notices the script cannot read, so they stay pending. Average-wage gap −0.08% to −0.81% (2018–2025); legal net minimum wage (hourly rate × 174) within 0.01% for every half-year from 2020.
+  - **Montenegro, Croatia, Slovenia**: no rows yet, pending.
+- **Not modelled:** contribution base floors and ceilings (irrelevant at the average and minimum wage), and North Macedonia's 2019 18% rate on labour income above 90,000 MKD a month.
 
 - **Sources per country** are in `docs/sources.md` (Final source matrix). Fetchers keep each source's own frequency and currency; annual averages and the conversion to EUR happen in the build.
 - **Breaks are kept, not adjusted.** A value the source marks as a break in the series is published as is and flagged `is_break`; the dashboard marks it.
