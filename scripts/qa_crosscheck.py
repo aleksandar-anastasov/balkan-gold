@@ -41,6 +41,10 @@ VALUE_TOLERANCE = 1e-6  # relative; a revised source value makes the spike unrev
 KEY = ["city", "price_type", "period"]
 REVIEWED_JUMPS_FILE = ROOT / "qa" / "reviewed_jumps.csv"
 REVIEWED_JUMP_COLUMNS = ["dataset", "series", "period", "value", "note"]
+# Index cross-check windows checked by hand; one stays reviewed while its difference moves less than 1 point.
+REVIEWED_WINDOWS_FILE = ROOT / "qa" / "reviewed_index_windows.csv"
+REVIEWED_WINDOW_COLUMNS = ["city", "years", "difference", "note"]
+WINDOW_TOLERANCE_POINTS = 1.0
 INDEX_THRESHOLD = 0.15
 INDEX_WINDOW_YEARS = 3
 # city: (level file with period_type "year" rows, index series that does not feed the published line)
@@ -209,8 +213,24 @@ def net_validation_section() -> tuple[str, list[str]]:
     return summary, lines
 
 
+def load_reviewed_windows() -> pd.DataFrame:
+    check(REVIEWED_WINDOWS_FILE.exists(), "reviewed_index_windows.csv: file missing")
+    reviewed = pd.read_csv(REVIEWED_WINDOWS_FILE, dtype={"city": "string", "years": "string", "note": "string"})
+    check(list(reviewed.columns) == REVIEWED_WINDOW_COLUMNS,
+          f"reviewed_index_windows.csv: columns must be {REVIEWED_WINDOW_COLUMNS}")
+    check(reviewed["note"].fillna("").str.strip().ne("").all(), "reviewed_index_windows.csv: every row needs a note")
+    check(not reviewed.duplicated(["city", "years"]).any(), "reviewed_index_windows.csv: duplicate city and years")
+    return reviewed
+
+
+def window_is_reviewed(city: str, years: str, difference_points: float, reviewed: pd.DataFrame) -> bool:
+    match = reviewed[(reviewed["city"] == city) & (reviewed["years"] == years)]
+    return not match.empty and abs(match.iloc[0]["difference"] - difference_points) < WINDOW_TOLERANCE_POINTS
+
+
 def index_crosscheck_section() -> tuple[str, list[str]]:
     """Rolling multi-year change of each measured level against the index that does not feed it."""
+    reviewed = load_reviewed_windows()
     lines = ["## Index cross-checks", "",
              f"Cumulative change over rolling {INDEX_WINDOW_YEARS} years of the published level against an index that "
              f"does not feed it; flagged when the two changes differ by more than {INDEX_THRESHOLD:.0%} points. "
@@ -239,7 +259,11 @@ def index_crosscheck_section() -> tuple[str, list[str]]:
         frame = pd.DataFrame(rows)
         frame["difference"] = frame["index change"] - frame["level change"]
         frame["flagged"] = frame["difference"].abs() > INDEX_THRESHOLD
-        summaries.append(f"{city}: {len(frame)} {back}-year windows compared, {int(frame['flagged'].sum())} flagged")
+        frame["reviewed"] = [flag and window_is_reviewed(city, years, diff * 100, reviewed)
+                             for flag, years, diff in zip(frame["flagged"], frame["years"], frame["difference"])]
+        new = int((frame["flagged"] & ~frame["reviewed"]).sum())
+        summaries.append(f"{city}: {len(frame)} {back}-year windows compared, {int(frame['flagged'].sum())} flagged "
+                         f"({new} new, {int(frame['reviewed'].sum())} reviewed in `qa/reviewed_index_windows.csv`)")
         tables.append(f"**{city}**: {level_file} (annual) against index `{series_key}`")
         tables.append("")
         tables.append(markdown_table(pd.DataFrame({
@@ -247,7 +271,7 @@ def index_crosscheck_section() -> tuple[str, list[str]]:
             "level change": frame["level change"].map("{:+.1%}".format),
             "index change": frame["index change"].map("{:+.1%}".format),
             "difference (points)": frame["difference"].map(lambda d: f"{d * 100:+.1f}"),
-            "flagged": frame["flagged"].map({True: "yes", False: ""}),
+            "flagged": ["reviewed" if r else "yes" if f else "" for f, r in zip(frame["flagged"], frame["reviewed"])],
         })))
         tables.append("")
     return "; ".join(summaries) or "none configured", lines + [f"- {s}" for s in summaries] + [""] + tables

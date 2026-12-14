@@ -57,7 +57,7 @@ Draft. Filled in during the data build (Phase 2).
 
 - **Level:** DZS (Croatian Bureau of Statistics), average price per m² of new dwellings sold, City of Zagreb, all sellers (POS, the state-subsidised scheme, included), half-years from 2010-H1 ("Statistika u nizu", table 3.1.8). The source is half-yearly throughout, so each half-year is a measurement (`is_estimated = false`, method "measured half-year"), applied to both of its quarters; the dashboard shows Zagreb half-yearly (`display_basis`).
 - **Currency:** to 2022 the kuna figures DZS publishes are converted at the same period's average rate; from 2023 the euro figures are used as published. The fetcher checks that DZS's euro figure × 7.53450 equals its kuna figure for every kuna period, which confirms the unit.
-- **Cross-check:** the BIS index for Zagreb (all dwellings) does not feed the line. The QA report compares cumulative changes over rolling 3-year windows and flags windows more than 15 points apart (2026-12-13: 3 of 13 windows, 2017–2020, 2018–2021 and 2022–2025; new dwellings move differently from all dwellings). The jump of 2022-H1 (+20.8%) is reviewed: consistent with BIS +18.2% in 2022.
+- **Cross-check:** the BIS index for Zagreb (all dwellings) does not feed the line. The QA report compares cumulative changes over rolling 3-year windows and flags windows more than 15 points apart (2026-12-13: 3 of 13 windows, 2017–2020 +19.3 points, 2018–2021 +16.1 and 2022–2025 +17.0). All three are reviewed in `qa/reviewed_index_windows.csv` as a segment difference: new-build prices against all dwellings. A reviewed window is flagged again if its difference moves by 1 point or more. The jump of 2022-H1 (+20.8%) is reviewed: consistent with BIS +18.2% in 2022.
 - Confidence capped at Medium (new dwellings only).
 
 ### Ljubljana
@@ -65,6 +65,7 @@ Draft. Filled in during the data build (Phase 2).
 - **Level:** GURS (Geodetska uprava Republike Slovenije) market reports: the median price per m² of used flats sold in Ljubljana, from the newest report whose period the index covers (2026-12-13: 2026-H1, €5,630, 742 sales). GURS publishes the median, not the average; the line is labelled "median, used flats".
 - **Trend:** BIS index for Ljubljana, existing flats (SURS), carries the anchor back to 2010 and to the latest quarter. Every quarter is `is_estimated`.
 - **Caveat:** carried back, the anchor gives €3,117 for 2010-Q1, while GURS's own 2010-H2 report shows a median of €2,410 (mean €2,470). The SURS index and the GURS median have not moved together (the index is mix-adjusted; the median is not), so the level of early years rests on the index.
+- **Backfill probe (2026-12-13, not adopted):** GURS reports give a Ljubljana median for 2010–2013 and 2020–2026-H1, with only averages for 2014–2019, and the area definition changes between the older and newer tables. Over 2020–2025 the GURS median rose +70.6% against +45.8% for the BIS index. The anchor is kept, so Ljubljana's "since 2010" change follows the index, not the GURS median.
 - The fetcher stops the run if the caption, the unit (€/m², quartiles and median), the period or the Ljubljana row cannot be identified, or if the table's period does not match the report. Confidence capped at Medium.
 
 ### Sarajevo
