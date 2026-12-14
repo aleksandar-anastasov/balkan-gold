@@ -92,7 +92,7 @@ Draft. Filled in during the data build (Phase 2).
     - Romania: Eurostat's model net differs about 7% from the statutory calculation in 2018–2023 (and unevenly before); no rows until that is explained.
     - Greece: not yet built (tax credit with phase-out, solidarity levy, 14 salaries).
     - Serbia 2010–2017: deferred until after launch.
-    - North Macedonia legal net minimum wage: the dated legal amounts are not yet sourced to an official page (the Ministry of Labour table does not resolve). Gazette amounts found so far (8,050 MKD in 2012, 8,800 in 2014, 9,590 in 2015) do not match Eurostat's gross round trip (2014: 9,360), which is still to explain.
+    - North Macedonia legal net minimum wage: the dated legal amounts are not yet sourced to an official page (the Ministry of Labour table does not resolve). Gazette amounts found so far (8,050 MKD in 2012, 8,800 in 2014, 9,590 in 2015) do not match Eurostat's gross round trip (2014: 9,360), which is still to explain. One cause to check: until 2017 textile, leather and footwear had a separate, lower minimum wage, so some gazette amounts may be sector figures. Stays pending for launch.
 - **Not modelled:** contribution base floors, ceilings outside Bulgaria (irrelevant at the average and minimum wage), dependants, and North Macedonia's 2019 18% rate on labour income above 90,000 MKD a month.
 
 - **Sources per country** are in `docs/sources.md` (Final source matrix). Fetchers keep each source's own frequency and currency; annual averages and the conversion to EUR happen in the build.
