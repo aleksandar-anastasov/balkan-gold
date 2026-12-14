@@ -1,169 +1,246 @@
 country_code,check,period,status,gross,calculated_net,official_net,currency,gap,flag,note,run_date
-MK,average wage,2010,compared,30225.83,20561.87,20553.67,MKD,0.0004,,,2026-12-13
-MK,average wage,2011,compared,30603.33,20837.99,20847.83,MKD,-0.00047,,,2026-12-13
-MK,average wage,2012,compared,30670.17,20897.3,20902.58,MKD,-0.00025,,,2026-12-13
-MK,average wage,2013,compared,31025.5,21110.65,21145.83,MKD,-0.00166,,,2026-12-13
-MK,average wage,2014,compared,31324.75,21307.96,21393.58,MKD,-0.004,,,2026-12-13
-MK,average wage,2015,compared,32171.08,21868.4,21903.92,MKD,-0.00162,,,2026-12-13
-MK,average wage,2016,compared,32821.25,22299.26,22341.92,MKD,-0.00191,,,2026-12-13
-MK,average wage,2017,compared,33687.17,22878.07,22927.08,MKD,-0.00214,,,2026-12-13
-MK,average wage,2018,compared,35625.92,24159.33,24276.42,MKD,-0.00482,,,2026-12-13
-MK,average wage,2019,compared,37448.67,25235.26,25214.5,MKD,0.00082,,,2026-12-13
-MK,average wage,2020,compared,40569.08,27111.57,27183.92,MKD,-0.00266,,,2026-12-13
-MK,average wage,2021,compared,42885.83,28633.82,28717.42,MKD,-0.00291,,,2026-12-13
-MK,average wage,2022,compared,47651.25,31756.81,31867.92,MKD,-0.00349,,,2026-12-13
-MK,average wage,2023,compared,54927.67,36496.93,36622.17,MKD,-0.00342,,,2026-12-13
-MK,average wage,2024,compared,61994.75,41126.6,41246.08,MKD,-0.0029,,,2026-12-13
-MK,average wage,2025,compared,67957.33,45063.35,45202.25,MKD,-0.00307,,,2026-12-13
-RS,average wage,2010,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-RS,average wage,2011,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-RS,average wage,2012,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-RS,average wage,2013,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-RS,average wage,2014,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-RS,average wage,2015,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-RS,average wage,2016,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-RS,average wage,2017,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-RS,average wage,2018,compared,68618.67,49601.69,49642.58,RSD,-0.00082,,,2026-12-13
-RS,average wage,2019,compared,75798.17,54662.01,54908.25,RSD,-0.00448,,,2026-12-13
-RS,average wage,2020,compared,82962.83,59786.95,60057.08,RSD,-0.0045,,,2026-12-13
-RS,average wage,2021,compared,90755.25,65449.43,65843.5,RSD,-0.00598,,,2026-12-13
-RS,average wage,2022,compared,103288.58,74335.3,74912.83,RSD,-0.00771,,,2026-12-13
-RS,average wage,2023,compared,118581.5,85296.83,85994.17,RSD,-0.00811,,,2026-12-13
-RS,average wage,2024,compared,135394.83,97411.78,98137.42,RSD,-0.00739,,,2026-12-13
-RS,average wage,2025,compared,151093.25,108758.67,109467.83,RSD,-0.00648,,,2026-12-13
-ME,average wage,2012,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-ME,average wage,2013,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-ME,average wage,2014,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-ME,average wage,2015,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-ME,average wage,2016,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-ME,average wage,2017,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-ME,average wage,2018,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-ME,average wage,2019,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-ME,average wage,2020,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-ME,average wage,2021,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-ME,average wage,2022,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-ME,average wage,2023,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-ME,average wage,2024,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-ME,average wage,2025,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-HR,average wage,2010,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-HR,average wage,2011,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-HR,average wage,2012,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-HR,average wage,2013,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-HR,average wage,2014,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-HR,average wage,2015,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-HR,average wage,2016,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-HR,average wage,2017,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-HR,average wage,2018,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-HR,average wage,2019,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-HR,average wage,2020,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-HR,average wage,2021,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-HR,average wage,2022,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-HR,average wage,2023,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-HR,average wage,2024,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-HR,average wage,2025,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-SI,average wage,2010,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-SI,average wage,2011,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-SI,average wage,2012,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-SI,average wage,2013,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-SI,average wage,2014,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-SI,average wage,2015,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-SI,average wage,2016,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-SI,average wage,2017,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-SI,average wage,2018,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-SI,average wage,2019,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-SI,average wage,2020,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-SI,average wage,2021,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-SI,average wage,2022,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-SI,average wage,2023,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-SI,average wage,2024,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-SI,average wage,2025,pending,,,,,,,no tax rows for every month of the year,2026-12-13
-BA,average wage,,not compared,,,,,,,no official Sarajevo wage source yet (fetcher #9),2026-12-13
-ME,legal net minimum wage,2013-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-ME,legal net minimum wage,2014-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-ME,legal net minimum wage,2014-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-ME,legal net minimum wage,2015-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-ME,legal net minimum wage,2015-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-ME,legal net minimum wage,2016-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-ME,legal net minimum wage,2016-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-ME,legal net minimum wage,2017-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-ME,legal net minimum wage,2017-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-ME,legal net minimum wage,2018-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-ME,legal net minimum wage,2018-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-ME,legal net minimum wage,2019-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-ME,legal net minimum wage,2019-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-ME,legal net minimum wage,2020-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-ME,legal net minimum wage,2020-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-ME,legal net minimum wage,2021-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-ME,legal net minimum wage,2021-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-ME,legal net minimum wage,2022-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-ME,legal net minimum wage,2022-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-ME,legal net minimum wage,2023-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-ME,legal net minimum wage,2023-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-ME,legal net minimum wage,2024-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-ME,legal net minimum wage,2024-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-ME,legal net minimum wage,2025-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-ME,legal net minimum wage,2025-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-ME,legal net minimum wage,2026-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-ME,legal net minimum wage,2026-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2013-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2013-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2014-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2014-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2015-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2015-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2016-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2016-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2017-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2017-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2018-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2018-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2019-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2019-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2020-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2020-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2021-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2021-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2022-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2022-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2023-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2023-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2024-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2024-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2025-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2025-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2026-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-MK,legal net minimum wage,2026-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-RS,legal net minimum wage,2010-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-RS,legal net minimum wage,2010-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-RS,legal net minimum wage,2011-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-RS,legal net minimum wage,2011-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-RS,legal net minimum wage,2012-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-RS,legal net minimum wage,2012-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-RS,legal net minimum wage,2013-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-RS,legal net minimum wage,2013-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-RS,legal net minimum wage,2014-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-RS,legal net minimum wage,2014-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-RS,legal net minimum wage,2015-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-RS,legal net minimum wage,2015-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-RS,legal net minimum wage,2016-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-RS,legal net minimum wage,2016-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-RS,legal net minimum wage,2017-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-RS,legal net minimum wage,2017-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-RS,legal net minimum wage,2018-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-RS,legal net minimum wage,2018-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-RS,legal net minimum wage,2019-H1,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-RS,legal net minimum wage,2019-H2,pending,,,,,,,no tax row with a legal net minimum wage,2026-12-13
-RS,legal net minimum wage,2020-H1,compared,40502.0,30021.9,30021.96,RSD,-0.0,,,2026-12-13
-RS,legal net minimum wage,2020-H2,compared,40502.0,30021.9,30021.96,RSD,-0.0,,,2026-12-13
-RS,legal net minimum wage,2021-H1,compared,43044.0,32003.84,32003.82,RSD,0.0,,,2026-12-13
-RS,legal net minimum wage,2021-H2,compared,43044.0,32003.84,32003.82,RSD,0.0,,,2026-12-13
-RS,legal net minimum wage,2022-H1,compared,47193.0,35012.29,35012.28,RSD,0.0,,,2026-12-13
-RS,legal net minimum wage,2022-H2,compared,47193.0,35012.29,35012.28,RSD,0.0,,,2026-12-13
-RS,legal net minimum wage,2023-H1,compared,53993.0,40020.29,40020.0,RSD,1e-05,,,2026-12-13
-RS,legal net minimum wage,2023-H2,compared,53993.0,40020.29,40020.0,RSD,1e-05,,,2026-12-13
-RS,legal net minimum wage,2024-H1,compared,63700.0,47153.7,47154.0,RSD,-1e-05,,,2026-12-13
-RS,legal net minimum wage,2024-H2,compared,63700.0,47153.7,47154.0,RSD,-1e-05,,,2026-12-13
-RS,legal net minimum wage,2025-H1,compared,72396.0,53591.9,53592.0,RSD,-0.0,,,2026-12-13
-RS,legal net minimum wage,2025-H2,compared,72396.0,53591.9,53592.0,RSD,-0.0,,,2026-12-13
-RS,legal net minimum wage,2026-H1,compared,87207.0,64554.21,64554.0,RSD,0.0,,,2026-12-13
-RS,legal net minimum wage,2026-H2,compared,87207.0,64554.21,64554.0,RSD,0.0,,,2026-12-13
+MK,average wage,2010,compared,30225.83,20561.87,20553.67,MKD,0.0004,,,2026-12-14
+MK,average wage,2011,compared,30603.33,20837.99,20847.83,MKD,-0.00047,,,2026-12-14
+MK,average wage,2012,compared,30670.17,20897.3,20902.58,MKD,-0.00025,,,2026-12-14
+MK,average wage,2013,compared,31025.5,21110.65,21145.83,MKD,-0.00166,,,2026-12-14
+MK,average wage,2014,compared,31324.75,21307.96,21393.58,MKD,-0.004,,,2026-12-14
+MK,average wage,2015,compared,32171.08,21868.4,21903.92,MKD,-0.00162,,,2026-12-14
+MK,average wage,2016,compared,32821.25,22299.26,22341.92,MKD,-0.00191,,,2026-12-14
+MK,average wage,2017,compared,33687.17,22878.07,22927.08,MKD,-0.00214,,,2026-12-14
+MK,average wage,2018,compared,35625.92,24159.33,24276.42,MKD,-0.00482,,,2026-12-14
+MK,average wage,2019,compared,37448.67,25235.26,25214.5,MKD,0.00082,,,2026-12-14
+MK,average wage,2020,compared,40569.08,27111.57,27183.92,MKD,-0.00266,,,2026-12-14
+MK,average wage,2021,compared,42885.83,28633.82,28717.42,MKD,-0.00291,,,2026-12-14
+MK,average wage,2022,compared,47651.25,31756.81,31867.92,MKD,-0.00349,,,2026-12-14
+MK,average wage,2023,compared,54927.67,36496.93,36622.17,MKD,-0.00342,,,2026-12-14
+MK,average wage,2024,compared,61994.75,41126.6,41246.08,MKD,-0.0029,,,2026-12-14
+MK,average wage,2025,compared,67957.33,45063.35,45202.25,MKD,-0.00307,,,2026-12-14
+RS,average wage,2010,pending,,,,,,,Serbia 2010-2017 rules deferred until after launch,2026-12-14
+RS,average wage,2011,pending,,,,,,,Serbia 2010-2017 rules deferred until after launch,2026-12-14
+RS,average wage,2012,pending,,,,,,,Serbia 2010-2017 rules deferred until after launch,2026-12-14
+RS,average wage,2013,pending,,,,,,,Serbia 2010-2017 rules deferred until after launch,2026-12-14
+RS,average wage,2014,pending,,,,,,,Serbia 2010-2017 rules deferred until after launch,2026-12-14
+RS,average wage,2015,pending,,,,,,,Serbia 2010-2017 rules deferred until after launch,2026-12-14
+RS,average wage,2016,pending,,,,,,,Serbia 2010-2017 rules deferred until after launch,2026-12-14
+RS,average wage,2017,pending,,,,,,,Serbia 2010-2017 rules deferred until after launch,2026-12-14
+RS,average wage,2018,compared,68618.67,49601.69,49642.58,RSD,-0.00082,,,2026-12-14
+RS,average wage,2019,compared,75798.17,54662.01,54908.25,RSD,-0.00448,,,2026-12-14
+RS,average wage,2020,compared,82962.83,59786.95,60057.08,RSD,-0.0045,,,2026-12-14
+RS,average wage,2021,compared,90755.25,65449.43,65843.5,RSD,-0.00598,,,2026-12-14
+RS,average wage,2022,compared,103288.58,74335.3,74912.83,RSD,-0.00771,,,2026-12-14
+RS,average wage,2023,compared,118581.5,85296.83,85994.17,RSD,-0.00811,,,2026-12-14
+RS,average wage,2024,compared,135394.83,97411.78,98137.42,RSD,-0.00739,,,2026-12-14
+RS,average wage,2025,compared,151093.25,108758.67,109467.83,RSD,-0.00648,,,2026-12-14
+ME,average wage,2012,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,average wage,2013,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,average wage,2014,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,average wage,2015,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,average wage,2016,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,average wage,2017,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,average wage,2018,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,average wage,2019,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,average wage,2020,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,average wage,2021,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,average wage,2022,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,average wage,2023,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,average wage,2024,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,average wage,2025,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+HR,average wage,2010,compared,7678.28,5350.07,5340.7,HRK,0.00175,,"official net includes dependant allowances, lower local rates and youth relief; single-earner Zagreb net runs 3-6% below it from 2015 (binding check: Eurostat model)",2026-12-14
+HR,average wage,2011,compared,7795.07,5479.66,5439.91,HRK,0.00731,,"official net includes dependant allowances, lower local rates and youth relief; single-earner Zagreb net runs 3-6% below it from 2015 (binding check: Eurostat model)",2026-12-14
+HR,average wage,2012,compared,7874.18,5443.64,5477.58,HRK,-0.0062,,"official net includes dependant allowances, lower local rates and youth relief; single-earner Zagreb net runs 3-6% below it from 2015 (binding check: Eurostat model)",2026-12-14
+HR,average wage,2013,compared,7938.22,5463.64,5515.25,HRK,-0.00936,,"official net includes dependant allowances, lower local rates and youth relief; single-earner Zagreb net runs 3-6% below it from 2015 (binding check: Eurostat model)",2026-12-14
+HR,average wage,2014,compared,7953.92,5472.49,5533.46,HRK,-0.01102,,"official net includes dependant allowances, lower local rates and youth relief; single-earner Zagreb net runs 3-6% below it from 2015 (binding check: Eurostat model)",2026-12-14
+HR,average wage,2015,compared,7609.85,5396.43,5594.37,HRK,-0.03538,info,"official net includes dependant allowances, lower local rates and youth relief; single-earner Zagreb net runs 3-6% below it from 2015 (binding check: Eurostat model)",2026-12-14
+HR,average wage,2016,compared,7752.37,5476.82,5684.15,HRK,-0.03648,info,"official net includes dependant allowances, lower local rates and youth relief; single-earner Zagreb net runs 3-6% below it from 2015 (binding check: Eurostat model)",2026-12-14
+HR,average wage,2017,compared,8055.01,5695.22,5984.91,HRK,-0.0484,info,"official net includes dependant allowances, lower local rates and youth relief; single-earner Zagreb net runs 3-6% below it from 2015 (binding check: Eurostat model)",2026-12-14
+HR,average wage,2018,compared,8447.43,5920.25,6241.08,HRK,-0.05141,info,"official net includes dependant allowances, lower local rates and youth relief; single-earner Zagreb net runs 3-6% below it from 2015 (binding check: Eurostat model)",2026-12-14
+HR,average wage,2019,compared,8766.39,6103.16,6456.44,HRK,-0.05472,info,"official net includes dependant allowances, lower local rates and youth relief; single-earner Zagreb net runs 3-6% below it from 2015 (binding check: Eurostat model)",2026-12-14
+HR,average wage,2020,compared,9216.58,6417.95,6762.84,HRK,-0.051,info,"official net includes dependant allowances, lower local rates and youth relief; single-earner Zagreb net runs 3-6% below it from 2015 (binding check: Eurostat model)",2026-12-14
+HR,average wage,2021,compared,9598.95,6810.88,7127.64,HRK,-0.04444,info,"official net includes dependant allowances, lower local rates and youth relief; single-earner Zagreb net runs 3-6% below it from 2015 (binding check: Eurostat model)",2026-12-14
+HR,average wage,2022,compared,10396.35,7298.25,7650.66,HRK,-0.04606,info,"official net includes dependant allowances, lower local rates and youth relief; single-earner Zagreb net runs 3-6% below it from 2015 (binding check: Eurostat model)",2026-12-14
+HR,average wage,2023,compared,1582.92,1092.77,1147.67,EUR,-0.04783,info,"official net includes dependant allowances, lower local rates and youth relief; single-earner Zagreb net runs 3-6% below it from 2015 (binding check: Eurostat model)",2026-12-14
+HR,average wage,2024,compared,1820.0,1244.54,1316.92,EUR,-0.05496,info,"official net includes dependant allowances, lower local rates and youth relief; single-earner Zagreb net runs 3-6% below it from 2015 (binding check: Eurostat model)",2026-12-14
+HR,average wage,2025,compared,2016.08,1378.95,1449.25,EUR,-0.04851,info,"official net includes dependant allowances, lower local rates and youth relief; single-earner Zagreb net runs 3-6% below it from 2015 (binding check: Eurostat model)",2026-12-14
+SI,average wage,2010,compared,1494.89,988.87,966.63,EUR,0.02301,warn,,2026-12-14
+SI,average wage,2011,compared,1524.56,1007.68,987.34,EUR,0.0206,warn,,2026-12-14
+SI,average wage,2012,compared,1525.51,1012.02,991.47,EUR,0.02074,warn,,2026-12-14
+SI,average wage,2013,compared,1523.14,1014.0,996.98,EUR,0.01707,,,2026-12-14
+SI,average wage,2014,compared,1545.39,1026.66,1008.78,EUR,0.01773,,,2026-12-14
+SI,average wage,2015,compared,1555.71,1032.53,1013.13,EUR,0.01914,,,2026-12-14
+SI,average wage,2016,compared,1584.4,1048.84,1030.0,EUR,0.01829,,,2026-12-14
+SI,average wage,2017,compared,1626.39,1072.72,1061.62,EUR,0.01045,,,2026-12-14
+SI,average wage,2018,compared,1681.15,1103.86,1092.47,EUR,0.01043,,,2026-12-14
+SI,average wage,2019,compared,1753.57,1145.04,1133.3,EUR,0.01036,,,2026-12-14
+SI,average wage,2020,compared,1858.3,1217.9,1210.16,EUR,0.00639,,,2026-12-14
+SI,average wage,2021,compared,1969.69,1282.12,1270.26,EUR,0.00934,,,2026-12-14
+SI,average wage,2022,compared,2023.57,1336.96,1318.37,EUR,0.0141,,,2026-12-14
+SI,average wage,2023,compared,2254.5,1480.92,1469.84,EUR,0.00754,,,2026-12-14
+SI,average wage,2024,compared,2394.95,1535.98,1526.05,EUR,0.00651,,,2026-12-14
+SI,average wage,2025,compared,2535.86,1615.76,1601.96,EUR,0.00862,,,2026-12-14
+BA,average wage,,not compared,,,,,,,no official Sarajevo wage source yet (fetcher #9),2026-12-14
+BG,model wage (Eurostat),2010,compared,659.75,521.93,521.93,BGN,0.0,,,2026-12-14
+BG,model wage (Eurostat),2011,compared,706.17,553.56,553.56,BGN,0.0,,,2026-12-14
+BG,model wage (Eurostat),2012,compared,748.17,586.49,586.49,BGN,-0.0,,,2026-12-14
+BG,model wage (Eurostat),2013,compared,789.67,619.02,619.02,BGN,-0.0,,,2026-12-14
+BG,model wage (Eurostat),2014,compared,838.67,657.43,657.43,BGN,-0.0,,,2026-12-14
+BG,model wage (Eurostat),2015,compared,902.17,707.21,707.21,BGN,0.0,,,2026-12-14
+BG,model wage (Eurostat),2016,compared,974.92,764.24,764.24,BGN,-0.0,,,2026-12-14
+BG,model wage (Eurostat),2017,compared,1072.58,836.55,836.55,BGN,0.0,,,2026-12-14
+BG,model wage (Eurostat),2018,compared,1144.08,887.79,887.79,BGN,0.0,,,2026-12-14
+BG,model wage (Eurostat),2019,compared,1279.75,993.06,993.06,BGN,0.0,,,2026-12-14
+BG,model wage (Eurostat),2020,compared,1388.92,1077.77,1077.77,BGN,-0.0,,,2026-12-14
+BG,model wage (Eurostat),2021,compared,1566.17,1215.31,1215.31,BGN,0.0,,,2026-12-14
+BG,model wage (Eurostat),2022,compared,1799.83,1396.63,1396.64,BGN,-0.0,,,2026-12-14
+BG,model wage (Eurostat),2023,compared,2077.33,1611.97,1611.97,BGN,-0.0,,,2026-12-14
+BG,model wage (Eurostat),2024,compared,2680.04,2079.66,2079.66,BGN,-0.0,,,2026-12-14
+BG,model wage (Eurostat),2025,compared,3035.05,2355.14,2355.14,BGN,0.0,,,2026-12-14
+EL,model wage (Eurostat),2010,pending,,,,,,,"Greek rules (tax credit with phase-out, solidarity levy, 14 salaries) not yet built",2026-12-14
+EL,model wage (Eurostat),2011,pending,,,,,,,"Greek rules (tax credit with phase-out, solidarity levy, 14 salaries) not yet built",2026-12-14
+EL,model wage (Eurostat),2012,pending,,,,,,,"Greek rules (tax credit with phase-out, solidarity levy, 14 salaries) not yet built",2026-12-14
+EL,model wage (Eurostat),2013,pending,,,,,,,"Greek rules (tax credit with phase-out, solidarity levy, 14 salaries) not yet built",2026-12-14
+EL,model wage (Eurostat),2014,pending,,,,,,,"Greek rules (tax credit with phase-out, solidarity levy, 14 salaries) not yet built",2026-12-14
+EL,model wage (Eurostat),2015,pending,,,,,,,"Greek rules (tax credit with phase-out, solidarity levy, 14 salaries) not yet built",2026-12-14
+EL,model wage (Eurostat),2016,pending,,,,,,,"Greek rules (tax credit with phase-out, solidarity levy, 14 salaries) not yet built",2026-12-14
+EL,model wage (Eurostat),2017,pending,,,,,,,"Greek rules (tax credit with phase-out, solidarity levy, 14 salaries) not yet built",2026-12-14
+EL,model wage (Eurostat),2018,pending,,,,,,,"Greek rules (tax credit with phase-out, solidarity levy, 14 salaries) not yet built",2026-12-14
+EL,model wage (Eurostat),2019,pending,,,,,,,"Greek rules (tax credit with phase-out, solidarity levy, 14 salaries) not yet built",2026-12-14
+EL,model wage (Eurostat),2020,pending,,,,,,,"Greek rules (tax credit with phase-out, solidarity levy, 14 salaries) not yet built",2026-12-14
+EL,model wage (Eurostat),2021,pending,,,,,,,"Greek rules (tax credit with phase-out, solidarity levy, 14 salaries) not yet built",2026-12-14
+EL,model wage (Eurostat),2022,pending,,,,,,,"Greek rules (tax credit with phase-out, solidarity levy, 14 salaries) not yet built",2026-12-14
+EL,model wage (Eurostat),2023,pending,,,,,,,"Greek rules (tax credit with phase-out, solidarity levy, 14 salaries) not yet built",2026-12-14
+EL,model wage (Eurostat),2024,pending,,,,,,,"Greek rules (tax credit with phase-out, solidarity levy, 14 salaries) not yet built",2026-12-14
+EL,model wage (Eurostat),2025,pending,,,,,,,"Greek rules (tax credit with phase-out, solidarity levy, 14 salaries) not yet built",2026-12-14
+HR,model wage (Eurostat),2013,compared,7128.48,5006.95,5012.72,HRK,-0.00115,,,2026-12-14
+HR,model wage (Eurostat),2014,compared,7218.46,5057.69,5070.77,HRK,-0.00258,,,2026-12-14
+HR,model wage (Eurostat),2015,compared,7354.51,5252.42,5264.03,HRK,-0.0022,,,2026-12-14
+HR,model wage (Eurostat),2016,compared,7440.81,5301.1,5300.93,HRK,3e-05,,,2026-12-14
+HR,model wage (Eurostat),2017,compared,7673.46,5476.43,5466.32,HRK,0.00185,,,2026-12-14
+HR,model wage (Eurostat),2018,compared,8036.02,5684.33,5667.72,HRK,0.00293,,,2026-12-14
+HR,model wage (Eurostat),2019,compared,8316.23,5845.02,5828.38,HRK,0.00286,,,2026-12-14
+HR,model wage (Eurostat),2020,compared,8776.87,6165.81,6166.4,HRK,-0.0001,,,2026-12-14
+HR,model wage (Eurostat),2021,compared,9114.03,6514.5,6513.73,HRK,0.00012,,,2026-12-14
+HR,model wage (Eurostat),2022,compared,9986.78,7047.92,7047.97,HRK,-1e-05,,,2026-12-14
+HR,model wage (Eurostat),2023,compared,1513.08,1050.09,1050.09,EUR,-0.0,,,2026-12-14
+HR,model wage (Eurostat),2024,compared,1844.0,1259.21,1266.53,EUR,-0.00578,,,2026-12-14
+HR,model wage (Eurostat),2025,compared,2051.0,1400.38,1407.66,EUR,-0.00518,,,2026-12-14
+RO,model wage (Eurostat),2010,pending,,,,,,,the Eurostat model net differs about 7% from the statutory calculation in 2018-2023; not entered until explained,2026-12-14
+RO,model wage (Eurostat),2011,pending,,,,,,,the Eurostat model net differs about 7% from the statutory calculation in 2018-2023; not entered until explained,2026-12-14
+RO,model wage (Eurostat),2012,pending,,,,,,,the Eurostat model net differs about 7% from the statutory calculation in 2018-2023; not entered until explained,2026-12-14
+RO,model wage (Eurostat),2013,pending,,,,,,,the Eurostat model net differs about 7% from the statutory calculation in 2018-2023; not entered until explained,2026-12-14
+RO,model wage (Eurostat),2014,pending,,,,,,,the Eurostat model net differs about 7% from the statutory calculation in 2018-2023; not entered until explained,2026-12-14
+RO,model wage (Eurostat),2015,pending,,,,,,,the Eurostat model net differs about 7% from the statutory calculation in 2018-2023; not entered until explained,2026-12-14
+RO,model wage (Eurostat),2016,pending,,,,,,,the Eurostat model net differs about 7% from the statutory calculation in 2018-2023; not entered until explained,2026-12-14
+RO,model wage (Eurostat),2017,pending,,,,,,,the Eurostat model net differs about 7% from the statutory calculation in 2018-2023; not entered until explained,2026-12-14
+RO,model wage (Eurostat),2018,pending,,,,,,,the Eurostat model net differs about 7% from the statutory calculation in 2018-2023; not entered until explained,2026-12-14
+RO,model wage (Eurostat),2019,pending,,,,,,,the Eurostat model net differs about 7% from the statutory calculation in 2018-2023; not entered until explained,2026-12-14
+RO,model wage (Eurostat),2020,pending,,,,,,,the Eurostat model net differs about 7% from the statutory calculation in 2018-2023; not entered until explained,2026-12-14
+RO,model wage (Eurostat),2021,pending,,,,,,,the Eurostat model net differs about 7% from the statutory calculation in 2018-2023; not entered until explained,2026-12-14
+RO,model wage (Eurostat),2022,pending,,,,,,,the Eurostat model net differs about 7% from the statutory calculation in 2018-2023; not entered until explained,2026-12-14
+RO,model wage (Eurostat),2023,pending,,,,,,,the Eurostat model net differs about 7% from the statutory calculation in 2018-2023; not entered until explained,2026-12-14
+RO,model wage (Eurostat),2024,pending,,,,,,,the Eurostat model net differs about 7% from the statutory calculation in 2018-2023; not entered until explained,2026-12-14
+RO,model wage (Eurostat),2025,pending,,,,,,,the Eurostat model net differs about 7% from the statutory calculation in 2018-2023; not entered until explained,2026-12-14
+SI,model wage (Eurostat),2010,compared,1409.56,940.35,940.34,EUR,0.0,,,2026-12-14
+SI,model wage (Eurostat),2011,compared,1447.72,963.99,963.99,EUR,-0.0,,,2026-12-14
+SI,model wage (Eurostat),2012,compared,1461.5,975.62,975.62,EUR,0.0,,,2026-12-14
+SI,model wage (Eurostat),2013,compared,1472.75,985.35,985.35,EUR,-0.0,,,2026-12-14
+SI,model wage (Eurostat),2014,compared,1495.67,998.38,998.38,EUR,-0.0,,,2026-12-14
+SI,model wage (Eurostat),2015,compared,1507.67,1005.2,1005.2,EUR,-0.0,,,2026-12-14
+SI,model wage (Eurostat),2016,compared,1528.17,1016.86,1016.86,EUR,-0.0,,,2026-12-14
+SI,model wage (Eurostat),2017,compared,1569.92,1040.6,1040.6,EUR,-0.0,,,2026-12-14
+SI,model wage (Eurostat),2018,compared,1630.75,1075.2,1075.2,EUR,-0.0,,,2026-12-14
+SI,model wage (Eurostat),2019,compared,1688.75,1108.18,1108.18,EUR,-0.0,,,2026-12-14
+SI,model wage (Eurostat),2020,compared,1754.5,1158.07,1158.07,EUR,0.0,,,2026-12-14
+SI,model wage (Eurostat),2021,compared,1856.33,1216.77,1216.77,EUR,0.0,,,2026-12-14
+SI,model wage (Eurostat),2022,compared,1969.33,1305.7,1305.7,EUR,-0.0,,,2026-12-14
+SI,model wage (Eurostat),2023,compared,2159.5,1426.16,1426.16,EUR,0.0,,,2026-12-14
+SI,model wage (Eurostat),2024,compared,2945.0,1853.07,1853.07,EUR,0.0,,,2026-12-14
+SI,model wage (Eurostat),2025,compared,3247.0,2023.23,2023.23,EUR,0.0,,,2026-12-14
+ME,legal net minimum wage,2013-H2,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,legal net minimum wage,2014-H1,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,legal net minimum wage,2014-H2,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,legal net minimum wage,2015-H1,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,legal net minimum wage,2015-H2,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,legal net minimum wage,2016-H1,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,legal net minimum wage,2016-H2,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,legal net minimum wage,2017-H1,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,legal net minimum wage,2017-H2,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,legal net minimum wage,2018-H1,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,legal net minimum wage,2018-H2,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,legal net minimum wage,2019-H1,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,legal net minimum wage,2019-H2,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,legal net minimum wage,2020-H1,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,legal net minimum wage,2020-H2,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,legal net minimum wage,2021-H1,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,legal net minimum wage,2021-H2,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,legal net minimum wage,2022-H1,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,legal net minimum wage,2022-H2,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,legal net minimum wage,2023-H1,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,legal net minimum wage,2023-H2,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,legal net minimum wage,2024-H1,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,legal net minimum wage,2024-H2,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,legal net minimum wage,2025-H1,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,legal net minimum wage,2025-H2,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,legal net minimum wage,2026-H1,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+ME,legal net minimum wage,2026-H2,pending,,,,,,,Montenegro rules history 2010-2025 not yet sourced to consolidated official texts,2026-12-14
+MK,legal net minimum wage,2013-H1,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2013-H2,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2014-H1,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2014-H2,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2015-H1,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2015-H2,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2016-H1,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2016-H2,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2017-H1,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2017-H2,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2018-H1,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2018-H2,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2019-H1,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2019-H2,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2020-H1,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2020-H2,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2021-H1,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2021-H2,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2022-H1,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2022-H2,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2023-H1,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2023-H2,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2024-H1,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2024-H2,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2025-H1,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2025-H2,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2026-H1,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+MK,legal net minimum wage,2026-H2,pending,,,,,,,the dated legal net minimum wage amounts are not yet sourced to an official page (ministry table unreachable),2026-12-14
+RS,legal net minimum wage,2010-H1,pending,,,,,,,Serbia 2010-2019 rules deferred until after launch,2026-12-14
+RS,legal net minimum wage,2010-H2,pending,,,,,,,Serbia 2010-2019 rules deferred until after launch,2026-12-14
+RS,legal net minimum wage,2011-H1,pending,,,,,,,Serbia 2010-2019 rules deferred until after launch,2026-12-14
+RS,legal net minimum wage,2011-H2,pending,,,,,,,Serbia 2010-2019 rules deferred until after launch,2026-12-14
+RS,legal net minimum wage,2012-H1,pending,,,,,,,Serbia 2010-2019 rules deferred until after launch,2026-12-14
+RS,legal net minimum wage,2012-H2,pending,,,,,,,Serbia 2010-2019 rules deferred until after launch,2026-12-14
+RS,legal net minimum wage,2013-H1,pending,,,,,,,Serbia 2010-2019 rules deferred until after launch,2026-12-14
+RS,legal net minimum wage,2013-H2,pending,,,,,,,Serbia 2010-2019 rules deferred until after launch,2026-12-14
+RS,legal net minimum wage,2014-H1,pending,,,,,,,Serbia 2010-2019 rules deferred until after launch,2026-12-14
+RS,legal net minimum wage,2014-H2,pending,,,,,,,Serbia 2010-2019 rules deferred until after launch,2026-12-14
+RS,legal net minimum wage,2015-H1,pending,,,,,,,Serbia 2010-2019 rules deferred until after launch,2026-12-14
+RS,legal net minimum wage,2015-H2,pending,,,,,,,Serbia 2010-2019 rules deferred until after launch,2026-12-14
+RS,legal net minimum wage,2016-H1,pending,,,,,,,Serbia 2010-2019 rules deferred until after launch,2026-12-14
+RS,legal net minimum wage,2016-H2,pending,,,,,,,Serbia 2010-2019 rules deferred until after launch,2026-12-14
+RS,legal net minimum wage,2017-H1,pending,,,,,,,Serbia 2010-2019 rules deferred until after launch,2026-12-14
+RS,legal net minimum wage,2017-H2,pending,,,,,,,Serbia 2010-2019 rules deferred until after launch,2026-12-14
+RS,legal net minimum wage,2018-H1,pending,,,,,,,Serbia 2010-2019 rules deferred until after launch,2026-12-14
+RS,legal net minimum wage,2018-H2,pending,,,,,,,Serbia 2010-2019 rules deferred until after launch,2026-12-14
+RS,legal net minimum wage,2019-H1,pending,,,,,,,Serbia 2010-2019 rules deferred until after launch,2026-12-14
+RS,legal net minimum wage,2019-H2,pending,,,,,,,Serbia 2010-2019 rules deferred until after launch,2026-12-14
+RS,legal net minimum wage,2020-H1,compared,40502.0,30021.9,30021.96,RSD,-0.0,,,2026-12-14
+RS,legal net minimum wage,2020-H2,compared,40502.0,30021.9,30021.96,RSD,-0.0,,,2026-12-14
+RS,legal net minimum wage,2021-H1,compared,43044.0,32003.84,32003.82,RSD,0.0,,,2026-12-14
+RS,legal net minimum wage,2021-H2,compared,43044.0,32003.84,32003.82,RSD,0.0,,,2026-12-14
+RS,legal net minimum wage,2022-H1,compared,47193.0,35012.29,35012.28,RSD,0.0,,,2026-12-14
+RS,legal net minimum wage,2022-H2,compared,47193.0,35012.29,35012.28,RSD,0.0,,,2026-12-14
+RS,legal net minimum wage,2023-H1,compared,53993.0,40020.29,40020.0,RSD,1e-05,,,2026-12-14
+RS,legal net minimum wage,2023-H2,compared,53993.0,40020.29,40020.0,RSD,1e-05,,,2026-12-14
+RS,legal net minimum wage,2024-H1,compared,63700.0,47153.7,47154.0,RSD,-1e-05,,,2026-12-14
+RS,legal net minimum wage,2024-H2,compared,63700.0,47153.7,47154.0,RSD,-1e-05,,,2026-12-14
+RS,legal net minimum wage,2025-H1,compared,72396.0,53591.9,53592.0,RSD,-0.0,,,2026-12-14
+RS,legal net minimum wage,2025-H2,compared,72396.0,53591.9,53592.0,RSD,-0.0,,,2026-12-14
+RS,legal net minimum wage,2026-H1,compared,87207.0,64554.21,64554.0,RSD,0.0,,,2026-12-14
+RS,legal net minimum wage,2026-H2,compared,87207.0,64554.21,64554.0,RSD,0.0,,,2026-12-14

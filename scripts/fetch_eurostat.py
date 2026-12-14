@@ -8,7 +8,9 @@ Datasets:
                     have since adopted the euro in euro at the fixed conversion rate (HR before 2023, BG before 2026).
     earn_nt_net     Annual net earnings, single person without children at 100% of the average wage, EUR
                     (Eurostat tax-benefit model). Athens and Bucharest use it; BG, HR and SI are kept to check
-                    the gross-to-net calculation and the national series.
+                    the gross-to-net calculation and the national series. Also gross and net in national currency
+                    for BG, RO and EL: the model's own gross-to-net pair, which validates the tax rows of countries
+                    without an official net wage series (gross_to_net.py).
 
 Only countries Eurostat covers are requested: BA has no HICP, BA and XK have no minimum wage, and
 earn_nt_net covers EU members only. Missing measures are marked "pending" or "not applicable" by the
@@ -24,6 +26,7 @@ Outputs:
     data/processed/minimum_wage_eurostat.csv
     data/processed/net_earnings_eurostat.csv
     data/processed/minimum_wage_eurostat_nac.csv
+    data/processed/model_earnings_gross_eurostat_nac.csv, model_earnings_net_eurostat_nac.csv
 """
 
 from __future__ import annotations
@@ -83,6 +86,15 @@ DATASETS = [
     Dataset("earn_mw_cur", "minimum_wage_eurostat_nac.csv", "Monthly minimum wage, gross, national currency",
             {"currency": "NAC"}, ("EL", "BG", "RO", "HR", "SI", "AL", "ME", "MK", "RS"),
             "S", "nac_per_month_gross", max_staleness_days=400, warn_change=1.00, fail_change=1.00),
+    # Model gross and net at 100% of the average wage, national currency: input and target of the tax-row validation.
+    Dataset("earn_nt_net", "model_earnings_gross_eurostat_nac.csv",
+            "Annual gross earnings, single person without children, 100% of average wage, national currency",
+            {"currency": "NAC", "estruct": "GRS", "ecase": "P1_NCH_AW100"}, ("EL", "BG", "RO", "HR", "SI"),
+            "A", "nac_per_year_gross", max_staleness_days=800, warn_change=1.00, fail_change=1.00),
+    Dataset("earn_nt_net", "model_earnings_net_eurostat_nac.csv",
+            "Annual net earnings, single person without children, 100% of average wage, national currency",
+            {"currency": "NAC", "estruct": "NET", "ecase": "P1_NCH_AW100"}, ("EL", "BG", "RO", "HR", "SI"),
+            "A", "nac_per_year_net", max_staleness_days=800, warn_change=1.00, fail_change=1.00),
 ]
 
 
@@ -143,8 +155,8 @@ def validate(data: pd.DataFrame, dataset: Dataset, as_of: pd.Timestamp) -> list[
 
 def load(dataset: Dataset, as_of: pd.Timestamp) -> tuple[pd.DataFrame, list[dict]]:
     response = fetch(dataset.url)
-    save_raw(f"eurostat_{dataset.code}_{dataset.filters.get('currency', '').lower()}.json".replace("_.json", ".json"),
-             response.content)
+    suffix = "".join(f"_{dataset.filters[k].lower()}" for k in ("currency", "estruct") if k in dataset.filters)
+    save_raw(f"eurostat_{dataset.code}{suffix}.json", response.content)
     data = parse_jsonstat(json.loads(response.content), dataset)
     data["period"] = data["time"].map(lambda t: to_period(t, dataset.frequency))
     data = data.sort_values(["geo", "period"]).reset_index(drop=True)

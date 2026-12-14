@@ -178,7 +178,8 @@ def net_validation_section() -> tuple[str, list[str]]:
     lines = ["## Gross-to-net validation", "",
              "Net calculated from official gross with `data/curated/tax_parameters.csv`, against the official net "
              "(average wage: annual average of the months; minimum wage: the legally set net). Gap = calculated / "
-             "official - 1; above 2% is a warning, above 5% stops the run.", ""]
+             "official - 1; above 2% is a warning, above 5% stops the run. Countries without an official net average "
+             "(BG, RO, EL) are checked against Eurostat's tax-benefit model net at 100% of the average wage.", ""]
     path = PROCESSED_DIR / "net_validation.csv"
     if not path.exists():
         return "not run", lines + ["Not run."]
@@ -187,7 +188,8 @@ def net_validation_section() -> tuple[str, list[str]]:
         return "not run this run", lines + ["Not run this run."]
     compared = frame[frame["status"] == "compared"].copy()
     compared["gap"] = compared["gap"].astype(float)
-    warnings = compared[compared["flag"] != ""]
+    warnings = compared[compared["flag"].isin(["warn", "stop"])]
+    info = compared[compared["flag"] == "info"]
     pending = frame[frame["status"] == "pending"]
     summary = f"{len(compared)} compared, {len(warnings)} above 2%, {len(pending)} pending"
     groups = []
@@ -195,7 +197,8 @@ def net_validation_section() -> tuple[str, list[str]]:
         worst = group.loc[group["gap"].abs().idxmax()]
         groups.append({"country": code, "check": check_, "periods": f"{group['period'].min()} to {group['period'].max()}",
                        "compared": len(group), "largest gap": f"{worst['gap']:+.2%} ({worst['period']})",
-                       "above 2%": int((group["flag"] != "").sum())})
+                       "above 2%": int(group["flag"].isin(["warn", "stop"]).sum()) or
+                                   (f"{int((group['flag'] == 'info').sum())} (info only)" if (group["flag"] == "info").any() else 0)})
     for (code, check_), group in pending.groupby(["country_code", "check"], sort=True):
         groups.append({"country": code, "check": check_, "periods": f"{group['period'].min()} to {group['period'].max()}",
                        "compared": 0, "largest gap": f"pending ({len(group)}): {group['note'].iloc[0]}", "above 2%": 0})
@@ -210,6 +213,8 @@ def net_validation_section() -> tuple[str, list[str]]:
             "country": warnings["country_code"], "check": warnings["check"], "period": warnings["period"],
             "calculated": warnings["calculated_net"], "official": warnings["official_net"],
             "currency": warnings["currency"], "gap": warnings["gap"].map("{:+.2%}".format)})))
+    for (code, check_), group in info.groupby(["country_code", "check"], sort=True):
+        lines += ["", f"{code} {check_}: {len(group)} periods above 2%, for information only ({group['note'].iloc[0]})."]
     return summary, lines
 
 

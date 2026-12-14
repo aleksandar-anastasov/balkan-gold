@@ -14,19 +14,19 @@ Belgrade,cumulative inflation since 2010,available,2010,2026,
 Sofia,price,available,2010-Q1,2026-Q2,type badge: sales
 Sofia,average net wage,pending,,,pending 2010-2026: net calculated from NSI gross (fetchers #6 gross-to-net and #8 NSI)
 Sofia,minimum wage (gross),available,2010,2026,
-Sofia,minimum wage (net),pending,,,pending 2010-2026: gross: average of the half-years; net: no tax rows yet for every half-year (data/curated/tax_parameters.csv)
+Sofia,minimum wage (net),partial,2010,2025,pending 2026: gross: average of the half-years; net: no tax rows yet for every half-year (data/curated/tax_parameters.csv)
 Sofia,inflation,available,2010,2026,
 Sofia,cumulative inflation since 2010,available,2010,2026,
 Zagreb,price,available,2010-Q1,2026-Q2,type badge: new-build sales
 Zagreb,average net wage,available,2010,2026,
 Zagreb,minimum wage (gross),available,2010,2026,
-Zagreb,minimum wage (net),pending,,,pending 2010-2026: gross: average of the half-years; net: no tax rows yet for every half-year (data/curated/tax_parameters.csv)
+Zagreb,minimum wage (net),available,2010,2026,
 Zagreb,inflation,available,2010,2026,
 Zagreb,cumulative inflation since 2010,available,2010,2026,
 Ljubljana,price,available,2010-Q1,2026-Q2,type badge: sales
 Ljubljana,average net wage,available,2010,2026,
 Ljubljana,minimum wage (gross),available,2010,2026,
-Ljubljana,minimum wage (net),pending,,,pending 2010-2026: gross: average of the half-years; net: no tax rows yet for every half-year (data/curated/tax_parameters.csv)
+Ljubljana,minimum wage (net),available,2010,2026,
 Ljubljana,inflation,available,2010,2026,
 Ljubljana,cumulative inflation since 2010,available,2010,2026,
 Bucharest,price,pending,,,level anchor still to set (data/curated/anchors.csv)
