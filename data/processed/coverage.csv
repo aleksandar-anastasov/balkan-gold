@@ -1,5 +1,5 @@
 city,measure,status,first,last,note
-Skopje,price,pending,,,level anchor still to set (data/curated/anchors.csv)
+Skopje,price,index only,2010-Q1,2026-Q3,no official level with a matching basis; type badge: asking
 Skopje,average net wage,available,2010,2026,
 Skopje,minimum wage (gross),partial,2013,2026,not available 2010-2012: not covered by Eurostat
 Skopje,minimum wage (net),partial,2013,2026,not available 2010-2012: not covered by Eurostat

@@ -1,0 +1,349 @@
+createOrReplace
+
+	table _Measures
+
+		measure '€ per m²' =
+				VAR IsOneCity = HASONEVALUE ( DimCity[city] )
+				VAR DisplayBasis =
+				    CALCULATE (
+				        SELECTEDVALUE ( ApartmentPrices[display_basis] ),
+				        ApartmentPrices[is_headline] = TRUE ()
+				    )
+				// Sarajevo is shown as annual averages: single quarters rest on 50-60 sales.
+				VAR PricePerM2 =
+				    IF (
+				        DisplayBasis = "annual average",
+				        CALCULATE (
+				            AVERAGE ( ApartmentPrices[eur_per_m2_year_avg] ),
+				            ApartmentPrices[is_headline] = TRUE (),
+				            ApartmentPrices[status] = "available"
+				        ),
+				        CALCULATE (
+				            AVERAGE ( ApartmentPrices[eur_per_m2] ),
+				            ApartmentPrices[is_headline] = TRUE (),
+				            ApartmentPrices[status] = "available"
+				        )
+				    )
+				RETURN
+				    IF ( IsOneCity, PricePerM2 )
+			formatString: € #,0
+			displayFolder: Prices
+
+		measure '€ per m² (latest)' =
+				VAR LatestPeriodStart =
+				    CALCULATE (
+				        MAX ( ApartmentPrices[period_start] ),
+				        ApartmentPrices[is_headline] = TRUE (),
+				        ApartmentPrices[status] = "available",
+				        REMOVEFILTERS ( DimDate )
+				    )
+				RETURN
+				    CALCULATE (
+				        [€ per m²],
+				        REMOVEFILTERS ( DimDate ),
+				        ApartmentPrices[period_start] = LatestPeriodStart
+				    )
+			formatString: € #,0
+			displayFolder: Prices
+
+		measure 'Cost of 70 m²' =
+				VAR PricePerM2 = [€ per m²]
+				RETURN
+				    IF ( NOT ISBLANK ( PricePerM2 ), PricePerM2 * 70 )
+			formatString: € #,0
+			displayFolder: Prices
+
+		measure 'Index since 2010' =
+				// index_value is already rebased: average of the line's first year = 100 (2010, Sarajevo 2015,
+				// Pristina 2018). Index-only lines have it too; pending cities do not.
+				VAR IsOneCity = HASONEVALUE ( DimCity[city] )
+				VAR IndexValue =
+				    CALCULATE (
+				        AVERAGE ( ApartmentPrices[index_value] ),
+				        ApartmentPrices[is_headline] = TRUE ()
+				    )
+				RETURN
+				    IF ( IsOneCity, IndexValue )
+			formatString: 0.0
+			displayFolder: Prices
+
+		measure 'Index base year' =
+				CALCULATE (
+				    SELECTEDVALUE ( ApartmentPrices[index_base_year] ),
+				    ApartmentPrices[is_headline] = TRUE (),
+				    REMOVEFILTERS ( DimDate )
+				)
+			formatString: 0
+			displayFolder: Prices
+
+		measure 'Index base label' =
+				// "2010 = 100", or the line's own base year where it starts later (Sarajevo, Pristina).
+				VAR BaseYear = [Index base year]
+				RETURN
+				    IF (
+				        NOT ISBLANK ( BaseYear ),
+				        BaseYear & " = 100" & IF ( BaseYear <> 2010, " (series starts " & BaseYear & ")" )
+				    )
+			displayFolder: Prices
+
+		measure 'Price badge' =
+				CALCULATE (
+				    SELECTEDVALUE ( ApartmentPrices[price_badge] ),
+				    ApartmentPrices[is_headline] = TRUE (),
+				    REMOVEFILTERS ( DimDate )
+				)
+			displayFolder: Prices
+
+		measure 'Price status' =
+				// Text for HTML visuals where a number is blank: why it is blank.
+				VAR PriceStatus =
+				    CALCULATE ( SELECTEDVALUE ( Coverage[status] ), Coverage[measure] = "price" )
+				VAR PriceNote =
+				    CALCULATE ( SELECTEDVALUE ( Coverage[note] ), Coverage[measure] = "price" )
+				VAR IndexOnlyNote =
+				    CALCULATE (
+				        SELECTEDVALUE ( ApartmentPrices[note] ),
+				        ApartmentPrices[is_headline] = TRUE (),
+				        REMOVEFILTERS ( DimDate )
+				    )
+				RETURN
+				    SWITCH (
+				        PriceStatus,
+				        "index only", "Index only: " & IndexOnlyNote,
+				        "pending", "Pending",
+				        "not available", "Not available: " & PriceNote,
+				        BLANK ()
+				    )
+			displayFolder: Prices
+
+		measure 'Gold € per kg' =
+				// Monthly averages (weekly closes are left out), so a quarter is the average of its three months.
+				CALCULATE (
+				    AVERAGE ( Gold[eur_per_kg] ),
+				    Gold[period_type] = "month"
+				)
+			formatString: € #,0
+			displayFolder: Gold
+
+		measure 'Gold € per kg (price quarters)' =
+				// Gold over the same quarters as the city's price, so a part-year shows matching periods only.
+				VAR PriceQuarters =
+				    CALCULATETABLE (
+				        VALUES ( ApartmentPrices[period_start] ),
+				        ApartmentPrices[is_headline] = TRUE (),
+				        ApartmentPrices[status] = "available"
+				    )
+				RETURN
+				    CALCULATE ( [Gold € per kg], TREATAS ( PriceQuarters, DimDate[QuarterStart] ) )
+			formatString: € #,0
+			displayFolder: Gold
+
+		measure 'Kg of gold per 70 m²' =
+				DIVIDE ( [Cost of 70 m²], [Gold € per kg (price quarters)] )
+			formatString: 0.00
+			displayFolder: Gold
+
+		measure 'Price in gold, 2010 = 100' =
+				// Apartment index / gold index, both = 100 in the line's base year (2010; Sarajevo 2015, Pristina 2018:
+				// label with [Index base label]). Below 100: the apartment costs less gold than in the base year.
+				// Computed per quarter, then averaged, so any period selection compares matching quarters.
+				VAR IsOneCity = HASONEVALUE ( DimCity[city] )
+				VAR BaseYear = [Index base year]
+				VAR GoldBase =
+				    CALCULATE ( [Gold € per kg], REMOVEFILTERS ( DimDate ), DimDate[Year] = BaseYear )
+				VAR IndexedQuarters =
+				    CALCULATETABLE (
+				        ApartmentPrices,
+				        ApartmentPrices[is_headline] = TRUE (),
+				        NOT ISBLANK ( ApartmentPrices[index_value] )
+				    )
+				VAR PriceInGold =
+				    AVERAGEX (
+				        IndexedQuarters,
+				        VAR QuarterStart = ApartmentPrices[period_start]
+				        VAR GoldQuarter =
+				            CALCULATE ( [Gold € per kg], REMOVEFILTERS ( DimDate ), DimDate[QuarterStart] = QuarterStart )
+				        RETURN
+				            DIVIDE ( ApartmentPrices[index_value], DIVIDE ( GoldQuarter, GoldBase ) )
+				    )
+				RETURN
+				    IF ( IsOneCity && NOT ISBLANK ( GoldBase ), PriceInGold )
+			formatString: 0.0
+			displayFolder: Headline
+
+		measure 'Average net wage' =
+				VAR IsOneCity = HASONEVALUE ( DimCity[city] )
+				VAR SelectedYear = MAX ( DimDate[Year] )
+				VAR NetWage =
+				    CALCULATE (
+				        MAX ( Salaries[net_wage_eur] ),
+				        Salaries[year] = SelectedYear,
+				        Salaries[status] = "available"
+				    )
+				RETURN
+				    IF ( IsOneCity, NetWage )
+			formatString: € #,0
+			displayFolder: Salaries
+
+		measure 'Months of average net salary' =
+				DIVIDE ( [Cost of 70 m²], [Average net wage] )
+			formatString: 0.0
+			displayFolder: Salaries
+
+		measure 'Minimum net wage' =
+				VAR IsOneCity = HASONEVALUE ( DimCity[city] )
+				VAR SelectedYear = MAX ( DimDate[Year] )
+				VAR NetMinimum =
+				    CALCULATE (
+				        MAX ( MinimumWage[net_eur] ),
+				        MinimumWage[year] = SelectedYear,
+				        MinimumWage[net_status] = "available"
+				    )
+				RETURN
+				    IF ( IsOneCity, NetMinimum )
+			formatString: € #,0
+			displayFolder: Salaries
+
+		measure 'Months of minimum net salary' =
+				DIVIDE ( [Cost of 70 m²], [Minimum net wage] )
+			formatString: 0.0
+			displayFolder: Salaries
+
+		measure 'Price in salaries, 2010 = 100' =
+				// Apartment index / average net wage index, both = 100 in the line's base year (2010; Sarajevo 2015,
+				// Pristina 2018). Each quarter is set against the annual wage of its own year. Blank without a wage
+				// for the base year (Podgorica: wages from 2012) and for quarters whose year has no wage yet.
+				VAR IsOneCity = HASONEVALUE ( DimCity[city] )
+				VAR BaseYear = [Index base year]
+				VAR BaseWage =
+				    CALCULATE (
+				        MAX ( Salaries[net_wage_eur] ),
+				        Salaries[year] = BaseYear,
+				        Salaries[status] = "available"
+				    )
+				VAR IndexedQuarters =
+				    CALCULATETABLE (
+				        ApartmentPrices,
+				        ApartmentPrices[is_headline] = TRUE (),
+				        NOT ISBLANK ( ApartmentPrices[index_value] )
+				    )
+				VAR PriceInSalaries =
+				    AVERAGEX (
+				        IndexedQuarters,
+				        VAR QuarterYear = YEAR ( ApartmentPrices[period_start] )
+				        VAR WageOfYear =
+				            CALCULATE (
+				                MAX ( Salaries[net_wage_eur] ),
+				                Salaries[year] = QuarterYear,
+				                Salaries[status] = "available"
+				            )
+				        RETURN
+				            IF (
+				                NOT ISBLANK ( WageOfYear ),
+				                DIVIDE ( ApartmentPrices[index_value], DIVIDE ( WageOfYear, BaseWage ) )
+				            )
+				    )
+				RETURN
+				    IF ( IsOneCity && NOT ISBLANK ( BaseWage ), PriceInSalaries )
+			formatString: 0.0
+			displayFolder: Headline
+
+		measure 'Cumulative inflation since 2010' =
+				VAR IsOneCity = HASONEVALUE ( DimCity[city] )
+				VAR SelectedYear = MAX ( DimDate[Year] )
+				VAR Cumulative =
+				    CALCULATE (
+				        MAX ( Inflation[cumulative_since_2010] ),
+				        Inflation[year] = SelectedYear,
+				        Inflation[cumulative_status] = "available"
+				    )
+				RETURN
+				    IF ( IsOneCity, Cumulative )
+			formatString: +0.0%;-0.0%;0.0%
+			displayFolder: Inflation
+
+		measure 'Data as of' =
+				// End of the latest quarter on the city's headline price line, whatever the date filter.
+				VAR IsOneCity = HASONEVALUE ( DimCity[city] )
+				VAR LatestPeriodEnd =
+				    CALCULATE (
+				        MAX ( ApartmentPrices[period_end] ),
+				        ApartmentPrices[is_headline] = TRUE (),
+				        REMOVEFILTERS ( DimDate )
+				    )
+				RETURN
+				    IF ( IsOneCity, LatestPeriodEnd )
+			formatString: d mmm yyyy
+			displayFolder: Data as of
+
+		measure 'Gold data as of' =
+				CALCULATE ( MAX ( Gold[value_date] ), REMOVEFILTERS ( DimDate ) )
+			formatString: d mmm yyyy
+			displayFolder: Data as of
+
+		measure 'Confidence' =
+				VAR IsOneCity = HASONEVALUE ( DimCity[city] )
+				VAR MeasureName = SELECTEDVALUE ( CityConfidence[measure], "price level" )
+				VAR Rating =
+				    CALCULATE (
+				        SELECTEDVALUE ( CityConfidence[confidence] ),
+				        CityConfidence[measure] = MeasureName
+				    )
+				RETURN
+				    IF ( IsOneCity, Rating )
+			displayFolder: Confidence
+
+		measure 'Confidence rule' =
+				VAR IsOneCity = HASONEVALUE ( DimCity[city] )
+				VAR MeasureName = SELECTEDVALUE ( CityConfidence[measure], "price level" )
+				VAR Rule =
+				    CALCULATE (
+				        SELECTEDVALUE ( CityConfidence[rule] ),
+				        CityConfidence[measure] = MeasureName
+				    )
+				RETURN
+				    IF ( IsOneCity, Rule )
+			displayFolder: Confidence
+
+		measure 'Confidence: € per m²' =
+				CALCULATE ( [Confidence], CityConfidence[measure] = "price level" )
+			displayFolder: Confidence
+
+		measure 'Confidence: index since 2010' =
+				CALCULATE ( [Confidence], CityConfidence[measure] = "price index since 2010" )
+			displayFolder: Confidence
+
+		measure 'Confidence: price in gold' =
+				CALCULATE ( [Confidence], CityConfidence[measure] = "price in gold, 2010 = 100" )
+			displayFolder: Confidence
+
+		measure 'Confidence: price in salaries' =
+				CALCULATE ( [Confidence], CityConfidence[measure] = "price in salaries, 2010 = 100" )
+			displayFolder: Confidence
+
+		measure 'Confidence: kg of gold' =
+				CALCULATE ( [Confidence], CityConfidence[measure] = "kg of gold per 70 m2" )
+			displayFolder: Confidence
+
+		measure 'Confidence: months of average salary' =
+				CALCULATE ( [Confidence], CityConfidence[measure] = "months of average net salary" )
+			displayFolder: Confidence
+
+		measure 'Confidence: months of minimum salary' =
+				CALCULATE ( [Confidence], CityConfidence[measure] = "months of minimum net salary" )
+			displayFolder: Confidence
+
+		measure 'Confidence: cumulative inflation' =
+				CALCULATE ( [Confidence], CityConfidence[measure] = "cumulative inflation since 2010" )
+			displayFolder: Confidence
+
+		column Value
+			dataType: string
+			isHidden
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Value]
+
+		partition _Measures = calculated
+			mode: import
+			source = ROW ( "Value", "" )

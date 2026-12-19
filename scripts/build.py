@@ -121,15 +121,18 @@ INDEX_ONLY_LINES = {
     Line("Bucharest", "sales", "primary"),  # INS notary-registered sales, existing flats
     Line("Athens", "sales", "primary"),     # Bank of Greece valuations
     Line("Pristina", "sales", "primary"),   # KAS registered transactions, Pristina region, from 2018
+    Line("Skopje", "asking", "primary"),    # NBRM asking-price index; NBRM publishes no level (2026-12-19)
 }
 INDEX_ONLY_NOTE = "no official level with a matching basis"
 
 # Lines made of recorded points only (anchors.csv, several rows per line): each point is published for its own
-# quarters, never carried by an index or interpolated between points.
-RECORDED_POINT_LINES = {Line("Skopje", "sales", "primary")}  # AREC price register, annual / half-year points
+# quarters, never carried by an index or interpolated between points. Unused: AREC (Skopje sales) was rejected on
+# 2026-12-19 (reports have no text layer, "all rights reserved"); kept for a future source.
+RECORDED_POINT_LINES = {Line("Skopje", "sales", "primary")}
 
 # The line the dashboard headlines when a city has more than one primary line (the others are shown beside it).
-HEADLINE_PRICE_TYPE = {"Skopje": "asking"}  # asking carries 2010 onward; sales are recorded points from 2025
+# Only takes effect if Skopje ever gets a second primary line.
+HEADLINE_PRICE_TYPE = {"Skopje": "asking"}
 
 # Type badge of each price line, shown next to every EUR level (docs/sources.md, Final source matrix).
 PRICE_BADGES = {"sales", "new-build sales", "valuation", "survey", "asking", "sales, recorded points"}

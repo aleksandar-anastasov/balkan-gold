@@ -15,7 +15,7 @@ kept in its own column so a rating can be traced (docs/methodology.md, Confidenc
 rating = min(tier, cap), lowered one level per failed step, never below Low.
 Measures without data (pending, not available, not applicable, or an EUR level on an index-only line) are not
 rated: confidence stays empty and the status says why. Combined measures (kg of gold, months of salary) take the
-lower rating of their parts.
+lower rating of their parts; so do price in gold and price in salaries (index ratios, base year = 100).
 
 Inputs (data/processed): apartment_prices.csv, coverage.csv, salaries_annual.csv, minimum_wage_annual.csv,
 inflation_annual.csv, net_validation.csv, the cross-check inputs of qa_crosscheck.py, and data/curated/anchors.csv.
@@ -266,10 +266,57 @@ def combined_rows(rows: list[dict]) -> list[dict]:
     return combined
 
 
+def relative_index_rows(rows: list[dict], prices: pd.DataFrame) -> list[dict]:
+    """Price in gold / in salaries (apartment index over a gold or net-wage index, the line's base year = 100).
+
+    Rated the lower of the price index and gold or the average net wage. The salary version also needs the net
+    wage of the line's base year; without it the measure is not rated.
+    """
+    by_key = {(row["city"], row["measure"]): row for row in rows}
+    salaries = read("salaries_annual.csv")
+    headline = prices[prices["is_headline"] & prices["index_value"].notna()]
+    base_years = headline.groupby("city")["index_base_year"].first().astype(int).to_dict()
+    result = []
+    for city in CAPITALS:
+        index = by_key[(city, "price index since 2010")]
+        for measure, other_name in [("price in gold, 2010 = 100", None),
+                                    ("price in salaries, 2010 = 100", "average net wage")]:
+            if not index["confidence"]:
+                result.append({"city": city, "measure": measure, "status": index["status"],
+                               **unrated(index["status"], f"{index['status']}: price index since 2010 not rated")})
+                continue
+            base_year = base_years[city]
+            base_text = "" if base_year == FIRST_YEAR else f"; base year {base_year} (the price line starts then)"
+            statuses = {index["status"]}
+            if other_name is None:
+                level = weakest(index["confidence"], GOLD_RATING)
+                parts = f"price index since 2010 {index['confidence']}, gold {GOLD_RATING} (BNR fixing)"
+            else:
+                other = by_key[(city, other_name)]
+                if not other["confidence"]:
+                    result.append({"city": city, "measure": measure, "status": other["status"],
+                                   **unrated(other["status"], f"{other['status']}: {other_name} not rated")})
+                    continue
+                base_wage = salaries[(salaries["city"] == city) & (salaries["year"] == base_year)]
+                if base_wage.empty or base_wage["status"].iloc[0] != "available":
+                    status = "not available" if base_wage.empty else base_wage["status"].iloc[0]
+                    result.append({"city": city, "measure": measure, "status": status,
+                                   **unrated(status, f"no average net wage for the base year {base_year}")})
+                    continue
+                statuses.add(other["status"])
+                level = weakest(index["confidence"], other["confidence"])
+                parts = f"price index since 2010 {index['confidence']}, {other_name} {other['confidence']}"
+            result.append({"city": city, "measure": measure,
+                           "status": "partial" if "partial" in statuses or base_text else "available",
+                           "confidence": level, "source_tier": "", "cap": "", "crosscheck": "", "recency": "",
+                           "years_covered": "", "rule": f"lower of {parts} = {level}{base_text}"})
+    return result
+
+
 def build() -> pd.DataFrame:
     prices, coverage, validation = read("apartment_prices.csv"), read("coverage.csv"), read("net_validation.csv")
     rows = price_rows(prices, coverage) + annual_rows(coverage, validation)
-    rows += combined_rows(rows)
+    rows += combined_rows(rows) + relative_index_rows(rows, prices)
     table = pd.DataFrame(rows)[OUTPUT_COLUMNS]
     check(not table.duplicated(["city", "measure"]).any(), "city_confidence: duplicate city and measure")
     rated = table["confidence"] != ""

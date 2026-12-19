@@ -1,6 +1,6 @@
 # Data contract: processed CSVs read by Power BI
 
-The Power Query layer reads these eight files and nothing else (`powerbi/m/queries.pq`). All are built by the weekly run; a run that fails a check publishes nothing, so a file never mixes two runs.
+The Power Query layer reads these eight files and nothing else (`powerbi/m/`, one file per query). All are built by the weekly run; a run that fails a check publishes nothing, so a file never mixes two runs.
 
 **Base URL:** `https://raw.githubusercontent.com/aleksandar-anastasov/balkan-gold/main/data/processed/<file>`
 
@@ -16,12 +16,12 @@ The Power Query layer reads these eight files and nothing else (`powerbi/m/queri
 | | `pending` | a planned source or step will fill it; `note` says which |
 | | `not available` | no source covers it (e.g. before a source's first year) |
 | | `not applicable` | the measure does not exist (no national minimum wage: Sarajevo, Pristina) |
-| | `index only` | prices only: the official index is published, but no € level with a matching basis exists (Bucharest, Athens, Pristina). € level, cost of 70 m², kg of gold and months of salary stay blank; the index since 2010 is shown |
+| | `index only` | prices only: the official index is published, but no € level with a matching basis exists (Bucharest, Athens, Pristina, Skopje). € level, cost of 70 m², kg of gold and months of salary stay blank; the index since 2010 is shown |
 | `coverage.status` | the four above, plus `partial` | some years available, others not |
 
 ## Price badges
 
-`price_badge`: `sales`, `new-build sales`, `valuation`, `survey`, `asking`, `sales, recorded points`. One badge per city line; show it next to every € level. Each city has up to two lines: `price_type` is `sales` or `asking` (never mixed), and `source_role` is `primary` or `crosscheck`. The dashboard shows `primary` only, and headlines the line with `is_headline = True` (one per city; Skopje has two primary lines once its anchors are set: asking is the headline, sales are recorded points shown beside it).
+`price_badge`: `sales`, `new-build sales`, `valuation`, `survey`, `asking`, `sales, recorded points`. One badge per city line; show it next to every € level. Each city has up to two lines: `price_type` is `sales` or `asking` (never mixed), and `source_role` is `primary` or `crosscheck`. The dashboard shows `primary` only, and headlines the line with `is_headline = True` (one per city; every city has a single primary line today).
 
 ## 1. apartment_prices.csv: fact, apartment prices
 
@@ -50,7 +50,7 @@ Grain: city × price_type × source_role × quarter, from 2010-Q1 (later where t
 | eur_per_m2_ma4 | decimal | trailing 4-quarter average; null for a line's first 3 quarters |
 | eur_per_m2_year_avg | decimal | average of the year's quarters on this line |
 | year_quarters | integer | quarters in that year average (under 4 = year incomplete) |
-| display_basis | text | `quarterly`, `half-yearly` (Zagreb), `annual average` (Sarajevo) or `recorded points` (Skopje sales): which value to chart |
+| display_basis | text | `quarterly`, `half-yearly` (Zagreb), `annual average` (Sarajevo) or `recorded points` (unused today): which value to chart |
 | note | text | reason for `index only` |
 
 70 m² cost = `eur_per_m2 × 70`. Index since 2010 = `index_value` (already rebased).
@@ -156,7 +156,7 @@ Grain: city × measure. Key: `city, measure`. Built by `scripts/build_confidence
 | Column | Type | Meaning |
 |---|---|---|
 | city | text | capital |
-| measure | text | `price level`, `price level (<badge>)` (second primary line), `price index since 2010`, `average net wage`, `minimum wage (net)`, `cumulative inflation since 2010`, `kg of gold per 70 m2`, `months of average net salary`, `months of minimum net salary` |
+| measure | text | `price level`, `price level (<badge>)` (second primary line), `price index since 2010`, `price in gold, 2010 = 100`, `price in salaries, 2010 = 100`, `average net wage`, `minimum wage (net)`, `cumulative inflation since 2010`, `kg of gold per 70 m2`, `months of average net salary`, `months of minimum net salary` |
 | status | text | status of the measure (as in coverage.csv) |
 | confidence | text | `High` / `Medium` / `Low`; empty when not rated (status pending, not available, not applicable or index only) |
 | source_tier | text | step 1: tier and its label |
@@ -166,7 +166,24 @@ Grain: city × measure. Key: `city, measure`. Built by `scripts/build_confidence
 | years_covered | text | step 5: complete years since 2010 with data |
 | rule | text | the steps that set the rating, in words, ending `= <rating>` |
 
-€/m² and cost of 70 m² use `price level`. Combined measures (kg of gold, months of salary) carry the lower rating of their parts, steps 1–5 empty.
+€/m² and cost of 70 m² use `price level`. Combined measures (kg of gold, months of salary, price in gold, price in salaries) carry the lower rating of their parts, steps 1–5 empty.
+
+## Measures computed in Power BI
+
+Formulas over the files above, in `powerbi/dax/measures.dax`. All are per city and blank where an input is not `available`.
+
+| Measure | Formula | Blank when |
+|---|---|---|
+| € per m² | `eur_per_m2` of the headline line (`eur_per_m2_year_avg` where `display_basis` = `annual average`) | pending, index only |
+| Cost of 70 m² | € per m² × 70 | as above |
+| Kg of gold per 70 m² | cost of 70 m² / average monthly `gold.eur_per_kg` over the same quarters | as above |
+| Months of average / minimum net salary | cost of 70 m² / `net_wage_eur` or `net_eur` of the same year | as above, or wage not `available` |
+| Index since 2010 | `index_value` of the headline line | no price line |
+| **Price in gold, base year = 100** | per quarter: `index_value × gold_base / gold_quarter`, where gold is the average monthly `eur_per_kg` of the quarter and of `index_base_year`; averaged over the quarters in view | no price line |
+| **Price in salaries, base year = 100** | per quarter: `index_value × net_wage(base year) / net_wage(year of the quarter)`; averaged over the quarters in view | no price line, no `available` wage for the base year or the quarter's year |
+| Cumulative inflation since 2010 | `cumulative_since_2010` of the year | `cumulative_status` not `available` |
+
+The base year is the line's `index_base_year`: 2010, except Sarajevo (2015) and Pristina (2018), which the dashboard labels ("2015 = 100, series starts 2015"). Below 100 means the apartment costs less gold, or fewer salaries, than in the base year.
 
 ## Not read by Power BI
 
