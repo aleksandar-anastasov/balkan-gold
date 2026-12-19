@@ -15,7 +15,8 @@ kept in its own column so a rating can be traced (docs/methodology.md, Confidenc
 rating = min(tier, cap), lowered one level per failed step, never below Low.
 Measures without data (pending, not available, not applicable, or an EUR level on an index-only line) are not
 rated: confidence stays empty and the status says why. Combined measures (kg of gold, months of salary) take the
-lower rating of their parts; so do price in gold and price in salaries (index ratios, base year = 100).
+lower rating of their parts; so do price in gold and price in salaries (index ratios, base year = 100). Their step
+columns are copied from that weaker part (the price part on a tie), and the rule names it.
 
 Inputs (data/processed): apartment_prices.csv, coverage.csv, salaries_annual.csv, minimum_wage_annual.csv,
 inflation_annual.csv, net_validation.csv, the cross-check inputs of qa_crosscheck.py, and data/curated/anchors.csv.
@@ -83,6 +84,22 @@ def rate(tier: tuple[int, str], cap: tuple[str, str] | None, crosscheck: tuple[b
 def unrated(status: str, note: str) -> dict:
     return {"confidence": "", "source_tier": "", "cap": "", "crosscheck": "", "recency": "", "years_covered": "",
             "rule": "not rated: " + (note if note.startswith(status) else f"{status} ({note})" if note else status)}
+
+
+STEP_COLUMNS = ["source_tier", "cap", "crosscheck", "recency", "years_covered"]
+
+
+def combine(parts: list[tuple[str, dict]], extra: list[tuple[str, str]] = ()) -> dict:
+    """Lower rating of rated parts, with steps 1-5 copied from the weakest part.
+
+    parts: (name, rated row); the price part comes first so it wins a tie. extra: (text, level) for inputs that
+    have no row of their own (gold, rated GOLD_RATING); they count for the rating but never supply the steps.
+    """
+    name, weakest_part = min(parts, key=lambda part: LEVELS.index(part[1]["confidence"]))
+    level = weakest(weakest_part["confidence"], *[lvl for _, lvl in extra])
+    texts = [f"{n} {part['confidence']}" for n, part in parts] + [f"{text} {lvl}" for text, lvl in extra]
+    return {"confidence": level, **{column: weakest_part[column] for column in STEP_COLUMNS},
+            "rule": f"lower of {', '.join(texts)} = {level}; steps from {name}"}
 
 
 def complete_years() -> list[int]:
@@ -258,15 +275,10 @@ def combined_rows(rows: list[dict]) -> list[dict]:
                 combined.append({"city": city, "measure": measure, "status": part["status"],
                                  **unrated(part["status"], f"{part['status']}: {name} not rated")})
                 continue
-            levels = [part["confidence"] for _, part in parts] + ([] if uses_other else [GOLD_RATING])
-            texts = [f"{name} {part['confidence']}" for name, part in parts] + \
-                ([] if uses_other else [f"gold {GOLD_RATING} (BNR fixing)"])
-            level = weakest(*levels)
             statuses = {part["status"] for _, part in parts}
             combined.append({"city": city, "measure": measure,
                              "status": "partial" if "partial" in statuses else "available",
-                             "confidence": level, "source_tier": "", "cap": "", "crosscheck": "", "recency": "",
-                             "years_covered": "", "rule": f"lower of {', '.join(texts)} = {level}"})
+                             **combine(parts, [] if uses_other else [("gold (BNR fixing)", GOLD_RATING)])})
     return combined
 
 
@@ -294,8 +306,7 @@ def relative_index_rows(rows: list[dict], prices: pd.DataFrame) -> list[dict]:
             statuses = {index["status"]}
             if other_name is None:
                 base_text = "" if base_year == FIRST_YEAR else f"; base year {base_year} (first year of the price line)"
-                level = weakest(index["confidence"], GOLD_RATING)
-                parts = f"price index since 2010 {index['confidence']}, gold {GOLD_RATING} (BNR fixing)"
+                rating = combine([("price index since 2010", index)], [("gold (BNR fixing)", GOLD_RATING)])
             else:
                 other = by_key[(city, other_name)]
                 if not other["confidence"]:
@@ -309,12 +320,10 @@ def relative_index_rows(rows: list[dict], prices: pd.DataFrame) -> list[dict]:
                 else:
                     base_text = ""
                 statuses.add(other["status"])
-                level = weakest(index["confidence"], other["confidence"])
-                parts = f"price index since 2010 {index['confidence']}, {other_name} {other['confidence']}"
+                rating = combine([("price index since 2010", index), (other_name, other)])
+            rating["rule"] += base_text
             result.append({"city": city, "measure": measure,
-                           "status": "partial" if "partial" in statuses or base_text else "available",
-                           "confidence": level, "source_tier": "", "cap": "", "crosscheck": "", "recency": "",
-                           "years_covered": "", "rule": f"lower of {parts} = {level}{base_text}"})
+                           "status": "partial" if "partial" in statuses or base_text else "available", **rating})
     return result
 
 
@@ -328,6 +337,7 @@ def build() -> pd.DataFrame:
     check(table.loc[rated, "confidence"].isin(LEVELS).all(), "city_confidence: rating outside High/Medium/Low")
     check(~table.loc[rated, "status"].isin(UNRATED).any(), "city_confidence: rated row with an unrated status")
     check(table["rule"].str.strip().ne("").all(), "city_confidence: row without a rule")
+    check(table.loc[rated, "source_tier"].ne("").all(), "city_confidence: rated row without its step columns")
     return table.sort_values(["city", "measure"], key=lambda s: s.map(CAPITALS.index) if s.name == "city" else s)
 
 

@@ -1,0 +1,72 @@
+createOrReplace
+
+	table 'Price view'
+
+		measure 'Line chart title' =
+				VAR CityName = SELECTEDVALUE ( DimCity[city] )
+				VAR ViewOrder = SELECTEDVALUE ( 'Price view'[Price view Order] )
+				VAR BaseLabel =
+				    IF ( ViewOrder = 1, [Price in salaries base label], [Price in gold base label] )
+				VAR What =
+				    IF ( ViewOrder = 1, "in average net salaries", "in gold" )
+				RETURN
+				    IF (
+				        ISBLANK ( CityName ),
+				        "Select one city",
+				        CityName & ": apartment price " & What
+				            & IF ( NOT ISBLANK ( BaseLabel ), ", " & BaseLabel )
+				    )
+			displayFolder: Page A
+
+		measure 'Line chart subtitle' =
+				VAR ViewOrder = SELECTEDVALUE ( 'Price view'[Price view Order] )
+				VAR PriceStatus =
+				    CALCULATE ( SELECTEDVALUE ( Coverage[status] ), Coverage[measure] = "price" )
+				RETURN
+				    IF (
+				        PriceStatus IN { "under review", "pending", "not available" },
+				        [Price status],
+				        IF (
+				            ViewOrder = 1,
+				            "Price index ÷ average net wage index, both in EUR. Below 100: fewer months of pay than in the base year.",
+				            "Price index ÷ gold price, both in EUR. Below 100: less gold than in the base year."
+				        )
+				    )
+			displayFolder: Page A
+
+		column 'Price view'
+			dataType: string
+			summarizeBy: none
+			sourceColumn: [Value1]
+			sortByColumn: 'Price view Order'
+
+			relatedColumnDetails
+				groupByColumn: 'Price view Fields'
+
+		column 'Price view Fields'
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: [Value2]
+			sortByColumn: 'Price view Order'
+
+			extendedProperty ParameterMetadata =
+					{
+					  "version": 3,
+					  "kind": 2
+					}
+
+		column 'Price view Order'
+			dataType: int64
+			isHidden
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: [Value3]
+
+		partition 'Price view' = calculated
+			mode: import
+			source =
+					{
+					    ( "In gold", NAMEOF ( '_Measures'[Price in gold, 2010 = 100] ), 0 ),
+					    ( "In salaries", NAMEOF ( '_Measures'[Price in salaries, 2010 = 100] ), 1 )
+					}

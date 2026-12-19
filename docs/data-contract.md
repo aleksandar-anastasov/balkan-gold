@@ -167,7 +167,7 @@ Grain: city × measure. Key: `city, measure`. Built by `scripts/build_confidence
 | years_covered | text | step 5: complete years since 2010 with data |
 | rule | text | the steps that set the rating, in words, ending `= <rating>` |
 
-€/m² and cost of 70 m² use `price level`. Combined measures (kg of gold, months of salary, price in gold, price in salaries) carry the lower rating of their parts, steps 1–5 empty.
+€/m² and cost of 70 m² use `price level`. Combined measures (kg of gold, months of salary, price in gold, price in salaries) carry the lower rating of their parts, with steps 1–5 copied from the weaker part (the price part on a tie); the rule says which part.
 
 ## Measures computed in Power BI
 
@@ -183,6 +183,10 @@ Formulas over the files above, in `powerbi/dax/measures.dax`. All are per city a
 | **Price in gold, base year = 100** | per quarter: (`index_value` / its base-year average) / (gold €/kg of the quarter / gold €/kg of the base year) × 100, gold as average monthly `eur_per_kg`; averaged over the quarters in view | no price line |
 | **Price in salaries, base year = 100** | per quarter: (`index_value` / its base-year average) / (`net_wage_eur` of the quarter's year / `net_wage_eur` of the base year) × 100; averaged over the quarters in view | no price line or no `available` wage; quarters before the base year or whose year has no wage |
 | Cumulative inflation since 2010 | `cumulative_since_2010` of the year | `cumulative_status` not `available` |
+| Gold € per kg (latest week) | `eur_per_kg` of the latest `week` row (last trading day close) | no weekly row |
+| Index since 2010 / Price in gold (latest) | the measure at the latest quarter with an `index_value` on the headline line | no price line |
+| Price in salaries (latest) | the measure at the latest quarter whose year has an `available` net wage | as for price in salaries |
+| Confidence | `city_confidence.confidence` for the measure in context; with none, the city's headline: `price in gold, 2010 = 100`, falling back to `price index since 2010` | not rated |
 
 **Base year = the first year where both series exist**, shown in the label (`Price in gold base label`, `Price in salaries base label`, e.g. "2012 = 100"). Gold starts in 2010, so price in gold uses the price line's first year (2010; Sarajevo 2015, Pristina 2018). Price in salaries uses the later of that and the first year with an available net wage (Podgorica 2012, Sarajevo 2016, Pristina 2018). Both sides are in EUR: `index_value` is in EUR terms, gold and wages are EUR. Below 100 means the apartment costs less gold, or fewer salaries, than in the base year.
 

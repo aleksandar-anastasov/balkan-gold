@@ -35,10 +35,17 @@ To skip loading a query, right-click it and clear **Enable load**. If Desktop as
 ## 3. Measures (`dax/`)
 
 - **Create them:** open TMDL view, paste `dax/measures.tmdl` and click **Apply**. This creates (or replaces) the `_Measures` table with every measure, its format string and display folder.
-- **Test them:** paste `dax/measures.dax` into DAX query view and run it. The `EVALUATE` at the end returns one row per city for 2025. Index-only cities (Skopje, Bucharest, Athens, Pristina) should show an index but no € values.
+- **Field parameter:** then paste `dax/price-view.tmdl` and apply it. It adds the `Price view` table (In gold / In salaries) and the two line-chart title measures. This file is hand-written, not generated.
+- **Test them:** paste `dax/measures.dax` into DAX query view and run it.
+  - The first `EVALUATE` returns one row per city for 2025. Index-only cities (Skopje, Athens, Pristina) should show an index but no € values; Bucharest (under review) and Tirana show none.
+  - The second `EVALUATE` lists the latest values that page A uses.
 - **Change a measure:** edit `dax/measures.dax`, the source of truth, then run `python powerbi/build_tmdl.py` to regenerate `measures.tmdl`. Never edit the `.tmdl` by hand.
 
-## 4. Theme (`theme/`)
+## 4. Pages
+
+- `page-a.md`: page A (overview). It gives visual by visual positions on the 1440 × 810 canvas, the HTML Content settings and the line-chart setup.
+
+## 5. Theme (`theme/`)
 
 **View > Themes > Browse for themes**: `theme-light.json` or `theme-dark.json`. Both use Segoe UI everywhere.
 
