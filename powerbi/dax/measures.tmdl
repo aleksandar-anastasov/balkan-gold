@@ -100,7 +100,7 @@ createOrReplace
 				    CALCULATE ( SELECTEDVALUE ( Coverage[status] ), Coverage[measure] = "price" )
 				VAR PriceNote =
 				    CALCULATE ( SELECTEDVALUE ( Coverage[note] ), Coverage[measure] = "price" )
-				VAR IndexOnlyNote =
+				VAR LineNote =
 				    CALCULATE (
 				        SELECTEDVALUE ( ApartmentPrices[note] ),
 				        ApartmentPrices[is_headline] = TRUE (),
@@ -109,7 +109,8 @@ createOrReplace
 				RETURN
 				    SWITCH (
 				        PriceStatus,
-				        "index only", "Index only: " & IndexOnlyNote,
+				        "index only", "Index only: " & LineNote,
+				        "under review", "Under review",
 				        "pending", "Pending",
 				        "not available", "Not available: " & PriceNote,
 				        BLANK ()

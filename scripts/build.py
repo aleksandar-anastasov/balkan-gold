@@ -126,6 +126,14 @@ INDEX_ONLY_LINES = {
 }
 INDEX_ONLY_NOTE = "no official level with a matching basis"
 
+# Lines held back pending review: rows are kept with status "under review" and no values (no EUR level, no
+# index), so every measure stays blank until the review is closed (docs/methodology.md, Known limitations).
+UNDER_REVIEW_LINES = {
+    Line("Bucharest", "sales", "primary"): (
+        "INS/BIS index (existing flats, notary-registered sales) about -10% in EUR 2010-2025, against about +94% "
+        "for listing prices (Imobiliare.ro, Sep 2010-Sep 2026); gap not explained (2026-12-19)"),
+}
+
 # Lines made of recorded points only (anchors.csv, several rows per line): each point is published for its own
 # quarters, never carried by an index or interpolated between points. Unused: AREC (Skopje sales) was rejected on
 # 2026-12-19 (reports have no text layer, "all rights reserved"); kept for a future source.
@@ -614,6 +622,12 @@ def build() -> pd.DataFrame:
     prices["index_source"] = prices["index_series_key"].map(index_sources())
     prices["status"] = ["index only" if line in INDEX_ONLY_LINES else "available" for line in line_keys(prices)]
     prices["note"] = ["" if line not in INDEX_ONLY_LINES else INDEX_ONLY_NOTE for line in line_keys(prices)]
+    under_review = pd.Series([line in UNDER_REVIEW_LINES for line in line_keys(prices)], index=prices.index)
+    prices.loc[under_review, "status"] = "under review"
+    prices.loc[under_review, "note"] = [UNDER_REVIEW_LINES[line] for line in line_keys(prices[under_review])]
+    value_columns = ["eur_per_m2", "eur_per_m2_ma4", "eur_per_m2_year_avg", "year_quarters", "index_value",
+                     "index_base_year"]
+    prices[value_columns] = prices[value_columns].astype(object).mask(under_review, None)
     prices = mark_headline(prices)
     return prices[OUTPUT_COLUMNS + ["is_published"]]
 

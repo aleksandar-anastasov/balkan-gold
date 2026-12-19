@@ -45,7 +45,7 @@ GAP_WARNING = 0.02    # gross-to-net gap counted against the rating (same thresh
 COUNTRY = {"Skopje": "MK", "Belgrade": "RS", "Sofia": "BG", "Zagreb": "HR", "Ljubljana": "SI", "Bucharest": "RO",
            "Athens": "EL", "Tirana": "AL", "Sarajevo": "BA", "Podgorica": "ME", "Pristina": "XK"}
 GOLD_RATING = "High"  # BNR daily fixing, complete from 2010
-UNRATED = {"pending", "not available", "not applicable", "index only"}
+UNRATED = {"pending", "not available", "not applicable", "index only", "under review"}
 OUTPUT_COLUMNS = ["city", "measure", "status", "confidence", "source_tier", "cap", "crosscheck", "recency",
                   "years_covered", "rule"]
 
@@ -170,6 +170,10 @@ def price_rows(prices: pd.DataFrame, coverage: pd.DataFrame) -> list[dict]:
                 continue  # the index since 2010 is shown for the headline line only
 
             indexed = line[line["index_value"].notna()]
+            if indexed.empty:  # under review: no index published
+                rows.append({"city": city, "measure": "price index since 2010", "status": line["status"].iloc[0],
+                             **unrated(line["status"].iloc[0], line["note"].iloc[0])})
+                continue
             last = pd.Period(indexed["period"].max(), freq="Q")
             cap = INDEX_CONFIDENCE_CAPS.get((city, price_type))
             index_status = "partial" if indexed["index_base_year"].iloc[0] > FIRST_YEAR else "available"

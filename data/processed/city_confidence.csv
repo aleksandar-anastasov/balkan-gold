@@ -51,14 +51,14 @@ Ljubljana,price index since 2010,available,High,1 (official statistics or regist
 Ljubljana,price level,available,Medium,1 (official statistics or register),Medium,none,latest 2026Q2,16 of 16 complete years since 2010,"tier 1, official statistics or register (High); capped Medium: line cap in apartment_prices.csv = Medium"
 Bucharest,average net wage,partial,Medium,2 (Eurostat model net),,none,latest 2025,16 of 16 complete years since 2010,"tier 2, Eurostat model net (Medium) = Medium"
 Bucharest,cumulative inflation since 2010,available,High,1 (official statistics),,none,latest 2026,16 of 16 complete years since 2010,"tier 1, official statistics (High) = High"
-Bucharest,kg of gold per 70 m2,index only,,,,,,,not rated: index only: price level not rated
+Bucharest,kg of gold per 70 m2,under review,,,,,,,not rated: under review: price level not rated
 Bucharest,minimum wage (net),pending,,,,,,,not rated: pending 2010-2026: gross: average of the half-years; net: no tax rows yet for every half-year (data/curated/tax_parameters.csv)
-Bucharest,months of average net salary,index only,,,,,,,not rated: index only: price level not rated
-Bucharest,months of minimum net salary,index only,,,,,,,not rated: index only: price level not rated
-Bucharest,"price in gold, 2010 = 100",available,High,,,,,,"lower of price index since 2010 High, gold High (BNR fixing) = High"
-Bucharest,"price in salaries, 2010 = 100",partial,Medium,,,,,,"lower of price index since 2010 High, average net wage Medium = Medium"
-Bucharest,price index since 2010,available,High,1 (official statistics or register),,none,latest 2026Q2,16 of 16 complete years since 2010,"tier 1, official statistics or register (High) = High"
-Bucharest,price level,index only,,,,,,,not rated: index only (no official level with a matching basis)
+Bucharest,months of average net salary,under review,,,,,,,not rated: under review: price level not rated
+Bucharest,months of minimum net salary,under review,,,,,,,not rated: under review: price level not rated
+Bucharest,"price in gold, 2010 = 100",under review,,,,,,,not rated: under review: price index since 2010 not rated
+Bucharest,"price in salaries, 2010 = 100",under review,,,,,,,not rated: under review: price index since 2010 not rated
+Bucharest,price index since 2010,under review,,,,,,,"not rated: under review (INS/BIS index (existing flats, notary-registered sales) about -10% in EUR 2010-2025, against about +94% for listing prices (Imobiliare.ro, Sep 2010-Sep 2026); gap not explained (2026-12-19))"
+Bucharest,price level,under review,,,,,,,"not rated: under review (INS/BIS index (existing flats, notary-registered sales) about -10% in EUR 2010-2025, against about +94% for listing prices (Imobiliare.ro, Sep 2010-Sep 2026); gap not explained (2026-12-19))"
 Athens,average net wage,partial,Medium,2 (Eurostat model net),,none,latest 2025,16 of 16 complete years since 2010,"tier 2, Eurostat model net (Medium) = Medium"
 Athens,cumulative inflation since 2010,available,High,1 (official statistics),,none,latest 2026,16 of 16 complete years since 2010,"tier 1, official statistics (High) = High"
 Athens,kg of gold per 70 m2,index only,,,,,,,not rated: index only: price level not rated

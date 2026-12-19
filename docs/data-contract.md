@@ -17,7 +17,8 @@ The Power Query layer reads these eight files and nothing else (`powerbi/m/`, on
 | | `not available` | no source covers it (e.g. before a source's first year) |
 | | `not applicable` | the measure does not exist (no national minimum wage: Sarajevo, Pristina) |
 | | `index only` | prices only: the official index is published, but no € level with a matching basis exists (Bucharest, Athens, Pristina, Skopje). € level, cost of 70 m², kg of gold and months of salary stay blank; the index since 2010 is shown |
-| `coverage.status` | the four above, plus `partial` | some years available, others not |
+| | `under review` | prices only: the line is held back while a gap with other sources is reviewed (Bucharest since 2026-12-19). Rows stay, every value is null, `note` gives the reason; all price measures are blank |
+| `coverage.status` | the above, plus `partial` | some years available, others not |
 
 ## Price badges
 
@@ -34,7 +35,7 @@ Grain: city × price_type × source_role × quarter, from 2010-Q1 (later where t
 | source_role | text | `primary` / `crosscheck` |
 | price_badge | text | type badge (above) |
 | is_headline | bool | the city's headline line (one primary line per city) |
-| status | text | `available` or `index only` |
+| status | text | `available`, `index only` or `under review` |
 | period | text | `yyyy-Qn` |
 | period_start, period_end | date | quarter bounds |
 | eur_per_m2 | decimal | € per m² for the quarter; null on `index only` lines |
@@ -51,7 +52,7 @@ Grain: city × price_type × source_role × quarter, from 2010-Q1 (later where t
 | eur_per_m2_year_avg | decimal | average of the year's quarters on this line |
 | year_quarters | integer | quarters in that year average (under 4 = year incomplete) |
 | display_basis | text | `quarterly`, `half-yearly` (Zagreb), `annual average` (Sarajevo) or `recorded points` (unused today): which value to chart |
-| note | text | reason for `index only` |
+| note | text | reason for `index only` or `under review` |
 
 70 m² cost = `eur_per_m2 × 70`. Index since 2010 = `index_value` (already rebased).
 

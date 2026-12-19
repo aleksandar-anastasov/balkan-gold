@@ -287,8 +287,8 @@ def coverage(salary: pd.DataFrame, minimum: pd.DataFrame, prices_by_city: dict, 
         if lines:
             for line in lines:
                 late = line["first"] > f"{FIRST_YEAR}-Q1"
-                if line["status"] == "index only":
-                    status = "index only"
+                if line["status"] in ("index only", "under review"):
+                    status = line["status"]
                     note = f"{line['note']}; type badge: {line['badge']}"
                 else:
                     status = "partial" if late else "available"
