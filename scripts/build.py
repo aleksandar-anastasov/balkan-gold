@@ -23,7 +23,12 @@ Rules (CLAUDE.md, docs/methodology.md):
       index (BIS Belgrade from 2017, extended before 2017 by the Serbian national index).
     - An anchored line: level = anchor x index / index at the anchor period, using an index of the same
       price type; all is_estimated except a quarter that is itself the anchor period.
-    - A city with no level source and no anchor is skipped, not failed.
+    - Index-only lines (INDEX_ONLY_LINES: no official level with a matching basis) publish the index alone, with
+      eur_per_m2 empty and status "index only".
+    - Recorded-point lines (RECORDED_POINT_LINES) take several anchors.csv rows, each published for its own
+      quarters only: no index carries them and nothing is interpolated between them.
+    - Every line except recorded points gets index_value: value / average of the line's first year x 100.
+    - A city with no level source, no anchor and no index-only declaration is skipped, not failed.
     - An unpublished source may only be a cross-check: its rows go to data/unpublished, never to data/processed.
 
 Outputs: data/processed/apartment_prices.csv, data/unpublished/apartment_prices_unpublished.csv
@@ -93,17 +98,44 @@ CONFIDENCE_CAPS = {
     ("Sofia", "sales"): "Medium",       # measured to 2014, then chained to the BIS index (no-change assumption)
     ("Zagreb", "sales"): "Medium",      # new dwellings only
     ("Ljubljana", "sales"): "Medium",   # one scripted anchor (GURS median, used flats) carried by the index
-    ("Bucharest", "sales"): "Medium",   # one anchor carried by the index
     ("Athens", "sales"): "Medium",      # index built from bank valuations, not transactions
     ("Sarajevo", "sales"): "Medium",    # new dwellings only, canton, from 2015
     ("Podgorica", "sales"): "Medium",   # new dwellings only
-    ("Pristina", "sales"): "Medium",    # one anchor carried by the index, from 2018
 }
 
+# Caps on the rating of a line's index since 2010. Only what limits the trend itself counts: an anchor sets the
+# level, not the movement, so anchored lines are not capped here.
+INDEX_CONFIDENCE_CAPS = {
+    ("Skopje", "asking"): "Low",        # asking prices
+    ("Belgrade", "sales"): "Medium",    # 2010-2016 from the national new-flats index, series break at 2017
+    ("Sofia", "sales"): "Medium",       # chained 2014-Q4 -> 2015-Q1 assuming no change
+    ("Zagreb", "sales"): "Medium",      # new dwellings only
+    ("Athens", "sales"): "Medium",      # bank valuations
+    ("Sarajevo", "sales"): "Medium",    # new dwellings only, small samples
+    ("Podgorica", "sales"): "Medium",   # new dwellings only
+}
+
+# Lines published as their official index only: no official EUR level with a matching basis exists (decision
+# 2026-12-19, option A). eur_per_m2 stays empty; status "index only".
+INDEX_ONLY_LINES = {
+    Line("Bucharest", "sales", "primary"),  # INS notary-registered sales, existing flats
+    Line("Athens", "sales", "primary"),     # Bank of Greece valuations
+    Line("Pristina", "sales", "primary"),   # KAS registered transactions, Pristina region, from 2018
+}
+INDEX_ONLY_NOTE = "no official level with a matching basis"
+
+# Lines made of recorded points only (anchors.csv, several rows per line): each point is published for its own
+# quarters, never carried by an index or interpolated between points.
+RECORDED_POINT_LINES = {Line("Skopje", "sales", "primary")}  # AREC price register, annual / half-year points
+
+# The line the dashboard headlines when a city has more than one primary line (the others are shown beside it).
+HEADLINE_PRICE_TYPE = {"Skopje": "asking"}  # asking carries 2010 onward; sales are recorded points from 2025
+
 # Type badge of each price line, shown next to every EUR level (docs/sources.md, Final source matrix).
-PRICE_BADGES = {"sales", "new-build sales", "valuation", "survey", "asking"}
+PRICE_BADGES = {"sales", "new-build sales", "valuation", "survey", "asking", "sales, recorded points"}
 LINE_BADGES = {
     Line("Skopje", "asking", "primary"): "asking",
+    Line("Skopje", "sales", "primary"): "sales, recorded points",
     Line("Belgrade", "sales", "primary"): "new-build sales",
     Line("Belgrade", "sales", "crosscheck"): "sales",          # RGZ, all flats sold, inner urban area
     Line("Sofia", "sales", "primary"): "sales",
@@ -158,9 +190,11 @@ class Chain:
 
 CHAINS = {Line("Sofia", "sales", "primary"): Chain(pd.Period("2014Q4", freq="Q"), pd.Period("2015Q1", freq="Q"))}
 
-OUTPUT_COLUMNS = ["city", "price_type", "source_role", "price_badge", "period", "period_start", "period_end",
-                  "eur_per_m2", "is_estimated", "method", "level_source", "index_series_key", "confidence_cap",
-                  "crosses_series_break", "eur_per_m2_ma4", "eur_per_m2_year_avg", "year_quarters", "display_basis"]
+OUTPUT_COLUMNS = ["city", "price_type", "source_role", "price_badge", "is_headline", "status", "period",
+                  "period_start", "period_end", "eur_per_m2", "is_estimated", "method", "level_source",
+                  "index_series_key", "index_source", "index_value", "index_base_year", "confidence_cap",
+                  "crosses_series_break", "eur_per_m2_ma4", "eur_per_m2_year_avg", "year_quarters", "display_basis",
+                  "note"]
 
 
 def quarters_in(period: str) -> pd.PeriodIndex:
@@ -217,10 +251,24 @@ def load_anchors() -> pd.DataFrame:
     anchors = pd.read_csv(CURATED_DIR / "anchors.csv", dtype=str, keep_default_na=False)
     check(list(anchors.columns) == ANCHOR_COLUMNS, f"anchors.csv: columns must be {ANCHOR_COLUMNS}")
     check_anchor_rows(anchors, "anchors.csv")
-    check(not anchors.duplicated(["city", "price_type", "source_role"]).any(),
-          "anchors.csv: one anchor per city, price_type and source_role")
+    is_points = pd.Series([Line(*key) in RECORDED_POINT_LINES
+                           for key in zip(anchors["city"], anchors["price_type"], anchors["source_role"])],
+                          index=anchors.index, dtype=bool)
+    check(not anchors[~is_points].duplicated(["city", "price_type", "source_role"]).any(),
+          "anchors.csv: one anchor per city, price_type and source_role (except RECORDED_POINT_LINES)")
+    points = anchors[is_points]
+    overlapping = [line for line, rows in points.groupby(["city", "price_type", "source_role"])
+                   if not pd.PeriodIndex([q for p in rows["period"] for q in quarters_in(p)]).is_unique]
+    check(not overlapping, f"anchors.csv: recorded points overlap in time for {overlapping}")
     anchors["eur_per_m2"] = anchors["eur_per_m2"].astype(float)
     return anchors
+
+
+def index_sources() -> dict[str, str]:
+    """Attribution of each index series (e.g. "BIS, based on Bank of Greece"), by series key."""
+    frames = [pd.read_csv(path, dtype=str) for path in sorted(PROCESSED_DIR.glob("apartment_index_series*.csv"))]
+    series = pd.concat(frames, ignore_index=True)
+    return dict(zip(series["series_key"], series["source_name"]))
 
 
 def load_scripted_anchors(indices: pd.DataFrame) -> dict[Line, pd.Series]:
@@ -406,10 +454,38 @@ def from_anchor(line: Line, anchor: pd.Series, indices: pd.DataFrame) -> pd.Data
     return derived
 
 
+def from_points(line: Line, points: pd.DataFrame) -> pd.DataFrame:
+    """Recorded points: each value applies to its own quarters only; nothing between or around them is filled."""
+    rows = []
+    for point in points.sort_values("period").itertuples():
+        for quarter in quarters_in(point.period):
+            rows.append({"quarter": quarter, "eur_per_m2": point.eur_per_m2, "is_estimated": False,
+                         "method": f"recorded point ({point.period})",
+                         "level_source": f"{point.source_name} ({point.period}, {point.basis})",
+                         "index_series_key": pd.NA})
+    return pd.DataFrame(rows)
+
+
+def index_only(line: Line, indices: pd.DataFrame) -> pd.DataFrame:
+    """The line's official index alone, from 2010: no EUR level."""
+    index = line_index(line, indices)
+    check(not index.empty, f"{line}: declared index-only but has no {line.price_type} index")
+    span = index[index.index >= FIRST_QUARTER]
+    return pd.DataFrame({"quarter": span.index, "eur_per_m2": float("nan"), "source_index": span["index_value"].to_numpy(),
+                         "is_estimated": False, "method": "index only", "level_source": pd.NA,
+                         "index_series_key": span["series_key"].to_numpy(),
+                         "crosses_series_break": span["crosses_break"].to_numpy()})
+
+
 def validate(line: Line, table: pd.DataFrame) -> None:
     low, high = PLAUSIBLE_EUR_PER_M2
     check(table["quarter"].is_unique, f"{line}: duplicate quarters")
-    check(table["eur_per_m2"].between(low, high).all(), f"{line}: EUR/m2 outside {low}-{high}")
+    if line in INDEX_ONLY_LINES:
+        check((table["source_index"] > 0).all(), f"{line}: index values must be positive")
+    else:
+        check(table["eur_per_m2"].between(low, high).all(), f"{line}: EUR/m2 outside {low}-{high}")
+    if line in RECORDED_POINT_LINES:
+        return  # points may leave gaps: they are never interpolated
     expected = pd.period_range(table["quarter"].min(), table["quarter"].max(), freq="Q")
     missing = expected.difference(pd.PeriodIndex(table["quarter"]))
     check(missing.empty, f"{line}: gaps at {', '.join(map(str, missing))}")
@@ -419,7 +495,13 @@ def build() -> pd.DataFrame:
     fx = read_csv("fx.csv")
     indices = load_indices()
     anchors = load_anchors()
-    anchor_lines = {Line(row["city"], row["price_type"], row["source_role"]): row for _, row in anchors.iterrows()}
+    point_lines = {Line(*key): rows for key, rows in anchors.groupby(["city", "price_type", "source_role"])
+                   if Line(*key) in RECORDED_POINT_LINES}
+    anchor_lines = {Line(row["city"], row["price_type"], row["source_role"]): row for _, row in anchors.iterrows()
+                    if Line(row["city"], row["price_type"], row["source_role"]) not in RECORDED_POINT_LINES}
+    anchored_index_only = set(anchor_lines) & INDEX_ONLY_LINES
+    check(not anchored_index_only, f"anchors.csv: {sorted(map(str, anchored_index_only))} are index-only lines "
+                                   "(INDEX_ONLY_LINES); remove the anchor or the declaration")
     scripted = load_scripted_anchors(indices)
     both = set(scripted) & set(anchor_lines)
     check(not both, f"anchors.csv: {sorted(map(str, both))} already have a scripted anchor; remove the curated row")
@@ -442,7 +524,8 @@ def build() -> pd.DataFrame:
     tables = []
     for city in CAPITALS:
         lines = [Line(city, price_type, role) for price_type in PRICE_TYPES for role in SOURCE_ROLES]
-        lines = [line for line in lines if line in measured_lines or line in anchor_lines]
+        lines = [line for line in lines
+                 if line in measured_lines or line in anchor_lines or line in point_lines or line in INDEX_ONLY_LINES]
         if not lines:
             log.info("%s: no level source and no anchor yet, skipped", city)
             continue
@@ -455,6 +538,10 @@ def build() -> pd.DataFrame:
                         table = chain_to_index(line, table, indices, CHAINS[line])
                     elif line in EXTEND_WITH_INDEX:
                         table = extend_with_index(line, table, indices)
+                elif line in point_lines:
+                    table = from_points(line, point_lines[line])
+                elif line in INDEX_ONLY_LINES:
+                    table = index_only(line, indices)
                 else:
                     table = from_anchor(line, anchor_lines[line], indices)
                 validate(line, table)
@@ -484,8 +571,50 @@ def build() -> pd.DataFrame:
     prices["period_start"] = prices["quarter"].map(lambda q: q.start_time.date())
     prices["period_end"] = prices["quarter"].map(lambda q: q.end_time.normalize().date())
     prices = add_smoothing(prices)
+    prices = add_index(prices)
     prices["eur_per_m2"] = prices["eur_per_m2"].round(2)
+    prices["index_source"] = prices["index_series_key"].map(index_sources())
+    prices["status"] = ["index only" if line in INDEX_ONLY_LINES else "available" for line in line_keys(prices)]
+    prices["note"] = ["" if line not in INDEX_ONLY_LINES else INDEX_ONLY_NOTE for line in line_keys(prices)]
+    prices = mark_headline(prices)
     return prices[OUTPUT_COLUMNS + ["is_published"]]
+
+
+def line_keys(prices: pd.DataFrame) -> list[Line]:
+    return [Line(*key) for key in zip(prices["city"], prices["price_type"], prices["source_role"])]
+
+
+def add_index(prices: pd.DataFrame) -> pd.DataFrame:
+    """Index since 2010 per line: value / average of the line's first calendar year x 100.
+
+    The first year is 2010 for lines that start then, otherwise the line's own first year (Sarajevo 2015,
+    Pristina 2018); index_base_year says which. The value is the EUR level, or the source index on an
+    index-only line. Recorded-point lines have no continuous series and get no index.
+    """
+    value = prices["eur_per_m2"].where(prices["source_index"].isna(), prices["source_index"]) \
+        if "source_index" in prices else prices["eur_per_m2"]
+    year = prices["quarter"].map(lambda q: q.year)
+    keys = [prices["city"], prices["price_type"], prices["source_role"]]
+    base_year = year.groupby(keys).transform("min")
+    base = value.where(year == base_year).groupby(keys).transform("mean")
+    no_index = pd.Series([line in RECORDED_POINT_LINES for line in line_keys(prices)], index=prices.index)
+    prices["index_value"] = (value / base * 100).round(2).mask(no_index)
+    prices["index_base_year"] = base_year.astype("Int64").mask(no_index)
+    return prices
+
+
+def mark_headline(prices: pd.DataFrame) -> pd.DataFrame:
+    """One primary line per city is the headline; a city with two primary lines names it in HEADLINE_PRICE_TYPE."""
+    primary = prices[prices["source_role"] == "primary"]
+    for city, group in primary.groupby("city"):
+        types = set(group["price_type"])
+        check(len(types) == 1 or city in HEADLINE_PRICE_TYPE,
+              f"{city}: {len(types)} primary lines and no HEADLINE_PRICE_TYPE entry")
+    headline = {city: HEADLINE_PRICE_TYPE.get(city, group["price_type"].iloc[0])
+                for city, group in primary.groupby("city")}
+    prices["is_headline"] = (prices["source_role"] == "primary") & \
+        (prices["price_type"] == prices["city"].map(headline))
+    return prices
 
 
 def add_smoothing(prices: pd.DataFrame) -> pd.DataFrame:
@@ -498,8 +627,10 @@ def add_smoothing(prices: pd.DataFrame) -> pd.DataFrame:
     prices["eur_per_m2_year_avg"] = by_year.transform("mean").round(2)
     prices["year_quarters"] = by_year.transform("size")
     lines = [Line(*key) for key in zip(prices["city"], prices["price_type"], prices["source_role"])]
+    prices["year_quarters"] = prices["year_quarters"].where(prices["eur_per_m2"].notna())  # none on index-only lines
     prices["display_basis"] = ["annual average" if line in ANNUAL_DISPLAY else
-                               "half-yearly" if line in HALF_YEARLY_LINES else "quarterly" for line in lines]
+                               "half-yearly" if line in HALF_YEARLY_LINES else
+                               "recorded points" if line in RECORDED_POINT_LINES else "quarterly" for line in lines]
     return prices
 
 

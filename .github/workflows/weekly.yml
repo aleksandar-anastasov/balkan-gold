@@ -85,6 +85,9 @@ jobs:
       - name: Cross-check primary against cross-check sources
         run: python scripts/qa_crosscheck.py
 
+      - name: Confidence per city and measure
+        run: python scripts/build_confidence.py
+
       - name: Commit changed data
         run: |
           git config user.name "github-actions[bot]"

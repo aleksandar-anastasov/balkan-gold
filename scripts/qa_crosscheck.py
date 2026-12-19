@@ -233,6 +233,27 @@ def window_is_reviewed(city: str, years: str, difference_points: float, reviewed
     return not match.empty and abs(match.iloc[0]["difference"] - difference_points) < WINDOW_TOLERANCE_POINTS
 
 
+def index_windows(city: str, levels: pd.DataFrame, index: pd.DataFrame, series_key: str,
+                  reviewed: pd.DataFrame) -> pd.DataFrame:
+    """Rolling-window changes of an annual level against an index: one row per window, flagged and reviewed."""
+    years = levels[levels["period_type"] == "year"].assign(year=lambda f: f["period"].astype(int))
+    level = years.set_index("year")["eur_per_m2"]
+    index = index[index["series_key"] == series_key].assign(year=lambda f: f["period"].str[:4].astype(int))
+    counts = index.groupby("year")["index_value"].size()
+    index_avg = index.groupby("year")["index_value"].mean()[counts == 4]
+    common = sorted(set(level.index) & set(index_avg.index))
+    back = INDEX_WINDOW_YEARS
+    rows = [{"years": f"{y - back}-{y}", "level change": level[y] / level[y - back] - 1,
+             "index change": index_avg[y] / index_avg[y - back] - 1}
+            for y in common if y - back in common]
+    frame = pd.DataFrame(rows)
+    frame["difference"] = frame["index change"] - frame["level change"]
+    frame["flagged"] = frame["difference"].abs() > INDEX_THRESHOLD
+    frame["reviewed"] = [flag and window_is_reviewed(city, years, diff * 100, reviewed)
+                         for flag, years, diff in zip(frame["flagged"], frame["years"], frame["difference"])]
+    return frame
+
+
 def index_crosscheck_section() -> tuple[str, list[str]]:
     """Rolling multi-year change of each measured level against the index that does not feed it."""
     reviewed = load_reviewed_windows()
@@ -250,22 +271,8 @@ def index_crosscheck_section() -> tuple[str, list[str]]:
         if str(levels["retrieved_date"].iloc[0]) != run_date():
             summaries.append(f"{city}: not checked this run")
             continue
-        years = levels[levels["period_type"] == "year"].assign(year=lambda f: f["period"].astype(int))
-        level = years.set_index("year")["eur_per_m2"]
-        index = pd.read_csv(index_path, dtype={"period": "string"})
-        index = index[index["series_key"] == series_key].assign(year=lambda f: f["period"].str[:4].astype(int))
-        counts = index.groupby("year")["index_value"].size()
-        index_avg = index.groupby("year")["index_value"].mean()[counts == 4]
-        common = sorted(set(level.index) & set(index_avg.index))
+        frame = index_windows(city, levels, pd.read_csv(index_path, dtype={"period": "string"}), series_key, reviewed)
         back = INDEX_WINDOW_YEARS
-        rows = [{"years": f"{y - back}-{y}", "level change": level[y] / level[y - back] - 1,
-                 "index change": index_avg[y] / index_avg[y - back] - 1}
-                for y in common if y - back in common]
-        frame = pd.DataFrame(rows)
-        frame["difference"] = frame["index change"] - frame["level change"]
-        frame["flagged"] = frame["difference"].abs() > INDEX_THRESHOLD
-        frame["reviewed"] = [flag and window_is_reviewed(city, years, diff * 100, reviewed)
-                             for flag, years, diff in zip(frame["flagged"], frame["years"], frame["difference"])]
         new = int((frame["flagged"] & ~frame["reviewed"]).sum())
         summaries.append(f"{city}: {len(frame)} {back}-year windows compared, {int(frame['flagged'].sum())} flagged "
                          f"({new} new, {int(frame['reviewed'].sum())} reviewed in `qa/reviewed_index_windows.csv`)")

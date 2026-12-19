@@ -1,0 +1,89 @@
+city,measure,status,confidence,source_tier,cap,crosscheck,recency,years_covered,rule
+Skopje,average net wage,available,High,1 (official statistics),,none,latest 2026,16 of 16 complete years since 2010,"tier 1, official statistics (High) = High"
+Skopje,cumulative inflation since 2010,available,High,1 (official statistics),,none,latest 2026,16 of 16 complete years since 2010,"tier 1, official statistics (High) = High"
+Skopje,kg of gold per 70 m2,pending,,,,,,,not rated: pending: price level not rated
+Skopje,minimum wage (net),partial,Medium,2 (net calculated from gross),,"average wage: 16 compared, max gap 0.48%, 0 above 2%",latest 2026,13 of 16 complete years since 2010,"tier 2, net calculated from gross (Medium) = Medium"
+Skopje,months of average net salary,pending,,,,,,,not rated: pending: price level not rated
+Skopje,months of minimum net salary,pending,,,,,,,not rated: pending: price level not rated
+Skopje,price index since 2010,pending,,,,,,,not rated: pending (level anchor still to set (data/curated/anchors.csv))
+Skopje,price level,pending,,,,,,,not rated: pending (level anchor still to set (data/curated/anchors.csv))
+Belgrade,average net wage,available,High,1 (official statistics),,none,latest 2026,16 of 16 complete years since 2010,"tier 1, official statistics (High) = High"
+Belgrade,cumulative inflation since 2010,available,High,1 (official statistics),,none,latest 2026,16 of 16 complete years since 2010,"tier 1, official statistics (High) = High"
+Belgrade,kg of gold per 70 m2,available,Medium,,,,,,"lower of price level Medium, gold High (BNR fixing) = Medium"
+Belgrade,minimum wage (net),partial,Low,2 (net calculated from gross),,"legal net minimum wage: 14 compared, max gap 0.00%, 0 above 2%",latest 2026,8 of 16 complete years since 2010,"tier 2, net calculated from gross (Medium); down one for years covered: 8 of 16 complete years since 2010 = Low"
+Belgrade,months of average net salary,available,Medium,,,,,,"lower of price level Medium, average net wage High = Medium"
+Belgrade,months of minimum net salary,partial,Low,,,,,,"lower of price level Medium, minimum wage (net) Low = Low"
+Belgrade,price index since 2010,available,Medium,1 (official statistics or register),Medium,"2 quarters compared, 0 above 10%",latest 2026Q2,16 of 16 complete years since 2010,"tier 1, official statistics or register (High); capped Medium: index cap in build.py = Medium"
+Belgrade,price level,available,Medium,1 (official statistics or register),Medium,"2 quarters compared, 0 above 10%",latest 2026Q2,16 of 16 complete years since 2010,"tier 1, official statistics or register (High); capped Medium: line cap in apartment_prices.csv = Medium"
+Sofia,average net wage,pending,,,,,,,not rated: pending 2010-2026: net calculated from NSI gross (fetchers #6 gross-to-net and #8 NSI)
+Sofia,cumulative inflation since 2010,available,High,1 (official statistics),,none,latest 2026,16 of 16 complete years since 2010,"tier 1, official statistics (High) = High"
+Sofia,kg of gold per 70 m2,available,Medium,,,,,,"lower of price level Medium, gold High (BNR fixing) = Medium"
+Sofia,minimum wage (net),partial,Medium,2 (net calculated from gross),,"model wage (Eurostat): 16 compared, max gap 0.00%, 0 above 2%",latest 2025,16 of 16 complete years since 2010,"tier 2, net calculated from gross (Medium) = Medium"
+Sofia,months of average net salary,pending,,,,,,,not rated: pending: average net wage not rated
+Sofia,months of minimum net salary,partial,Medium,,,,,,"lower of price level Medium, minimum wage (net) Medium = Medium"
+Sofia,price index since 2010,available,Medium,1 (official statistics or register),Medium,none,latest 2026Q2,16 of 16 complete years since 2010,"tier 1, official statistics or register (High); capped Medium: index cap in build.py = Medium"
+Sofia,price level,available,Medium,1 (official statistics or register),Medium,none,latest 2026Q2,16 of 16 complete years since 2010,"tier 1, official statistics or register (High); capped Medium: line cap in apartment_prices.csv = Medium"
+Zagreb,average net wage,available,High,1 (official statistics),,none,latest 2026,16 of 16 complete years since 2010,"tier 1, official statistics (High) = High"
+Zagreb,cumulative inflation since 2010,available,High,1 (official statistics),,none,latest 2026,16 of 16 complete years since 2010,"tier 1, official statistics (High) = High"
+Zagreb,kg of gold per 70 m2,available,Medium,,,,,,"lower of price level Medium, gold High (BNR fixing) = Medium"
+Zagreb,minimum wage (net),available,Medium,2 (net calculated from gross),,"model wage (Eurostat): 13 compared, max gap 0.58%, 0 above 2%",latest 2026,16 of 16 complete years since 2010,"tier 2, net calculated from gross (Medium) = Medium"
+Zagreb,months of average net salary,available,Medium,,,,,,"lower of price level Medium, average net wage High = Medium"
+Zagreb,months of minimum net salary,available,Medium,,,,,,"lower of price level Medium, minimum wage (net) Medium = Medium"
+Zagreb,price index since 2010,available,Medium,1 (official statistics or register),Medium,"13 3-year windows against Q.HR.2.1.0.1.6.0, 3 above 15 points (3 reviewed, 0 not)",latest 2026Q2,16 of 16 complete years since 2010,"tier 1, official statistics or register (High); capped Medium: index cap in build.py = Medium"
+Zagreb,price level,available,Medium,1 (official statistics or register),Medium,"13 3-year windows against Q.HR.2.1.0.1.6.0, 3 above 15 points (3 reviewed, 0 not)",latest 2026Q2,16 of 16 complete years since 2010,"tier 1, official statistics or register (High); capped Medium: line cap in apartment_prices.csv = Medium"
+Ljubljana,average net wage,available,High,1 (official statistics),,none,latest 2026,16 of 16 complete years since 2010,"tier 1, official statistics (High) = High"
+Ljubljana,cumulative inflation since 2010,available,High,1 (official statistics),,none,latest 2026,16 of 16 complete years since 2010,"tier 1, official statistics (High) = High"
+Ljubljana,kg of gold per 70 m2,available,Medium,,,,,,"lower of price level Medium, gold High (BNR fixing) = Medium"
+Ljubljana,minimum wage (net),available,Medium,2 (net calculated from gross),,"model wage (Eurostat): 16 compared, max gap 0.00%, 0 above 2%",latest 2026,16 of 16 complete years since 2010,"tier 2, net calculated from gross (Medium) = Medium"
+Ljubljana,months of average net salary,available,Medium,,,,,,"lower of price level Medium, average net wage High = Medium"
+Ljubljana,months of minimum net salary,available,Medium,,,,,,"lower of price level Medium, minimum wage (net) Medium = Medium"
+Ljubljana,price index since 2010,available,High,1 (official statistics or register),,none,latest 2026Q2,16 of 16 complete years since 2010,"tier 1, official statistics or register (High) = High"
+Ljubljana,price level,available,Medium,1 (official statistics or register),Medium,none,latest 2026Q2,16 of 16 complete years since 2010,"tier 1, official statistics or register (High); capped Medium: line cap in apartment_prices.csv = Medium"
+Bucharest,average net wage,partial,Medium,2 (Eurostat model net),,none,latest 2025,16 of 16 complete years since 2010,"tier 2, Eurostat model net (Medium) = Medium"
+Bucharest,cumulative inflation since 2010,available,High,1 (official statistics),,none,latest 2026,16 of 16 complete years since 2010,"tier 1, official statistics (High) = High"
+Bucharest,kg of gold per 70 m2,index only,,,,,,,not rated: index only: price level not rated
+Bucharest,minimum wage (net),pending,,,,,,,not rated: pending 2010-2026: gross: average of the half-years; net: no tax rows yet for every half-year (data/curated/tax_parameters.csv)
+Bucharest,months of average net salary,index only,,,,,,,not rated: index only: price level not rated
+Bucharest,months of minimum net salary,index only,,,,,,,not rated: index only: price level not rated
+Bucharest,price index since 2010,available,High,1 (official statistics or register),,none,latest 2026Q2,16 of 16 complete years since 2010,"tier 1, official statistics or register (High) = High"
+Bucharest,price level,index only,,,,,,,not rated: index only (no official level with a matching basis)
+Athens,average net wage,partial,Medium,2 (Eurostat model net),,none,latest 2025,16 of 16 complete years since 2010,"tier 2, Eurostat model net (Medium) = Medium"
+Athens,cumulative inflation since 2010,available,High,1 (official statistics),,none,latest 2026,16 of 16 complete years since 2010,"tier 1, official statistics (High) = High"
+Athens,kg of gold per 70 m2,index only,,,,,,,not rated: index only: price level not rated
+Athens,minimum wage (net),pending,,,,,,,not rated: pending 2010-2026: gross: average of the half-years; net: no tax rows yet for every half-year (data/curated/tax_parameters.csv)
+Athens,months of average net salary,index only,,,,,,,not rated: index only: price level not rated
+Athens,months of minimum net salary,index only,,,,,,,not rated: index only: price level not rated
+Athens,price index since 2010,available,Medium,1 (official statistics or register),Medium,none,latest 2026Q2,16 of 16 complete years since 2010,"tier 1, official statistics or register (High); capped Medium: index cap in build.py = Medium"
+Athens,price level,index only,,,,,,,not rated: index only (no official level with a matching basis)
+Tirana,average net wage,pending,,,,,,,not rated: pending 2010-2026: net calculated from INSTAT gross (fetchers #6 gross-to-net and #7 INSTAT)
+Tirana,cumulative inflation since 2010,pending,,,,,,,not rated: pending 2010-2026: national CPI before HICP starts (fetcher #10)
+Tirana,kg of gold per 70 m2,not available,,,,,,,not rated: not available: price level not rated
+Tirana,minimum wage (net),pending,,,,,,,not rated: pending 2010-2026: gross: average of the half-years; net: no tax rows yet for every half-year (data/curated/tax_parameters.csv)
+Tirana,months of average net salary,not available,,,,,,,not rated: not available: price level not rated
+Tirana,months of minimum net salary,not available,,,,,,,not rated: not available: price level not rated
+Tirana,price index since 2010,not available,,,,,,,not rated: not available (no reusable official price source)
+Tirana,price level,not available,,,,,,,not rated: not available (no reusable official price source)
+Sarajevo,average net wage,pending,,,,,,,not rated: pending 2010-2026: BHAS monthly net wage (fetcher #9)
+Sarajevo,cumulative inflation since 2010,pending,,,,,,,not rated: pending 2010-2026: BHAS CPI (fetcher #9)
+Sarajevo,kg of gold per 70 m2,partial,Low,,,,,,"lower of price level Low, gold High (BNR fixing) = Low"
+Sarajevo,minimum wage (net),not applicable,,,,,,,not rated: not applicable 2010-2026: no national minimum wage (Eurostat)
+Sarajevo,months of average net salary,pending,,,,,,,not rated: pending: average net wage not rated
+Sarajevo,months of minimum net salary,not applicable,,,,,,,not rated: not applicable: minimum wage (net) not rated
+Sarajevo,price index since 2010,partial,Low,1 (official statistics or register),Medium,none,latest 2026Q3,11 of 16 complete years since 2010,"tier 1, official statistics or register (High); capped Medium: index cap in build.py; down one for years covered: 11 of 16 complete years since 2010 = Low"
+Sarajevo,price level,partial,Low,1 (official statistics or register),Medium,none,latest 2026Q3,11 of 16 complete years since 2010,"tier 1, official statistics or register (High); capped Medium: line cap in apartment_prices.csv; down one for years covered: 11 of 16 complete years since 2010 = Low"
+Podgorica,average net wage,partial,High,1 (official statistics),,none,latest 2025,14 of 16 complete years since 2010,"tier 1, official statistics (High) = High"
+Podgorica,cumulative inflation since 2010,pending,,,,,,,not rated: pending 2010-2026: national CPI before HICP starts (fetcher #10)
+Podgorica,kg of gold per 70 m2,available,Medium,,,,,,"lower of price level Medium, gold High (BNR fixing) = Medium"
+Podgorica,minimum wage (net),pending,,,,,,,not rated: pending (not available 2010-2013: not covered by Eurostat; pending 2014-2026: gross: average of the half-years; net: no tax rows yet for every half-year (data/curated/tax_parameters.csv))
+Podgorica,months of average net salary,partial,Medium,,,,,,"lower of price level Medium, average net wage High = Medium"
+Podgorica,months of minimum net salary,pending,,,,,,,not rated: pending: minimum wage (net) not rated
+Podgorica,price index since 2010,available,Medium,1 (official statistics or register),Medium,none,latest 2026Q3,16 of 16 complete years since 2010,"tier 1, official statistics or register (High); capped Medium: index cap in build.py = Medium"
+Podgorica,price level,available,Medium,1 (official statistics or register),Medium,none,latest 2026Q3,16 of 16 complete years since 2010,"tier 1, official statistics or register (High); capped Medium: line cap in apartment_prices.csv = Medium"
+Pristina,average net wage,partial,High,1 (official statistics),,none,latest 2025,14 of 16 complete years since 2010,"tier 1, official statistics (High) = High"
+Pristina,cumulative inflation since 2010,pending,,,,,,,not rated: pending 2010-2026: national CPI before HICP starts (fetcher #10)
+Pristina,kg of gold per 70 m2,index only,,,,,,,not rated: index only: price level not rated
+Pristina,minimum wage (net),not applicable,,,,,,,not rated: not applicable 2010-2026: no national minimum wage (Eurostat)
+Pristina,months of average net salary,index only,,,,,,,not rated: index only: price level not rated
+Pristina,months of minimum net salary,index only,,,,,,,not rated: index only: price level not rated
+Pristina,price index since 2010,partial,Medium,1 (official statistics or register),,none,latest 2026Q2,8 of 16 complete years since 2010,"tier 1, official statistics or register (High); down one for years covered: 8 of 16 complete years since 2010 = Medium"
+Pristina,price level,index only,,,,,,,not rated: index only (no official level with a matching basis)

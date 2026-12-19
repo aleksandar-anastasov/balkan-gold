@@ -29,13 +29,13 @@ Ljubljana,minimum wage (gross),available,2010,2026,
 Ljubljana,minimum wage (net),available,2010,2026,
 Ljubljana,inflation,available,2010,2026,
 Ljubljana,cumulative inflation since 2010,available,2010,2026,
-Bucharest,price,pending,,,level anchor still to set (data/curated/anchors.csv)
+Bucharest,price,index only,2010-Q1,2026-Q2,no official level with a matching basis; type badge: sales
 Bucharest,average net wage,partial,2010,2025,pending 2026: not yet published by the source
 Bucharest,minimum wage (gross),available,2010,2026,
 Bucharest,minimum wage (net),pending,,,pending 2010-2026: gross: average of the half-years; net: no tax rows yet for every half-year (data/curated/tax_parameters.csv)
 Bucharest,inflation,available,2010,2026,
 Bucharest,cumulative inflation since 2010,available,2010,2026,
-Athens,price,pending,,,level anchor still to set (data/curated/anchors.csv)
+Athens,price,index only,2010-Q1,2026-Q2,no official level with a matching basis; type badge: valuation
 Athens,average net wage,partial,2010,2025,pending 2026: not yet published by the source
 Athens,minimum wage (gross),available,2010,2026,
 Athens,minimum wage (net),pending,,,pending 2010-2026: gross: average of the half-years; net: no tax rows yet for every half-year (data/curated/tax_parameters.csv)
@@ -59,7 +59,7 @@ Podgorica,minimum wage (gross),partial,2014,2026,not available 2010-2013: not co
 Podgorica,minimum wage (net),pending,,,not available 2010-2013: not covered by Eurostat; pending 2014-2026: gross: average of the half-years; net: no tax rows yet for every half-year (data/curated/tax_parameters.csv)
 Podgorica,inflation,partial,2015,2026,pending 2010-2014: national CPI before HICP starts (fetcher #10)
 Podgorica,cumulative inflation since 2010,pending,,,pending 2010-2026: national CPI before HICP starts (fetcher #10)
-Pristina,price,pending,,,level anchor still to set (data/curated/anchors.csv)
+Pristina,price,index only,2018-Q1,2026-Q2,no official level with a matching basis; type badge: sales; not available before 2018-Q1: the source starts then
 Pristina,average net wage,partial,2012,2025,not available 2010-2011: not covered by the source; pending 2026: not yet published by the source
 Pristina,minimum wage (gross),not applicable,,,not applicable 2010-2026: no national minimum wage (Eurostat)
 Pristina,minimum wage (net),not applicable,,,not applicable 2010-2026: no national minimum wage (Eurostat)

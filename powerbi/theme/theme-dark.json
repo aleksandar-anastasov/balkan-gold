@@ -1,0 +1,43 @@
+{
+  "name": "Balkan Gold Dark",
+  "dataColors": ["#C9A96E", "#EDE6D6", "#9AA3AE", "#8A7348", "#DCC79E", "#5F6B7A", "#B9BFC7", "#E3D3B0"],
+  "background": "#17212D",
+  "foreground": "#EDE6D6",
+  "tableAccent": "#C9A96E",
+  "maximum": "#C9A96E",
+  "center": "#9AA3AE",
+  "minimum": "#263345",
+  "textClasses": {
+    "callout": { "fontFace": "Segoe UI", "fontSize": 28, "color": "#EDE6D6" },
+    "title": { "fontFace": "Segoe UI", "fontSize": 12, "color": "#EDE6D6" },
+    "header": { "fontFace": "Segoe UI", "fontSize": 12, "color": "#C9A96E" },
+    "label": { "fontFace": "Segoe UI", "fontSize": 10, "color": "#9AA3AE" }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "title": [{ "fontFamily": "Segoe UI", "fontColor": { "solid": { "color": "#EDE6D6" } } }],
+        "subTitle": [{ "fontFamily": "Segoe UI", "fontColor": { "solid": { "color": "#9AA3AE" } } }],
+        "background": [{ "show": true, "color": { "solid": { "color": "#17212D" } }, "transparency": 0 }],
+        "border": [{ "show": true, "color": { "solid": { "color": "#263345" } } }],
+        "legend": [{ "fontFamily": "Segoe UI", "labelColor": { "solid": { "color": "#9AA3AE" } } }],
+        "categoryAxis": [{ "fontFamily": "Segoe UI", "labelColor": { "solid": { "color": "#9AA3AE" } }, "titleFontFamily": "Segoe UI", "gridlineShow": false }],
+        "valueAxis": [{ "fontFamily": "Segoe UI", "labelColor": { "solid": { "color": "#9AA3AE" } }, "titleFontFamily": "Segoe UI", "gridlineColor": { "solid": { "color": "#263345" } } }],
+        "labels": [{ "fontFamily": "Segoe UI", "color": { "solid": { "color": "#EDE6D6" } } }],
+        "categoryLabels": [{ "fontFamily": "Segoe UI", "color": { "solid": { "color": "#9AA3AE" } } }],
+        "columnHeaders": [{ "fontFamily": "Segoe UI", "fontColor": { "solid": { "color": "#C9A96E" } }, "backColor": { "solid": { "color": "#0F1620" } } }],
+        "rowHeaders": [{ "fontFamily": "Segoe UI", "fontColor": { "solid": { "color": "#EDE6D6" } } }],
+        "values": [{ "fontFamily": "Segoe UI", "fontColor": { "solid": { "color": "#EDE6D6" } }, "backColor": { "solid": { "color": "#17212D" } } }],
+        "total": [{ "fontFamily": "Segoe UI", "fontColor": { "solid": { "color": "#C9A96E" } } }],
+        "items": [{ "fontFamily": "Segoe UI", "fontColor": { "solid": { "color": "#EDE6D6" } } }],
+        "header": [{ "fontFamily": "Segoe UI", "fontColor": { "solid": { "color": "#9AA3AE" } } }]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#0F1620" } }, "transparency": 0 }],
+        "outspace": [{ "color": { "solid": { "color": "#0F1620" } }, "transparency": 0 }]
+      }
+    }
+  }
+}

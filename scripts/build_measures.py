@@ -284,13 +284,23 @@ def coverage(salary: pd.DataFrame, minimum: pd.DataFrame, prices_by_city: dict, 
     """One row per city and measure: overall status, first and last period with data, and what is missing."""
     rows = []
     for city in CAPITALS:
-        line = prices_by_city.get(city)
-        if line is not None:
-            late = line["first"] > f"{FIRST_YEAR}-Q1"
-            rows.append({"city": city, "measure": "price", "status": "partial" if late else "available",
-                         "first": line["first"], "last": line["last"],
-                         "note": f"type badge: {line['badge']}"
-                                 + (f"; not available before {line['first']}: the source starts then" if late else "")})
+        lines = prices_by_city.get(city)
+        if lines:
+            for line in lines:
+                late = line["first"] > f"{FIRST_YEAR}-Q1"
+                if line["status"] == "index only":
+                    status = "index only"
+                    note = f"{line['note']}; type badge: {line['badge']}"
+                else:
+                    status = "partial" if late else "available"
+                    note = f"type badge: {line['badge']}"
+                if line["display_basis"] == "recorded points":
+                    note += "; recorded points only, not interpolated"
+                elif late:
+                    note += f"; not available before {line['first']}: the source starts then"
+                measure = "price" if line["is_headline"] else f"price ({line['badge']})"
+                rows.append({"city": city, "measure": measure, "status": status, "first": line["first"],
+                             "last": line["last"], "note": note})
         elif city in NO_PRICE_SOURCE:
             rows.append({"city": city, "measure": "price", "status": "not available", "first": "", "last": "",
                          "note": "no reusable official price source"})
@@ -318,10 +328,17 @@ def coverage(salary: pd.DataFrame, minimum: pd.DataFrame, prices_by_city: dict, 
 
 
 def price_lines() -> dict:
+    """Per city, its primary price lines, headline first."""
     prices = read("apartment_prices.csv")
     prices = prices[prices["source_role"] == "primary"]
-    return {city: {"first": group["period"].min(), "last": group["period"].max(), "badge": group["price_badge"].iloc[0]}
-            for city, group in prices.groupby("city")}
+    lines = {}
+    for (city, _), group in prices.groupby(["city", "price_type"]):
+        lines.setdefault(city, []).append({
+            "first": group["period"].min(), "last": group["period"].max(), "badge": group["price_badge"].iloc[0],
+            "status": group["status"].iloc[0], "note": group["note"].iloc[0],
+            "display_basis": group["display_basis"].iloc[0],
+            "is_headline": bool(group["is_headline"].iloc[0])})
+    return {city: sorted(found, key=lambda line: not line["is_headline"]) for city, found in lines.items()}
 
 
 def main() -> int:
