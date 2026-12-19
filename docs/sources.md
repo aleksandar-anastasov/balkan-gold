@@ -5,7 +5,7 @@
 Decided 2026-12-13. One row per city and measure. Nothing below is built yet unless the fetcher is named in the sections further down; data in `data/processed/` is unchanged.
 
 - **Type badge** (prices only): **sales** = recorded transactions, all or existing dwellings · **new-build sales** = sold new dwellings only · **valuation** = bank valuations · **survey** = survey of developers or agents (none adopted: the Bank of Albania survey is excluded) · **asking** = listing prices.
-- **Salaries:** annual net averages, nationwide (the dashboard uses the annual average of monthly figures). Tirana and Sofia: net calculated from gross (`is_calculated`). Athens and Bucharest: Eurostat model net earnings (single, no children, 100% of the average wage).
+- **Salaries:** annual net averages, nationwide (the dashboard uses the annual average of monthly figures). Tirana: net calculated from gross (`is_calculated`). Athens, Bucharest and Sofia (decision 2026-12-19): Eurostat model net earnings (single, no children, 100% of the average wage), capped Medium. Sarajevo: FZS average net wage of the Federation of BiH (entity-wide), from 2016.
 - **Minimum wage:** Eurostat publishes gross minimum wages only; net is calculated for every country (`is_calculated`).
 - **Confidence cap** = the highest rating the row can get. High: official, measured, the measure itself. Medium: one level figure carried by an index, new-build only, valuation, model or calculated net, or a gap before 2010-01. Low: asking prices.
 - **First period** = first period the source offers; "gap" = years from 2010 it does not cover.
@@ -21,7 +21,7 @@ Decided 2026-12-13. One row per city and measure. Nothing below is built yet unl
 | Belgrade | Minimum wage | Eurostat `earn_mw_cur` | – | half-yearly | 1999-S1 | gross; net calculated | attribution required | Medium |
 | Belgrade | Inflation | Eurostat HICP `prc_hicp_minr` | – | monthly | 2005-12 | – | attribution required | High |
 | Sofia | Price | NSI HFund releases (Sofia, 2010-Q1 to 2014-Q4), then BIS `Q.BG.2.1.0.1.1.0` from 2015-Q1 (adopted) | sales | quarterly | 2010-Q1 | – | attribution required: NSI; from 2015 "BIS, based on NSI Bulgaria" | Medium |
-| Sofia | Average net wage | NSI Infostat 2422 (average gross wage) | – | monthly / annual | 2008 | gross; net calculated | attribution required | Medium |
+| Sofia | Average net wage | Eurostat `earn_nt_net` (BG, model net, single person, 100% of the average wage), adopted 2026-12-19 | – | annual | 2009 | net (model) | attribution required | Medium |
 | Sofia | Minimum wage | Eurostat `earn_mw_cur` | – | half-yearly | 1999-S1 | gross; net calculated | attribution required | Medium |
 | Sofia | Inflation | Eurostat HICP `prc_hicp_minr` | – | monthly | 1996-12 | – | attribution required | High |
 | Zagreb | Price | DZS "Statistika u nizu" workbook `msi-gradevinarstvo.xlsx` (link read from the statistika-u-nizu page), sheet 3.1.8, average price of new dwellings sold per m², Zagreb, all sellers (POS included), adopted: `scripts/fetch_zagreb.py`. Cross-check (not published as a line): BIS `Q.HR.2.1.0.1.6.0` (DZS, all dwellings), cumulative change over rolling 3 years compared in the QA report (flag above 15 points) | new-build sales | half-yearly | 2010-H1 | – | attribution required: DZS | Medium |
@@ -45,7 +45,7 @@ Decided 2026-12-13. One row per city and measure. Nothing below is built yet unl
 | Tirana | Minimum wage | Eurostat `earn_mw_cur` | – | half-yearly | 1999-S2 | gross; net calculated | attribution required | Medium |
 | Tirana | Inflation | Eurostat HICP `prc_hicp_minr` | – | monthly | 2015-12 (gap 2010–2015) | – | attribution required | Medium |
 | Sarajevo | Price | FZS prices of sold new dwellings, row "Sarajevo" (area not defined in the release; shown against "other municipalities"), first results; xls link read from each release post (WordPress API), adopted: `scripts/fetch_sarajevo.py` | new-build sales | half-yearly 2015, quarterly from 2016-Q1 | 2015-H1 (gap 2010–2014) | – | attribution required | Medium |
-| Sarajevo | Average net wage | BHAS monthly release, BiH total (PDF); earliest month still to read | – | monthly | to confirm | net | attribution required | High |
+| Sarajevo | Average net wage | FZS monthly releases "Prosječna mjesečna isplaćena neto plaća", Federation of BiH total (xlsx per month; links from the WordPress API, January and March 2016 from fixed URLs), adopted 2026-12-19: `scripts/fetch_wages_fbih.py` | – | monthly | 2016-01 | net | attribution required | High |
 | Sarajevo | Minimum wage | no national minimum wage (Eurostat) | – | – | – | – | – | – |
 | Sarajevo | Inflation | BHAS CPI monthly release, BiH total (PDF); earliest month still to read | – | monthly | to confirm | – | attribution required | High |
 | Podgorica | Price | MONSTAT prices of new dwellings, Podgorica (adopted) | new-build sales | half-yearly 2006–2010, quarterly from 2011 | 2006-H1 | – | open licence | Medium |

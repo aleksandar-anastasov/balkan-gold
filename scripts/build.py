@@ -21,6 +21,7 @@ Rules (CLAUDE.md, docs/methodology.md):
     - Sofia: measured to 2014-Q4, then chained to the BIS index assuming no change 2014-Q4 -> 2015-Q1.
     - Belgrade: the measured span (2019-2024) is carried back to 2010 and forward to the latest quarter by the
       index (BIS Belgrade from 2017, extended before 2017 by the Serbian national index).
+    - Indices are converted to EUR terms on load (INDEX_CURRENCY): index / average units per EUR of the quarter.
     - An anchored line: level = anchor x index / index at the anchor period, using an index of the same
       price type; all is_estimated except a quarter that is itself the anchor period.
     - Index-only lines (INDEX_ONLY_LINES: no official level with a matching basis) publish the index alone, with
@@ -169,6 +170,16 @@ INDEX_PRICE_TYPE = {
     "Q.RS.N.628": "sales",         # Serbia, whole country; extends Belgrade before 2017
 }
 
+# Currency the prices behind each index are in. Indices are converted to EUR terms on load (index / average units
+# per EUR of the quarter), so a level carried by an index, and every index_value, moves with prices in EUR.
+INDEX_CURRENCY = {
+    "Q.GR.3.8.0.0.1.0": "EUR", "Q.BG.2.1.0.1.1.0": "BGN", "Q.RO.2.8.1.1.6.0": "RON", "Q.HR.2.1.0.1.6.0": "HRK",
+    "Q.SI.2.8.1.1.6.0": "EUR", "Q.MK.2.8.0.0.1.0": "MKD", "ASK.IPBN02.0": "EUR", "Q.RS.6.8.0.3.6.0": "RSD",
+    "Q.RS.N.628": "RSD",
+}
+# Currencies replaced by the euro: after their last fx.csv month, prices carry on at the legal conversion rate.
+EURO_CONVERSION_RATES = {"HRK": 7.53450, "BGN": 1.95583}
+
 
 @dataclass(frozen=True)
 class IndexExtension:
@@ -220,14 +231,38 @@ def read_csv(name: str) -> pd.DataFrame:
                        parse_dates=["period_start", "period_end"])
 
 
-def load_indices() -> pd.DataFrame:
+def quarterly_units_per_eur(fx: pd.DataFrame, currency: str, quarters: pd.Series) -> pd.Series:
+    """Average units per EUR of each quarter from the monthly rates; 1 for EUR."""
+    if currency == "EUR":
+        return pd.Series(1.0, index=quarters.index)
+    monthly = fx[(fx["currency"] == currency) & (fx["period_type"] == "month")]
+    monthly = monthly.assign(quarter=monthly["period_start"].dt.to_period("Q"))
+    by_quarter = monthly.groupby("quarter")["units_per_eur"].agg(["mean", "size"])
+    rates = []
+    for quarter in quarters:
+        if quarter in by_quarter.index:
+            check(by_quarter.loc[quarter, "size"] == 3, f"indices: {currency} rates incomplete for {quarter}")
+            rates.append(by_quarter.loc[quarter, "mean"])
+        else:
+            check(currency in EURO_CONVERSION_RATES and quarter > by_quarter.index.max(),
+                  f"indices: no {currency} rate for {quarter}")
+            rates.append(EURO_CONVERSION_RATES[currency])
+    return pd.Series(rates, index=quarters.index)
+
+
+def load_indices(fx: pd.DataFrame) -> pd.DataFrame:
     frames = [read_csv(path.name) for path in sorted(PROCESSED_DIR.glob("apartment_index*.csv"))
               if "series" not in path.name]
     indices = pd.concat(frames, ignore_index=True)
     unknown = set(indices["series_key"]) - set(INDEX_PRICE_TYPE)
     check(not unknown, f"indices: no price type declared for {sorted(unknown)} (add to INDEX_PRICE_TYPE)")
+    no_currency = set(indices["series_key"]) - set(INDEX_CURRENCY)
+    check(not no_currency, f"indices: no currency declared for {sorted(no_currency)} (add to INDEX_CURRENCY)")
     indices["price_type"] = indices["series_key"].map(INDEX_PRICE_TYPE)
     indices["quarter"] = indices["period_start"].dt.to_period("Q")
+    for series_key, rows in indices.groupby("series_key"):
+        rates = quarterly_units_per_eur(fx, INDEX_CURRENCY[series_key], rows["quarter"])
+        indices.loc[rows.index, "index_value"] = rows["index_value"] / rates
     check(not indices.duplicated(["city", "price_type", "quarter"]).any(),
           "indices: more than one index per city, price type and quarter")
     return indices
@@ -496,7 +531,7 @@ def validate(line: Line, table: pd.DataFrame) -> None:
 
 def build() -> pd.DataFrame:
     fx = read_csv("fx.csv")
-    indices = load_indices()
+    indices = load_indices(fx)
     anchors = load_anchors()
     point_lines = {Line(*key): rows for key, rows in anchors.groupby(["city", "price_type", "source_role"])
                    if Line(*key) in RECORDED_POINT_LINES}

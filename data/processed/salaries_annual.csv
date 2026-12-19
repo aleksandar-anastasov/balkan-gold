@@ -33,23 +33,23 @@ Belgrade,2023,available,733.42,12,True,False,False,False,False,"Statistical Offi
 Belgrade,2024,available,838.23,12,True,False,False,False,False,"Statistical Office of Serbia, average net earnings, Republic of Serbia (open data 2403040101IND01)",
 Belgrade,2025,available,933.94,12,True,False,False,False,False,"Statistical Office of Serbia, average net earnings, Republic of Serbia (open data 2403040101IND01)",
 Belgrade,2026,available,1017.43,9,False,False,False,False,False,"Statistical Office of Serbia, average net earnings, Republic of Serbia (open data 2403040101IND01)",
-Sofia,2010,pending,,,,,,,,,net calculated from NSI gross (fetchers #6 gross-to-net and #8 NSI)
-Sofia,2011,pending,,,,,,,,,net calculated from NSI gross (fetchers #6 gross-to-net and #8 NSI)
-Sofia,2012,pending,,,,,,,,,net calculated from NSI gross (fetchers #6 gross-to-net and #8 NSI)
-Sofia,2013,pending,,,,,,,,,net calculated from NSI gross (fetchers #6 gross-to-net and #8 NSI)
-Sofia,2014,pending,,,,,,,,,net calculated from NSI gross (fetchers #6 gross-to-net and #8 NSI)
-Sofia,2015,pending,,,,,,,,,net calculated from NSI gross (fetchers #6 gross-to-net and #8 NSI)
-Sofia,2016,pending,,,,,,,,,net calculated from NSI gross (fetchers #6 gross-to-net and #8 NSI)
-Sofia,2017,pending,,,,,,,,,net calculated from NSI gross (fetchers #6 gross-to-net and #8 NSI)
-Sofia,2018,pending,,,,,,,,,net calculated from NSI gross (fetchers #6 gross-to-net and #8 NSI)
-Sofia,2019,pending,,,,,,,,,net calculated from NSI gross (fetchers #6 gross-to-net and #8 NSI)
-Sofia,2020,pending,,,,,,,,,net calculated from NSI gross (fetchers #6 gross-to-net and #8 NSI)
-Sofia,2021,pending,,,,,,,,,net calculated from NSI gross (fetchers #6 gross-to-net and #8 NSI)
-Sofia,2022,pending,,,,,,,,,net calculated from NSI gross (fetchers #6 gross-to-net and #8 NSI)
-Sofia,2023,pending,,,,,,,,,net calculated from NSI gross (fetchers #6 gross-to-net and #8 NSI)
-Sofia,2024,pending,,,,,,,,,net calculated from NSI gross (fetchers #6 gross-to-net and #8 NSI)
-Sofia,2025,pending,,,,,,,,,net calculated from NSI gross (fetchers #6 gross-to-net and #8 NSI)
-Sofia,2026,pending,,,,,,,,,net calculated from NSI gross (fetchers #6 gross-to-net and #8 NSI)
+Sofia,2010,available,266.86,1,True,False,False,True,False,"Eurostat, Annual net earnings, single person without children, 100% of average wage, EUR (earn_nt_net)",annual net earnings / 12 (Eurostat tax-benefit model)
+Sofia,2011,available,283.03,1,True,False,False,True,False,"Eurostat, Annual net earnings, single person without children, 100% of average wage, EUR (earn_nt_net)",annual net earnings / 12 (Eurostat tax-benefit model)
+Sofia,2012,available,299.87,1,True,False,False,True,False,"Eurostat, Annual net earnings, single person without children, 100% of average wage, EUR (earn_nt_net)",annual net earnings / 12 (Eurostat tax-benefit model)
+Sofia,2013,available,316.5,1,True,False,False,True,False,"Eurostat, Annual net earnings, single person without children, 100% of average wage, EUR (earn_nt_net)",annual net earnings / 12 (Eurostat tax-benefit model)
+Sofia,2014,available,336.14,1,True,False,False,True,False,"Eurostat, Annual net earnings, single person without children, 100% of average wage, EUR (earn_nt_net)",annual net earnings / 12 (Eurostat tax-benefit model)
+Sofia,2015,available,361.59,1,True,False,False,True,False,"Eurostat, Annual net earnings, single person without children, 100% of average wage, EUR (earn_nt_net)",annual net earnings / 12 (Eurostat tax-benefit model)
+Sofia,2016,available,390.75,1,True,False,False,True,False,"Eurostat, Annual net earnings, single person without children, 100% of average wage, EUR (earn_nt_net)",annual net earnings / 12 (Eurostat tax-benefit model)
+Sofia,2017,available,427.72,1,True,False,False,True,False,"Eurostat, Annual net earnings, single person without children, 100% of average wage, EUR (earn_nt_net)",annual net earnings / 12 (Eurostat tax-benefit model)
+Sofia,2018,available,453.92,1,True,False,False,True,False,"Eurostat, Annual net earnings, single person without children, 100% of average wage, EUR (earn_nt_net)",annual net earnings / 12 (Eurostat tax-benefit model)
+Sofia,2019,available,507.74,1,True,False,False,True,False,"Eurostat, Annual net earnings, single person without children, 100% of average wage, EUR (earn_nt_net)",annual net earnings / 12 (Eurostat tax-benefit model)
+Sofia,2020,available,551.06,1,True,False,False,True,False,"Eurostat, Annual net earnings, single person without children, 100% of average wage, EUR (earn_nt_net)",annual net earnings / 12 (Eurostat tax-benefit model)
+Sofia,2021,available,621.38,1,True,False,False,True,False,"Eurostat, Annual net earnings, single person without children, 100% of average wage, EUR (earn_nt_net)",annual net earnings / 12 (Eurostat tax-benefit model)
+Sofia,2022,available,714.09,1,True,False,False,True,False,"Eurostat, Annual net earnings, single person without children, 100% of average wage, EUR (earn_nt_net)",annual net earnings / 12 (Eurostat tax-benefit model)
+Sofia,2023,available,824.19,1,True,False,False,True,False,"Eurostat, Annual net earnings, single person without children, 100% of average wage, EUR (earn_nt_net)",annual net earnings / 12 (Eurostat tax-benefit model)
+Sofia,2024,available,1063.31,1,True,True,False,True,False,"Eurostat, Annual net earnings, single person without children, 100% of average wage, EUR (earn_nt_net)",annual net earnings / 12 (Eurostat tax-benefit model)
+Sofia,2025,available,1204.16,1,True,False,False,True,False,"Eurostat, Annual net earnings, single person without children, 100% of average wage, EUR (earn_nt_net)",annual net earnings / 12 (Eurostat tax-benefit model)
+Sofia,2026,pending,,,,,,,,,not yet published by the source
 Zagreb,2010,available,732.73,12,True,False,False,False,True,"Croatian Bureau of Statistics (DZS), Statistika u nizu, table 9.3.2 (old method), average monthly paid net earnings, total",kuna rebuilt from DZS euro figures at 7.53450; rounding error under 0.1%
 Zagreb,2011,available,731.32,12,True,False,False,False,True,"Croatian Bureau of Statistics (DZS), Statistika u nizu, table 9.3.2 (old method), average monthly paid net earnings, total",kuna rebuilt from DZS euro figures at 7.53450; rounding error under 0.1%
 Zagreb,2012,available,728.28,12,True,False,False,False,True,"Croatian Bureau of Statistics (DZS), Statistika u nizu, table 9.3.2 (old method), average monthly paid net earnings, total",kuna rebuilt from DZS euro figures at 7.53450; rounding error under 0.1%
@@ -135,23 +135,23 @@ Tirana,2023,pending,,,,,,,,,net calculated from INSTAT gross (fetchers #6 gross-
 Tirana,2024,pending,,,,,,,,,net calculated from INSTAT gross (fetchers #6 gross-to-net and #7 INSTAT)
 Tirana,2025,pending,,,,,,,,,net calculated from INSTAT gross (fetchers #6 gross-to-net and #7 INSTAT)
 Tirana,2026,pending,,,,,,,,,net calculated from INSTAT gross (fetchers #6 gross-to-net and #7 INSTAT)
-Sarajevo,2010,pending,,,,,,,,,BHAS monthly net wage (fetcher #9)
-Sarajevo,2011,pending,,,,,,,,,BHAS monthly net wage (fetcher #9)
-Sarajevo,2012,pending,,,,,,,,,BHAS monthly net wage (fetcher #9)
-Sarajevo,2013,pending,,,,,,,,,BHAS monthly net wage (fetcher #9)
-Sarajevo,2014,pending,,,,,,,,,BHAS monthly net wage (fetcher #9)
-Sarajevo,2015,pending,,,,,,,,,BHAS monthly net wage (fetcher #9)
-Sarajevo,2016,pending,,,,,,,,,BHAS monthly net wage (fetcher #9)
-Sarajevo,2017,pending,,,,,,,,,BHAS monthly net wage (fetcher #9)
-Sarajevo,2018,pending,,,,,,,,,BHAS monthly net wage (fetcher #9)
-Sarajevo,2019,pending,,,,,,,,,BHAS monthly net wage (fetcher #9)
-Sarajevo,2020,pending,,,,,,,,,BHAS monthly net wage (fetcher #9)
-Sarajevo,2021,pending,,,,,,,,,BHAS monthly net wage (fetcher #9)
-Sarajevo,2022,pending,,,,,,,,,BHAS monthly net wage (fetcher #9)
-Sarajevo,2023,pending,,,,,,,,,BHAS monthly net wage (fetcher #9)
-Sarajevo,2024,pending,,,,,,,,,BHAS monthly net wage (fetcher #9)
-Sarajevo,2025,pending,,,,,,,,,BHAS monthly net wage (fetcher #9)
-Sarajevo,2026,pending,,,,,,,,,BHAS monthly net wage (fetcher #9)
+Sarajevo,2010,not available,,,,,,,,,not covered by the source
+Sarajevo,2011,not available,,,,,,,,,not covered by the source
+Sarajevo,2012,not available,,,,,,,,,not covered by the source
+Sarajevo,2013,not available,,,,,,,,,not covered by the source
+Sarajevo,2014,not available,,,,,,,,,not covered by the source
+Sarajevo,2015,not available,,,,,,,,,not covered by the source
+Sarajevo,2016,available,429.1,12,True,False,False,False,False,"Institute for Statistics of FBiH (FZS), average monthly paid net wage, Federation of BiH, total",
+Sarajevo,2017,available,439.84,12,True,False,False,False,False,"Institute for Statistics of FBiH (FZS), average monthly paid net wage, Federation of BiH, total",
+Sarajevo,2018,available,454.2,12,True,False,False,False,False,"Institute for Statistics of FBiH (FZS), average monthly paid net wage, Federation of BiH, total",
+Sarajevo,2019,available,474.35,12,True,False,False,False,False,"Institute for Statistics of FBiH (FZS), average monthly paid net wage, Federation of BiH, total",
+Sarajevo,2020,available,488.62,12,True,False,False,False,False,"Institute for Statistics of FBiH (FZS), average monthly paid net wage, Federation of BiH, total",
+Sarajevo,2021,available,509.25,12,True,False,False,False,False,"Institute for Statistics of FBiH (FZS), average monthly paid net wage, Federation of BiH, total",
+Sarajevo,2022,available,569.75,12,True,False,False,False,False,"Institute for Statistics of FBiH (FZS), average monthly paid net wage, Federation of BiH, total",
+Sarajevo,2023,available,644.53,12,True,False,False,False,False,"Institute for Statistics of FBiH (FZS), average monthly paid net wage, Federation of BiH, total",
+Sarajevo,2024,available,701.79,12,True,False,False,False,False,"Institute for Statistics of FBiH (FZS), average monthly paid net wage, Federation of BiH, total",
+Sarajevo,2025,available,815.08,12,True,False,False,False,False,"Institute for Statistics of FBiH (FZS), average monthly paid net wage, Federation of BiH, total",
+Sarajevo,2026,available,873.8,10,False,False,False,False,False,"Institute for Statistics of FBiH (FZS), average monthly paid net wage, Federation of BiH, total",
 Podgorica,2010,not available,,,,,,,,,not covered by the source
 Podgorica,2011,not available,,,,,,,,,not covered by the source
 Podgorica,2012,available,487.0,1,True,False,False,False,False,"MONSTAT, average net earnings, Montenegro, annual average (earnings data page)",

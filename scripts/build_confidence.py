@@ -267,10 +267,11 @@ def combined_rows(rows: list[dict]) -> list[dict]:
 
 
 def relative_index_rows(rows: list[dict], prices: pd.DataFrame) -> list[dict]:
-    """Price in gold / in salaries (apartment index over a gold or net-wage index, the line's base year = 100).
+    """Price in gold / in salaries: apartment index over a gold or net-wage index, both = 100 in the base year.
 
-    Rated the lower of the price index and gold or the average net wage. The salary version also needs the net
-    wage of the line's base year; without it the measure is not rated.
+    Base year = the first year where both series exist: the price line's first year for gold (gold starts 2010),
+    the later of that and the first year with an available net wage for salaries (Podgorica 2012, Sarajevo 2016).
+    Rated the lower of the price index and gold or the average net wage.
     """
     by_key = {(row["city"], row["measure"]): row for row in rows}
     salaries = read("salaries_annual.csv")
@@ -286,9 +287,9 @@ def relative_index_rows(rows: list[dict], prices: pd.DataFrame) -> list[dict]:
                                **unrated(index["status"], f"{index['status']}: price index since 2010 not rated")})
                 continue
             base_year = base_years[city]
-            base_text = "" if base_year == FIRST_YEAR else f"; base year {base_year} (the price line starts then)"
             statuses = {index["status"]}
             if other_name is None:
+                base_text = "" if base_year == FIRST_YEAR else f"; base year {base_year} (first year of the price line)"
                 level = weakest(index["confidence"], GOLD_RATING)
                 parts = f"price index since 2010 {index['confidence']}, gold {GOLD_RATING} (BNR fixing)"
             else:
@@ -297,12 +298,12 @@ def relative_index_rows(rows: list[dict], prices: pd.DataFrame) -> list[dict]:
                     result.append({"city": city, "measure": measure, "status": other["status"],
                                    **unrated(other["status"], f"{other['status']}: {other_name} not rated")})
                     continue
-                base_wage = salaries[(salaries["city"] == city) & (salaries["year"] == base_year)]
-                if base_wage.empty or base_wage["status"].iloc[0] != "available":
-                    status = "not available" if base_wage.empty else base_wage["status"].iloc[0]
-                    result.append({"city": city, "measure": measure, "status": status,
-                                   **unrated(status, f"no average net wage for the base year {base_year}")})
-                    continue
+                wage_years = salaries.loc[(salaries["city"] == city) & (salaries["status"] == "available"), "year"]
+                base_year = max(base_year, int(wage_years.min()))
+                if base_year != FIRST_YEAR:
+                    base_text = f"; base year {base_year} (first year with both the price line and the net wage)"
+                else:
+                    base_text = ""
                 statuses.add(other["status"])
                 level = weakest(index["confidence"], other["confidence"])
                 parts = f"price index since 2010 {index['confidence']}, {other_name} {other['confidence']}"

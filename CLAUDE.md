@@ -42,7 +42,7 @@ Design mockups (direction A): https://claude.ai/artifact/Rjr9ejaNv3TmRyC3P4EF7A
 
 **Source decisions (final, 2026-12-13; matrix in `docs/sources.md`):**
 - Prices: one line per city, with a type badge (sales / new-build sales / valuation / survey / asking). The index since 2010 is the main comparison; € levels carry a "bases differ" note.
-- Salaries: annual net averages, nationwide. Tirana and Sofia net calculated from gross (`is_calculated`).
+- Salaries: annual net averages, nationwide. Tirana net calculated from gross (`is_calculated`). Sofia, Athens, Bucharest: Eurostat model net (capped Medium). Sarajevo: FZS net wage of the Federation of BiH, from 2016.
 - Tirana: no reusable official price source, so no price line.
 - Minimum wage: none for Sarajevo and Pristina (no national minimum wage in Eurostat).
 - BIS series are published under the BIS terms, attributed "BIS, based on <national compiler>" (Athens and Bucharest included).

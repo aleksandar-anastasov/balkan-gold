@@ -143,12 +143,31 @@ createOrReplace
 			formatString: 0.00
 			displayFolder: Gold
 
+		measure 'Price in gold base year' =
+				// First year where both series exist: the price line's first year (gold starts 2010).
+				[Index base year]
+			formatString: 0
+			displayFolder: Headline
+
+		measure 'Price in gold base label' =
+				VAR BaseYear = [Price in gold base year]
+				RETURN
+				    IF ( NOT ISBLANK ( BaseYear ), BaseYear & " = 100" )
+			displayFolder: Headline
+
 		measure 'Price in gold, 2010 = 100' =
-				// Apartment index / gold index, both = 100 in the line's base year (2010; Sarajevo 2015, Pristina 2018:
-				// label with [Index base label]). Below 100: the apartment costs less gold than in the base year.
-				// Computed per quarter, then averaged, so any period selection compares matching quarters.
+				// Apartment index in EUR terms / gold index in EUR, both = 100 in [Price in gold base year] (2010;
+				// Sarajevo 2015, Pristina 2018: show [Price in gold base label]). Below 100: the apartment costs less gold
+				// than in the base year. Computed per quarter, then averaged, so any selection compares matching quarters.
 				VAR IsOneCity = HASONEVALUE ( DimCity[city] )
-				VAR BaseYear = [Index base year]
+				VAR BaseYear = [Price in gold base year]
+				VAR IndexBase =
+				    CALCULATE (
+				        AVERAGE ( ApartmentPrices[index_value] ),
+				        ApartmentPrices[is_headline] = TRUE (),
+				        REMOVEFILTERS ( DimDate ),
+				        DimDate[Year] = BaseYear
+				    )
 				VAR GoldBase =
 				    CALCULATE ( [Gold € per kg], REMOVEFILTERS ( DimDate ), DimDate[Year] = BaseYear )
 				VAR IndexedQuarters =
@@ -164,10 +183,10 @@ createOrReplace
 				        VAR GoldQuarter =
 				            CALCULATE ( [Gold € per kg], REMOVEFILTERS ( DimDate ), DimDate[QuarterStart] = QuarterStart )
 				        RETURN
-				            DIVIDE ( ApartmentPrices[index_value], DIVIDE ( GoldQuarter, GoldBase ) )
+				            DIVIDE ( ApartmentPrices[index_value] / IndexBase, GoldQuarter / GoldBase ) * 100
 				    )
 				RETURN
-				    IF ( IsOneCity && NOT ISBLANK ( GoldBase ), PriceInGold )
+				    IF ( IsOneCity && NOT ISBLANK ( IndexBase ) && NOT ISBLANK ( GoldBase ), PriceInGold )
 			formatString: 0.0
 			displayFolder: Headline
 
@@ -209,12 +228,39 @@ createOrReplace
 			formatString: 0.0
 			displayFolder: Salaries
 
+		measure 'Price in salaries base year' =
+				// First year where both series exist: the later of the price line's first year and the first year with
+				// an available net wage (Podgorica 2012, Sarajevo 2016, Pristina 2018).
+				VAR FirstWageYear =
+				    CALCULATE ( MIN ( Salaries[year] ), Salaries[status] = "available" )
+				VAR IndexBaseYear = [Index base year]
+				RETURN
+				    IF (
+				        NOT ISBLANK ( FirstWageYear ) && NOT ISBLANK ( IndexBaseYear ),
+				        MAX ( FirstWageYear, IndexBaseYear )
+				    )
+			formatString: 0
+			displayFolder: Headline
+
+		measure 'Price in salaries base label' =
+				VAR BaseYear = [Price in salaries base year]
+				RETURN
+				    IF ( NOT ISBLANK ( BaseYear ), BaseYear & " = 100" )
+			displayFolder: Headline
+
 		measure 'Price in salaries, 2010 = 100' =
-				// Apartment index / average net wage index, both = 100 in the line's base year (2010; Sarajevo 2015,
-				// Pristina 2018). Each quarter is set against the annual wage of its own year. Blank without a wage
-				// for the base year (Podgorica: wages from 2012) and for quarters whose year has no wage yet.
+				// Apartment index in EUR terms / average net wage index in EUR, both = 100 in [Price in salaries base year]
+				// (show [Price in salaries base label]). Each quarter is set against the annual wage of its own year;
+				// quarters whose year has no wage yet are left out.
 				VAR IsOneCity = HASONEVALUE ( DimCity[city] )
-				VAR BaseYear = [Index base year]
+				VAR BaseYear = [Price in salaries base year]
+				VAR IndexBase =
+				    CALCULATE (
+				        AVERAGE ( ApartmentPrices[index_value] ),
+				        ApartmentPrices[is_headline] = TRUE (),
+				        REMOVEFILTERS ( DimDate ),
+				        DimDate[Year] = BaseYear
+				    )
 				VAR BaseWage =
 				    CALCULATE (
 				        MAX ( Salaries[net_wage_eur] ),
@@ -239,12 +285,12 @@ createOrReplace
 				            )
 				        RETURN
 				            IF (
-				                NOT ISBLANK ( WageOfYear ),
-				                DIVIDE ( ApartmentPrices[index_value], DIVIDE ( WageOfYear, BaseWage ) )
+				                NOT ISBLANK ( WageOfYear ) && QuarterYear >= BaseYear,
+				                DIVIDE ( ApartmentPrices[index_value] / IndexBase, WageOfYear / BaseWage ) * 100
 				            )
 				    )
 				RETURN
-				    IF ( IsOneCity && NOT ISBLANK ( BaseWage ), PriceInSalaries )
+				    IF ( IsOneCity && NOT ISBLANK ( IndexBase ) && NOT ISBLANK ( BaseWage ), PriceInSalaries )
 			formatString: 0.0
 			displayFolder: Headline
 

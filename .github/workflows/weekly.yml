@@ -40,6 +40,9 @@ jobs:
       - name: Montenegro net wage (MONSTAT)
         run: python scripts/fetch_wages_montenegro.py
 
+      - name: FBiH net wage (FZS, for Sarajevo)
+        run: python scripts/fetch_wages_fbih.py
+
       - name: Net wages, PxWeb (MakStat, SiStat, DZS, KAS)
         run: python scripts/fetch_wages_pxweb.py
 

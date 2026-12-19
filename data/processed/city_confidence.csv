@@ -19,14 +19,14 @@ Belgrade,"price in gold, 2010 = 100",available,Medium,,,,,,"lower of price index
 Belgrade,"price in salaries, 2010 = 100",available,Medium,,,,,,"lower of price index since 2010 Medium, average net wage High = Medium"
 Belgrade,price index since 2010,available,Medium,1 (official statistics or register),Medium,"2 quarters compared, 0 above 10%",latest 2026Q2,16 of 16 complete years since 2010,"tier 1, official statistics or register (High); capped Medium: index cap in build.py = Medium"
 Belgrade,price level,available,Medium,1 (official statistics or register),Medium,"2 quarters compared, 0 above 10%",latest 2026Q2,16 of 16 complete years since 2010,"tier 1, official statistics or register (High); capped Medium: line cap in apartment_prices.csv = Medium"
-Sofia,average net wage,pending,,,,,,,not rated: pending 2010-2026: net calculated from NSI gross (fetchers #6 gross-to-net and #8 NSI)
+Sofia,average net wage,partial,Medium,2 (Eurostat model net),,none,latest 2025,16 of 16 complete years since 2010,"tier 2, Eurostat model net (Medium) = Medium"
 Sofia,cumulative inflation since 2010,available,High,1 (official statistics),,none,latest 2026,16 of 16 complete years since 2010,"tier 1, official statistics (High) = High"
 Sofia,kg of gold per 70 m2,available,Medium,,,,,,"lower of price level Medium, gold High (BNR fixing) = Medium"
 Sofia,minimum wage (net),partial,Medium,2 (net calculated from gross),,"model wage (Eurostat): 16 compared, max gap 0.00%, 0 above 2%",latest 2025,16 of 16 complete years since 2010,"tier 2, net calculated from gross (Medium) = Medium"
-Sofia,months of average net salary,pending,,,,,,,not rated: pending: average net wage not rated
+Sofia,months of average net salary,partial,Medium,,,,,,"lower of price level Medium, average net wage Medium = Medium"
 Sofia,months of minimum net salary,partial,Medium,,,,,,"lower of price level Medium, minimum wage (net) Medium = Medium"
 Sofia,"price in gold, 2010 = 100",available,Medium,,,,,,"lower of price index since 2010 Medium, gold High (BNR fixing) = Medium"
-Sofia,"price in salaries, 2010 = 100",pending,,,,,,,not rated: pending: average net wage not rated
+Sofia,"price in salaries, 2010 = 100",partial,Medium,,,,,,"lower of price index since 2010 Medium, average net wage Medium = Medium"
 Sofia,price index since 2010,available,Medium,1 (official statistics or register),Medium,none,latest 2026Q2,16 of 16 complete years since 2010,"tier 1, official statistics or register (High); capped Medium: index cap in build.py = Medium"
 Sofia,price level,available,Medium,1 (official statistics or register),Medium,none,latest 2026Q2,16 of 16 complete years since 2010,"tier 1, official statistics or register (High); capped Medium: line cap in apartment_prices.csv = Medium"
 Zagreb,average net wage,available,High,1 (official statistics),,none,latest 2026,16 of 16 complete years since 2010,"tier 1, official statistics (High) = High"
@@ -79,14 +79,14 @@ Tirana,"price in gold, 2010 = 100",not available,,,,,,,not rated: not available:
 Tirana,"price in salaries, 2010 = 100",not available,,,,,,,not rated: not available: price index since 2010 not rated
 Tirana,price index since 2010,not available,,,,,,,not rated: not available (no reusable official price source)
 Tirana,price level,not available,,,,,,,not rated: not available (no reusable official price source)
-Sarajevo,average net wage,pending,,,,,,,not rated: pending 2010-2026: BHAS monthly net wage (fetcher #9)
+Sarajevo,average net wage,partial,Medium,1 (official statistics),,none,latest 2026,10 of 16 complete years since 2010,"tier 1, official statistics (High); down one for years covered: 10 of 16 complete years since 2010 = Medium"
 Sarajevo,cumulative inflation since 2010,pending,,,,,,,not rated: pending 2010-2026: BHAS CPI (fetcher #9)
 Sarajevo,kg of gold per 70 m2,partial,Low,,,,,,"lower of price level Low, gold High (BNR fixing) = Low"
 Sarajevo,minimum wage (net),not applicable,,,,,,,not rated: not applicable 2010-2026: no national minimum wage (Eurostat)
-Sarajevo,months of average net salary,pending,,,,,,,not rated: pending: average net wage not rated
+Sarajevo,months of average net salary,partial,Low,,,,,,"lower of price level Low, average net wage Medium = Low"
 Sarajevo,months of minimum net salary,not applicable,,,,,,,not rated: not applicable: minimum wage (net) not rated
-Sarajevo,"price in gold, 2010 = 100",partial,Low,,,,,,"lower of price index since 2010 Low, gold High (BNR fixing) = Low; base year 2015 (the price line starts then)"
-Sarajevo,"price in salaries, 2010 = 100",pending,,,,,,,not rated: pending: average net wage not rated
+Sarajevo,"price in gold, 2010 = 100",partial,Low,,,,,,"lower of price index since 2010 Low, gold High (BNR fixing) = Low; base year 2015 (first year of the price line)"
+Sarajevo,"price in salaries, 2010 = 100",partial,Low,,,,,,"lower of price index since 2010 Low, average net wage Medium = Low; base year 2016 (first year with both the price line and the net wage)"
 Sarajevo,price index since 2010,partial,Low,1 (official statistics or register),Medium,none,latest 2026Q3,11 of 16 complete years since 2010,"tier 1, official statistics or register (High); capped Medium: index cap in build.py; down one for years covered: 11 of 16 complete years since 2010 = Low"
 Sarajevo,price level,partial,Low,1 (official statistics or register),Medium,none,latest 2026Q3,11 of 16 complete years since 2010,"tier 1, official statistics or register (High); capped Medium: line cap in apartment_prices.csv; down one for years covered: 11 of 16 complete years since 2010 = Low"
 Podgorica,average net wage,partial,High,1 (official statistics),,none,latest 2025,14 of 16 complete years since 2010,"tier 1, official statistics (High) = High"
@@ -96,7 +96,7 @@ Podgorica,minimum wage (net),pending,,,,,,,not rated: pending (not available 201
 Podgorica,months of average net salary,partial,Medium,,,,,,"lower of price level Medium, average net wage High = Medium"
 Podgorica,months of minimum net salary,pending,,,,,,,not rated: pending: minimum wage (net) not rated
 Podgorica,"price in gold, 2010 = 100",available,Medium,,,,,,"lower of price index since 2010 Medium, gold High (BNR fixing) = Medium"
-Podgorica,"price in salaries, 2010 = 100",not available,,,,,,,not rated: not available (no average net wage for the base year 2010)
+Podgorica,"price in salaries, 2010 = 100",partial,Medium,,,,,,"lower of price index since 2010 Medium, average net wage High = Medium; base year 2012 (first year with both the price line and the net wage)"
 Podgorica,price index since 2010,available,Medium,1 (official statistics or register),Medium,none,latest 2026Q3,16 of 16 complete years since 2010,"tier 1, official statistics or register (High); capped Medium: index cap in build.py = Medium"
 Podgorica,price level,available,Medium,1 (official statistics or register),Medium,none,latest 2026Q3,16 of 16 complete years since 2010,"tier 1, official statistics or register (High); capped Medium: line cap in apartment_prices.csv = Medium"
 Pristina,average net wage,partial,High,1 (official statistics),,none,latest 2025,14 of 16 complete years since 2010,"tier 1, official statistics (High) = High"
@@ -105,7 +105,7 @@ Pristina,kg of gold per 70 m2,index only,,,,,,,not rated: index only: price leve
 Pristina,minimum wage (net),not applicable,,,,,,,not rated: not applicable 2010-2026: no national minimum wage (Eurostat)
 Pristina,months of average net salary,index only,,,,,,,not rated: index only: price level not rated
 Pristina,months of minimum net salary,index only,,,,,,,not rated: index only: price level not rated
-Pristina,"price in gold, 2010 = 100",partial,Medium,,,,,,"lower of price index since 2010 Medium, gold High (BNR fixing) = Medium; base year 2018 (the price line starts then)"
-Pristina,"price in salaries, 2010 = 100",partial,Medium,,,,,,"lower of price index since 2010 Medium, average net wage High = Medium; base year 2018 (the price line starts then)"
+Pristina,"price in gold, 2010 = 100",partial,Medium,,,,,,"lower of price index since 2010 Medium, gold High (BNR fixing) = Medium; base year 2018 (first year of the price line)"
+Pristina,"price in salaries, 2010 = 100",partial,Medium,,,,,,"lower of price index since 2010 Medium, average net wage High = Medium; base year 2018 (first year with both the price line and the net wage)"
 Pristina,price index since 2010,partial,Medium,1 (official statistics or register),,none,latest 2026Q2,8 of 16 complete years since 2010,"tier 1, official statistics or register (High); down one for years covered: 8 of 16 complete years since 2010 = Medium"
 Pristina,price level,index only,,,,,,,not rated: index only (no official level with a matching basis)

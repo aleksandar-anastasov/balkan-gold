@@ -43,7 +43,7 @@ Grain: city × price_type × source_role × quarter, from 2010-Q1 (later where t
 | level_source | text | source of the € level (Sources table) |
 | index_series_key | text | index series that carries the level, if any |
 | index_source | text | attribution of that index (e.g. "BIS, based on Bank of Greece"); show it wherever the line is shown |
-| index_value | decimal | index since 2010: value / average of the line's first year × 100 (€ level, or the source index on `index only` lines); null on recorded-points lines |
+| index_value | decimal | index since 2010 **in EUR terms**: value / average of the line's first year × 100 (€ level, or the source index converted to EUR on `index only` lines); null on recorded-points lines |
 | index_base_year | integer | year whose average = 100: 2010, or the line's first year (Sarajevo 2015, Pristina 2018) |
 | confidence_cap | text | `High` / `Medium` / `Low`: the most this line can be rated |
 | crosses_series_break | bool | the index behind this value crosses a series break |
@@ -99,7 +99,7 @@ Grain: city × year, 2010 to the current year (every pair present). Key: `city, 
 | is_complete | bool | all the year's periods are in |
 | is_break | bool | the year contains a series break |
 | is_calculated | bool | net calculated from gross |
-| is_model | bool | Eurostat model net (Athens, Bucharest) |
+| is_model | bool | Eurostat model net (Athens, Bucharest, Sofia) |
 | is_reconstructed | bool | rebuilt from another currency (Zagreb, kuna years) |
 | source_name | text | Sources table |
 | note | text | reason for a non-available status, or caveats |
@@ -179,11 +179,11 @@ Formulas over the files above, in `powerbi/dax/measures.dax`. All are per city a
 | Kg of gold per 70 m² | cost of 70 m² / average monthly `gold.eur_per_kg` over the same quarters | as above |
 | Months of average / minimum net salary | cost of 70 m² / `net_wage_eur` or `net_eur` of the same year | as above, or wage not `available` |
 | Index since 2010 | `index_value` of the headline line | no price line |
-| **Price in gold, base year = 100** | per quarter: `index_value × gold_base / gold_quarter`, where gold is the average monthly `eur_per_kg` of the quarter and of `index_base_year`; averaged over the quarters in view | no price line |
-| **Price in salaries, base year = 100** | per quarter: `index_value × net_wage(base year) / net_wage(year of the quarter)`; averaged over the quarters in view | no price line, no `available` wage for the base year or the quarter's year |
+| **Price in gold, base year = 100** | per quarter: (`index_value` / its base-year average) / (gold €/kg of the quarter / gold €/kg of the base year) × 100, gold as average monthly `eur_per_kg`; averaged over the quarters in view | no price line |
+| **Price in salaries, base year = 100** | per quarter: (`index_value` / its base-year average) / (`net_wage_eur` of the quarter's year / `net_wage_eur` of the base year) × 100; averaged over the quarters in view | no price line or no `available` wage; quarters before the base year or whose year has no wage |
 | Cumulative inflation since 2010 | `cumulative_since_2010` of the year | `cumulative_status` not `available` |
 
-The base year is the line's `index_base_year`: 2010, except Sarajevo (2015) and Pristina (2018), which the dashboard labels ("2015 = 100, series starts 2015"). Below 100 means the apartment costs less gold, or fewer salaries, than in the base year.
+**Base year = the first year where both series exist**, shown in the label (`Price in gold base label`, `Price in salaries base label`, e.g. "2012 = 100"). Gold starts in 2010, so price in gold uses the price line's first year (2010; Sarajevo 2015, Pristina 2018). Price in salaries uses the later of that and the first year with an available net wage (Podgorica 2012, Sarajevo 2016, Pristina 2018). Both sides are in EUR: `index_value` is in EUR terms, gold and wages are EUR. Below 100 means the apartment costs less gold, or fewer salaries, than in the base year.
 
 ## Not read by Power BI
 

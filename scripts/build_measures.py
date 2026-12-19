@@ -42,14 +42,13 @@ PLAUSIBLE_MIN_WAGE_EUR = (50, 3000)
 NET_WAGE_FILES = {
     "Skopje": "net_wage_north_macedonia.csv", "Belgrade": "net_wage_serbia.csv", "Zagreb": "net_wage_croatia.csv",
     "Ljubljana": "net_wage_slovenia.csv", "Podgorica": "net_wage_montenegro.csv", "Pristina": "net_wage_kosovo.csv",
+    "Sarajevo": "net_wage_fbih.csv",  # FZS, Federation of BiH (entity-wide), from 2016
 }
-EUROSTAT_NET_CITIES = {"Athens": "EL", "Bucharest": "RO"}  # earn_nt_net, model net (single, 100% AW)
+EUROSTAT_NET_CITIES = {"Athens": "EL", "Bucharest": "RO", "Sofia": "BG"}  # earn_nt_net, model net (single, 100% AW)
 
 # Why a measure has no data yet, per city (planned steps from the fetcher list in docs/sources.md).
 PENDING = {
-    ("Sofia", "salary"): "net calculated from NSI gross (fetchers #6 gross-to-net and #8 NSI)",
     ("Tirana", "salary"): "net calculated from INSTAT gross (fetchers #6 gross-to-net and #7 INSTAT)",
-    ("Sarajevo", "salary"): "BHAS monthly net wage (fetcher #9)",
     ("Sarajevo", "inflation"): "BHAS CPI (fetcher #9)",
     ("Tirana", "inflation_before"): "national CPI before HICP starts (fetcher #10)",
     ("Podgorica", "inflation_before"): "national CPI before HICP starts (fetcher #10)",
