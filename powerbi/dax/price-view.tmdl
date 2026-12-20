@@ -7,13 +7,13 @@ createOrReplace
 				VAR ViewOrder = SELECTEDVALUE ( 'Price view'[Price view Order] )
 				VAR BaseLabel =
 				    IF ( ViewOrder = 1, [Price in salaries base label], [Price in gold base label] )
-				VAR What =
+				VAR WhatText =
 				    IF ( ViewOrder = 1, "in average net salaries", "in gold" )
 				RETURN
 				    IF (
 				        ISBLANK ( CityName ),
 				        "Select one city",
-				        CityName & ": apartment price " & What
+				        CityName & ": apartment price " & WhatText
 				            & IF ( NOT ISBLANK ( BaseLabel ), ", " & BaseLabel )
 				    )
 			displayFolder: Page A

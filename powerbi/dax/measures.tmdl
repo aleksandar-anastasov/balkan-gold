@@ -440,25 +440,25 @@ createOrReplace
 		measure 'Confidence' =
 				VAR IsOneCity = HASONEVALUE ( DimCity[city] )
 				VAR MeasureName = SELECTEDVALUE ( CityConfidence[measure], [Confidence default measure] )
-				VAR Rating =
+				VAR RatingText =
 				    CALCULATE (
 				        SELECTEDVALUE ( CityConfidence[confidence] ),
 				        CityConfidence[measure] = MeasureName
 				    )
 				RETURN
-				    IF ( IsOneCity, Rating )
+				    IF ( IsOneCity, RatingText )
 			displayFolder: Confidence
 
 		measure 'Confidence rule' =
 				VAR IsOneCity = HASONEVALUE ( DimCity[city] )
 				VAR MeasureName = SELECTEDVALUE ( CityConfidence[measure], [Confidence default measure] )
-				VAR Rule =
+				VAR RuleText =
 				    CALCULATE (
 				        SELECTEDVALUE ( CityConfidence[rule] ),
 				        CityConfidence[measure] = MeasureName
 				    )
 				RETURN
-				    IF ( IsOneCity, Rule )
+				    IF ( IsOneCity, RuleText )
 			displayFolder: Confidence
 
 		measure 'Confidence: € per m²' =
@@ -495,11 +495,11 @@ createOrReplace
 
 		measure 'Confidence badge' =
 				// H / M / L square for the confidence in context ([Confidence] default: price in gold).
-				VAR Rating = [Confidence]
+				VAR RatingText = [Confidence]
 				VAR BaseStyle = "display:inline-block;box-sizing:border-box;width:18px;height:18px;line-height:18px;border-radius:4px;font-size:10px;font-weight:700;text-align:center;vertical-align:middle;"
 				RETURN
 				    SWITCH (
-				        Rating,
+				        RatingText,
 				        "High", "<span title='Confidence: High' style='" & BaseStyle & "background:#1F3A2E;color:#FFFDF8;'>H</span>",
 				        "Medium", "<span title='Confidence: Medium' style='" & BaseStyle & "background:#B08D57;color:#1E2B24;'>M</span>",
 				        "Low", "<span title='Confidence: Low' style='" & BaseStyle & "line-height:16px;border:1px solid #5E6B62;color:#5E6B62;'>L</span>"
@@ -569,12 +569,12 @@ createOrReplace
 				        DimCity[city] = CityName,
 				        CityConfidence[measure] = "price in gold, 2010 = 100"
 				    )
-				VAR Change = PriceGold / 100 - 1
+				VAR ChangePct = PriceGold / 100 - 1
 				VAR ValueText =
 				    IF (
 				        ISBLANK ( PriceGold ),
 				        "–",
-				        IF ( ROUND ( Change, 2 ) < 0, UNICHAR ( 8722 ), "+" ) & FORMAT ( ABS ( Change ), "0%", "en-US" )
+				        IF ( ROUND ( ChangePct, 2 ) < 0, UNICHAR ( 8722 ), "+" ) & FORMAT ( ABS ( ChangePct ), "0%", "en-US" )
 				    )
 				VAR SubText =
 				    IF (
@@ -605,12 +605,12 @@ createOrReplace
 				        DimCity[city] = CityName,
 				        CityConfidence[measure] = "price in salaries, 2010 = 100"
 				    )
-				VAR Change = PriceSalaries / 100 - 1
+				VAR ChangePct = PriceSalaries / 100 - 1
 				VAR ValueText =
 				    IF (
 				        ISBLANK ( PriceSalaries ),
 				        "–",
-				        IF ( ROUND ( Change, 2 ) < 0, UNICHAR ( 8722 ), "+" ) & FORMAT ( ABS ( Change ), "0%", "en-US" )
+				        IF ( ROUND ( ChangePct, 2 ) < 0, UNICHAR ( 8722 ), "+" ) & FORMAT ( ABS ( ChangePct ), "0%", "en-US" )
 				    )
 				VAR SubText =
 				    IF (
@@ -652,12 +652,12 @@ createOrReplace
 				        DimCity[city] = TopCity,
 				        CityConfidence[measure] = "price index since 2010"
 				    )
-				VAR Change = TopIndex / 100 - 1
+				VAR ChangePct = TopIndex / 100 - 1
 				VAR ValueText =
 				    IF (
 				        CityCount = 0,
 				        "–",
-				        IF ( ROUND ( Change, 2 ) < 0, UNICHAR ( 8722 ), "+" ) & FORMAT ( ABS ( Change ), "0%", "en-US" )
+				        IF ( ROUND ( ChangePct, 2 ) < 0, UNICHAR ( 8722 ), "+" ) & FORMAT ( ABS ( ChangePct ), "0%", "en-US" )
 				            & "<span style='font-size:16px;font-weight:400;color:#5E6B62;'> " & TopCity & "</span>"
 				    )
 				VAR SubText =
@@ -688,7 +688,7 @@ createOrReplace
 				        "@Status", CALCULATE ( SELECTEDVALUE ( Coverage[status] ), Coverage[measure] = "price" )
 				    )
 				VAR ScaleMax = MAX ( 100, MAXX ( Cities, [@Value] ) )
-				VAR Rows =
+				VAR RankingRows =
 				    CONCATENATEX (
 				        Cities,
 				        VAR CityValue = [@Value]
@@ -697,7 +697,7 @@ createOrReplace
 				                NOT ISBLANK ( [@BaseYear] ) && [@BaseYear] <> 2010,
 				                "<div style='font-size:10px;color:#5E6B62;'>" & [@BaseYear] & " = 100</div>"
 				            )
-				        VAR Reason =
+				        VAR ReasonText =
 				            SWITCH (
 				                [@Status],
 				                "under review", "under review",
@@ -714,7 +714,7 @@ createOrReplace
 				        VAR BarCell =
 				            IF (
 				                ISBLANK ( CityValue ),
-				                "<div style='flex:1;font-size:12px;font-style:italic;color:#5E6B62;'>" & Reason & "</div>",
+				                "<div style='flex:1;font-size:12px;font-style:italic;color:#5E6B62;'>" & ReasonText & "</div>",
 				                "<div style='flex:1;position:relative;height:14px;background:#EFE9DC;border-radius:3px;'>"
 				                    & "<div style='width:" & FORMAT ( CityValue / ScaleMax * 100, "0.0", "en-US" )
 				                    & "%;height:100%;background:#1F3A2E;border-radius:3px;'></div>"
@@ -737,20 +737,20 @@ createOrReplace
 				    "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
 				        & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>Apartment prices in gold, base year = 100</div>"
 				        & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 10px;'>Latest quarter per city, base year 2010 unless shown. Lower = cheaper in gold than in the base year.</div>"
-				        & Rows
+				        & RankingRows
 				        & "</div>"
 			displayFolder: Page A
 
 		measure 'HTML footer' =
 				VAR BaseStyle = "display:inline-block;box-sizing:border-box;width:18px;height:18px;line-height:18px;border-radius:4px;font-size:10px;font-weight:700;text-align:center;vertical-align:middle;"
-				VAR Legend =
+				VAR LegendHtml =
 				    "Confidence: "
 				        & "<span style='" & BaseStyle & "background:#1F3A2E;color:#FFFDF8;'>H</span> High · "
 				        & "<span style='" & BaseStyle & "background:#B08D57;color:#1E2B24;'>M</span> Medium · "
 				        & "<span style='" & BaseStyle & "line-height:16px;border:1px solid #5E6B62;color:#5E6B62;'>L</span> Low"
 				RETURN
 				    "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:12px;color:#5E6B62;'>"
-				        & "<div>" & Legend & "</div>"
+				        & "<div>" & LegendHtml & "</div>"
 				        & "<div>All values in EUR · Gold: National Bank of Romania (BNR Monthly Bulletin), non-commercial use</div>"
 				        & "<div>Sources &amp; methodology: <a href='https://github.com/aleksandar-anastasov/balkan-gold' target='_blank' style='color:#1F3A2E;font-weight:600;text-decoration:none;'>github.com/aleksandar-anastasov/balkan-gold</a></div>"
 				        & "</div>"
