@@ -69,9 +69,9 @@ Expected results of the six v1.1 `EVALUATE`s at the end of `dax/measures.dax`, f
 
 ## v1.1 home
 
-| page | Home: cities cheaper in gold | Home: cities with price in gold | Home: kg drop city | Home: kg drop base | Home: kg drop latest | Home: kg drop base year | Home: price rise city | Home: price rise apartments | Home: price rise wages | Home: price rise base year | Home: number 1 | Home: line 1 | Home: number 2 | Home: line 2 | Home: number 3 | Home: line 3 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Home | 9 | 9 | Ljubljana | 7.36 | 3.16 | 2010 | Sofia | 310.3 | 451.2 | 2010 | 9 of 9 | capitals with a price index: a 70 m² apartment now costs less gold than in its base year (2010 for most). | 7.4 → 3.2 kg | Ljubljana: the biggest drop in kg of gold for 70 m², 2010 to now (−57%). | +210% | Sofia: the biggest € price rise since 2010. Wages there rose faster (+351%). |
+| page | Home: cities cheaper in gold | Home: cities with price in gold | Home: kg drop city | Home: kg drop base | Home: kg drop latest | Home: kg drop base year | Home: price rise city | Home: price rise apartments | Home: price rise wages | Home: price rise base year | Home: later base cities | Home: number 1 | Home: line 1 | Home: number 2 | Home: line 2 | Home: number 3 | Home: line 3 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Home | 9 | 9 | Ljubljana | 7.36 | 3.16 | 2010 | Sofia | 310.3 | 451.2 | 2010 | Sarajevo and Pristina | 9 of 9 | capitals: a 70 m² apartment now costs less gold than in 2010 (later for Sarajevo and Pristina). | 7.4 → 3.2 kg | Ljubljana: the biggest drop in kg of gold for 70 m², 2010 to now (−57%). | +210% | Sofia: the biggest € price rise since 2010. Wages there rose faster (+351%). |
 
 ## v1.1 joins
 

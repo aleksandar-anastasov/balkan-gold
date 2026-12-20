@@ -732,6 +732,7 @@ def v11_city(data: dict, city: str, tier: str) -> dict:
         latest = index_q.index.max()
         year_earlier = latest - pd.DateOffset(months=12)
         row["price_in_gold"] = in_gold(latest)
+        row["gold_base_year"] = base
         if year_earlier in index_q.index:
             row["change_eur"] = index_q[latest] / index_q[year_earlier] - 1
             row["change_gold"] = in_gold(latest) / in_gold(year_earlier) - 1
@@ -844,8 +845,12 @@ def v11_home(result: dict) -> dict:
 
     home: dict = {"cheaper": group["cheaper_in_gold"], "ranked": group["price_in_gold_n"]}
     home["number_1"] = "–" if not home["ranked"] else f"{home['cheaper']} of {home['ranked']}"
+    later = [name for name in CITIES if cities[name].get("price_in_gold") is not None
+             and cities[name]["gold_base_year"] > 2010]
+    home["later"] = (" and ".join([", ".join(later[:-1]), later[-1]]) if len(later) > 1 else later[0]) if later else None
     home["line_1"] = ("No capital has a price index yet." if not home["ranked"] else
-                      "capitals with a price index: a 70 m² apartment now costs less gold than in its base year (2010 for most).")
+                      "capitals: a 70 m² apartment now costs less gold than in 2010"
+                      + (f" (later for {home['later']})" if later else "") + ".")
     drops = sorted(((c["kg_base"] - c["kg_latest"], name) for name, c in cities.items()
                     if c.get("kg_base") is not None and c.get("kg_latest") is not None), key=lambda t: (-t[0], t[1]))
     if drops:
@@ -896,7 +901,7 @@ V11_HOME_COLUMNS = [
     ("Home: kg drop base year", "kg_base_year", "year"), ("Home: price rise city", "rise_city", "text"),
     ("Home: price rise apartments", "rise_apartments", 1), ("Home: price rise wages", "rise_wages", 1),
     ("Home: price rise base year", "rise_base_year", "year"),
-    ("Home: number 1", "number_1", "text"), ("Home: line 1", "line_1", "text"), ("Home: number 2", "number_2", "text"),
+    ("Home: later base cities", "later", "text"), ("Home: number 1", "number_1", "text"), ("Home: line 1", "line_1", "text"), ("Home: number 2", "number_2", "text"),
     ("Home: line 2", "line_2", "text"), ("Home: number 3", "number_3", "text"), ("Home: line 3", "line_3", "text"),
 ]
 V11_JOIN_COLUMNS = [

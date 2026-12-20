@@ -3178,12 +3178,33 @@ createOrReplace
 				    IF ( Ranked = 0, "–", [Home: cities cheaper in gold] & " of " & Ranked )
 			displayFolder: v1.1 Home
 
+		measure 'Home: later base cities' =
+				// Capitals counted in number 1 whose price in gold starts after 2010, in city order: "Sarajevo and Pristina".
+				VAR LaterCities =
+				    FILTER (
+				        ADDCOLUMNS (
+				            ALL ( DimCity[city], DimCity[city_sort] ),
+				            "@BaseYear", IF ( NOT ISBLANK ( [Price in gold (latest)] ), [Price in gold base year] )
+				        ),
+				        [@BaseYear] > 2010
+				    )
+				VAR LastSort = MAXX ( LaterCities, DimCity[city_sort] )
+				VAR LastName = MAXX ( FILTER ( LaterCities, DimCity[city_sort] = LastSort ), DimCity[city] )
+				VAR HeadNames =
+				    CONCATENATEX ( FILTER ( LaterCities, DimCity[city_sort] < LastSort ), DimCity[city], ", ", DimCity[city_sort], ASC )
+				RETURN
+				    IF ( HeadNames = "", LastName, HeadNames & " and " & LastName )
+			displayFolder: v1.1 Home
+
 		measure 'Home: line 1' =
-				IF (
-				    [Home: cities with price in gold] = 0,
-				    "No capital has a price index yet.",
-				    "capitals with a price index: a 70 m² apartment now costs less gold than in its base year (2010 for most)."
-				)
+				VAR LaterNames = [Home: later base cities]
+				RETURN
+				    IF (
+				        [Home: cities with price in gold] = 0,
+				        "No capital has a price index yet.",
+				        "capitals: a 70 m² apartment now costs less gold than in 2010"
+				            & IF ( NOT ISBLANK ( LaterNames ), " (later for " & LaterNames & ")" ) & "."
+				    )
 			displayFolder: v1.1 Home
 
 		measure 'Home: number 2' =

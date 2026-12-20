@@ -53,7 +53,7 @@ Four HTML Content visuals, settings as in `page-a.md`, section 3 (title, backgro
 
 - **Intro:** the eyebrow "11 BALKAN CAPITALS · 2010 TO TODAY" (gold, letter-spaced, centred on y 196), the headline "What does a Balkan / apartment really cost?" (64 px, forest, two lines), the subline, then the pill "Explore the answers →" and the underlined link "or pick a city". The pill and the link are drawn here; the buttons over them do the navigation.
 - **Number strip:** a thin line on top and three columns divided by thin vertical lines, with no cards or boxes. Each column has a big number (40 px), one plain line and "See the answer →". The numbers, always Official data for all capitals:
-  1. `Home: number 1`: capitals with a price index whose apartment now costs less gold than in their base year, as "9 of 9" (price in gold below 100 after rounding).
+  1. `Home: number 1`: capitals with a price index whose apartment now costs less gold than in their base year, as "9 of 9" (price in gold below 100 after rounding). The line reads "…less gold than in 2010", plus "(later for Sarajevo and Pristina)" naming, from the data, the counted capitals whose series start after 2010 (`Home: later base cities`).
   2. `Home: number 2`: the capital with the biggest drop in kg of gold for 70 m², from its first year with a € level to the latest quarter, as "then → now kg". Ties go to the city first in alphabetical order.
   3. `Home: number 3`: the capital with the biggest rise of its apartment € index since its base year, and whether its net wages rose faster or slower over the same years. It uses page 4's base year, the first with both a price index and a wage, so the two changes are comparable.
 - **Footnote:** "Official data, updated weekly", the gold week, the BNR credit ("converted to € per kg") and the non-commercial note. It is there because Home shows numbers derived from BNR's gold price, and BNR's terms ask for the source and any modification to be stated.
@@ -105,7 +105,7 @@ The top links are left off the phone. Below 720 px the measures switch by themse
 
 - In DAX query view, run `measures.dax`. The "v1.1 Home" `EVALUATE` returns one row: the counts, the two chosen cities with their values, and the six texts. Compare it with `smoke-test-v1.1.md` (table "v1.1 home"), or paste it into `qa/dax_result.tsv` and run `python qa/check_headlines.py --dax qa/dax_result.tsv`: the texts are compared character by character.
 - **Expected (data of 2026-12-20):**
-  1. "9 of 9": capitals with a price index whose apartment now costs less gold than in its base year (2010 for most).
+  1. "9 of 9": "capitals: a 70 m² apartment now costs less gold than in 2010 (later for Sarajevo and Pristina)."
   2. "7.4 → 3.2 kg": Ljubljana, the biggest drop in kg of gold for 70 m², 2010 to now (−57%).
   3. "+210%": Sofia, the biggest € price rise since 2010; wages there rose faster (+351%).
 - Switch the Data tier toggle to All data on page 1, then go back to Home: the numbers must not change.
