@@ -1,0 +1,357 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "data": {
+    "name": "dataset"
+  },
+  "description": "Pages 2 and 3. One row per city (DimCity[city]). Base year vs latest, in the unit of the 'Dumbbell measure' slicer (kg of gold, years of average or minimum net pay). Hollow dots: All data.",
+  "width": "container",
+  "height": "container",
+  "transform": [
+    {
+      "filter": "datum['In selected group'] === 1 && isValid(datum['Dumbbell latest'])"
+    }
+  ],
+  "encoding": {
+    "y": {
+      "field": "city",
+      "type": "nominal",
+      "title": null,
+      "sort": {
+        "field": "Dumbbell latest",
+        "order": "ascending"
+      },
+      "axis": {
+        "labelFontSize": 12,
+        "labelColor": "#1E2B24"
+      }
+    }
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "rule",
+        "strokeWidth": 3,
+        "opacity": 0.5
+      },
+      "encoding": {
+        "x": {
+          "field": "Dumbbell base",
+          "type": "quantitative",
+          "title": null,
+          "scale": {
+            "zero": true
+          }
+        },
+        "x2": {
+          "field": "Dumbbell latest"
+        },
+        "color": {
+          "field": "Dumbbell unit",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "kg of gold",
+              "years of average net pay",
+              "years of minimum net pay"
+            ],
+            "range": [
+              "#B08D57",
+              "#3D6A8A",
+              "#3D6A8A"
+            ]
+          },
+          "legend": null
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "point",
+        "filled": false,
+        "size": 70,
+        "strokeWidth": 2,
+        "color": "#5E6B62"
+      },
+      "encoding": {
+        "x": {
+          "field": "Dumbbell base",
+          "type": "quantitative"
+        },
+        "tooltip": [
+          {
+            "field": "city",
+            "title": "City"
+          },
+          {
+            "field": "Dumbbell base year",
+            "title": "Base year"
+          },
+          {
+            "field": "Dumbbell base",
+            "type": "quantitative",
+            "title": "Base",
+            "format": ".2f"
+          },
+          {
+            "field": "Dumbbell latest period",
+            "title": "Latest"
+          },
+          {
+            "field": "Dumbbell latest",
+            "type": "quantitative",
+            "title": "Value",
+            "format": ".2f"
+          },
+          {
+            "field": "Dumbbell change",
+            "type": "quantitative",
+            "title": "Change",
+            "format": "+.0%"
+          },
+          {
+            "field": "Source label",
+            "title": "Source"
+          },
+          {
+            "field": "€ level tier",
+            "title": "Tier"
+          },
+          {
+            "field": "Dumbbell confidence",
+            "title": "Confidence"
+          }
+        ]
+      }
+    },
+    {
+      "mark": {
+        "type": "point",
+        "size": 110,
+        "strokeWidth": 2
+      },
+      "encoding": {
+        "x": {
+          "field": "Dumbbell latest",
+          "type": "quantitative"
+        },
+        "color": {
+          "field": "Dumbbell unit",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "kg of gold",
+              "years of average net pay",
+              "years of minimum net pay"
+            ],
+            "range": [
+              "#B08D57",
+              "#3D6A8A",
+              "#3D6A8A"
+            ]
+          },
+          "legend": null
+        },
+        "fill": {
+          "condition": {
+            "test": "datum['€ level tier'] === 'Official'",
+            "field": "Dumbbell unit",
+            "type": "nominal",
+            "scale": {
+              "domain": [
+                "kg of gold",
+                "years of average net pay",
+                "years of minimum net pay"
+              ],
+              "range": [
+                "#B08D57",
+                "#3D6A8A",
+                "#3D6A8A"
+              ]
+            },
+            "legend": null
+          },
+          "value": "#FFFDF8"
+        },
+        "size": {
+          "condition": {
+            "test": "datum['Is highlight city'] === 1",
+            "value": 200
+          },
+          "value": 110
+        },
+        "tooltip": [
+          {
+            "field": "city",
+            "title": "City"
+          },
+          {
+            "field": "Dumbbell base year",
+            "title": "Base year"
+          },
+          {
+            "field": "Dumbbell base",
+            "type": "quantitative",
+            "title": "Base",
+            "format": ".2f"
+          },
+          {
+            "field": "Dumbbell latest period",
+            "title": "Latest"
+          },
+          {
+            "field": "Dumbbell latest",
+            "type": "quantitative",
+            "title": "Value",
+            "format": ".2f"
+          },
+          {
+            "field": "Dumbbell change",
+            "type": "quantitative",
+            "title": "Change",
+            "format": "+.0%"
+          },
+          {
+            "field": "Source label",
+            "title": "Source"
+          },
+          {
+            "field": "€ level tier",
+            "title": "Tier"
+          },
+          {
+            "field": "Dumbbell confidence",
+            "title": "Confidence"
+          }
+        ]
+      }
+    },
+    {
+      "transform": [
+        {
+          "filter": "isValid(datum['Dumbbell second source'])"
+        }
+      ],
+      "mark": {
+        "type": "point",
+        "shape": "diamond",
+        "filled": false,
+        "size": 80,
+        "strokeWidth": 1.5,
+        "color": "#1E2B24"
+      },
+      "encoding": {
+        "x": {
+          "field": "Dumbbell second source",
+          "type": "quantitative"
+        },
+        "tooltip": [
+          {
+            "field": "city",
+            "title": "City"
+          },
+          {
+            "field": "Dumbbell second source",
+            "type": "quantitative",
+            "title": "Second source",
+            "format": ".2f"
+          },
+          {
+            "datum": "All data, comparison only",
+            "title": "Tier"
+          }
+        ]
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "dx": 10,
+        "fontSize": 11
+      },
+      "encoding": {
+        "x": {
+          "field": "Dumbbell latest",
+          "type": "quantitative"
+        },
+        "text": {
+          "field": "Dumbbell latest",
+          "type": "quantitative",
+          "format": ".2f"
+        },
+        "fontWeight": {
+          "condition": {
+            "test": "datum['Is highlight city'] === 1",
+            "value": "bold"
+          },
+          "value": "normal"
+        }
+      },
+      "transform": [
+        {
+          "filter": "!isValid(datum['Dumbbell base']) || datum['Dumbbell latest'] >= datum['Dumbbell base']"
+        }
+      ]
+    },
+    {
+      "mark": {
+        "type": "text",
+        "align": "right",
+        "dx": -10,
+        "fontSize": 11
+      },
+      "encoding": {
+        "x": {
+          "field": "Dumbbell latest",
+          "type": "quantitative"
+        },
+        "text": {
+          "field": "Dumbbell latest",
+          "type": "quantitative",
+          "format": ".2f"
+        },
+        "fontWeight": {
+          "condition": {
+            "test": "datum['Is highlight city'] === 1",
+            "value": "bold"
+          },
+          "value": "normal"
+        }
+      },
+      "transform": [
+        {
+          "filter": "isValid(datum['Dumbbell base']) && datum['Dumbbell latest'] < datum['Dumbbell base']"
+        }
+      ]
+    }
+  ],
+  "config": {
+    "font": "Segoe UI",
+    "background": "#FFFDF8",
+    "view": {
+      "stroke": null
+    },
+    "axis": {
+      "labelColor": "#5E6B62",
+      "titleColor": "#5E6B62",
+      "labelFontSize": 11,
+      "titleFontSize": 11,
+      "titleFontWeight": "normal",
+      "gridColor": "#EFE9DC",
+      "domainColor": "#E3DCCB",
+      "tickColor": "#E3DCCB"
+    },
+    "legend": {
+      "labelColor": "#1E2B24",
+      "titleColor": "#5E6B62",
+      "labelFontSize": 11,
+      "orient": "top",
+      "title": null
+    },
+    "text": {
+      "font": "Segoe UI",
+      "fontSize": 11,
+      "color": "#1E2B24"
+    }
+  }
+}

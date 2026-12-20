@@ -131,7 +131,9 @@ def price_crosschecks(prices: pd.DataFrame) -> dict[tuple[str, str], dict[str, t
     results = {}
     for (city, price_type), group in pairs.groupby(["city", "price_type"]):
         flagged = int(group["flagged"].sum())
-        result = (flagged == 0, f"{len(group)} quarters compared, {flagged} above 10%")
+        basis = int((group["flagged"] & group["basis_difference"]).sum())
+        result = (flagged == basis, f"{len(group)} quarters compared, {flagged} above 10%"
+                  + (f" ({basis} a reviewed difference of basis)" if basis else ""))
         results[(city, price_type)] = {"level": result, "index": result}
     reviewed = load_reviewed_windows()
     index = read("apartment_index.csv")
@@ -242,6 +244,24 @@ def all_data_rows(prices: pd.DataFrame) -> list[dict]:
     return rows
 
 
+def gap_fill_rows(prices: pd.DataFrame, official_rows: list[dict], all_data: list[dict]) -> list[dict]:
+    """All-data view of a city whose € level comes from All data (line_use "gap fill": Athens, Bucharest, Tirana):
+    price level = the All-data line's rating; kg of gold and months of salary = the lower of it and the official
+    wage (or gold), as for the Official view. The dashboard reads these rows only when All data is selected."""
+    by_key = {(row["city"], row["measure"]): row for row in official_rows}
+    gap = prices[prices["line_use"] == "gap fill"].groupby("city")["price_badge"].first()
+    rows = []
+    for city, badge in gap.items():
+        level = next(row for row in all_data if row["city"] == city
+                     and row["measure"] == f"price level (all data, {badge})")
+        level = {**level, "measure": "price level"}
+        rows.append(level)
+        level_rows = {(city, "price level"): level}
+        for row in combined_rows_for(city, {**by_key, **level_rows}):
+            rows.append({**row, "tier": "all_data"})
+    return rows
+
+
 # ---- annual measures ------------------------------------------------------------------------------------------
 
 def binding_validation(validation: pd.DataFrame, city: str, checks: list[str]) -> tuple[bool, str]:
@@ -302,24 +322,27 @@ def annual_rows(coverage: pd.DataFrame, validation: pd.DataFrame) -> list[dict]:
 def combined_rows(rows: list[dict]) -> list[dict]:
     """kg of gold and months of salary: the lower rating of their parts; unrated if a part is unrated."""
     by_key = {(row["city"], row["measure"]): row for row in rows}
+    return [row for city in CAPITALS for row in combined_rows_for(city, by_key)]
+
+
+def combined_rows_for(city: str, by_key: dict) -> list[dict]:
     specs = [("kg of gold per 70 m2", "average net wage", False),
              ("months of average net salary", "average net wage", True),
              ("months of minimum net salary", "minimum wage (net)", True)]
     combined = []
-    for city in CAPITALS:
-        price = by_key[(city, "price level")]
-        for measure, other_name, uses_other in specs:
-            parts = [("price level", price)] + ([(other_name, by_key[(city, other_name)])] if uses_other else [])
-            missing = [(name, part) for name, part in parts if not part["confidence"]]
-            if missing:
-                name, part = missing[0]
-                combined.append({"city": city, "measure": measure, "status": part["status"],
-                                 **unrated(part["status"], f"{part['status']}: {name} not rated")})
-                continue
-            statuses = {part["status"] for _, part in parts}
-            combined.append({"city": city, "measure": measure,
-                             "status": "partial" if "partial" in statuses else "available",
-                             **combine(parts, [] if uses_other else [("gold (BNR fixing)", GOLD_RATING)])})
+    price = by_key[(city, "price level")]
+    for measure, other_name, uses_other in specs:
+        parts = [("price level", price)] + ([(other_name, by_key[(city, other_name)])] if uses_other else [])
+        missing = [(name, part) for name, part in parts if not part["confidence"]]
+        if missing:
+            name, part = missing[0]
+            combined.append({"city": city, "measure": measure, "status": part["status"],
+                             **unrated(part["status"], f"{part['status']}: {name} not rated")})
+            continue
+        statuses = {part["status"] for _, part in parts}
+        combined.append({"city": city, "measure": measure,
+                         "status": "partial" if "partial" in statuses else "available",
+                         **combine(parts, [] if uses_other else [("gold (BNR fixing)", GOLD_RATING)])})
     return combined
 
 
@@ -372,9 +395,11 @@ def build() -> pd.DataFrame:
     prices, coverage, validation = read("apartment_prices.csv"), read("coverage.csv"), read("net_validation.csv")
     rows = price_rows(prices, coverage) + annual_rows(coverage, validation)
     rows += combined_rows(rows) + relative_index_rows(rows, prices)
-    rows = [{"tier": "official", **row} for row in rows] + all_data_rows(prices)
+    official_rows = [{"tier": "official", **row} for row in rows]
+    all_data = all_data_rows(prices)
+    rows = official_rows + all_data + gap_fill_rows(prices, official_rows, all_data)
     table = pd.DataFrame(rows)[OUTPUT_COLUMNS]
-    check(not table.duplicated(["city", "measure"]).any(), "city_confidence: duplicate city and measure")
+    check(not table.duplicated(["city", "measure", "tier"]).any(), "city_confidence: duplicate city, measure, tier")
     rated = table["confidence"] != ""
     check(table.loc[rated, "confidence"].isin(LEVELS).all(), "city_confidence: rating outside High/Medium/Low")
     check(~table.loc[rated, "status"].isin(UNRATED).any(), "city_confidence: rated row with an unrated status")

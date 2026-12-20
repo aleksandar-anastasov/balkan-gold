@@ -14,7 +14,8 @@ The recomputation uses pandas and the written definitions in docs/data-contract.
 
 New rows (2026-12-20), recomputed from their inputs and compared with the processed files (source "new rows"):
   All-data points    each recorded point = the Deloitte figure as published (apartment_points_deloitte.csv)
-  Athens anchor      every quarter = 4,098 x BoG index / average BoG index of 2024 (apartment_index.csv, EUR)
+  Athens anchor      every quarter = Deloitte figure of the anchor year (2025: 4,364) x BoG index / average BoG
+                     index of that year (apartment_index.csv, EUR)
   Zagreb MPGI        EUR = HRK median / average of the year's monthly HRK rates (2019-2021), euros as published after
   Tirana net wage    month by month from INSTAT gross: 11.2% contributions, allowance 50,000 / 35,000 / 30,000 by
                      gross, 13% to 170,000 then 23% on gross less allowance; EUR at the month's rate; annual mean,
@@ -447,6 +448,9 @@ def same(dax_text: str, ours) -> bool:
 def compare_dax(path: Path, ref: str | None) -> list[dict]:
     """Compare a pasted EVALUATE result; the header tells which EVALUATE it is (and so its filter context)."""
     export = read_dax_export(path)
+    v11 = v11_compare_dax(export, path, ref)
+    if v11 is not None:
+        return v11
     if "city" not in export.columns:
         raise SystemExit(f"{path}: no DimCity[city] column in the header ({list(export.columns)}). "
                          "Copy the whole result table from DAX query view, header row included.")
@@ -513,9 +517,10 @@ def new_rows(ref: str | None) -> list[dict]:
 
     index = read("apartment_index.csv", ref)
     bog = index[index["series_key"] == "Q.GR.3.8.0.0.1.0"].set_index("period")["index_value"]
-    anchor = points[(points["city"] == "Athens") & (points["period"] == "2024")]["eur_per_m2"].iloc[0]
-    base = bog[[p for p in bog.index if p.startswith("2024")]].mean()
     athens = all_data[all_data["method"].isin(["anchor + index", "anchor"]) & (all_data["city"] == "Athens")]
+    anchor_year = re.search(r"\((\d{4}), ", athens["level_source"].iloc[0]).group(1)  # "(2025, bid price, ...)"
+    anchor = points[(points["city"] == "Athens") & (points["period"] == anchor_year)]["eur_per_m2"].iloc[0]
+    base = bog[[p for p in bog.index if p.startswith(anchor_year)]].mean()
     gaps = [abs(r.eur_per_m2 - anchor * bog[r.period] / base) for r in athens.itertuples()]
     latest = athens.iloc[-1]
     add("Athens", f"All-data anchor, {latest['period']} € per m²", latest["eur_per_m2"],
@@ -564,7 +569,8 @@ def new_rows(ref: str | None) -> list[dict]:
     run_year = int(read("gold.csv", ref)["period_end"].max()[:4])  # the year of the latest gold week
     official = prices[(prices["tier"] == "official") & (prices["is_headline"].astype(str) == "True")
                       & prices["eur_per_m2"].notna()].groupby(["city", "year"])["eur_per_m2"].mean()
-    for row in confidence[confidence["tier"] == "all_data"].itertuples():
+    line_ratings = confidence["measure"].str.startswith("price level (all data, ")
+    for row in confidence[(confidence["tier"] == "all_data") & line_ratings].itertuples():
         badge = row.measure.removeprefix("price level (all data, ").removesuffix(")")
         line = all_data[(all_data["city"] == row.city) & (all_data["price_badge"] == badge)]
         years = sorted(set(line["year"]))
@@ -577,12 +583,330 @@ def new_rows(ref: str | None) -> list[dict]:
     return rows
 
 
+# ---- version 1.1 -------------------------------------------------------------------------------------------------
+# Recomputed from data/processed with the written definitions (docs/data-contract.md, docs/methodology.md "Version
+# 1.1 measures"), for both data tiers and every group. Compared with the expected tables in powerbi/smoke-test-v1.1.md
+# or with a DAX export of one of the v1.1 EVALUATEs in powerbi/dax/measures.dax.
+
+V11_TIERS = ("Official", "All data")
+
+
+def v11_inputs(ref: str | None) -> dict:
+    prices = read("apartment_prices.csv", ref)
+    prices["period_start"] = pd.to_datetime(prices["period_start"])
+    prices["year"] = prices["period_start"].dt.year
+    gold = read("gold.csv", ref)
+    gold["period_start"] = pd.to_datetime(gold["period_start"])
+    monthly = gold[gold["period_type"] == "month"].copy()
+    monthly["quarter"] = monthly["period_start"].dt.to_period("Q").dt.start_time
+    salaries = read("salaries_annual.csv", ref)
+    minimum = read("minimum_wage_annual.csv", ref)
+    inflation = read("inflation_annual.csv", ref)
+    groups = read("city_groups.csv", ref)
+    return {
+        "prices": prices, "monthly": monthly,
+        "gold_quarter": monthly.groupby("quarter")["eur_per_kg"].mean(),
+        "gold_year": monthly.groupby(monthly["period_start"].dt.year)["eur_per_kg"].mean(),
+        "wages": salaries[salaries["status"] == "available"].set_index(["city", "year"])["net_wage_eur"],
+        "minimums": minimum[minimum["net_status"] == "available"].set_index(["city", "year"])["net_eur"],
+        "hicp": inflation[inflation["status"] == "available"].set_index(["city", "year"])["hicp_avg_2025_100"],
+        "groups": groups,
+    }
+
+
+def series_of(frame: pd.Series, city: str) -> pd.Series:
+    return frame[city] if city in frame.index.get_level_values(0) else pd.Series(dtype=float)
+
+
+def v11_city(data: dict, city: str, tier: str) -> dict:
+    prices, gold_quarter, gold_year = data["prices"], data["gold_quarter"], data["gold_year"]
+    own = prices[(prices["city"] == city) & (prices["source_role"] == "primary")]
+    uses = {"headline"} | ({"gap fill"} if tier == "All data" else set())
+    levels = own[own["line_use"].isin(uses) & (own["status"] == "available")].sort_values("period_start")
+    headline = own[own["line_use"] == "headline"].sort_values("period_start")
+    indexed = headline[headline["index_value"].notna()]
+    wages, minimums = series_of(data["wages"], city), series_of(data["minimums"], city)
+    row: dict = {}
+
+    # € level per quarter: Sarajevo's headline is shown as annual averages.
+    def level(frame: pd.DataFrame) -> pd.Series:
+        annual = frame["display_basis"].eq("annual average")
+        return frame["eur_per_m2_year_avg"].where(annual, frame["eur_per_m2"])
+
+    if len(levels):
+        levels = levels.assign(eur=level(levels))
+        base_year = int(levels["year"].min())
+        base_rows = levels[levels["year"] == base_year]
+        months = data["monthly"][data["monthly"]["quarter"].isin(base_rows["period_start"])]
+        row["level_base_year"] = base_year
+        row["kg_base"] = base_rows["eur"].mean() * 70 / months["eur_per_kg"].mean()
+        last = levels.iloc[-1]
+        row["kg_latest"] = last["eur"] * 70 / gold_quarter[last["period_start"]]
+        row["level_tier"] = "Official" if levels["line_use"].eq("headline").any() else "All data"
+        for key, pay in (("avg", wages), ("min", minimums)):
+            years = [y for y in sorted(levels["year"].unique()) if y in pay.index]
+            if years:
+                first = years[0]
+                row[f"{key}_base_year"] = int(first)
+                row[f"years_{key}_base"] = levels.loc[levels["year"] == first, "eur"].mean() * 70 / pay[first] / 12
+                usable = levels[levels["year"] <= pay.index.max()]
+                u = usable.iloc[-1]
+                row[f"years_{key}_latest"] = u["eur"] * 70 / pay[u["period_start"].year] / 12
+
+    if len(indexed):
+        base = int(headline["index_base_year"].dropna().iloc[0])
+        index_q = indexed.set_index("period_start")["index_value"]
+        index_y = indexed.groupby("year")["index_value"].mean()
+
+        def in_gold(q):
+            return (index_q[q] / index_y[base]) / (gold_quarter[q] / gold_year[base]) * 100
+
+        latest = index_q.index.max()
+        year_earlier = latest - pd.DateOffset(months=12)
+        row["price_in_gold"] = in_gold(latest)
+        if year_earlier in index_q.index:
+            row["change_eur"] = index_q[latest] / index_q[year_earlier] - 1
+            row["change_gold"] = in_gold(latest) / in_gold(year_earlier) - 1
+            row["window"] = f"Q{(year_earlier.month - 1) // 3 + 1} {year_earlier.year} to Q{(latest.month - 1) // 3 + 1} {latest.year}"
+        if len(wages):
+            salary_base = max(base, int(wages.index.min()))
+
+            def in_salaries(q):
+                return (index_q[q] / index_y[salary_base]) / (wages[q.year] / wages[salary_base]) * 100
+
+            usable = [q for q in index_q.index if q.year in wages.index and q.year >= salary_base]
+            if usable and salary_base in index_y.index:
+                q = max(usable)
+                row["price_in_salaries"] = in_salaries(q)
+                earlier = q - pd.DateOffset(months=12)
+                if earlier in usable:
+                    row["change_salaries"] = in_salaries(q) / in_salaries(earlier) - 1
+                row["salary_base_year"] = salary_base
+                row["since_apartments"] = index_q[latest] / index_y[salary_base] * 100
+                row["since_wages"] = wages[wages.index.max()] / wages[salary_base] * 100
+                hicp = series_of(data["hicp"], city)
+                if salary_base in hicp.index:
+                    row["since_prices"] = hicp[hicp.index.max()] / hicp[salary_base] * 100
+    elif tier == "All data":
+        gap = own[own["line_use"] == "gap fill"]
+        if len(gap):
+            last_year = int(gap["year"].max())
+            eur = gap.groupby("year")["eur_per_m2"].mean()
+            if last_year - 1 in eur.index:
+                change = eur[last_year] / eur[last_year - 1] - 1
+                row["change_eur"] = change
+                row["change_gold"] = (1 + change) / (gold_year[last_year] / gold_year[last_year - 1]) - 1
+                if last_year in wages.index and last_year - 1 in wages.index:
+                    row["change_salaries"] = (1 + change) / (wages[last_year] / wages[last_year - 1]) - 1
+                row["window"] = f"{last_year - 1} to {last_year} (annual points)"
+    return row
+
+
+def v11_recompute(ref: str | None) -> dict:
+    data = v11_inputs(ref)
+    result = {"cities": {tier: {city: v11_city(data, city, tier) for city in CITIES} for tier in V11_TIERS},
+              "groups": {}, "joins": []}
+    groups = data["groups"]
+    members = {g: list(frame["city"]) for g, frame in groups.groupby("group", sort=False)}
+    opposite = groups.drop_duplicates("group").set_index("group")["opposite_group"].fillna("").to_dict()
+
+    def median(tier: str, group: str, key: str):
+        values = [result["cities"][tier][c][key] for c in members.get(group, []) if key in result["cities"][tier][c]]
+        return (float(pd.Series(values).median()), len(values)) if values else (None, 0)
+
+    for tier in V11_TIERS:
+        for group in members:
+            g = {}
+            for key in ("price_in_gold", "price_in_salaries", "kg_latest", "years_avg_latest", "change_eur"):
+                g[key], g[key + "_n"] = median(tier, group, key)
+            cities = [result["cities"][tier][c] for c in members[group]]
+            g["cheaper_in_gold"] = sum(dax_round(c["price_in_gold"]) < 100 for c in cities if "price_in_gold" in c)
+            g["beat_wages"] = sum(dax_round(c["price_in_salaries"]) > 100 for c in cities if "price_in_salaries" in c)
+            other = opposite.get(group, "")
+            if other:
+                og, _ = median(tier, other, "price_in_gold")
+                os_, _ = median(tier, other, "price_in_salaries")
+                g["gap_gold"] = g["price_in_gold"] - og if g["price_in_gold"] is not None and og is not None else None
+                g["gap_salaries"] = (g["price_in_salaries"] - os_
+                                     if g["price_in_salaries"] is not None and os_ is not None else None)
+            result["groups"][(tier, group)] = g
+
+    # Before vs after joining: annual averages of the headline € index, up to 3 complete years each side.
+    prices = data["prices"]
+    headline = prices[(prices["line_use"] == "headline") & prices["index_value"].notna()]
+    annual = headline.groupby(["city", "year"])["index_value"].mean()
+    joins = groups[groups["group"].isin(["EU", "NATO", "uses the euro"]) & groups["join_date"].notna()].copy()
+    joins["join_year"] = pd.to_datetime(joins["join_date"]).dt.year
+    for j in joins[joins["join_year"] >= 2010].sort_values("join_date").itertuples():
+        city_index = annual[j.city]
+        q4 = headline[(headline["city"] == j.city) & (headline["period_start"].dt.month == 10)]
+        last_complete = int(q4["year"].max())
+        first_year = int(prices.loc[(prices["city"] == j.city) & (prices["line_use"] == "headline"),
+                                    "index_base_year"].dropna().iloc[0])
+        start = max(j.join_year - 3, first_year)
+        entry = {"join": f"{j.country} joins {'the EU' if j.membership_group == 'EU' else 'the euro area' if j.membership_group == 'euro' else 'NATO'} ({j.join_year})",
+                 "city": j.city, "join_year": j.join_year}
+        if last_complete <= j.join_year:
+            entry["note"] = "too recent"
+            result["joins"].append(entry)
+            continue
+        end = min(j.join_year + 3, last_complete)
+        cagr = lambda series, a, b: (series[b] / series[a]) ** (1 / (b - a)) - 1  # noqa: E731
+        entry.update(start=start, end=end, before=cagr(city_index, start, j.join_year),
+                     after=cagr(city_index, j.join_year, end))
+        outside = members[opposite[j.group]]
+        compared = [c for c in outside if c in annual.index.get_level_values(0)
+                    and all(y in annual[c].index for y in (start, j.join_year, end))]
+        entry["non_joiners"] = len(compared)
+        if compared:
+            entry["non_before"] = float(pd.Series([cagr(annual[c], start, j.join_year) for c in compared]).median())
+            entry["non_after"] = float(pd.Series([cagr(annual[c], j.join_year, end) for c in compared]).median())
+        result["joins"].append(entry)
+    return result
+
+
+V11_CITY_COLUMNS = [  # (EVALUATE column, key, decimals or "pct"/"text")
+    ("Level base year", "level_base_year", "year"), ("Kg of gold per 70 m² (base year)", "kg_base", 2),
+    ("Kg of gold per 70 m² (latest)", "kg_latest", 2),
+    ("Years of average net salary per 70 m² (base year)", "years_avg_base", 1),
+    ("Years of average net salary per 70 m² (latest)", "years_avg_latest", 1),
+    ("Years of minimum net salary per 70 m² (base year)", "years_min_base", 1),
+    ("Years of minimum net salary per 70 m² (latest)", "years_min_latest", 1),
+    ("12-month change in €", "change_eur", "pct"), ("12-month change in gold", "change_gold", "pct"),
+    ("12-month change in salaries", "change_salaries", "pct"), ("€ level tier", "level_tier", "text"),
+]
+V11_GROUP_COLUMNS = [
+    ("Price in gold (latest), group median", "price_in_gold", 1), ("Price in salaries (latest), group median", "price_in_salaries", 1),
+    ("Kg of gold (latest), group median", "kg_latest", 2), ("Years of average salary (latest), group median", "years_avg_latest", 1),
+    ("12-month change in €, group median", "change_eur", "pct"), ("Cities cheaper in gold", "cheaper_in_gold", 0),
+    ("Cities where apartments beat wages", "beat_wages", 0), ("Group gap in gold", "gap_gold", 1),
+    ("Group gap in salaries", "gap_salaries", 1),
+]
+V11_JOIN_COLUMNS = [
+    ("Join growth before", "before", "pct1"), ("Join growth after", "after", "pct1"),
+    ("Non-joiners growth before", "non_before", "pct1"), ("Non-joiners growth after", "non_after", "pct1"),
+    ("Non-joiners compared", "non_joiners", 0),
+]
+
+
+def v11_text(value, kind) -> str:
+    if value is None or (isinstance(value, float) and pd.isna(value)):
+        return "-"
+    if kind == "text":
+        return str(value)
+    if kind == "year":
+        return str(int(value))
+    if kind in ("pct", "pct1"):
+        places = 0 if kind == "pct" else 1
+        rounded = dax_round(value * 100, places)
+        return "0%" if rounded == 0 else f"{rounded:+.{places}f}%".replace("-", MINUS)
+    return f"{dax_round(value, kind):,.{kind}f}"
+
+
+def v11_tables(result: dict) -> dict[str, list[tuple[str, str, str]]]:
+    """(row key, column, shown value) per expected table: cities per tier, groups per tier, joins."""
+    tables: dict[str, list] = {}
+    for tier in V11_TIERS:
+        tables[f"v1.1 cities, {tier}"] = [(city, column, v11_text(result["cities"][tier][city].get(key), kind))
+                                          for city in CITIES for column, key, kind in V11_CITY_COLUMNS]
+        tables[f"v1.1 groups, {tier}"] = [(group, column, v11_text(g.get(key), kind))
+                                          for (t, group), g in result["groups"].items() if t == tier
+                                          for column, key, kind in V11_GROUP_COLUMNS]
+    tables["v1.1 joins"] = [(j["join"], column, v11_text(j.get(key), kind))
+                            for j in result["joins"] for column, key, kind in V11_JOIN_COLUMNS]
+    return tables
+
+
+def v11_compare_dax(export: pd.DataFrame, path: Path, ref: str | None) -> list[dict] | None:
+    """A v1.1 EVALUATE (cities with a "Data tier" column, groups, or joins), compared at full precision.
+    Returns None when the export is not one of them."""
+    columns = set(export.columns)
+    if "Data tier" in columns and "city" in columns:
+        kind, key_column, spec = "cities", "city", V11_CITY_COLUMNS
+    elif "Data tier" in columns and "Group" in columns:
+        kind, key_column, spec = "groups", "Group", V11_GROUP_COLUMNS
+    elif "Join" in columns:
+        kind, key_column, spec = "joins", "Join", V11_JOIN_COLUMNS
+    else:
+        return None
+    result = v11_recompute(ref)
+    compared = [(column, key) for column, key, _ in spec if column in columns]
+    print(f"{path.name}: v1.1 {kind} EVALUATE; {len(compared)} columns compared at full precision.\n")
+    rows = []
+    for _, line in export.iterrows():
+        if kind == "cities":
+            ours_row = result["cities"][line["Data tier"]].get(line["city"], {})
+        elif kind == "groups":
+            ours_row = result["groups"].get((line["Data tier"], line["Group"]), {})
+        else:
+            ours_row = next((j for j in result["joins"] if j["join"] == line["Join"]), {})
+        for column, key in compared:
+            ours = ours_row.get(key)
+            rows.append({"source": f"{path.name} ({line.get('Data tier', 'joins')})", "city": line[key_column],
+                         "metric": column, "expected": line[column] or "blank",
+                         "recomputed": "blank" if ours is None else ours, "match": same(line[column], ours)})
+    return rows
+
+
+V11_EXPECTED_FILE = ROOT / "powerbi" / "smoke-test-v1.1.md"
+
+
+def v11_expected() -> dict[str, dict[tuple[str, str], str]]:
+    """Expected tables from powerbi/smoke-test-v1.1.md: a '## <table>' heading, then a markdown table whose first
+    column is the row key (city, group or join)."""
+    found: dict[str, dict] = {}
+    if not V11_EXPECTED_FILE.exists():
+        return found
+    table, header = None, None
+    for line in V11_EXPECTED_FILE.read_text(encoding="utf-8").splitlines():
+        if line.startswith("## "):
+            table, header = line[3:].strip(), None
+        elif table and line.startswith("|"):
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if header is None:
+                header = cells
+            elif not set("".join(cells)) <= set("-: "):
+                found.setdefault(table, {}).update({(cells[0], column): value
+                                                    for column, value in zip(header[1:], cells[1:])})
+    return found
+
+
+def v11_rows(ref: str | None) -> list[dict]:
+    expected = v11_expected()
+    rows = []
+    for table, values in v11_tables(v11_recompute(ref)).items():
+        for key, column, ours in values:
+            want = expected.get(table, {}).get((key, column), "(not in smoke-test-v1.1.md)")
+            rows.append({"source": table, "city": key, "metric": column, "expected": want, "recomputed": ours,
+                         "match": normalise(want) == normalise(ours)})
+    return rows
+
+
+def v11_expected_markdown(ref: str | None) -> str:
+    """The expected tables for powerbi/smoke-test-v1.1.md (python qa/check_headlines.py --print-v11)."""
+    out = []
+    for table, values in v11_tables(v11_recompute(ref)).items():
+        keys = list(dict.fromkeys(key for key, _, _ in values))
+        columns = list(dict.fromkeys(column for _, column, _ in values))
+        cell = {(key, column): value for key, column, value in values}
+        first = "join" if "joins" in table else "group" if "groups" in table else "city"
+        out += [f"## {table}", "", "| " + " | ".join([first, *columns]) + " |",
+                "|" + "---|" * (len(columns) + 1)]
+        out += ["| " + " | ".join([key, *(cell[(key, c)] for c in columns)]) + " |" for key in keys]
+        out.append("")
+    return "\n".join(out)
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--ref", help="read data/processed as committed at this git ref")
     parser.add_argument("--dax", type=Path, help="TSV pasted from the first or third smoke-test EVALUATE (header row included)")
     parser.add_argument("--all", action="store_true", help="list every value, not only the mismatches")
+    parser.add_argument("--print-v11", action="store_true",
+                        help="print the v1.1 expected tables (for powerbi/smoke-test-v1.1.md) and stop")
     args = parser.parse_args()
+    if args.print_v11:
+        print(v11_expected_markdown(args.ref))
+        return 0
     if args.dax:
         rows = compare_dax(args.dax, args.ref)
     else:
@@ -599,6 +923,8 @@ def main() -> int:
             rows.append({**item, "recomputed": ours, "match": normalise(ours) == normalise(item["expected"])})
         if args.ref is None or "tier" in read("apartment_prices.csv", args.ref):
             rows += new_rows(args.ref)
+        if args.ref is None or "line_use" in read("apartment_prices.csv", args.ref):
+            rows += v11_rows(args.ref)
 
     if not rows:
         raise SystemExit("Nothing to compare: no values were read.")

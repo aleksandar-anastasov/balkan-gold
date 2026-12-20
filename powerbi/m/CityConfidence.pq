@@ -5,7 +5,7 @@ let
         {"confidence", type text}, {"source_tier", type text}, {"cap", type text}, {"crosscheck", type text},
         {"recency", type text}, {"years_covered", type text}, {"rule", type text}
     }),
-    // All-data ratings have no page yet.
-    OfficialOnly = Table.SelectRows(Source, each [tier] = "official")
+    // Both tiers: the measures read tier "official", or "all_data" where the All-data view has its own rating.
+    BothTiers = Source
 in
-    OfficialOnly
+    BothTiers

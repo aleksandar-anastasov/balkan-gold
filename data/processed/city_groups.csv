@@ -1,0 +1,45 @@
+group,group_sort,opposite_group,city,country,membership,join_date,membership_group
+All capitals,0,,Skopje,North Macedonia,,,
+All capitals,0,,Belgrade,Serbia,,,
+All capitals,0,,Sofia,Bulgaria,,,
+All capitals,0,,Zagreb,Croatia,,,
+All capitals,0,,Ljubljana,Slovenia,,,
+All capitals,0,,Bucharest,Romania,,,
+All capitals,0,,Athens,Greece,,,
+All capitals,0,,Tirana,Albania,,,
+All capitals,0,,Sarajevo,Bosnia and Herzegovina,,,
+All capitals,0,,Podgorica,Montenegro,,,
+All capitals,0,,Pristina,Kosovo,,,
+EU,1,non-EU,Sofia,Bulgaria,member,2007-01-01,EU
+EU,1,non-EU,Zagreb,Croatia,member,2013-07-01,EU
+EU,1,non-EU,Ljubljana,Slovenia,member,2004-05-01,EU
+EU,1,non-EU,Bucharest,Romania,member,2007-01-01,EU
+EU,1,non-EU,Athens,Greece,member,1981-01-01,EU
+non-EU,2,EU,Skopje,North Macedonia,not a member,,EU
+non-EU,2,EU,Belgrade,Serbia,not a member,,EU
+non-EU,2,EU,Tirana,Albania,not a member,,EU
+non-EU,2,EU,Sarajevo,Bosnia and Herzegovina,not a member,,EU
+non-EU,2,EU,Podgorica,Montenegro,not a member,,EU
+non-EU,2,EU,Pristina,Kosovo,not a member,,EU
+NATO,3,non-NATO,Skopje,North Macedonia,member,2020-03-27,NATO
+NATO,3,non-NATO,Sofia,Bulgaria,member,2004-03-29,NATO
+NATO,3,non-NATO,Zagreb,Croatia,member,2009-04-01,NATO
+NATO,3,non-NATO,Ljubljana,Slovenia,member,2004-03-29,NATO
+NATO,3,non-NATO,Bucharest,Romania,member,2004-03-29,NATO
+NATO,3,non-NATO,Athens,Greece,member,1952-02-18,NATO
+NATO,3,non-NATO,Tirana,Albania,member,2009-04-01,NATO
+NATO,3,non-NATO,Podgorica,Montenegro,member,2017-06-05,NATO
+non-NATO,4,NATO,Belgrade,Serbia,not a member,,NATO
+non-NATO,4,NATO,Sarajevo,Bosnia and Herzegovina,not a member,,NATO
+non-NATO,4,NATO,Pristina,Kosovo,not a member,,NATO
+uses the euro,5,non-euro,Sofia,Bulgaria,member,2026-01-01,euro
+uses the euro,5,non-euro,Zagreb,Croatia,member,2023-01-01,euro
+uses the euro,5,non-euro,Ljubljana,Slovenia,member,2007-01-01,euro
+uses the euro,5,non-euro,Athens,Greece,member,2001-01-01,euro
+uses the euro,5,non-euro,Podgorica,Montenegro,unilateral user,,euro
+uses the euro,5,non-euro,Pristina,Kosovo,unilateral user,,euro
+non-euro,6,uses the euro,Skopje,North Macedonia,no euro,,euro
+non-euro,6,uses the euro,Belgrade,Serbia,no euro,,euro
+non-euro,6,uses the euro,Bucharest,Romania,no euro,,euro
+non-euro,6,uses the euro,Tirana,Albania,no euro,,euro
+non-euro,6,uses the euro,Sarajevo,Bosnia and Herzegovina,no euro,,euro

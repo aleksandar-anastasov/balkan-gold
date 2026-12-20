@@ -9,10 +9,10 @@ let
         {"index_series_key", type text}, {"index_source", type text}, {"index_value", type number},
         {"index_base_year", Int64.Type}, {"confidence_cap", type text}, {"crosses_series_break", type logical},
         {"eur_per_m2_ma4", type number}, {"eur_per_m2_year_avg", type number}, {"year_quarters", Int64.Type},
-        {"display_basis", type text}, {"note", type text}
+        {"display_basis", type text}, {"note", type text}, {"line_use", type text}
     }),
-    // The dashboard shows primary Official lines only; cross-check rows exist to test them, and All-data lines
-    // (tier "all_data") have no page yet.
-    OfficialPrimaryLinesOnly = Table.SelectRows(Source, each [source_role] = "primary" and [tier] = "official")
+    // Primary lines of both tiers. Cross-check rows exist to test them and stay out. The measures pick rows by
+    // line_use: "headline" (Official view), plus "gap fill" (All-data view), "second source" for markers only.
+    PrimaryLinesOnly = Table.SelectRows(Source, each [source_role] = "primary")
 in
-    OfficialPrimaryLinesOnly
+    PrimaryLinesOnly

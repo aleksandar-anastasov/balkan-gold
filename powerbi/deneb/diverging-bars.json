@@ -1,0 +1,187 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "data": {
+    "name": "dataset"
+  },
+  "description": "Page 5. One row per city (DimCity[city]). Change over the latest 12 months in euros, in gold and in salaries. Hollow bars: All data (change between the last two annual points).",
+  "width": "container",
+  "height": "container",
+  "transform": [
+    {
+      "filter": "datum['In selected group'] === 1"
+    },
+    {
+      "fold": [
+        "12-month change in €",
+        "12-month change in gold",
+        "12-month change in salaries"
+      ]
+    },
+    {
+      "filter": "isValid(datum.value)"
+    },
+    {
+      "calculate": "datum.key === '12-month change in €' ? 'In euros' : datum.key === '12-month change in gold' ? 'In gold' : 'In salaries'",
+      "as": "Measure"
+    }
+  ],
+  "encoding": {
+    "y": {
+      "field": "city",
+      "type": "nominal",
+      "title": null,
+      "sort": {
+        "field": "12-month change in €",
+        "order": "ascending"
+      },
+      "axis": {
+        "labelFontSize": 12,
+        "labelColor": "#1E2B24"
+      }
+    },
+    "yOffset": {
+      "field": "key",
+      "sort": [
+        "12-month change in €",
+        "12-month change in gold",
+        "12-month change in salaries"
+      ]
+    }
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "bar",
+        "height": {
+          "band": 0.28
+        },
+        "strokeWidth": 1.5
+      },
+      "encoding": {
+        "x": {
+          "field": "value",
+          "type": "quantitative",
+          "title": null,
+          "axis": {
+            "format": "+.0%"
+          }
+        },
+        "color": {
+          "field": "key",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "12-month change in €",
+              "12-month change in gold",
+              "12-month change in salaries"
+            ],
+            "range": [
+              "#1F3A2E",
+              "#B08D57",
+              "#3D6A8A"
+            ]
+          },
+          "legend": {
+            "labelExpr": "datum.label === '12-month change in €' ? 'In euros' : datum.label === '12-month change in gold' ? 'In gold' : 'In salaries'"
+          }
+        },
+        "stroke": {
+          "field": "key",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "12-month change in €",
+              "12-month change in gold",
+              "12-month change in salaries"
+            ],
+            "range": [
+              "#1F3A2E",
+              "#B08D57",
+              "#3D6A8A"
+            ]
+          },
+          "legend": null
+        },
+        "fillOpacity": {
+          "condition": {
+            "test": "datum['12-month change tier'] === 'All data'",
+            "value": 0
+          },
+          "value": 1
+        },
+        "tooltip": [
+          {
+            "field": "city",
+            "title": "City"
+          },
+          {
+            "field": "Measure",
+            "title": "Measure"
+          },
+          {
+            "field": "value",
+            "type": "quantitative",
+            "title": "Change",
+            "format": "+.1%"
+          },
+          {
+            "field": "12-month window",
+            "title": "Period"
+          },
+          {
+            "field": "Source label",
+            "title": "Source"
+          },
+          {
+            "field": "12-month change tier",
+            "title": "Tier"
+          },
+          {
+            "field": "Confidence",
+            "title": "Confidence"
+          }
+        ]
+      }
+    },
+    {
+      "mark": {
+        "type": "rule",
+        "color": "#5E6B62"
+      },
+      "encoding": {
+        "x": {
+          "datum": 0
+        }
+      }
+    }
+  ],
+  "config": {
+    "font": "Segoe UI",
+    "background": "#FFFDF8",
+    "view": {
+      "stroke": null
+    },
+    "axis": {
+      "labelColor": "#5E6B62",
+      "titleColor": "#5E6B62",
+      "labelFontSize": 11,
+      "titleFontSize": 11,
+      "titleFontWeight": "normal",
+      "gridColor": "#EFE9DC",
+      "domainColor": "#E3DCCB",
+      "tickColor": "#E3DCCB"
+    },
+    "legend": {
+      "labelColor": "#1E2B24",
+      "titleColor": "#5E6B62",
+      "labelFontSize": 11,
+      "orient": "top",
+      "title": null
+    },
+    "text": {
+      "font": "Segoe UI",
+      "fontSize": 11,
+      "color": "#1E2B24"
+    }
+  }
+}

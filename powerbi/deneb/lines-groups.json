@@ -1,0 +1,147 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "data": {
+    "name": "dataset"
+  },
+  "description": "Page 6. Rows: DimDate[QuarterStart]. Median of the selected group and of its opposite, following the 'Index view' slicer (in gold, in salaries, in EUR).",
+  "width": "container",
+  "height": "container",
+  "transform": [
+    {
+      "fold": [
+        "Chart: group median",
+        "Chart: opposite group median"
+      ]
+    },
+    {
+      "filter": "isValid(datum.value)"
+    },
+    {
+      "calculate": "datum.key === 'Chart: group median' ? datum['Chart: group name'] : datum['Chart: opposite group name']",
+      "as": "Series"
+    }
+  ],
+  "layer": [
+    {
+      "mark": {
+        "type": "rule",
+        "strokeDash": [
+          2,
+          3
+        ],
+        "color": "#5E6B62",
+        "opacity": 0.35
+      },
+      "encoding": {
+        "y": {
+          "datum": 100
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "line",
+        "strokeWidth": 2,
+        "interpolate": "monotone"
+      },
+      "encoding": {
+        "x": {
+          "field": "QuarterStart",
+          "type": "temporal",
+          "title": null,
+          "axis": {
+            "format": "%Y",
+            "tickCount": "year"
+          }
+        },
+        "y": {
+          "field": "value",
+          "type": "quantitative",
+          "title": "Base year = 100",
+          "scale": {
+            "zero": false
+          }
+        },
+        "color": {
+          "field": "Series",
+          "type": "nominal",
+          "scale": {
+            "range": [
+              "#1F3A2E",
+              "#5E6B62"
+            ]
+          },
+          "legend": {}
+        },
+        "strokeDash": {
+          "field": "Series",
+          "type": "nominal",
+          "scale": {
+            "range": [
+              [
+                1,
+                0
+              ],
+              [
+                4,
+                3
+              ]
+            ]
+          },
+          "legend": null
+        },
+        "tooltip": [
+          {
+            "field": "Series",
+            "title": "Series"
+          },
+          {
+            "field": "QuarterStart",
+            "type": "temporal",
+            "title": "Quarter",
+            "format": "%Y Q%q"
+          },
+          {
+            "field": "value",
+            "type": "quantitative",
+            "title": "Value",
+            "format": ".1f"
+          },
+          {
+            "field": "Data tier label",
+            "title": "Tier"
+          }
+        ]
+      }
+    }
+  ],
+  "config": {
+    "font": "Segoe UI",
+    "background": "#FFFDF8",
+    "view": {
+      "stroke": null
+    },
+    "axis": {
+      "labelColor": "#5E6B62",
+      "titleColor": "#5E6B62",
+      "labelFontSize": 11,
+      "titleFontSize": 11,
+      "titleFontWeight": "normal",
+      "gridColor": "#EFE9DC",
+      "domainColor": "#E3DCCB",
+      "tickColor": "#E3DCCB"
+    },
+    "legend": {
+      "labelColor": "#1E2B24",
+      "titleColor": "#5E6B62",
+      "labelFontSize": 11,
+      "orient": "top",
+      "title": null
+    },
+    "text": {
+      "font": "Segoe UI",
+      "fontSize": 11,
+      "color": "#1E2B24"
+    }
+  }
+}

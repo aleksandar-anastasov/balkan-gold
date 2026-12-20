@@ -1,12 +1,12 @@
 # Data contract: processed CSVs read by Power BI
 
-The Power Query layer reads these nine files and nothing else (`powerbi/m/`, one file per query). All are built by the weekly run; a run that fails a check publishes nothing, so a file never mixes two runs.
+The Power Query layer reads these ten files and nothing else (`powerbi/m/`, one file per query). All are built by the weekly run; a run that fails a check publishes nothing, so a file never mixes two runs.
 
 **Base URL:** `https://raw.githubusercontent.com/aleksandar-anastasov/balkan-gold/main/data/processed/<file>`
 
 **Format, all files:** UTF-8, comma-separated, header row, LF line ends. Dates `yyyy-mm-dd`. Booleans `True` / `False`. A missing value is an empty field: read it as null, never as 0. Money is EUR unless the column name says otherwise.
 
-**Tiers:** `apartment_prices.csv`, `city_confidence.csv` and `sources.csv` carry `tier`: `official` (the rules in CLAUDE.md, Data rules) or `all_data` (aggregate non-official sources, CLAUDE.md, All-data tier; capped Low). The two are never mixed in one line or measure. The Power Query layer keeps `official` rows only until the All-data pages exist.
+**Tiers:** `apartment_prices.csv`, `city_confidence.csv` and `sources.csv` carry `tier`: `official` (the rules in CLAUDE.md, Data rules) or `all_data` (aggregate non-official sources, CLAUDE.md, All-data tier; capped Low). The two are never mixed in one line. The Power Query layer loads both tiers; the dashboard's Official / All data toggle decides what a measure reads: Official by default, and with All data an All-data line only fills a gap where the city has no Official value (`line_use` = `gap fill`), never replacing or averaging with an Official one.
 
 **Cities (DimCity):** Skopje, Belgrade, Sofia, Zagreb, Ljubljana, Bucharest, Athens, Tirana, Sarajevo, Podgorica, Pristina. The `city` text is the key everywhere.
 
@@ -56,6 +56,7 @@ Grain: city × price_type × source_role × tier × quarter, from 2010-Q1 (later
 | year_quarters | integer | quarters in that year average (under 4 = year incomplete) |
 | display_basis | text | `quarterly`, `half-yearly` (Zagreb), `annual` (Zagreb MPGI cross-check), `annual average` (Sarajevo) or `recorded points` (All-data points): which value to chart |
 | note | text | reason for `index only` or `under review`; on All-data rows, the source and "figures as published" |
+| line_use | text | what the row is for: `headline` (the Official headline line; the Official view), `gap fill` (the All-data line of a city whose headline has no € level: Athens, Bucharest, Tirana; added in the All-data view), `second source` (All data next to an Official level: Belgrade, Ljubljana, Sarajevo; chart markers only, never a city's value), `cross-check` (Zagreb MPGI), `other line` |
 
 70 m² cost = `eur_per_m2 × 70`. Index since 2010 = `index_value` (already rebased).
 
@@ -157,7 +158,7 @@ Grain: city × measure. Key: `city, measure`. Drives "data as of", the pending l
 
 ## 8. city_confidence.csv: dimension, confidence rating
 
-Grain: city × measure. Key: `city, measure` (`tier` follows from the measure). Built by `scripts/build_confidence.py` after the QA step; rules in `docs/methodology.md` (Confidence rating).
+Grain: city × measure × tier. Key: `city, measure, tier`. Built by `scripts/build_confidence.py` after the QA step; rules in `docs/methodology.md` (Confidence rating).
 
 | Column | Type | Meaning |
 |---|---|---|
@@ -173,11 +174,11 @@ Grain: city × measure. Key: `city, measure` (`tier` follows from the measure). 
 | years_covered | text | step 5: complete years since 2010 with data |
 | rule | text | the steps that set the rating, in words, ending `= <rating>` |
 
-€/m² and cost of 70 m² use `price level`. All-data rows: tier 4, Low; Medium only when the city's Official level agrees within 10% in every year compared, then lowered for recency (a point older than the year before the run year). Combined measures (kg of gold, months of salary, price in gold, price in salaries) carry the lower rating of their parts, with steps 1–5 copied from the weaker part (the price part on a tie); the rule says which part.
+€/m² and cost of 70 m² use `price level`. The All-data view reads a city's `all_data` row where one exists for the measure, else the `official` row: cities whose € level comes from All data (gap fill: Athens, Bucharest, Tirana) have `all_data` rows for `price level`, `kg of gold per 70 m2` and both months-of-salary measures, rated the lower of the All-data level and the wage (or gold). All-data rows: tier 4, Low; Medium only when the city's Official level agrees within 10% in every year compared, then lowered for recency (a point older than the year before the run year). Combined measures (kg of gold, months of salary, price in gold, price in salaries) carry the lower rating of their parts, with steps 1–5 copied from the weaker part (the price part on a tie); the rule says which part.
 
 ## 9. sources.csv: dimension, sources
 
-Grain: publisher × tier. Key: `publisher, tier`. Built by `scripts/build_sources.py` from the source names behind published values, cross-check lines in `apartment_prices.csv` included (apartment rows under review are left out) and `data/curated/source_publishers.csv`. The run fails if a published source name matches no publisher, so no source is published without its reuse terms. Read by the `Sources` query and page A5.
+Grain: publisher × tier. Key: `publisher, tier`. Built by `scripts/build_sources.py` from the source names behind published values, cross-check lines in `apartment_prices.csv` included (apartment rows under review are left out) and `data/curated/source_publishers.csv`. The run fails if a published source name matches no publisher, so no source is published without its reuse terms. Read by the `Sources` query (both tiers) and page A5 (Official rows).
 
 | Column | Type | Meaning |
 |---|---|---|
@@ -191,6 +192,23 @@ Grain: publisher × tier. Key: `publisher, tier`. Built by `scripts/build_source
 | reuse_short | text | the same in a few words, for page A5 |
 | terms_url | text | the terms or licence page |
 | source_names | text | the exact source names in the data, joined with ` \| ` |
+
+## 10. city_groups.csv: dimension, dashboard groups
+
+Grain: group × city. Key: `group, city`. Built by `scripts/build_groups.py` from `data/curated/memberships.csv` (checked by `check_memberships.py`), membership today. Read by the `CityGroups` query (no relationships); the `Group` slicer table and the `Joins` table are calculated from it.
+
+| Column | Type | Meaning |
+|---|---|---|
+| group | text | `All capitals`, `EU`, `non-EU`, `NATO`, `non-NATO`, `uses the euro` (euro-area members and unilateral users), `non-euro` |
+| group_sort | integer | slicer order, 0–6 |
+| opposite_group | text | the group it is compared with (non-EU for EU, ...); empty for All capitals |
+| city | text | capital in the group |
+| country | text | its country |
+| membership | text | `member`, `unilateral user` (euro: Montenegro, Kosovo), `not a member`, `no euro`; empty for All capitals |
+| join_date | date | EU, NATO or euro-area join date of a member; empty otherwise |
+| membership_group | text | `EU`, `NATO` or `euro`; empty for All capitals |
+
+Every pair (EU / non-EU, ...) splits the 11 capitals exactly; the build fails otherwise.
 
 ## Measures computed in Power BI
 
@@ -215,8 +233,23 @@ Formulas over the files above, in `powerbi/dax/measures.dax`. All are per city a
 | Rank in gold / in salaries | position of the city's latest price in gold / in salaries among cities with a value, lowest = 1 (largest fall against the base year); ties share a rank | no value |
 | Index view value / latest / base year | price in gold, price in salaries or the EUR price index, as picked in the `Index view` field parameter (default in gold) | as for the picked measure |
 
+**Version 1.1** (`docs/storyboard-v1.1.md`; definitions in `docs/methodology.md`, Version 1.1 measures). Every € measure above reads the headline line, plus the `gap fill` line when All data is selected; index measures read the headline line only, in both views. Group measures take the cities of the selected group (`city_groups.csv`) and ignore the city slicer.
+
+| Measure | Formula | Blank when |
+|---|---|---|
+| Level base year | first year with a € level on the line the city reads | no € level |
+| Kg of gold per 70 m² (base year) | average € per m² of the base year's quarters × 70 / average monthly gold over the same quarters | as above |
+| Years of average / minimum net salary per 70 m² (base year, latest) | months of salary / 12; base year = first year with both a € level and the wage | no € level or no wage |
+| Gold € index, base = 100 | gold €/kg / gold €/kg of the city's price-in-gold base year (2010 with no city) × 100 | no price line |
+| Since base: apartments / net wages / consumer prices | each / its value in the price-in-salaries base year × 100 (apartment € index, average net wage, HICP annual average) | no price line or no wage |
+| 12-month change in € / in gold / in salaries | the measure at the latest index quarter / at the same quarter a year earlier − 1 (in salaries: its own latest quarter); All data, a city with no Official index: the last two annual points of its gap-fill line | no value a year earlier |
+| … group median | median over the selected group's cities with a value (each on its own base year) | no city with a value |
+| Group gap in gold / in salaries | group median − opposite group median (latest values, index points) | All capitals |
+| Join growth before / after | (index of the join year / index of the start year)^(1/years) − 1, annual averages; start = up to 3 years before (not before the line's first year), end = up to 3 complete years after | join year not complete (too recent) |
+| Non-joiners growth before / after | median of the same over the capitals outside the group today with data in the start, join and end years | as above |
+
 **Base year = the first year where both series exist**, shown in the label (`Price in gold base label`, `Price in salaries base label`, e.g. "2012 average = 100"). The base is the whole base year's average, so a single quarter of the base year can be above or below 100. Gold starts in 2010, so price in gold uses the price line's first year (2010; Sarajevo 2015, Pristina 2018). Price in salaries uses the later of that and the first year with an available net wage (Podgorica 2012, Sarajevo 2016, Pristina 2018). Both sides are in EUR: `index_value` is in EUR terms, gold and wages are EUR. Below 100 means the apartment costs less gold, or fewer salaries, than in the base year.
 
 ## Not read by Power BI
 
-Every other file in `data/processed/` is a pipeline input or a QA output (source series, gross wages, `net_validation.csv`, `apartment_index*.csv`, `apartment_level_zagreb_mpgi.csv`, `apartment_points_deloitte.csv`, `gross_wage_albania.csv`). The Sources table reads `sources.csv` (section 9).
+Every other file in `data/processed/` is a pipeline input or a QA output (source series, gross wages, `net_validation.csv`, `apartment_index*.csv`, `apartment_level_zagreb_mpgi.csv`, `apartment_points_deloitte.csv`, `gross_wage_albania.csv`). The Sources table reads `sources.csv` (section 9), the groups `city_groups.csv` (section 10).

@@ -3,7 +3,7 @@
 Primary vs cross-check source per city, price type and quarter. Gap = crosscheck / primary - 1; flagged when the absolute gap is above 10%. Built from `data/processed/apartment_prices.csv`; for unpublished sources (reuse terms unclear) only flagged / not flagged is shown.
 
 - Quarters compared: 30
-- Flagged: 24
+- Flagged: 24, of which 24 a reviewed difference of basis (does not lower confidence: MPGI is the median of all flats sold; DZS is the average of new flats sold)
 - Cross-check sources failed this run: 0
 - Daily spikes: not checked
 - Wage cross-checks: croatia: 60 months compared, 0 flagged
@@ -107,32 +107,32 @@ None.
 
 ## Flagged quarters
 
-| city | price_type | period | primary EUR/m2 | crosscheck EUR/m2 | gap | estimated (primary / crosscheck) |
-|---|---|---|---|---|---|---|
-| Zagreb | sales | 2019-Q1 | 1,671 | 1,431 | -14.4% | False / False |
-| Zagreb | sales | 2019-Q2 | 1,671 | 1,431 | -14.4% | False / False |
-| Zagreb | sales | 2019-Q3 | 1,785 | 1,431 | -19.8% | False / False |
-| Zagreb | sales | 2019-Q4 | 1,785 | 1,431 | -19.8% | False / False |
-| Zagreb | sales | 2020-Q1 | 1,898 | 1,466 | -22.8% | False / False |
-| Zagreb | sales | 2020-Q2 | 1,898 | 1,466 | -22.8% | False / False |
-| Zagreb | sales | 2020-Q3 | 1,830 | 1,466 | -19.9% | False / False |
-| Zagreb | sales | 2020-Q4 | 1,830 | 1,466 | -19.9% | False / False |
-| Zagreb | sales | 2021-Q1 | 1,871 | 1,598 | -14.6% | False / False |
-| Zagreb | sales | 2021-Q2 | 1,871 | 1,598 | -14.6% | False / False |
-| Zagreb | sales | 2021-Q3 | 2,038 | 1,598 | -21.6% | False / False |
-| Zagreb | sales | 2021-Q4 | 2,038 | 1,598 | -21.6% | False / False |
-| Zagreb | sales | 2022-Q1 | 2,452 | 1,929 | -21.3% | False / False |
-| Zagreb | sales | 2022-Q2 | 2,452 | 1,929 | -21.3% | False / False |
-| Zagreb | sales | 2022-Q3 | 2,735 | 1,929 | -29.5% | False / False |
-| Zagreb | sales | 2022-Q4 | 2,735 | 1,929 | -29.5% | False / False |
-| Zagreb | sales | 2023-Q1 | 2,623 | 2,332 | -11.1% | False / False |
-| Zagreb | sales | 2023-Q2 | 2,623 | 2,332 | -11.1% | False / False |
-| Zagreb | sales | 2023-Q3 | 2,762 | 2,332 | -15.6% | False / False |
-| Zagreb | sales | 2023-Q4 | 2,762 | 2,332 | -15.6% | False / False |
-| Zagreb | sales | 2024-Q3 | 2,992 | 2,682 | -10.4% | False / False |
-| Zagreb | sales | 2024-Q4 | 2,992 | 2,682 | -10.4% | False / False |
-| Zagreb | sales | 2025-Q3 | 3,428 | 2,917 | -14.9% | False / False |
-| Zagreb | sales | 2025-Q4 | 3,428 | 2,917 | -14.9% | False / False |
+| city | price_type | period | primary EUR/m2 | crosscheck EUR/m2 | gap | estimated (primary / crosscheck) | basis difference |
+|---|---|---|---|---|---|---|---|
+| Zagreb | sales | 2019-Q1 | 1,671 | 1,431 | -14.4% | False / False | reviewed |
+| Zagreb | sales | 2019-Q2 | 1,671 | 1,431 | -14.4% | False / False | reviewed |
+| Zagreb | sales | 2019-Q3 | 1,785 | 1,431 | -19.8% | False / False | reviewed |
+| Zagreb | sales | 2019-Q4 | 1,785 | 1,431 | -19.8% | False / False | reviewed |
+| Zagreb | sales | 2020-Q1 | 1,898 | 1,466 | -22.8% | False / False | reviewed |
+| Zagreb | sales | 2020-Q2 | 1,898 | 1,466 | -22.8% | False / False | reviewed |
+| Zagreb | sales | 2020-Q3 | 1,830 | 1,466 | -19.9% | False / False | reviewed |
+| Zagreb | sales | 2020-Q4 | 1,830 | 1,466 | -19.9% | False / False | reviewed |
+| Zagreb | sales | 2021-Q1 | 1,871 | 1,598 | -14.6% | False / False | reviewed |
+| Zagreb | sales | 2021-Q2 | 1,871 | 1,598 | -14.6% | False / False | reviewed |
+| Zagreb | sales | 2021-Q3 | 2,038 | 1,598 | -21.6% | False / False | reviewed |
+| Zagreb | sales | 2021-Q4 | 2,038 | 1,598 | -21.6% | False / False | reviewed |
+| Zagreb | sales | 2022-Q1 | 2,452 | 1,929 | -21.3% | False / False | reviewed |
+| Zagreb | sales | 2022-Q2 | 2,452 | 1,929 | -21.3% | False / False | reviewed |
+| Zagreb | sales | 2022-Q3 | 2,735 | 1,929 | -29.5% | False / False | reviewed |
+| Zagreb | sales | 2022-Q4 | 2,735 | 1,929 | -29.5% | False / False | reviewed |
+| Zagreb | sales | 2023-Q1 | 2,623 | 2,332 | -11.1% | False / False | reviewed |
+| Zagreb | sales | 2023-Q2 | 2,623 | 2,332 | -11.1% | False / False | reviewed |
+| Zagreb | sales | 2023-Q3 | 2,762 | 2,332 | -15.6% | False / False | reviewed |
+| Zagreb | sales | 2023-Q4 | 2,762 | 2,332 | -15.6% | False / False | reviewed |
+| Zagreb | sales | 2024-Q3 | 2,992 | 2,682 | -10.4% | False / False | reviewed |
+| Zagreb | sales | 2024-Q4 | 2,992 | 2,682 | -10.4% | False / False | reviewed |
+| Zagreb | sales | 2025-Q3 | 3,428 | 2,917 | -14.9% | False / False | reviewed |
+| Zagreb | sales | 2025-Q4 | 3,428 | 2,917 | -14.9% | False / False | reviewed |
 
 ## All data vs Official
 
@@ -140,10 +140,10 @@ Deloitte Property Index figures (as published) against the city's Official headl
 
 | city | year | all data (EUR/m2) | basis | compared with | other (EUR/m2) | gap | agrees | published |
 |---|---|---|---|---|---|---|---|---|
-| Athens | 2022 | 2,972 | transaction price, new dwellings | anchored series: All-data anchor carried by the official index | 3,314 | -10.3% | no | yes |
-| Athens | 2023 | 3,329 | transaction price, new dwellings | anchored series: All-data anchor carried by the official index | 3,773 | -11.8% | no | yes |
-| Athens | 2024 | 4,098 | bid price, new dwellings | anchored series: All-data anchor carried by the official index | 4,098 | +0.0% | yes | yes |
-| Athens | 2025 | 4,364 | bid price, new dwellings | anchored series: All-data anchor carried by the official index | 4,367 | -0.1% | yes | yes |
+| Athens | 2022 | 2,972 | transaction price, new dwellings | anchored series: All-data anchor carried by the official index | 3,311 | -10.2% | no | yes |
+| Athens | 2023 | 3,329 | transaction price, new dwellings | anchored series: All-data anchor carried by the official index | 3,771 | -11.7% | no | yes |
+| Athens | 2024 | 4,098 | bid price, new dwellings | anchored series: All-data anchor carried by the official index | 4,095 | +0.1% | yes | yes |
+| Athens | 2025 | 4,364 | bid price, new dwellings | anchored series: All-data anchor carried by the official index | 4,364 | +0.0% | yes | yes |
 | Belgrade | 2022 | 2,587 | bid price, new dwellings | official level: new-build sales (estimated) | 2,586 | +0.0% | yes | yes |
 | Belgrade | 2023 | 2,413 | bid price, new dwellings | official level: new-build sales (estimated) | 2,654 | -9.1% | yes | yes |
 | Belgrade | 2024 | 2,436 | bid price, new dwellings | official level: new-build sales (estimated) | 2,660 | -8.4% | yes | yes |

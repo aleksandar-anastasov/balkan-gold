@@ -54,6 +54,12 @@ INDEX_THRESHOLD = 0.15
 INDEX_WINDOW_YEARS = 3
 # city: (level file with period_type "year" rows, index series that does not feed the published line)
 INDEX_CROSSCHECKS = {"Zagreb": ("apartment_level_zagreb.csv", "Q.HR.2.1.0.1.6.0")}
+# Level cross-checks whose gap is a known difference of basis, not a disagreement (decision 2026-12-20). They stay
+# flagged in the report, but do not lower confidence. (city, price type, cross-check level_source prefix): reason.
+BASIS_DIFFERENCES = {
+    ("Zagreb", "sales", "Ministry of Physical Planning"):
+        "MPGI is the median of all flats sold; DZS is the average of new flats sold",
+}
 
 
 def official(prices: pd.DataFrame) -> pd.DataFrame:
@@ -70,6 +76,10 @@ def compare(prices: pd.DataFrame) -> pd.DataFrame:
     pairs = primary.merge(crosscheck, on=KEY, suffixes=("_primary", "_crosscheck"))
     pairs["gap"] = pairs["eur_per_m2_crosscheck"] / pairs["eur_per_m2_primary"] - 1
     pairs["flagged"] = pairs["gap"].abs() > THRESHOLD
+    pairs["basis_difference"] = False
+    for (city, price_type, prefix) in BASIS_DIFFERENCES:
+        pairs.loc[(pairs["city"] == city) & (pairs["price_type"] == price_type)
+                  & pairs["level_source_crosscheck"].fillna("").str.startswith(prefix), "basis_difference"] = True
     return pairs.sort_values(KEY).reset_index(drop=True)
 
 
@@ -411,7 +421,8 @@ def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str, failures: list[
         "for unpublished sources (reuse terms unclear) only flagged / not flagged is shown.",
         "",
         f"- Quarters compared: {len(pairs)}",
-        f"- Flagged: {len(flagged)}",
+        f"- Flagged: {len(flagged)}, of which {int(flagged['basis_difference'].sum())} a reviewed difference of basis "
+        f"(does not lower confidence: {'; '.join(BASIS_DIFFERENCES.values()) or 'none'})",
         f"- Cross-check sources failed this run: {len(failures)}",
         f"- Daily spikes: {spike_summary(spikes, new_spikes)}",
         f"- Wage cross-checks: {wage_summary}",
@@ -453,6 +464,7 @@ def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str, failures: list[
                     zip(flagged["gap"], flagged["is_published_crosscheck"])],
             "estimated (primary / crosscheck)": [f"{p} / {c}" for p, c in
                                                  zip(flagged["is_estimated_primary"], flagged["is_estimated_crosscheck"])],
+            "basis difference": flagged["basis_difference"].map({True: "reviewed", False: ""}),
         })
         lines.append(markdown_table(shown))
     return "\n".join(lines) + "\n"

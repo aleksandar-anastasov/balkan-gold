@@ -1,0 +1,78 @@
+# Version 1.1 smoke test: expected values
+
+Expected results of the five v1.1 `EVALUATE`s at the end of `dax/measures.dax`, for data of 2026-12-20. They are recomputed from `data/processed` with pandas, independently of the DAX (`qa/check_headlines.py`), and checked on every run of that script. Regenerate this file after a data change with `python qa/check_headlines.py --print-v11` (keep this introduction).
+
+**How to check in Desktop.** Paste `dax/measures.dax` into DAX query view and run it. For each v1.1 result, either compare it by eye with the table below, or copy it with its header row into `qa/dax_result_v11.tsv` and run `python qa/check_headlines.py --dax qa/dax_result_v11.tsv` (full precision; the `Data tier`, `Group` or `Join` column says which table it is).
+
+**Reading the tables.**
+- `-` = blank in DAX: no value, never a guess. Skopje, Athens and Pristina have no Official € level (index only); Bucharest is under review and Tirana has no Official price source. With All data, Athens (Deloitte 2025 level carried by the Bank of Greece index), Bucharest and Tirana (Deloitte points, 2022–2025 and 2024–2025) gain € values; their index measures stay blank or Official.
+- Percentages: the change rounded to a whole percent (joins: one decimal). 12-month changes compare each city's latest index quarter with the same quarter a year earlier; for Bucharest and Tirana with All data, the last two annual points (2024 to 2025).
+- Group medians: each city on its own base year. Groups follow membership today (`city_groups.csv`). The gap is the group's median minus its opposite's (non-EU for EU, ...), in index points.
+- Joins: average yearly growth of the apartment € index, from up to 3 years before the join year to the join year, and from the join year to up to 3 complete years after; non-joiners = capitals outside the group today with data in all three years. Bulgaria's euro entry (2026) is too recent: no complete year after it.
+
+## v1.1 cities, Official
+
+| city | Level base year | Kg of gold per 70 m² (base year) | Kg of gold per 70 m² (latest) | Years of average net salary per 70 m² (base year) | Years of average net salary per 70 m² (latest) | Years of minimum net salary per 70 m² (base year) | Years of minimum net salary per 70 m² (latest) | 12-month change in € | 12-month change in gold | 12-month change in salaries | € level tier |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Skopje | - | - | - | - | - | - | - | +10% | −12% | +5% | - |
+| Belgrade | 2010 | 3.43 | 1.66 | 25.6 | 17.1 | 45.4 | 31.3 | +6% | −21% | −2% | Official |
+| Sofia | 2010 | 1.89 | 1.40 | 17.5 | 11.1 | 48.1 | 31.3 | +13% | −16% | 0% | Official |
+| Zagreb | 2010 | 3.97 | 1.97 | 13.4 | 13.4 | 32.8 | 25.7 | +19% | −11% | +13% | Official |
+| Ljubljana | 2010 | 7.36 | 3.16 | 18.9 | 19.6 | 35.5 | 32.9 | +6% | −21% | +1% | Official |
+| Bucharest | - | - | - | - | - | - | - | - | - | - | - |
+| Athens | - | - | - | - | - | - | - | +5% | −22% | −1% | - |
+| Tirana | - | - | - | - | - | - | - | - | - | - | - |
+| Sarajevo | 2015 | 1.83 | 1.30 | 13.1 | 14.9 | - | - | +4% | −17% | −2% | Official |
+| Podgorica | 2010 | 2.68 | 1.49 | 13.4 | 12.3 | - | - | +18% | −6% | −4% | Official |
+| Pristina | - | - | - | - | - | - | - | +12% | −10% | −9% | - |
+
+## v1.1 groups, Official
+
+| group | Price in gold (latest), group median | Price in salaries (latest), group median | Kg of gold (latest), group median | Years of average salary (latest), group median | 12-month change in €, group median | Cities cheaper in gold | Cities where apartments beat wages | Group gap in gold | Group gap in salaries |
+|---|---|---|---|---|---|---|---|---|---|
+| All capitals | 49.7 | 91.8 | 1.57 | 14.1 | +10% | 9 | 3 | - | - |
+| EU | 46.3 | 101.8 | 1.97 | 13.4 | +10% | 4 | 2 | -6.8 | 10.2 |
+| non-EU | 53.1 | 91.7 | 1.49 | 14.9 | +10% | 5 | 1 | 6.8 | -10.2 |
+| NATO | 51.4 | 95.9 | 1.73 | 12.9 | +12% | 6 | 2 | 3.0 | 12.7 |
+| non-NATO | 48.3 | 83.2 | 1.48 | 16.0 | +6% | 3 | 1 | -3.0 | -12.7 |
+| uses the euro | 46.3 | 95.9 | 1.73 | 12.9 | +13% | 6 | 2 | -6.8 | 4.2 |
+| non-euro | 53.1 | 91.7 | 1.48 | 16.0 | +6% | 3 | 1 | 6.8 | -4.2 |
+
+## v1.1 cities, All data
+
+| city | Level base year | Kg of gold per 70 m² (base year) | Kg of gold per 70 m² (latest) | Years of average net salary per 70 m² (base year) | Years of average net salary per 70 m² (latest) | Years of minimum net salary per 70 m² (base year) | Years of minimum net salary per 70 m² (latest) | 12-month change in € | 12-month change in gold | 12-month change in salaries | € level tier |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Skopje | - | - | - | - | - | - | - | +10% | −12% | +5% | - |
+| Belgrade | 2010 | 3.43 | 1.66 | 25.6 | 17.1 | 45.4 | 31.3 | +6% | −21% | −2% | Official |
+| Sofia | 2010 | 1.89 | 1.40 | 17.5 | 11.1 | 48.1 | 31.3 | +13% | −16% | 0% | Official |
+| Zagreb | 2010 | 3.97 | 1.97 | 13.4 | 13.4 | 32.8 | 25.7 | +19% | −11% | +13% | Official |
+| Ljubljana | 2010 | 7.36 | 3.16 | 18.9 | 19.6 | 35.5 | 32.9 | +6% | −21% | +1% | Official |
+| Bucharest | 2022 | 2.16 | 1.24 | 13.0 | 10.2 | - | - | +15% | −16% | +6% | All data |
+| Athens | 2010 | 8.43 | 2.55 | 13.5 | 14.5 | - | - | +5% | −22% | −1% | All data |
+| Tirana | 2024 | 1.97 | 1.28 | 18.7 | 17.7 | 33.5 | 33.8 | +5% | −24% | −6% | All data |
+| Sarajevo | 2015 | 1.83 | 1.30 | 13.1 | 14.9 | - | - | +4% | −17% | −2% | Official |
+| Podgorica | 2010 | 2.68 | 1.49 | 13.4 | 12.3 | - | - | +18% | −6% | −4% | Official |
+| Pristina | - | - | - | - | - | - | - | +12% | −10% | −9% | - |
+
+## v1.1 groups, All data
+
+| group | Price in gold (latest), group median | Price in salaries (latest), group median | Kg of gold (latest), group median | Years of average salary (latest), group median | 12-month change in €, group median | Cities cheaper in gold | Cities where apartments beat wages | Group gap in gold | Group gap in salaries |
+|---|---|---|---|---|---|---|---|---|---|
+| All capitals | 49.7 | 91.8 | 1.49 | 14.5 | +10% | 9 | 3 | - | - |
+| EU | 46.3 | 101.8 | 1.97 | 13.4 | +13% | 4 | 2 | -6.8 | 10.2 |
+| non-EU | 53.1 | 91.7 | 1.39 | 16.0 | +8% | 5 | 1 | 6.8 | -10.2 |
+| NATO | 51.4 | 95.9 | 1.49 | 13.4 | +12% | 6 | 2 | 3.0 | 12.7 |
+| non-NATO | 48.3 | 83.2 | 1.48 | 16.0 | +6% | 3 | 1 | -3.0 | -12.7 |
+| uses the euro | 46.3 | 95.9 | 1.97 | 13.4 | +13% | 6 | 2 | -6.8 | 4.2 |
+| non-euro | 53.1 | 91.7 | 1.29 | 16.0 | +6% | 3 | 1 | 6.8 | -4.2 |
+
+## v1.1 joins
+
+| join | Join growth before | Join growth after | Non-joiners growth before | Non-joiners growth after | Non-joiners compared |
+|---|---|---|---|---|---|
+| Croatia joins the EU (2013) | −4.6% | −1.5% | −2.3% | +0.3% | 3 |
+| Montenegro joins NATO (2017) | +1.3% | −4.5% | +5.5% | +11.0% | 1 |
+| North Macedonia joins NATO (2020) | +2.7% | +12.0% | +7.1% | +14.6% | 2 |
+| Croatia joins the euro area (2023) | +13.0% | +8.9% | +12.0% | +6.1% | 3 |
+| Bulgaria joins the euro area (2026) | - | - | - | - | - |
+

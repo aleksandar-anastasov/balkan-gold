@@ -174,13 +174,13 @@ assert set(LINE_BADGES.values()) <= PRICE_BADGES
 # All-data tier (decision 2026-12-20): Deloitte Property Index figures, as published (no conversion, no rounding).
 ALL_DATA_POINTS_FILE = "apartment_points_deloitte.csv"
 # Cities whose Deloitte figures are published as recorded points (one value per year, not carried by an index),
-# with the years used (None = every edition). Tirana and Bucharest: one 2024 point each (Bucharest's official line
-# stays under review); Belgrade, Ljubljana, Sarajevo: a second source next to the official level.
-ALL_DATA_POINT_YEARS = {"Belgrade": None, "Ljubljana": None, "Sarajevo": None, "Tirana": {"2024"},
-                        "Bucharest": {"2024"}}
+# with the years used (None = every edition). Every edition is kept (decision 2026-12-20): the latest edition gives
+# the current point, earlier editions stay as history. Tirana and Bucharest: the only € level (Bucharest's official
+# line stays under review); Belgrade, Ljubljana, Sarajevo: a second source next to the official level.
+ALL_DATA_POINT_YEARS = {"Belgrade": None, "Ljubljana": None, "Sarajevo": None, "Tirana": None, "Bucharest": None}
 # Cities whose Deloitte figure for one year anchors a series carried by the city's official index (as Ljubljana's
 # GURS anchor): year of the anchor and the price type of the index that carries it.
-ALL_DATA_ANCHORS = {"Athens": ("2024", "sales")}  # bid price of new dwellings, carried by the BoG index
+ALL_DATA_ANCHORS = {"Athens": ("2025", "sales")}  # latest edition's bid price, carried by the BoG index
 ALL_DATA_CAP = "Low"  # raised to Medium in build_confidence.py only when an official level agrees
 ALL_DATA_NOTE = "All data: {source}, figures as published"
 
@@ -243,7 +243,12 @@ OUTPUT_COLUMNS = ["city", "price_type", "source_role", "tier", "price_badge", "i
                   "period_start", "period_end", "eur_per_m2", "is_estimated", "method", "level_source",
                   "index_series_key", "index_source", "index_value", "index_base_year", "confidence_cap",
                   "crosses_series_break", "eur_per_m2_ma4", "eur_per_m2_year_avg", "year_quarters", "display_basis",
-                  "note"]
+                  "note", "line_use"]
+
+# What each row is for (column line_use). The dashboard's Official view reads "headline" rows; its All-data view adds
+# "gap fill" rows, the All-data line of a city whose headline has no € level (Athens, Bucharest, Tirana). "second
+# source" rows (All data next to an Official level) are markers only, never part of a city's value.
+LINE_USES = {"headline", "gap fill", "second source", "cross-check", "other line"}
 
 
 def quarters_in(period: str) -> pd.PeriodIndex:
@@ -725,6 +730,7 @@ def build() -> pd.DataFrame:
                      "index_base_year"]
     prices[value_columns] = prices[value_columns].astype(object).mask(under_review, None)
     prices = mark_headline(prices)
+    prices = mark_line_use(prices)
     return prices[OUTPUT_COLUMNS + ["is_published"]]
 
 
@@ -767,6 +773,22 @@ def mark_headline(prices: pd.DataFrame) -> pd.DataFrame:
                 for city, group in primary.groupby("city")}
     prices["is_headline"] = (prices["source_role"] == "primary") & official & \
         (prices["price_type"] == prices["city"].map(headline))
+    return prices
+
+
+def mark_line_use(prices: pd.DataFrame) -> pd.DataFrame:
+    """line_use per row (LINE_USES). An All-data line fills a gap only where the city's headline has no € level."""
+    headline_level = prices[prices["is_headline"]].groupby("city")["eur_per_m2"].apply(lambda s: s.notna().any())
+    has_level = prices["city"].map(headline_level).fillna(False).astype(bool)
+    all_data = prices["tier"] == "all_data"
+    prices["line_use"] = "other line"
+    prices.loc[prices["is_headline"], "line_use"] = "headline"
+    prices.loc[(prices["tier"] == "official") & (prices["source_role"] == "crosscheck"), "line_use"] = "cross-check"
+    prices.loc[all_data & ~has_level, "line_use"] = "gap fill"
+    prices.loc[all_data & has_level, "line_use"] = "second source"
+    gap_lines = prices[prices["line_use"] == "gap fill"].groupby("city")["price_type"].nunique()
+    check((gap_lines <= 1).all(), f"more than one gap-fill line: {gap_lines[gap_lines > 1].to_dict()}")
+    check(set(prices["line_use"]) <= LINE_USES, f"unknown line_use: {set(prices['line_use']) - LINE_USES}")
     return prices
 
 

@@ -58,3 +58,140 @@
 					    ( "In salaries", NAMEOF ( '_Measures'[Price in salaries, 2010 = 100] ), 1 ),
 					    ( "In EUR", NAMEOF ( '_Measures'[Index since 2010] ), 2 )
 					}
+
+	table 'Data tier'
+
+		column 'Data tier'
+			dataType: string
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Data tier]
+			sortByColumn: 'Data tier order'
+
+		column 'Data tier order'
+			dataType: int64
+			isHidden
+			formatString: 0
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Data tier order]
+
+		partition 'Data tier' = calculated
+			mode: import
+			source = DATATABLE ( "Data tier", STRING, "Data tier order", INTEGER, { { "Official", 0 }, { "All data", 1 } } )
+
+	table Group
+
+		column Group
+			dataType: string
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Group]
+			sortByColumn: 'Group order'
+
+		column 'Group order'
+			dataType: int64
+			isHidden
+			formatString: 0
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Group order]
+
+		partition Group = calculated
+			mode: import
+			source =
+					SELECTCOLUMNS (
+					    SUMMARIZE ( CityGroups, CityGroups[group], CityGroups[group_sort] ),
+					    "Group", CityGroups[group],
+					    "Group order", CityGroups[group_sort]
+					)
+
+	table Joins
+
+		column Join
+			dataType: string
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Join]
+			sortByColumn: 'Join date'
+
+		column city
+			dataType: string
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [city]
+
+		column Group
+			dataType: string
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Group]
+
+		column 'Membership group'
+			dataType: string
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Membership group]
+
+		column 'Join year'
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Join year]
+
+		column 'Join date'
+			dataType: dateTime
+			formatString: d mmm yyyy
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Join date]
+
+		partition Joins = calculated
+			mode: import
+			source =
+					VAR JoinRows =
+					    FILTER (
+					        CityGroups,
+					        CityGroups[group] IN { "EU", "NATO", "uses the euro" }
+					            && NOT ISBLANK ( CityGroups[join_date] )
+					            && YEAR ( CityGroups[join_date] ) >= 2010
+					    )
+					RETURN
+					    SELECTCOLUMNS (
+					        JoinRows,
+					        "Join", CityGroups[country] & " joins "
+					            & SWITCH ( CityGroups[membership_group], "EU", "the EU", "euro", "the euro area", "NATO" )
+					            & " (" & YEAR ( CityGroups[join_date] ) & ")",
+					        "city", CityGroups[city],
+					        "Group", CityGroups[group],
+					        "Membership group", CityGroups[membership_group],
+					        "Join year", YEAR ( CityGroups[join_date] ),
+					        "Join date", CityGroups[join_date]
+					    )
+
+	table 'Dumbbell measure'
+
+		column 'Dumbbell measure'
+			dataType: string
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Dumbbell measure]
+			sortByColumn: 'Dumbbell measure order'
+
+		column 'Dumbbell measure order'
+			dataType: int64
+			isHidden
+			formatString: 0
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Dumbbell measure order]
+
+		partition 'Dumbbell measure' = calculated
+			mode: import
+			source =
+					DATATABLE (
+					    "Dumbbell measure", STRING,
+					    "Dumbbell measure order", INTEGER,
+					    { { "Kg of gold", 0 }, { "Years of average net salary", 1 }, { "Years of minimum net salary", 2 } }
+					)

@@ -29,11 +29,15 @@ DEFINE
 
     // format: € #,0 | folder: Prices
     MEASURE _Measures[€ per m²] =
+        VAR AllData = [All data selected]
         VAR IsOneCity = HASONEVALUE ( DimCity[city] )
         VAR DisplayBasis =
             CALCULATE (
                 SELECTEDVALUE ( ApartmentPrices[display_basis] ),
-                ApartmentPrices[is_headline] = TRUE ()
+                FILTER (
+                    ALL ( ApartmentPrices[line_use] ),
+                    ApartmentPrices[line_use] = "headline" || ( AllData && ApartmentPrices[line_use] = "gap fill" )
+                )
             )
         // Sarajevo is shown as annual averages: single quarters rest on 50-60 sales.
         VAR PricePerM2 =
@@ -41,12 +45,18 @@ DEFINE
                 DisplayBasis = "annual average",
                 CALCULATE (
                     AVERAGE ( ApartmentPrices[eur_per_m2_year_avg] ),
-                    ApartmentPrices[is_headline] = TRUE (),
+                    FILTER (
+                        ALL ( ApartmentPrices[line_use] ),
+                        ApartmentPrices[line_use] = "headline" || ( AllData && ApartmentPrices[line_use] = "gap fill" )
+                    ),
                     ApartmentPrices[status] = "available"
                 ),
                 CALCULATE (
                     AVERAGE ( ApartmentPrices[eur_per_m2] ),
-                    ApartmentPrices[is_headline] = TRUE (),
+                    FILTER (
+                        ALL ( ApartmentPrices[line_use] ),
+                        ApartmentPrices[line_use] = "headline" || ( AllData && ApartmentPrices[line_use] = "gap fill" )
+                    ),
                     ApartmentPrices[status] = "available"
                 )
             )
@@ -55,10 +65,14 @@ DEFINE
 
     // format: € #,0 | folder: Prices
     MEASURE _Measures[€ per m² (latest)] =
+        VAR AllData = [All data selected]
         VAR LatestPeriodStart =
             CALCULATE (
                 MAX ( ApartmentPrices[period_start] ),
-                ApartmentPrices[is_headline] = TRUE (),
+                FILTER (
+                    ALL ( ApartmentPrices[line_use] ),
+                    ApartmentPrices[line_use] = "headline" || ( AllData && ApartmentPrices[line_use] = "gap fill" )
+                ),
                 ApartmentPrices[status] = "available",
                 REMOVEFILTERS ( DimDate )
             )
@@ -127,14 +141,24 @@ DEFINE
                 ApartmentPrices[is_headline] = TRUE (),
                 REMOVEFILTERS ( DimDate )
             )
+        VAR GapFillNote =
+            CALCULATE (
+                SELECTEDVALUE ( ApartmentPrices[note] ),
+                ApartmentPrices[line_use] = "gap fill",
+                REMOVEFILTERS ( DimDate )
+            )
         RETURN
-            SWITCH (
-                PriceStatus,
-                "index only", "Index only: " & LineNote,
-                "under review", "Under review",
-                "pending", "Pending",
-                "not available", "Not available: " & PriceNote,
-                BLANK ()
+            IF (
+                [All data selected] && NOT ISBLANK ( GapFillNote ),
+                GapFillNote,
+                SWITCH (
+                    PriceStatus,
+                    "index only", "Index only: " & LineNote,
+                    "under review", "Under review",
+                    "pending", "Pending",
+                    "not available", "Not available: " & PriceNote,
+                    BLANK ()
+                )
             )
 
     // ---- Gold ------------------------------------------------------------------------------------------
@@ -150,10 +174,14 @@ DEFINE
     // format: € #,0 | folder: Gold
     MEASURE _Measures[Gold € per kg (price quarters)] =
         // Gold over the same quarters as the city's price, so a part-year shows matching periods only.
+        VAR AllData = [All data selected]
         VAR PriceQuarters =
             CALCULATETABLE (
                 VALUES ( ApartmentPrices[period_start] ),
-                ApartmentPrices[is_headline] = TRUE (),
+                FILTER (
+                    ALL ( ApartmentPrices[line_use] ),
+                    ApartmentPrices[line_use] = "headline" || ( AllData && ApartmentPrices[line_use] = "gap fill" )
+                ),
                 ApartmentPrices[status] = "available"
             )
         RETURN
@@ -344,7 +372,9 @@ DEFINE
 
     // format: d mmm yyyy | folder: Data as of
     MEASURE _Measures[Data as of] =
-        // End of the latest quarter on the city's headline price line, whatever the date filter.
+        // End of the latest quarter on the city's headline price line, whatever the date filter. With All data
+        // selected, a city whose € level comes from All data (gap fill) takes the end of the line it reads.
+        VAR AllData = [All data selected]
         VAR IsOneCity = HASONEVALUE ( DimCity[city] )
         VAR LatestPeriodEnd =
             CALCULATE (
@@ -352,8 +382,24 @@ DEFINE
                 ApartmentPrices[is_headline] = TRUE (),
                 REMOVEFILTERS ( DimDate )
             )
+        VAR LatestReadEnd =
+            CALCULATE (
+                MAX ( ApartmentPrices[period_end] ),
+                FILTER (
+                    ALL ( ApartmentPrices[line_use] ),
+                    ApartmentPrices[line_use] = "headline" || ApartmentPrices[line_use] = "gap fill"
+                ),
+                ApartmentPrices[status] IN { "available", "index only" },
+                REMOVEFILTERS ( DimDate )
+            )
+        VAR HasGapFill =
+            CALCULATE (
+                NOT ISEMPTY ( ApartmentPrices ),
+                ApartmentPrices[line_use] = "gap fill",
+                REMOVEFILTERS ( DimDate )
+            )
         RETURN
-            IF ( IsOneCity, LatestPeriodEnd )
+            IF ( IsOneCity, IF ( AllData && HasGapFill, LatestReadEnd, LatestPeriodEnd ) )
 
     // format: d mmm yyyy | folder: Data as of
     MEASURE _Measures[Gold data as of] =
@@ -450,11 +496,15 @@ DEFINE
     // format: d mmm yyyy | folder: Latest
     MEASURE _Measures[Latest price quarter] =
         // Start of the latest quarter with a € level on the city's headline line (blank for index-only lines).
+        VAR AllData = [All data selected]
         VAR IsOneCity = HASONEVALUE ( DimCity[city] )
         VAR LatestStart =
             CALCULATE (
                 MAX ( ApartmentPrices[period_start] ),
-                ApartmentPrices[is_headline] = TRUE (),
+                FILTER (
+                    ALL ( ApartmentPrices[line_use] ),
+                    ApartmentPrices[line_use] = "headline" || ( AllData && ApartmentPrices[line_use] = "gap fill" )
+                ),
                 ApartmentPrices[status] = "available",
                 REMOVEFILTERS ( DimDate )
             )
@@ -473,13 +523,17 @@ DEFINE
     // format: d mmm yyyy | folder: Latest
     MEASURE _Measures[Months of average salary quarter] =
         // Latest € quarter whose year has an available average net wage.
+        VAR AllData = [All data selected]
         VAR IsOneCity = HASONEVALUE ( DimCity[city] )
         VAR LatestWageYear =
             CALCULATE ( MAX ( Salaries[year] ), Salaries[status] = "available" )
         VAR LatestStart =
             CALCULATE (
                 MAX ( ApartmentPrices[period_start] ),
-                ApartmentPrices[is_headline] = TRUE (),
+                FILTER (
+                    ALL ( ApartmentPrices[line_use] ),
+                    ApartmentPrices[line_use] = "headline" || ( AllData && ApartmentPrices[line_use] = "gap fill" )
+                ),
                 ApartmentPrices[status] = "available",
                 YEAR ( ApartmentPrices[period_start] ) <= LatestWageYear,
                 REMOVEFILTERS ( DimDate )
@@ -503,13 +557,17 @@ DEFINE
     // format: d mmm yyyy | folder: Latest
     MEASURE _Measures[Months of minimum salary quarter] =
         // Latest € quarter whose year has an available net minimum wage.
+        VAR AllData = [All data selected]
         VAR IsOneCity = HASONEVALUE ( DimCity[city] )
         VAR LatestWageYear =
             CALCULATE ( MAX ( MinimumWage[year] ), MinimumWage[net_status] = "available" )
         VAR LatestStart =
             CALCULATE (
                 MAX ( ApartmentPrices[period_start] ),
-                ApartmentPrices[is_headline] = TRUE (),
+                FILTER (
+                    ALL ( ApartmentPrices[line_use] ),
+                    ApartmentPrices[line_use] = "headline" || ( AllData && ApartmentPrices[line_use] = "gap fill" )
+                ),
                 ApartmentPrices[status] = "available",
                 YEAR ( ApartmentPrices[period_start] ) <= LatestWageYear,
                 REMOVEFILTERS ( DimDate )
@@ -576,7 +634,9 @@ DEFINE
         )
 
     // ---- Confidence ------------------------------------------------------------------------------------
-    // CityConfidence has one row per city and measure. [Confidence] follows a CityConfidence[measure] in
+    // CityConfidence has one row per city, measure and tier. The Official rating is used, except with All data
+    // selected where the city has an All-data rating for that measure (€ level from All data: Athens, Bucharest,
+    // Tirana). [Confidence] follows a CityConfidence[measure] in
     // context (e.g. a table visual listing measures or a named variant below). With none in context it rates the
     // city's headline: price in gold, falling back to the price index since 2010. Blank where not rated.
 
@@ -585,12 +645,14 @@ DEFINE
         VAR GoldRating =
             CALCULATE (
                 SELECTEDVALUE ( CityConfidence[confidence] ),
-                CityConfidence[measure] = "price in gold, 2010 = 100"
+                CityConfidence[measure] = "price in gold, 2010 = 100",
+                CityConfidence[tier] = "official"
             )
         VAR IndexRating =
             CALCULATE (
                 SELECTEDVALUE ( CityConfidence[confidence] ),
-                CityConfidence[measure] = "price index since 2010"
+                CityConfidence[measure] = "price index since 2010",
+                CityConfidence[tier] = "official"
             )
         RETURN
             IF (
@@ -603,11 +665,19 @@ DEFINE
     MEASURE _Measures[Confidence] =
         VAR IsOneCity = HASONEVALUE ( DimCity[city] )
         VAR MeasureName = SELECTEDVALUE ( CityConfidence[measure], [Confidence default measure] )
-        VAR RatingText =
+        VAR AllDataRating =
             CALCULATE (
                 SELECTEDVALUE ( CityConfidence[confidence] ),
-                CityConfidence[measure] = MeasureName
+                CityConfidence[measure] = MeasureName,
+                CityConfidence[tier] = "all_data"
             )
+        VAR OfficialRating =
+            CALCULATE (
+                SELECTEDVALUE ( CityConfidence[confidence] ),
+                CityConfidence[measure] = MeasureName,
+                CityConfidence[tier] = "official"
+            )
+        VAR RatingText = IF ( [All data selected] && NOT ISBLANK ( AllDataRating ), AllDataRating, OfficialRating )
         RETURN
             IF ( IsOneCity, RatingText )
 
@@ -615,11 +685,19 @@ DEFINE
     MEASURE _Measures[Confidence rule] =
         VAR IsOneCity = HASONEVALUE ( DimCity[city] )
         VAR MeasureName = SELECTEDVALUE ( CityConfidence[measure], [Confidence default measure] )
-        VAR RuleText =
+        VAR AllDataRule =
             CALCULATE (
                 SELECTEDVALUE ( CityConfidence[rule] ),
-                CityConfidence[measure] = MeasureName
+                CityConfidence[measure] = MeasureName,
+                CityConfidence[tier] = "all_data"
             )
+        VAR OfficialRule =
+            CALCULATE (
+                SELECTEDVALUE ( CityConfidence[rule] ),
+                CityConfidence[measure] = MeasureName,
+                CityConfidence[tier] = "official"
+            )
+        VAR RuleText = IF ( [All data selected] && NOT ISBLANK ( AllDataRule ), AllDataRule, OfficialRule )
         RETURN
             IF ( IsOneCity, RuleText )
 
@@ -1508,7 +1586,7 @@ DEFINE
         VAR HeadStyle = "padding:0 10px 6px 0;border-bottom:1px solid #E3DCCB;text-align:left;font-size:11px;font-weight:600;letter-spacing:1px;color:#5E6B62;"
         VAR SourceRows =
             CONCATENATEX (
-                Sources,
+                FILTER ( Sources, Sources[tier] = "official" ),
                 "<tr>"
                     & "<td style='" & CellStyle & "width:36%;'><a href='" & SUBSTITUTE ( Sources[publisher_url], "&", "&amp;" ) & "' target='_blank' style='color:#1F3A2E;font-weight:600;text-decoration:none;'>"
                     & SUBSTITUTE ( Sources[publisher], "&", "&amp;" ) & "</a></td>"
@@ -1564,6 +1642,1391 @@ DEFINE
             & "<div>Non-commercial project · no ads, paywall or sponsorship</div>"
             & [HTML footer sources]
             & "</div>"
+
+    // ---- v1.1: data tier and groups --------------------------------------------------------------------
+    // Version 1.1 (docs/storyboard-v1.1.md). 'Data tier' (Official, All data) and 'Group' are disconnected slicer
+    // tables (dax/model-tables.tmdl). Official is the default. All data only fills gaps: a city's € level comes from
+    // All data only where its Official headline has none (ApartmentPrices[line_use] = "gap fill": Athens, Bucharest,
+    // Tirana); "second source" rows (Belgrade, Ljubljana, Sarajevo) are markers, never part of a city's value. Index
+    // measures (price in gold, in salaries, in EUR) are Official in both views. Groups follow membership today
+    // (CityGroups, from memberships.csv); page-level measures (medians, counts, sentences) read the selected group,
+    // per-city chart rows carry [In selected group] for a visual filter.
+
+    // format: | folder: v1.1 Tier and group
+    MEASURE _Measures[All data selected] =
+        SELECTEDVALUE ( 'Data tier'[Data tier], "Official" ) = "All data"
+
+    // format: | folder: v1.1 Tier and group
+    MEASURE _Measures[Data tier label] =
+        IF ( [All data selected], "All data", "Official" )
+
+    // format: | folder: v1.1 Tier and group
+    MEASURE _Measures[Selected group] =
+        SELECTEDVALUE ( 'Group'[Group], "All capitals" )
+
+    // format: | folder: v1.1 Tier and group
+    MEASURE _Measures[Opposite group] =
+        // non-EU for EU, NATO for non-NATO, and so on; blank for All capitals.
+        VAR SelectedGroup = [Selected group]
+        RETURN
+            CALCULATE ( SELECTEDVALUE ( CityGroups[opposite_group] ), CityGroups[group] = SelectedGroup )
+
+    // format: 0 | folder: v1.1 Tier and group
+    MEASURE _Measures[Cities in group] =
+        VAR SelectedGroup = [Selected group]
+        RETURN
+            CALCULATE ( COUNTROWS ( CityGroups ), CityGroups[group] = SelectedGroup )
+
+    // format: 0 | folder: v1.1 Tier and group
+    MEASURE _Measures[In selected group] =
+        // 1 when the city in context belongs to the selected group: a visual-level filter for per-city charts.
+        VAR CityName = SELECTEDVALUE ( DimCity[city] )
+        VAR SelectedGroup = [Selected group]
+        VAR Matches =
+            CALCULATE ( COUNTROWS ( CityGroups ), CityGroups[group] = SelectedGroup, CityGroups[city] = CityName )
+        RETURN
+            IF ( NOT ISBLANK ( CityName ), IF ( Matches > 0, 1, 0 ) )
+
+    // format: 0 | folder: v1.1 Tier and group
+    MEASURE _Measures[Is highlight city] =
+        IF ( SELECTEDVALUE ( DimCity[city] ) = [Highlight city], 1, 0 )
+
+    // format: | folder: v1.1 Tier and group
+    MEASURE _Measures[Group phrase] =
+        // " in the EU (5 capitals)", or "" for All capitals: appended to the live sentences.
+        VAR SelectedGroup = [Selected group]
+        RETURN
+            IF (
+                SelectedGroup = "All capitals",
+                "",
+                " in the group " & UNICHAR ( 8220 ) & SelectedGroup & UNICHAR ( 8221 ) & " (" & [Cities in group] & " capitals)"
+            )
+
+    // format: | folder: v1.1 Tier and group
+    MEASURE _Measures[€ level tier] =
+        // Tier of the € level the city shows: "Official", "All data" (gap fill, All data selected), or blank.
+        VAR AllData = [All data selected]
+        VAR OfficialRows =
+            CALCULATE (
+                COUNTROWS ( ApartmentPrices ),
+                ApartmentPrices[line_use] = "headline",
+                ApartmentPrices[status] = "available",
+                REMOVEFILTERS ( DimDate )
+            )
+        VAR GapFillRows =
+            CALCULATE (
+                COUNTROWS ( ApartmentPrices ),
+                ApartmentPrices[line_use] = "gap fill",
+                REMOVEFILTERS ( DimDate )
+            )
+        RETURN
+            IF (
+                HASONEVALUE ( DimCity[city] ),
+                IF ( NOT ISBLANK ( OfficialRows ), "Official", IF ( AllData && NOT ISBLANK ( GapFillRows ), "All data" ) )
+            )
+
+    // format: | folder: v1.1 Tier and group
+    MEASURE _Measures[Source label] =
+        // Source of the value the city shows: the € level's source at its latest quarter, else the index source.
+        VAR AllData = [All data selected]
+        VAR LatestStart = [Latest price quarter]
+        VAR LevelSource =
+            CALCULATE (
+                SELECTEDVALUE ( ApartmentPrices[level_source] ),
+                FILTER (
+                    ALL ( ApartmentPrices[line_use] ),
+                    ApartmentPrices[line_use] = "headline" || ( AllData && ApartmentPrices[line_use] = "gap fill" )
+                ),
+                ApartmentPrices[status] = "available",
+                REMOVEFILTERS ( DimDate ),
+                ApartmentPrices[period_start] = LatestStart
+            )
+        VAR IndexQuarter = [Latest index quarter]
+        VAR IndexSource =
+            CALCULATE (
+                SELECTEDVALUE ( ApartmentPrices[index_source] ),
+                ApartmentPrices[is_headline] = TRUE (),
+                REMOVEFILTERS ( DimDate ),
+                ApartmentPrices[period_start] = IndexQuarter
+            )
+        RETURN
+            IF ( HASONEVALUE ( DimCity[city] ), COALESCE ( LevelSource, IndexSource ) )
+
+    // format: € #,0 | folder: v1.1 Tier and group
+    MEASURE _Measures[Second-source € per m² (latest)] =
+        // All data next to an Official level (Belgrade, Ljubljana, Sarajevo): the latest point, for markers only.
+        VAR LatestStart =
+            CALCULATE (
+                MAX ( ApartmentPrices[period_start] ),
+                ApartmentPrices[line_use] = "second source",
+                REMOVEFILTERS ( DimDate )
+            )
+        RETURN
+            IF (
+                [All data selected] && HASONEVALUE ( DimCity[city] ) && NOT ISBLANK ( LatestStart ),
+                CALCULATE (
+                    AVERAGE ( ApartmentPrices[eur_per_m2] ),
+                    ApartmentPrices[line_use] = "second source",
+                    REMOVEFILTERS ( DimDate ),
+                    ApartmentPrices[period_start] = LatestStart
+                )
+            )
+
+    // format: 0 | folder: v1.1 Tier and group
+    MEASURE _Measures[Second-source year] =
+        VAR LatestStart =
+            CALCULATE (
+                MAX ( ApartmentPrices[period_start] ),
+                ApartmentPrices[line_use] = "second source",
+                REMOVEFILTERS ( DimDate )
+            )
+        RETURN
+            IF ( NOT ISBLANK ( [Second-source € per m² (latest)] ), YEAR ( LatestStart ) )
+
+    // ---- v1.1 page 2: kilograms of gold ------------------------------------------------------------------
+
+    // format: 0 | folder: v1.1 Kilograms of gold
+    MEASURE _Measures[Level base year] =
+        // First year with a € level on the line the city reads (tier-aware): 2010 for most, Sarajevo 2015;
+        // All data: Athens 2010, Bucharest 2022, Tirana 2024.
+        VAR AllData = [All data selected]
+        VAR FirstStart =
+            CALCULATE (
+                MIN ( ApartmentPrices[period_start] ),
+                FILTER (
+                    ALL ( ApartmentPrices[line_use] ),
+                    ApartmentPrices[line_use] = "headline" || ( AllData && ApartmentPrices[line_use] = "gap fill" )
+                ),
+                ApartmentPrices[status] = "available",
+                REMOVEFILTERS ( DimDate )
+            )
+        RETURN
+            IF ( HASONEVALUE ( DimCity[city] ) && NOT ISBLANK ( FirstStart ), YEAR ( FirstStart ) )
+
+    // format: 0.00 | folder: v1.1 Kilograms of gold
+    MEASURE _Measures[Kg of gold per 70 m² (base year)] =
+        // Average € level of the base year's quarters over gold of the same quarters.
+        VAR BaseYear = [Level base year]
+        RETURN
+            IF (
+                NOT ISBLANK ( BaseYear ),
+                CALCULATE ( [Kg of gold per 70 m²], REMOVEFILTERS ( DimDate ), DimDate[Year] = BaseYear )
+            )
+
+    // format: +0%;-0%;0% | folder: v1.1 Kilograms of gold
+    MEASURE _Measures[Kg of gold change since base year] =
+        VAR KgBase = [Kg of gold per 70 m² (base year)]
+        VAR KgLatest = [Kg of gold per 70 m² (latest)]
+        RETURN
+            IF ( NOT ISBLANK ( KgBase ) && NOT ISBLANK ( KgLatest ), KgLatest / KgBase - 1 )
+
+    // format: 0.00 | folder: v1.1 Kilograms of gold
+    MEASURE _Measures[Kg of gold (latest), group median] =
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR CityValues =
+            FILTER (
+                ADDCOLUMNS (
+                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                    "@Kg", [Kg of gold per 70 m² (latest)]
+                ),
+                NOT ISBLANK ( [@Kg] )
+            )
+        RETURN
+            MEDIANX ( CityValues, [@Kg] )
+
+    // format: 0.00 | folder: v1.1 Kilograms of gold
+    MEASURE _Measures[Kg of gold (base year), group median] =
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR CityValues =
+            FILTER (
+                ADDCOLUMNS (
+                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                    "@Kg", [Kg of gold per 70 m² (base year)]
+                ),
+                NOT ISBLANK ( [@Kg] )
+            )
+        RETURN
+            MEDIANX ( CityValues, [@Kg] )
+
+    // format: 0 | folder: v1.1 Kilograms of gold
+    MEASURE _Measures[Cities with kg of gold] =
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        RETURN
+            COUNTROWS (
+                FILTER (
+                    ADDCOLUMNS (
+                        FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                        "@Kg", [Kg of gold per 70 m² (latest)]
+                    ),
+                    NOT ISBLANK ( [@Kg] )
+                )
+            ) + 0
+
+    // ---- v1.1 page 3: years of salary --------------------------------------------------------------------
+
+    // format: 0 | folder: v1.1 Years of salary
+    MEASURE _Measures[Average salary base year] =
+        // First year with both a € level and an average net wage (tier-aware).
+        VAR YearsWithBoth =
+            FILTER (
+                ADDCOLUMNS (
+                    ALL ( DimDate[Year] ),
+                    "@Months",
+                        VAR RowYear = DimDate[Year]
+                        RETURN
+                            CALCULATE ( [Months of average net salary], REMOVEFILTERS ( DimDate ), DimDate[Year] = RowYear )
+                ),
+                NOT ISBLANK ( [@Months] )
+            )
+        RETURN
+            IF ( HASONEVALUE ( DimCity[city] ), MINX ( YearsWithBoth, DimDate[Year] ) )
+
+    // format: 0 | folder: v1.1 Years of salary
+    MEASURE _Measures[Minimum salary base year] =
+        // First year with both a € level and a net minimum wage (tier-aware).
+        VAR YearsWithBoth =
+            FILTER (
+                ADDCOLUMNS (
+                    ALL ( DimDate[Year] ),
+                    "@Months",
+                        VAR RowYear = DimDate[Year]
+                        RETURN
+                            CALCULATE ( [Months of minimum net salary], REMOVEFILTERS ( DimDate ), DimDate[Year] = RowYear )
+                ),
+                NOT ISBLANK ( [@Months] )
+            )
+        RETURN
+            IF ( HASONEVALUE ( DimCity[city] ), MINX ( YearsWithBoth, DimDate[Year] ) )
+
+    // format: 0.0 | folder: v1.1 Years of salary
+    MEASURE _Measures[Years of average net salary per 70 m² (base year)] =
+        VAR BaseYear = [Average salary base year]
+        RETURN
+            IF (
+                NOT ISBLANK ( BaseYear ),
+                CALCULATE ( [Months of average net salary], REMOVEFILTERS ( DimDate ), DimDate[Year] = BaseYear ) / 12
+            )
+
+    // format: 0.0 | folder: v1.1 Years of salary
+    MEASURE _Measures[Years of average net salary per 70 m² (latest)] =
+        DIVIDE ( [Months of average net salary (latest)], 12 )
+
+    // format: 0.0 | folder: v1.1 Years of salary
+    MEASURE _Measures[Years of minimum net salary per 70 m² (base year)] =
+        VAR BaseYear = [Minimum salary base year]
+        RETURN
+            IF (
+                NOT ISBLANK ( BaseYear ),
+                CALCULATE ( [Months of minimum net salary], REMOVEFILTERS ( DimDate ), DimDate[Year] = BaseYear ) / 12
+            )
+
+    // format: 0.0 | folder: v1.1 Years of salary
+    MEASURE _Measures[Years of minimum net salary per 70 m² (latest)] =
+        DIVIDE ( [Months of minimum net salary (latest)], 12 )
+
+    // format: 0.0 | folder: v1.1 Years of salary
+    MEASURE _Measures[Years of average salary (latest), group median] =
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR CityValues =
+            FILTER (
+                ADDCOLUMNS (
+                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                    "@Years", [Years of average net salary per 70 m² (latest)]
+                ),
+                NOT ISBLANK ( [@Years] )
+            )
+        RETURN
+            MEDIANX ( CityValues, [@Years] )
+
+    // format: 0.0 | folder: v1.1 Years of salary
+    MEASURE _Measures[Years of minimum salary (latest), group median] =
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR CityValues =
+            FILTER (
+                ADDCOLUMNS (
+                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                    "@Years", [Years of minimum net salary per 70 m² (latest)]
+                ),
+                NOT ISBLANK ( [@Years] )
+            )
+        RETURN
+            MEDIANX ( CityValues, [@Years] )
+
+    // ---- v1.1 pages 2-3: dumbbell ------------------------------------------------------------------------
+    // 'Dumbbell measure' (disconnected, dax/model-tables.tmdl): Kg of gold (0), Years of average net salary (1),
+    // Years of minimum net salary (2). Page 2 filters it to 0; page 3 has a slicer on 1 and 2.
+
+    // format: 0 | folder: v1.1 Dumbbell
+    MEASURE _Measures[Dumbbell order] =
+        SELECTEDVALUE ( 'Dumbbell measure'[Dumbbell measure order], 0 )
+
+    // format: 0.00 | folder: v1.1 Dumbbell
+    MEASURE _Measures[Dumbbell base] =
+        SWITCH (
+            [Dumbbell order],
+            1, [Years of average net salary per 70 m² (base year)],
+            2, [Years of minimum net salary per 70 m² (base year)],
+            [Kg of gold per 70 m² (base year)]
+        )
+
+    // format: 0.00 | folder: v1.1 Dumbbell
+    MEASURE _Measures[Dumbbell latest] =
+        SWITCH (
+            [Dumbbell order],
+            1, [Years of average net salary per 70 m² (latest)],
+            2, [Years of minimum net salary per 70 m² (latest)],
+            [Kg of gold per 70 m² (latest)]
+        )
+
+    // format: 0 | folder: v1.1 Dumbbell
+    MEASURE _Measures[Dumbbell base year] =
+        SWITCH ( [Dumbbell order], 1, [Average salary base year], 2, [Minimum salary base year], [Level base year] )
+
+    // format: | folder: v1.1 Dumbbell
+    MEASURE _Measures[Dumbbell latest period] =
+        VAR LatestStart =
+            SWITCH (
+                [Dumbbell order],
+                1, [Months of average salary quarter],
+                2, [Months of minimum salary quarter],
+                [Latest price quarter]
+            )
+        RETURN
+            IF ( NOT ISBLANK ( LatestStart ), "Q" & QUARTER ( LatestStart ) & " " & YEAR ( LatestStart ) )
+
+    // format: | folder: v1.1 Dumbbell
+    MEASURE _Measures[Dumbbell unit] =
+        SWITCH ( [Dumbbell order], 1, "years of average net pay", 2, "years of minimum net pay", "kg of gold" )
+
+    // format: +0%;-0%;0% | folder: v1.1 Dumbbell
+    MEASURE _Measures[Dumbbell change] =
+        VAR BaseValue = [Dumbbell base]
+        VAR LatestValue = [Dumbbell latest]
+        RETURN
+            IF ( NOT ISBLANK ( BaseValue ) && NOT ISBLANK ( LatestValue ), LatestValue / BaseValue - 1 )
+
+    // format: | folder: v1.1 Dumbbell
+    MEASURE _Measures[Dumbbell confidence] =
+        SWITCH (
+            [Dumbbell order],
+            1, [Confidence: months of average salary],
+            2, [Confidence: months of minimum salary],
+            [Confidence: kg of gold]
+        )
+
+    // format: 0.00 | folder: v1.1 Dumbbell
+    MEASURE _Measures[Dumbbell second source] =
+        // The latest second-source € level (All data selected) in the same unit: a hollow marker, never the value.
+        VAR SecondEur = [Second-source € per m² (latest)]
+        VAR SecondYear = [Second-source year]
+        VAR GoldOfYear = CALCULATE ( [Gold € per kg], REMOVEFILTERS ( DimDate ), DimDate[Year] = SecondYear )
+        VAR WageOfYear = CALCULATE ( [Average net wage], REMOVEFILTERS ( DimDate ), DimDate[Year] = SecondYear )
+        VAR MinimumOfYear = CALCULATE ( [Minimum net wage], REMOVEFILTERS ( DimDate ), DimDate[Year] = SecondYear )
+        RETURN
+            IF (
+                NOT ISBLANK ( SecondEur ),
+                SWITCH (
+                    [Dumbbell order],
+                    1, DIVIDE ( SecondEur * 70, WageOfYear * 12 ),
+                    2, DIVIDE ( SecondEur * 70, MinimumOfYear * 12 ),
+                    DIVIDE ( SecondEur * 70, GoldOfYear )
+                )
+            )
+
+    // ---- v1.1 page 1: gold or apartment ------------------------------------------------------------------
+
+    // format: 0.0 | folder: v1.1 Gold or apartment
+    MEASURE _Measures[Gold € index, base = 100] =
+        // Gold €/kg in context over its base-year average: the city's price-in-gold base year, 2010 with no city.
+        VAR BaseYear = IF ( HASONEVALUE ( DimCity[city] ), [Price in gold base year], 2010 )
+        VAR GoldBase = CALCULATE ( [Gold € per kg], REMOVEFILTERS ( DimDate ), DimDate[Year] = BaseYear )
+        RETURN
+            IF ( NOT ISBLANK ( BaseYear ), DIVIDE ( [Gold € per kg], GoldBase ) * 100 )
+
+    // format: 0.0 | folder: v1.1 Gold or apartment
+    MEASURE _Measures[Apartment € index, group median] =
+        // Median of the group's apartment € indices in the date context (each city on its own base year).
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR CityValues =
+            FILTER (
+                ADDCOLUMNS (
+                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                    "@Index", [Index since 2010]
+                ),
+                NOT ISBLANK ( [@Index] )
+            )
+        RETURN
+            MEDIANX ( CityValues, [@Index] )
+
+    // format: 0.0 | folder: v1.1 Gold or apartment
+    MEASURE _Measures[Price in gold (latest), group median] =
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR CityValues =
+            FILTER (
+                ADDCOLUMNS (
+                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                    "@PriceGold", [Price in gold (latest)]
+                ),
+                NOT ISBLANK ( [@PriceGold] )
+            )
+        RETURN
+            MEDIANX ( CityValues, [@PriceGold] )
+
+    // format: 0 | folder: v1.1 Gold or apartment
+    MEASURE _Measures[Cities with price in gold] =
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        RETURN
+            COUNTROWS (
+                FILTER (
+                    ADDCOLUMNS (
+                        FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                        "@PriceGold", [Price in gold (latest)]
+                    ),
+                    NOT ISBLANK ( [@PriceGold] )
+                )
+            ) + 0
+
+    // format: 0 | folder: v1.1 Gold or apartment
+    MEASURE _Measures[Cities cheaper in gold] =
+        // Price in gold below 100 after rounding (the shown value), i.e. gold rose faster than the apartment.
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        RETURN
+            COUNTROWS (
+                FILTER (
+                    ADDCOLUMNS (
+                        FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                        "@PriceGold", [Price in gold (latest)]
+                    ),
+                    NOT ISBLANK ( [@PriceGold] ) && ROUND ( [@PriceGold], 0 ) < 100
+                )
+            ) + 0
+
+    // ---- v1.1 page 4: prices since 2010 vs wages and inflation -------------------------------------------
+    // Three lines per city, all = 100 in the first year with both a price index and a net wage ([Price in salaries
+    // base year]: 2010; Podgorica 2012, Sarajevo 2016, Pristina 2018): apartment € index, average net wage, HICP.
+
+    // format: 0.0 | folder: v1.1 Prices since 2010
+    MEASURE _Measures[Since base: apartments] =
+        VAR BaseYear = [Price in salaries base year]
+        VAR IndexBase = CALCULATE ( [Index since 2010], REMOVEFILTERS ( DimDate ), DimDate[Year] = BaseYear )
+        RETURN
+            IF ( NOT ISBLANK ( BaseYear ), DIVIDE ( [Index since 2010], IndexBase ) * 100 )
+
+    // format: 0.0 | folder: v1.1 Prices since 2010
+    MEASURE _Measures[Since base: net wages] =
+        // Annual: every quarter of a year carries that year's wage.
+        VAR BaseYear = [Price in salaries base year]
+        VAR BaseWage = CALCULATE ( [Average net wage], REMOVEFILTERS ( DimDate ), DimDate[Year] = BaseYear )
+        RETURN
+            IF ( NOT ISBLANK ( BaseYear ), DIVIDE ( [Average net wage], BaseWage ) * 100 )
+
+    // format: 0.0 | folder: v1.1 Prices since 2010
+    MEASURE _Measures[Since base: consumer prices] =
+        // HICP annual average (Eurostat), rebased to the same base year.
+        VAR BaseYear = [Price in salaries base year]
+        VAR SelectedYear = MAX ( DimDate[Year] )
+        VAR HicpBase =
+            CALCULATE ( MAX ( Inflation[hicp_avg_2025_100] ), Inflation[year] = BaseYear, Inflation[status] = "available" )
+        VAR HicpYear =
+            CALCULATE ( MAX ( Inflation[hicp_avg_2025_100] ), Inflation[year] = SelectedYear, Inflation[status] = "available" )
+        RETURN
+            IF ( NOT ISBLANK ( BaseYear ) && HASONEVALUE ( DimCity[city] ), DIVIDE ( HicpYear, HicpBase ) * 100 )
+
+    // format: 0.0 | folder: v1.1 Prices since 2010
+    MEASURE _Measures[Since base: apartments (latest)] =
+        VAR LatestStart = [Latest index quarter]
+        RETURN
+            IF (
+                NOT ISBLANK ( LatestStart ),
+                CALCULATE ( [Since base: apartments], REMOVEFILTERS ( DimDate ), DimDate[QuarterStart] = LatestStart )
+            )
+
+    // format: 0.0 | folder: v1.1 Prices since 2010
+    MEASURE _Measures[Since base: net wages (latest)] =
+        VAR LatestWageYear = CALCULATE ( MAX ( Salaries[year] ), Salaries[status] = "available" )
+        RETURN
+            IF (
+                HASONEVALUE ( DimCity[city] ) && NOT ISBLANK ( LatestWageYear ),
+                CALCULATE ( [Since base: net wages], REMOVEFILTERS ( DimDate ), DimDate[Year] = LatestWageYear )
+            )
+
+    // format: 0.0 | folder: v1.1 Prices since 2010
+    MEASURE _Measures[Since base: consumer prices (latest)] =
+        VAR LatestHicpYear = CALCULATE ( MAX ( Inflation[year] ), Inflation[status] = "available" )
+        RETURN
+            IF (
+                HASONEVALUE ( DimCity[city] ) && NOT ISBLANK ( LatestHicpYear ),
+                CALCULATE ( [Since base: consumer prices], REMOVEFILTERS ( DimDate ), DimDate[Year] = LatestHicpYear )
+            )
+
+    // format: 0 | folder: v1.1 Prices since 2010
+    MEASURE _Measures[Cities where apartments beat wages] =
+        // Price in salaries above 100 after rounding: apartments rose faster than net wages since the base year.
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        RETURN
+            COUNTROWS (
+                FILTER (
+                    ADDCOLUMNS (
+                        FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                        "@PriceSalaries", [Price in salaries (latest)]
+                    ),
+                    NOT ISBLANK ( [@PriceSalaries] ) && ROUND ( [@PriceSalaries], 0 ) > 100
+                )
+            ) + 0
+
+    // format: 0 | folder: v1.1 Prices since 2010
+    MEASURE _Measures[Cities with price in salaries] =
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        RETURN
+            COUNTROWS (
+                FILTER (
+                    ADDCOLUMNS (
+                        FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                        "@PriceSalaries", [Price in salaries (latest)]
+                    ),
+                    NOT ISBLANK ( [@PriceSalaries] )
+                )
+            ) + 0
+
+    // ---- v1.1 page 5: last 12 months ---------------------------------------------------------------------
+    // Change over the latest 12 months per city: the latest index quarter against the same quarter a year earlier
+    // (2026-Q3 against 2025-Q3 covers Q4 2025 to Q3 2026). In EUR (apartment € index), in gold (price in gold) and
+    // in salaries (price in salaries, at its own latest quarter). With All data selected, a city with no Official
+    // index but a gap-fill € level (Bucharest, Tirana) shows the change between its last two annual points.
+
+    // format: 0 | folder: v1.1 Last 12 months
+    MEASURE _Measures[All-data change year] =
+        // Latest year of the city's gap-fill line (All data selected and no Official index).
+        VAR LastStart =
+            CALCULATE (
+                MAX ( ApartmentPrices[period_start] ),
+                ApartmentPrices[line_use] = "gap fill",
+                REMOVEFILTERS ( DimDate )
+            )
+        VAR HasIndex = NOT ISBLANK ( [Latest index quarter] )
+        RETURN
+            IF ( [All data selected] && HASONEVALUE ( DimCity[city] ) && NOT HasIndex && NOT ISBLANK ( LastStart ),
+                YEAR ( LastStart ) )
+
+    // format: +0%;-0%;0% | folder: v1.1 Last 12 months
+    MEASURE _Measures[All-data change in €] =
+        VAR LastYear = [All-data change year]
+        VAR EurLast =
+            CALCULATE (
+                AVERAGE ( ApartmentPrices[eur_per_m2] ),
+                ApartmentPrices[line_use] = "gap fill",
+                REMOVEFILTERS ( DimDate ),
+                DimDate[Year] = LastYear
+            )
+        VAR EurPrevious =
+            CALCULATE (
+                AVERAGE ( ApartmentPrices[eur_per_m2] ),
+                ApartmentPrices[line_use] = "gap fill",
+                REMOVEFILTERS ( DimDate ),
+                DimDate[Year] = LastYear - 1
+            )
+        RETURN
+            IF ( NOT ISBLANK ( EurLast ) && NOT ISBLANK ( EurPrevious ), EurLast / EurPrevious - 1 )
+
+    // format: +0%;-0%;0% | folder: v1.1 Last 12 months
+    MEASURE _Measures[All-data change in gold] =
+        VAR LastYear = [All-data change year]
+        VAR EurChange = [All-data change in €]
+        VAR GoldLast = CALCULATE ( [Gold € per kg], REMOVEFILTERS ( DimDate ), DimDate[Year] = LastYear )
+        VAR GoldPrevious = CALCULATE ( [Gold € per kg], REMOVEFILTERS ( DimDate ), DimDate[Year] = LastYear - 1 )
+        RETURN
+            IF ( NOT ISBLANK ( EurChange ), ( 1 + EurChange ) / DIVIDE ( GoldLast, GoldPrevious ) - 1 )
+
+    // format: +0%;-0%;0% | folder: v1.1 Last 12 months
+    MEASURE _Measures[All-data change in salaries] =
+        VAR LastYear = [All-data change year]
+        VAR EurChange = [All-data change in €]
+        VAR WageLast = CALCULATE ( [Average net wage], REMOVEFILTERS ( DimDate ), DimDate[Year] = LastYear )
+        VAR WagePrevious = CALCULATE ( [Average net wage], REMOVEFILTERS ( DimDate ), DimDate[Year] = LastYear - 1 )
+        RETURN
+            IF (
+                NOT ISBLANK ( EurChange ) && NOT ISBLANK ( WageLast ) && NOT ISBLANK ( WagePrevious ),
+                ( 1 + EurChange ) / ( WageLast / WagePrevious ) - 1
+            )
+
+    // format: +0%;-0%;0% | folder: v1.1 Last 12 months
+    MEASURE _Measures[12-month change in €] =
+        VAR LatestStart = [Latest index quarter]
+        VAR YearEarlierStart = EDATE ( LatestStart, -12 )
+        VAR IndexLatest =
+            CALCULATE ( [Index since 2010], REMOVEFILTERS ( DimDate ), DimDate[QuarterStart] = LatestStart )
+        VAR IndexYearEarlier =
+            CALCULATE ( [Index since 2010], REMOVEFILTERS ( DimDate ), DimDate[QuarterStart] = YearEarlierStart )
+        VAR IndexChange =
+            IF ( NOT ISBLANK ( IndexLatest ) && NOT ISBLANK ( IndexYearEarlier ), IndexLatest / IndexYearEarlier - 1 )
+        RETURN
+            IF ( NOT ISBLANK ( IndexChange ), IndexChange, [All-data change in €] )
+
+    // format: +0%;-0%;0% | folder: v1.1 Last 12 months
+    MEASURE _Measures[12-month change in gold] =
+        VAR LatestStart = [Latest index quarter]
+        VAR YearEarlierStart = EDATE ( LatestStart, -12 )
+        VAR GoldLatest =
+            CALCULATE ( [Price in gold, 2010 = 100], REMOVEFILTERS ( DimDate ), DimDate[QuarterStart] = LatestStart )
+        VAR GoldYearEarlier =
+            CALCULATE ( [Price in gold, 2010 = 100], REMOVEFILTERS ( DimDate ), DimDate[QuarterStart] = YearEarlierStart )
+        VAR IndexChange =
+            IF ( NOT ISBLANK ( GoldLatest ) && NOT ISBLANK ( GoldYearEarlier ), GoldLatest / GoldYearEarlier - 1 )
+        RETURN
+            IF ( NOT ISBLANK ( IndexChange ), IndexChange, [All-data change in gold] )
+
+    // format: +0%;-0%;0% | folder: v1.1 Last 12 months
+    MEASURE _Measures[12-month change in salaries] =
+        VAR LatestStart = [Price in salaries latest quarter]
+        VAR YearEarlierStart = EDATE ( LatestStart, -12 )
+        VAR SalariesLatest =
+            CALCULATE ( [Price in salaries, 2010 = 100], REMOVEFILTERS ( DimDate ), DimDate[QuarterStart] = LatestStart )
+        VAR SalariesYearEarlier =
+            CALCULATE ( [Price in salaries, 2010 = 100], REMOVEFILTERS ( DimDate ), DimDate[QuarterStart] = YearEarlierStart )
+        VAR IndexChange =
+            IF ( NOT ISBLANK ( SalariesLatest ) && NOT ISBLANK ( SalariesYearEarlier ), SalariesLatest / SalariesYearEarlier - 1 )
+        RETURN
+            IF ( NOT ISBLANK ( IndexChange ), IndexChange, [All-data change in salaries] )
+
+    // format: | folder: v1.1 Last 12 months
+    MEASURE _Measures[12-month change tier] =
+        IF (
+            NOT ISBLANK ( [12-month change in €] ),
+            IF ( ISBLANK ( [All-data change year] ), "Official", "All data" )
+        )
+
+    // format: | folder: v1.1 Last 12 months
+    MEASURE _Measures[12-month window] =
+        // "Q3 2025 to Q3 2026", or "2024 to 2025 (annual points)" for an All-data gap fill.
+        VAR LatestStart = [Latest index quarter]
+        VAR YearEarlierStart = EDATE ( LatestStart, -12 )
+        VAR AllDataYear = [All-data change year]
+        RETURN
+            IF (
+                NOT ISBLANK ( [12-month change in €] ),
+                IF (
+                    NOT ISBLANK ( AllDataYear ),
+                    ( AllDataYear - 1 ) & " to " & AllDataYear & " (annual points)",
+                    "Q" & QUARTER ( YearEarlierStart ) & " " & YEAR ( YearEarlierStart ) & " to Q"
+                        & QUARTER ( LatestStart ) & " " & YEAR ( LatestStart )
+                )
+            )
+
+    // format: +0%;-0%;0% | folder: v1.1 Last 12 months
+    MEASURE _Measures[12-month change in €, group median] =
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR CityValues =
+            FILTER (
+                ADDCOLUMNS (
+                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                    "@Change", [12-month change in €]
+                ),
+                NOT ISBLANK ( [@Change] )
+            )
+        RETURN
+            MEDIANX ( CityValues, [@Change] )
+
+    // format: +0%;-0%;0% | folder: v1.1 Last 12 months
+    MEASURE _Measures[12-month change in gold, group median] =
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR CityValues =
+            FILTER (
+                ADDCOLUMNS (
+                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                    "@Change", [12-month change in gold]
+                ),
+                NOT ISBLANK ( [@Change] )
+            )
+        RETURN
+            MEDIANX ( CityValues, [@Change] )
+
+    // format: +0%;-0%;0% | folder: v1.1 Last 12 months
+    MEASURE _Measures[12-month change in salaries, group median] =
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR CityValues =
+            FILTER (
+                ADDCOLUMNS (
+                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                    "@Change", [12-month change in salaries]
+                ),
+                NOT ISBLANK ( [@Change] )
+            )
+        RETURN
+            MEDIANX ( CityValues, [@Change] )
+
+    // format: 0 | folder: v1.1 Last 12 months
+    MEASURE _Measures[Cities with 12-month change] =
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        RETURN
+            COUNTROWS (
+                FILTER (
+                    ADDCOLUMNS (
+                        FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                        "@Change", [12-month change in €]
+                    ),
+                    NOT ISBLANK ( [@Change] )
+                )
+            ) + 0
+
+    // ---- v1.1 page 6: groups -----------------------------------------------------------------------------
+    // Medians of the selected group and of its opposite (EU vs non-EU, ...), each city on its own base year.
+
+    // format: 0.0 | folder: v1.1 Groups
+    MEASURE _Measures[Price in gold, group median] =
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR CityValues =
+            FILTER (
+                ADDCOLUMNS (
+                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                    "@PriceGold", [Price in gold, 2010 = 100]
+                ),
+                NOT ISBLANK ( [@PriceGold] )
+            )
+        RETURN
+            MEDIANX ( CityValues, [@PriceGold] )
+
+    // format: 0.0 | folder: v1.1 Groups
+    MEASURE _Measures[Price in gold, opposite group median] =
+        VAR OppositeName = [Opposite group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = OppositeName )
+        VAR CityValues =
+            FILTER (
+                ADDCOLUMNS (
+                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                    "@PriceGold", [Price in gold, 2010 = 100]
+                ),
+                NOT ISBLANK ( [@PriceGold] )
+            )
+        RETURN
+            IF ( NOT ISBLANK ( OppositeName ), MEDIANX ( CityValues, [@PriceGold] ) )
+
+    // format: 0.0 | folder: v1.1 Groups
+    MEASURE _Measures[Price in salaries, group median] =
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR CityValues =
+            FILTER (
+                ADDCOLUMNS (
+                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                    "@PriceSalaries", [Price in salaries, 2010 = 100]
+                ),
+                NOT ISBLANK ( [@PriceSalaries] )
+            )
+        RETURN
+            MEDIANX ( CityValues, [@PriceSalaries] )
+
+    // format: 0.0 | folder: v1.1 Groups
+    MEASURE _Measures[Price in salaries, opposite group median] =
+        VAR OppositeName = [Opposite group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = OppositeName )
+        VAR CityValues =
+            FILTER (
+                ADDCOLUMNS (
+                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                    "@PriceSalaries", [Price in salaries, 2010 = 100]
+                ),
+                NOT ISBLANK ( [@PriceSalaries] )
+            )
+        RETURN
+            IF ( NOT ISBLANK ( OppositeName ), MEDIANX ( CityValues, [@PriceSalaries] ) )
+
+    // format: 0.0 | folder: v1.1 Groups
+    MEASURE _Measures[Price in gold (latest), opposite group median] =
+        VAR OppositeName = [Opposite group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = OppositeName )
+        VAR CityValues =
+            FILTER (
+                ADDCOLUMNS (
+                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                    "@PriceGold", [Price in gold (latest)]
+                ),
+                NOT ISBLANK ( [@PriceGold] )
+            )
+        RETURN
+            IF ( NOT ISBLANK ( OppositeName ), MEDIANX ( CityValues, [@PriceGold] ) )
+
+    // format: 0.0 | folder: v1.1 Groups
+    MEASURE _Measures[Price in salaries (latest), group median] =
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR CityValues =
+            FILTER (
+                ADDCOLUMNS (
+                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                    "@PriceSalaries", [Price in salaries (latest)]
+                ),
+                NOT ISBLANK ( [@PriceSalaries] )
+            )
+        RETURN
+            MEDIANX ( CityValues, [@PriceSalaries] )
+
+    // format: 0.0 | folder: v1.1 Groups
+    MEASURE _Measures[Price in salaries (latest), opposite group median] =
+        VAR OppositeName = [Opposite group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = OppositeName )
+        VAR CityValues =
+            FILTER (
+                ADDCOLUMNS (
+                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                    "@PriceSalaries", [Price in salaries (latest)]
+                ),
+                NOT ISBLANK ( [@PriceSalaries] )
+            )
+        RETURN
+            IF ( NOT ISBLANK ( OppositeName ), MEDIANX ( CityValues, [@PriceSalaries] ) )
+
+    // format: 0 | folder: v1.1 Groups
+    MEASURE _Measures[Cities in opposite group with price in gold] =
+        VAR OppositeName = [Opposite group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = OppositeName )
+        RETURN
+            IF (
+                NOT ISBLANK ( OppositeName ),
+                COUNTROWS (
+                    FILTER (
+                        ADDCOLUMNS (
+                            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                            "@PriceGold", [Price in gold (latest)]
+                        ),
+                        NOT ISBLANK ( [@PriceGold] )
+                    )
+                ) + 0
+            )
+
+    // format: +0.0;-0.0;0.0 | folder: v1.1 Groups
+    MEASURE _Measures[Group gap in gold] =
+        // Selected group's median price in gold minus its opposite's (index points, latest values).
+        VAR GroupMedian = [Price in gold (latest), group median]
+        VAR OppositeMedian = [Price in gold (latest), opposite group median]
+        RETURN
+            IF ( NOT ISBLANK ( GroupMedian ) && NOT ISBLANK ( OppositeMedian ), GroupMedian - OppositeMedian )
+
+    // format: +0.0;-0.0;0.0 | folder: v1.1 Groups
+    MEASURE _Measures[Group gap in salaries] =
+        VAR GroupMedian = [Price in salaries (latest), group median]
+        VAR OppositeMedian = [Price in salaries (latest), opposite group median]
+        RETURN
+            IF ( NOT ISBLANK ( GroupMedian ) && NOT ISBLANK ( OppositeMedian ), GroupMedian - OppositeMedian )
+
+    // ---- v1.1 page 6: before vs after joining ------------------------------------------------------------
+    // One row of Joins in context (dax/model-tables.tmdl): an EU, NATO or euro-area join from 2010 on. Average
+    // yearly growth of the apartment € index (annual averages) from up to 3 years before the join year to the join
+    // year, and from the join year to up to 3 years after it, complete years only. Next to it, the median over the
+    // same years of the capitals still outside that group today ("non-joiners") with data in all three years.
+    // A join whose year is not yet complete in the data (Bulgaria, euro 2026) is "too recent": no values.
+
+    // format: 0 | folder: v1.1 Before and after joining
+    MEASURE _Measures[Join last complete year] =
+        // Last year whose fourth quarter has an index value on the joining city's headline line.
+        VAR JoinCity = SELECTEDVALUE ( Joins[city] )
+        VAR LastQ4Start =
+            CALCULATE (
+                MAX ( ApartmentPrices[period_start] ),
+                ApartmentPrices[is_headline] = TRUE (),
+                NOT ISBLANK ( ApartmentPrices[index_value] ),
+                MONTH ( ApartmentPrices[period_start] ) = 10,
+                REMOVEFILTERS ( DimDate ),
+                REMOVEFILTERS ( DimCity ),
+                ApartmentPrices[city] = JoinCity
+            )
+        RETURN
+            IF ( NOT ISBLANK ( LastQ4Start ), YEAR ( LastQ4Start ) )
+
+    // format: 0 | folder: v1.1 Before and after joining
+    MEASURE _Measures[Join before start year] =
+        VAR JoinCity = SELECTEDVALUE ( Joins[city] )
+        VAR JoinYear = SELECTEDVALUE ( Joins[Join year] )
+        VAR FirstYear = CALCULATE ( [Index base year], REMOVEFILTERS ( DimCity ), DimCity[city] = JoinCity )
+        RETURN
+            IF ( NOT ISBLANK ( JoinYear ) && NOT ISBLANK ( FirstYear ), MAX ( JoinYear - 3, FirstYear ) )
+
+    // format: 0 | folder: v1.1 Before and after joining
+    MEASURE _Measures[Join after end year] =
+        // Blank when the join year itself is not complete yet (too recent).
+        VAR JoinYear = SELECTEDVALUE ( Joins[Join year] )
+        VAR LastComplete = [Join last complete year]
+        RETURN
+            IF ( NOT ISBLANK ( JoinYear ) && LastComplete > JoinYear, MIN ( JoinYear + 3, LastComplete ) )
+
+    // format: +0.0%;-0.0%;0.0% | folder: v1.1 Before and after joining
+    MEASURE _Measures[Join growth before] =
+        VAR JoinCity = SELECTEDVALUE ( Joins[city] )
+        VAR JoinYear = SELECTEDVALUE ( Joins[Join year] )
+        VAR StartYear = [Join before start year]
+        VAR EndYear = [Join after end year]
+        VAR IndexStart =
+            CALCULATE ( [Index since 2010], REMOVEFILTERS ( DimDate ), REMOVEFILTERS ( DimCity ), DimCity[city] = JoinCity, DimDate[Year] = StartYear )
+        VAR IndexJoin =
+            CALCULATE ( [Index since 2010], REMOVEFILTERS ( DimDate ), REMOVEFILTERS ( DimCity ), DimCity[city] = JoinCity, DimDate[Year] = JoinYear )
+        RETURN
+            IF (
+                NOT ISBLANK ( EndYear ) && JoinYear > StartYear && NOT ISBLANK ( IndexStart ) && NOT ISBLANK ( IndexJoin ),
+                POWER ( IndexJoin / IndexStart, 1 / ( JoinYear - StartYear ) ) - 1
+            )
+
+    // format: +0.0%;-0.0%;0.0% | folder: v1.1 Before and after joining
+    MEASURE _Measures[Join growth after] =
+        VAR JoinCity = SELECTEDVALUE ( Joins[city] )
+        VAR JoinYear = SELECTEDVALUE ( Joins[Join year] )
+        VAR EndYear = [Join after end year]
+        VAR IndexJoin =
+            CALCULATE ( [Index since 2010], REMOVEFILTERS ( DimDate ), REMOVEFILTERS ( DimCity ), DimCity[city] = JoinCity, DimDate[Year] = JoinYear )
+        VAR IndexEnd =
+            CALCULATE ( [Index since 2010], REMOVEFILTERS ( DimDate ), REMOVEFILTERS ( DimCity ), DimCity[city] = JoinCity, DimDate[Year] = EndYear )
+        RETURN
+            IF (
+                NOT ISBLANK ( EndYear ) && NOT ISBLANK ( IndexJoin ) && NOT ISBLANK ( IndexEnd ),
+                POWER ( IndexEnd / IndexJoin, 1 / ( EndYear - JoinYear ) ) - 1
+            )
+
+    // format: 0 | folder: v1.1 Before and after joining
+    MEASURE _Measures[Non-joiners compared] =
+        // Capitals outside the group today with an index value in the start, join and end years.
+        VAR JoinGroup = SELECTEDVALUE ( Joins[Group] )
+        VAR JoinYear = SELECTEDVALUE ( Joins[Join year] )
+        VAR StartYear = [Join before start year]
+        VAR EndYear = [Join after end year]
+        VAR OutsideGroup = CALCULATE ( SELECTEDVALUE ( CityGroups[opposite_group] ), CityGroups[group] = JoinGroup )
+        VAR OutsideCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = OutsideGroup )
+        VAR CityWindows =
+            ADDCOLUMNS (
+                FILTER ( ALL ( DimCity[city] ), DimCity[city] IN OutsideCities ),
+                "@Start", CALCULATE ( [Index since 2010], REMOVEFILTERS ( DimDate ), DimDate[Year] = StartYear ),
+                "@Join", CALCULATE ( [Index since 2010], REMOVEFILTERS ( DimDate ), DimDate[Year] = JoinYear ),
+                "@End", CALCULATE ( [Index since 2010], REMOVEFILTERS ( DimDate ), DimDate[Year] = EndYear )
+            )
+        RETURN
+            IF (
+                NOT ISBLANK ( EndYear ),
+                COUNTROWS ( FILTER ( CityWindows, NOT ISBLANK ( [@Start] ) && NOT ISBLANK ( [@Join] ) && NOT ISBLANK ( [@End] ) ) ) + 0
+            )
+
+    // format: +0.0%;-0.0%;0.0% | folder: v1.1 Before and after joining
+    MEASURE _Measures[Non-joiners growth before] =
+        VAR JoinGroup = SELECTEDVALUE ( Joins[Group] )
+        VAR JoinYear = SELECTEDVALUE ( Joins[Join year] )
+        VAR StartYear = [Join before start year]
+        VAR EndYear = [Join after end year]
+        VAR OutsideGroup = CALCULATE ( SELECTEDVALUE ( CityGroups[opposite_group] ), CityGroups[group] = JoinGroup )
+        VAR OutsideCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = OutsideGroup )
+        VAR CityWindows =
+            FILTER (
+                ADDCOLUMNS (
+                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN OutsideCities ),
+                    "@Start", CALCULATE ( [Index since 2010], REMOVEFILTERS ( DimDate ), DimDate[Year] = StartYear ),
+                    "@Join", CALCULATE ( [Index since 2010], REMOVEFILTERS ( DimDate ), DimDate[Year] = JoinYear ),
+                    "@End", CALCULATE ( [Index since 2010], REMOVEFILTERS ( DimDate ), DimDate[Year] = EndYear )
+                ),
+                NOT ISBLANK ( [@Start] ) && NOT ISBLANK ( [@Join] ) && NOT ISBLANK ( [@End] )
+            )
+        RETURN
+            IF (
+                NOT ISBLANK ( EndYear ) && JoinYear > StartYear,
+                MEDIANX ( CityWindows, POWER ( [@Join] / [@Start], 1 / ( JoinYear - StartYear ) ) - 1 )
+            )
+
+    // format: +0.0%;-0.0%;0.0% | folder: v1.1 Before and after joining
+    MEASURE _Measures[Non-joiners growth after] =
+        VAR JoinGroup = SELECTEDVALUE ( Joins[Group] )
+        VAR JoinYear = SELECTEDVALUE ( Joins[Join year] )
+        VAR StartYear = [Join before start year]
+        VAR EndYear = [Join after end year]
+        VAR OutsideGroup = CALCULATE ( SELECTEDVALUE ( CityGroups[opposite_group] ), CityGroups[group] = JoinGroup )
+        VAR OutsideCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = OutsideGroup )
+        VAR CityWindows =
+            FILTER (
+                ADDCOLUMNS (
+                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN OutsideCities ),
+                    "@Start", CALCULATE ( [Index since 2010], REMOVEFILTERS ( DimDate ), DimDate[Year] = StartYear ),
+                    "@Join", CALCULATE ( [Index since 2010], REMOVEFILTERS ( DimDate ), DimDate[Year] = JoinYear ),
+                    "@End", CALCULATE ( [Index since 2010], REMOVEFILTERS ( DimDate ), DimDate[Year] = EndYear )
+                ),
+                NOT ISBLANK ( [@Start] ) && NOT ISBLANK ( [@Join] ) && NOT ISBLANK ( [@End] )
+            )
+        RETURN
+            IF (
+                NOT ISBLANK ( EndYear ),
+                MEDIANX ( CityWindows, POWER ( [@End] / [@Join], 1 / ( EndYear - JoinYear ) ) - 1 )
+            )
+
+    // format: | folder: v1.1 Before and after joining
+    MEASURE _Measures[Join note] =
+        VAR JoinYear = SELECTEDVALUE ( Joins[Join year] )
+        VAR StartYear = [Join before start year]
+        VAR EndYear = [Join after end year]
+        VAR Compared = [Non-joiners compared]
+        RETURN
+            IF (
+                ISBLANK ( EndYear ),
+                "Too recent: joined " & JoinYear & ", no complete year after joining yet",
+                StartYear & UNICHAR ( 8211 ) & JoinYear & " vs " & JoinYear & UNICHAR ( 8211 ) & EndYear
+                    & IF ( EndYear - JoinYear < 3, " (" & EndYear - JoinYear & " complete years after)" )
+                    & "; compared with " & Compared & " capital" & IF ( Compared <> 1, "s" ) & " still outside: "
+                    & "a difference, not proof of cause"
+            )
+
+    // format: 0 | folder: v1.1 Before and after joining
+    MEASURE _Measures[Join in selected group] =
+        // 1 when the join belongs to the selected group's membership (EU and non-EU show EU joins); All capitals: 1.
+        VAR SelectedGroup = [Selected group]
+        VAR SelectedMembership =
+            CALCULATE ( SELECTEDVALUE ( CityGroups[membership_group] ), CityGroups[group] = SelectedGroup )
+        VAR JoinMembership = SELECTEDVALUE ( Joins[Membership group] )
+        RETURN
+            IF (
+                NOT ISBLANK ( JoinMembership ),
+                IF ( SelectedGroup = "All capitals" || SelectedMembership = JoinMembership, 1, 0 )
+            )
+
+    // ---- v1.1 charts (Deneb) -----------------------------------------------------------------------------
+    // Series for the Deneb line charts (powerbi/deneb/*.json), with DimDate[QuarterStart] on the rows. City series
+    // follow the highlight city (HighlightCity slicer, Skopje by default); group series follow the Group slicer.
+
+    // format: 0.0 | folder: v1.1 Charts
+    MEASURE _Measures[Chart: city apartment index] =
+        VAR CityName = [Highlight city]
+        RETURN
+            CALCULATE ( [Index since 2010], DimCity[city] = CityName )
+
+    // format: 0.0 | folder: v1.1 Charts
+    MEASURE _Measures[Chart: city gold index] =
+        // Gold rebased to the highlight city's base year, drawn only over the city's indexed quarters.
+        VAR CityName = [Highlight city]
+        VAR CityIndex = CALCULATE ( [Index since 2010], DimCity[city] = CityName )
+        RETURN
+            IF ( NOT ISBLANK ( CityIndex ), CALCULATE ( [Gold € index, base = 100], DimCity[city] = CityName ) )
+
+    // format: 0.0 | folder: v1.1 Charts
+    MEASURE _Measures[Chart: city price in gold] =
+        VAR CityName = [Highlight city]
+        RETURN
+            CALCULATE ( [Price in gold, 2010 = 100], DimCity[city] = CityName )
+
+    // format: 0.0 | folder: v1.1 Charts
+    MEASURE _Measures[Chart: city apartments since base] =
+        VAR CityName = [Highlight city]
+        RETURN
+            CALCULATE ( [Since base: apartments], DimCity[city] = CityName )
+
+    // format: 0.0 | folder: v1.1 Charts
+    MEASURE _Measures[Chart: city net wages since base] =
+        VAR CityName = [Highlight city]
+        VAR CityIndex = CALCULATE ( [Since base: apartments], DimCity[city] = CityName )
+        RETURN
+            IF ( NOT ISBLANK ( CityIndex ), CALCULATE ( [Since base: net wages], DimCity[city] = CityName ) )
+
+    // format: 0.0 | folder: v1.1 Charts
+    MEASURE _Measures[Chart: city consumer prices since base] =
+        VAR CityName = [Highlight city]
+        VAR CityIndex = CALCULATE ( [Since base: apartments], DimCity[city] = CityName )
+        RETURN
+            IF ( NOT ISBLANK ( CityIndex ), CALCULATE ( [Since base: consumer prices], DimCity[city] = CityName ) )
+
+    // format: 0.0 | folder: v1.1 Charts
+    MEASURE _Measures[Chart: group median] =
+        // Follows the 'Index view' slicer: in gold (default), in salaries, in EUR.
+        SWITCH (
+            [Index view order],
+            1, [Price in salaries, group median],
+            2, [Apartment € index, group median],
+            [Price in gold, group median]
+        )
+
+    // format: 0.0 | folder: v1.1 Charts
+    MEASURE _Measures[Chart: opposite group median] =
+        VAR OppositeName = [Opposite group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = OppositeName )
+        VAR EuroValues =
+            FILTER (
+                ADDCOLUMNS (
+                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                    "@Index", [Index since 2010]
+                ),
+                NOT ISBLANK ( [@Index] )
+            )
+        RETURN
+            SWITCH (
+                [Index view order],
+                1, [Price in salaries, opposite group median],
+                2, IF ( NOT ISBLANK ( OppositeName ), MEDIANX ( EuroValues, [@Index] ) ),
+                [Price in gold, opposite group median]
+            )
+
+    // format: | folder: v1.1 Charts
+    MEASURE _Measures[Chart: city name] =
+        [Highlight city]
+
+    // format: | folder: v1.1 Charts
+    MEASURE _Measures[Chart: city source] =
+        VAR CityName = [Highlight city]
+        RETURN
+            CALCULATE ( [Source label], DimCity[city] = CityName )
+
+    // format: | folder: v1.1 Charts
+    MEASURE _Measures[Chart: city confidence] =
+        VAR CityName = [Highlight city]
+        RETURN
+            CALCULATE ( [Confidence], DimCity[city] = CityName )
+
+    // format: | folder: v1.1 Charts
+    MEASURE _Measures[Chart: group name] =
+        [Selected group]
+
+    // format: | folder: v1.1 Charts
+    MEASURE _Measures[Chart: opposite group name] =
+        [Opposite group]
+
+    // ---- v1.1 answers: one live sentence per page --------------------------------------------------------
+    // Each respects the data tier and the group, and says how many cities stand behind a group statement.
+    // Percentages from an index: the rounded index minus 100 (56 -> -44%), as on pages A to A5.
+
+    // format: | folder: v1.1 Answers
+    MEASURE _Measures[Answer: gold or apartment] =
+        VAR Ranked = [Cities with price in gold]
+        VAR Cheaper = [Cities cheaper in gold]
+        VAR MedianValue = [Price in gold (latest), group median]
+        VAR CountText =
+            SWITCH ( TRUE (), Cheaper = Ranked, "In all " & Ranked, Cheaper = 0, "In none of the " & Ranked,
+                "In " & Cheaper & " of " & Ranked )
+        RETURN
+            IF (
+                Ranked = 0,
+                "No capital" & [Group phrase] & " has a price index yet.",
+                CountText & " capitals with a price index" & [Group phrase] & ", a 70 m² apartment costs less gold than in "
+                    & "its base year"
+                    & IF ( Cheaper * 2 > Ranked, ": gold rose faster than apartment prices",
+                        IF ( Cheaper * 2 < Ranked, ": in most, apartment prices rose faster than gold", "" ) )
+                    & " (median " & FORMAT ( ROUND ( MedianValue, 0 ), "0", "en-US" ) & ", base year = 100)."
+            )
+
+    // format: | folder: v1.1 Answers
+    MEASURE _Measures[Answer: kilograms of gold] =
+        VAR CityName = [Highlight city]
+        VAR KgBase = CALCULATE ( [Kg of gold per 70 m² (base year)], DimCity[city] = CityName )
+        VAR KgLatest = CALCULATE ( [Kg of gold per 70 m² (latest)], DimCity[city] = CityName )
+        VAR BaseYear = CALCULATE ( [Level base year], DimCity[city] = CityName )
+        VAR LatestStart = CALCULATE ( [Latest price quarter], DimCity[city] = CityName )
+        VAR LevelTier = CALCULATE ( [€ level tier], DimCity[city] = CityName )
+        VAR HasGapFill =
+            CALCULATE ( NOT ISEMPTY ( ApartmentPrices ), ApartmentPrices[line_use] = "gap fill", DimCity[city] = CityName )
+        VAR ChangeRounded = ROUND ( DIVIDE ( KgLatest, KgBase ) - 1, 2 )
+        VAR GroupMedian = [Kg of gold (latest), group median]
+        RETURN
+            IF (
+                ISBLANK ( KgLatest ),
+                CityName & " has no € level in the " & [Data tier label] & " data, so no kilograms"
+                    & IF ( HasGapFill && NOT [All data selected], "; All data has one (Low confidence).", "." ),
+                CityName & ": 70 m² cost " & FORMAT ( KgBase, "0.00", "en-US" ) & " kg of gold in " & BaseYear
+                    & " and " & FORMAT ( KgLatest, "0.00", "en-US" ) & " kg in Q" & QUARTER ( LatestStart ) & " " & YEAR ( LatestStart )
+                    & IF ( BaseYear < YEAR ( LatestStart ),
+                        " (" & IF ( ChangeRounded < 0, UNICHAR ( 8722 ), IF ( ChangeRounded > 0, "+" ) )
+                            & FORMAT ( ABS ( ChangeRounded ), "0%", "en-US" ) & ")" )
+                    & IF ( LevelTier = "All data", ", All data" )
+                    & ". Median" & [Group phrase] & ": " & FORMAT ( GroupMedian, "0.00", "en-US" ) & " kg."
+            )
+
+    // format: | folder: v1.1 Answers
+    MEASURE _Measures[Answer: years of salary] =
+        VAR CityName = [Highlight city]
+        VAR AverageBase = CALCULATE ( [Years of average net salary per 70 m² (base year)], DimCity[city] = CityName )
+        VAR AverageLatest = CALCULATE ( [Years of average net salary per 70 m² (latest)], DimCity[city] = CityName )
+        VAR AverageBaseYear = CALCULATE ( [Average salary base year], DimCity[city] = CityName )
+        VAR MinimumBase = CALCULATE ( [Years of minimum net salary per 70 m² (base year)], DimCity[city] = CityName )
+        VAR MinimumLatest = CALCULATE ( [Years of minimum net salary per 70 m² (latest)], DimCity[city] = CityName )
+        VAR MinimumBaseYear = CALCULATE ( [Minimum salary base year], DimCity[city] = CityName )
+        VAR GroupMedian = [Years of average salary (latest), group median]
+        RETURN
+            IF (
+                ISBLANK ( AverageLatest ),
+                CityName & " has no € level or no net wage in the " & [Data tier label] & " data, so no years of salary.",
+                CityName & ": 70 m² took " & FORMAT ( AverageBase, "0.0", "en-US" ) & " years of average net pay in "
+                    & AverageBaseYear & " and " & FORMAT ( AverageLatest, "0.0", "en-US" ) & " now"
+                    & IF (
+                        NOT ISBLANK ( MinimumLatest ),
+                        "; at the minimum wage, " & FORMAT ( MinimumBase, "0.0", "en-US" ) & " years in " & MinimumBaseYear
+                            & " and " & FORMAT ( MinimumLatest, "0.0", "en-US" ) & " now",
+                        "; no net minimum wage"
+                    )
+                    & ". Median" & [Group phrase] & ": " & FORMAT ( GroupMedian, "0.0", "en-US" ) & " years of average pay."
+            )
+
+    // format: | folder: v1.1 Answers
+    MEASURE _Measures[Answer: prices since 2010] =
+        VAR CityName = [Highlight city]
+        VAR BaseYear = CALCULATE ( [Price in salaries base year], DimCity[city] = CityName )
+        VAR Apartments = ROUND ( CALCULATE ( [Since base: apartments (latest)], DimCity[city] = CityName ), 0 )
+        VAR Wages = ROUND ( CALCULATE ( [Since base: net wages (latest)], DimCity[city] = CityName ), 0 )
+        VAR ConsumerPrices = ROUND ( CALCULATE ( [Since base: consumer prices (latest)], DimCity[city] = CityName ), 0 )
+        VAR Outpaced = [Cities where apartments beat wages]
+        VAR Compared = [Cities with price in salaries]
+        RETURN
+            IF (
+                ISBLANK ( Apartments ) || ISBLANK ( Wages ),
+                CityName & " has no price index or no net wage to compare.",
+                CityName & ": since " & BaseYear & ", apartment prices rose "
+                    & FORMAT ( ( Apartments - 100 ) / 100, "+0%;" & UNICHAR ( 8722 ) & "0%;0%", "en-US" ) & " in euros, net wages "
+                    & FORMAT ( ( Wages - 100 ) / 100, "+0%;" & UNICHAR ( 8722 ) & "0%;0%", "en-US" )
+                    & IF ( NOT ISBLANK ( ConsumerPrices ), " and consumer prices "
+                        & FORMAT ( ( ConsumerPrices - 100 ) / 100, "+0%;" & UNICHAR ( 8722 ) & "0%;0%", "en-US" ) )
+                    & ". Apartments outpaced wages in " & Outpaced & " of " & Compared & " capitals" & [Group phrase] & "."
+            )
+
+    // format: | folder: v1.1 Answers
+    MEASURE _Measures[Answer: last 12 months] =
+        VAR CityName = [Highlight city]
+        VAR EuroChange = ROUND ( CALCULATE ( [12-month change in €], DimCity[city] = CityName ), 2 )
+        VAR GoldChange = ROUND ( CALCULATE ( [12-month change in gold], DimCity[city] = CityName ), 2 )
+        VAR SalariesChange = ROUND ( CALCULATE ( [12-month change in salaries], DimCity[city] = CityName ), 2 )
+        VAR WindowText = CALCULATE ( [12-month window], DimCity[city] = CityName )
+        VAR GroupMedian = ROUND ( [12-month change in €, group median], 2 )
+        VAR PercentFormat = "+0%;" & UNICHAR ( 8722 ) & "0%;0%"
+        RETURN
+            IF (
+                ISBLANK ( EuroChange ),
+                CityName & " has no price change to show in the " & [Data tier label] & " data.",
+                CityName & ", " & WindowText & ": apartments " & FORMAT ( EuroChange, PercentFormat, "en-US" ) & " in euros, "
+                    & FORMAT ( GoldChange, PercentFormat, "en-US" ) & " in gold"
+                    & IF ( NOT ISBLANK ( SalariesChange ), ", " & FORMAT ( SalariesChange, PercentFormat, "en-US" ) & " in salaries" )
+                    & ". Median" & [Group phrase] & ": " & FORMAT ( GroupMedian, PercentFormat, "en-US" ) & " in euros ("
+                    & [Cities with 12-month change] & " capitals)."
+            )
+
+    // format: | folder: v1.1 Answers
+    MEASURE _Measures[Answer: groups] =
+        VAR SelectedGroup = [Selected group]
+        VAR OppositeName = [Opposite group]
+        VAR GoldGroup = [Price in gold (latest), group median]
+        VAR GoldOpposite = [Price in gold (latest), opposite group median]
+        VAR SalariesGroup = [Price in salaries (latest), group median]
+        VAR SalariesOpposite = [Price in salaries (latest), opposite group median]
+        VAR CitiesGroup = [Cities with price in gold]
+        VAR CitiesOpposite = [Cities in opposite group with price in gold]
+        RETURN
+            IF (
+                SelectedGroup = "All capitals",
+                "Pick a group (EU, NATO, euro) to compare its capitals with the rest.",
+                SelectedGroup & " capitals: median price in gold " & FORMAT ( ROUND ( GoldGroup, 0 ), "0", "en-US" )
+                    & " vs " & FORMAT ( ROUND ( GoldOpposite, 0 ), "0", "en-US" ) & " for " & OppositeName
+                    & ", in salaries " & FORMAT ( ROUND ( SalariesGroup, 0 ), "0", "en-US" ) & " vs "
+                    & FORMAT ( ROUND ( SalariesOpposite, 0 ), "0", "en-US" ) & " (base year = 100). "
+                    & CitiesGroup & " and " & CitiesOpposite & " cities: a difference, not proof of cause."
+            )
+
+    // format: | folder: v1.1 Answers
+    MEASURE _Measures[Answer: city profile] =
+        VAR CityName = [Highlight city]
+        VAR PricePerM2 = CALCULATE ( [€ per m² (latest)], DimCity[city] = CityName )
+        VAR KgLatest = CALCULATE ( [Kg of gold per 70 m² (latest)], DimCity[city] = CityName )
+        VAR YearsLatest = CALCULATE ( [Years of average net salary per 70 m² (latest)], DimCity[city] = CityName )
+        VAR PriceGold = CALCULATE ( [Price in gold (latest)], DimCity[city] = CityName )
+        VAR PriceSalaries = CALCULATE ( [Price in salaries (latest)], DimCity[city] = CityName )
+        VAR RatingText = CALCULATE ( [Confidence], DimCity[city] = CityName )
+        VAR StatusText = CALCULATE ( [Price status], DimCity[city] = CityName )
+        RETURN
+            CityName & ": "
+                & IF (
+                    NOT ISBLANK ( PricePerM2 ),
+                    "€" & FORMAT ( PricePerM2, "#,0", "en-US" ) & " per m², €" & FORMAT ( PricePerM2 * 70, "#,0", "en-US" )
+                        & " for 70 m², " & FORMAT ( KgLatest, "0.00", "en-US" ) & " kg of gold"
+                        & IF ( NOT ISBLANK ( YearsLatest ), ", " & FORMAT ( YearsLatest, "0.0", "en-US" ) & " years of average net pay" )
+                        & ". ",
+                    COALESCE ( StatusText, "no € level" ) & ". "
+                )
+                & IF (
+                    NOT ISBLANK ( PriceGold ),
+                    "Price in gold " & FORMAT ( ROUND ( PriceGold, 0 ), "0", "en-US" )
+                        & IF ( NOT ISBLANK ( PriceSalaries ), ", in salaries " & FORMAT ( ROUND ( PriceSalaries, 0 ), "0", "en-US" ) )
+                        & " (base year = 100). ",
+                    ""
+                )
+                & IF ( NOT ISBLANK ( RatingText ), "Confidence: " & RatingText & "." )
+
+    // format: | folder: v1.1 Answers
+    MEASURE _Measures[Answer: sources] =
+        VAR AllData = [All data selected]
+        VAR SourceCount =
+            CALCULATE (
+                DISTINCTCOUNT ( Sources[publisher] ),
+                FILTER ( ALL ( Sources[tier] ), Sources[tier] = "official" || ( AllData && Sources[tier] = "all_data" ) )
+            )
+        RETURN
+            SourceCount & " sources" & IF ( AllData, " (Official and All data)", ", all official statistics" )
+                & ", each used under its published terms. Every number carries its source, a data-as-of date and a confidence rating."
+
+    // ---- v1.1 how-to-read lines: one under each chart ----------------------------------------------------
+
+    // format: | folder: v1.1 How to read
+    MEASURE _Measures[How to read: gold or apartment] =
+        "Both lines = 100 in " & [Highlight city] & UNICHAR ( 8217 ) & "s base year. Gold above the apartment line: the apartment "
+            & "costs less gold than then. The dashed line is the median apartment index" & [Group phrase]
+            & "; cities whose data start later use their own base year."
+
+    // format: | folder: v1.1 How to read
+    MEASURE _Measures[How to read: kilograms of gold] =
+        "Left dot: kg of gold for 70 m² in the first year with a € level; right dot: latest quarter. A bar pointing left: "
+            & "cheaper in gold."
+            & IF (
+                [All data selected],
+                " Hollow dots: All data (Low confidence), used only where no official level exists, or shown next to one for comparison.",
+                " Official data only: capitals without a € level are not shown."
+            )
+
+    // format: | folder: v1.1 How to read
+    MEASURE _Measures[How to read: years of salary] =
+        "Left dot: years of net pay for 70 m² in the first year with both a € level and a wage; right dot: now (latest "
+            & "wages: the last 12 published months). A bar pointing left: more affordable for locals."
+            & IF ( [All data selected], " Hollow dots: All data (Low confidence).", "" )
+
+    // format: | folder: v1.1 How to read
+    MEASURE _Measures[How to read: prices since 2010] =
+        VAR CityName = [Highlight city]
+        RETURN
+            "All three lines = 100 in the first year with both a price index and a net wage ("
+                & CALCULATE ( [Price in salaries base year], DimCity[city] = CityName ) & " for " & CityName
+                & "). Apartments above wages: an apartment takes more years of pay than then."
+
+    // format: | folder: v1.1 How to read
+    MEASURE _Measures[How to read: last 12 months] =
+        "Change over the latest 12 months: each city" & UNICHAR ( 8217 ) & "s latest quarter against the same quarter a year "
+            & "earlier. In gold and in salaries: the apartment price measured in gold or in net pay; below zero, cheaper."
+            & IF ( [All data selected], " Hollow bars: All data, change between the last two annual points.", "" )
+
+    // format: | folder: v1.1 How to read
+    MEASURE _Measures[How to read: groups] =
+        VAR SelectedGroup = [Selected group]
+        RETURN
+            IF (
+                SelectedGroup = "All capitals",
+                "Median of all capitals with data, base year = 100. Pick a group to compare it with the rest.",
+                "Median of " & SelectedGroup & " (" & [Cities in group] & " capitals) and " & [Opposite group]
+                    & ", base year = 100, by membership today. Small groups: a difference, not proof of cause."
+            )
+
+    // format: | folder: v1.1 How to read
+    MEASURE _Measures[How to read: before and after joining] =
+        "Average yearly change of apartment prices in euros, up to 3 complete years before and after the join year, next "
+            & "to the median of capitals still outside. A few cities each: a difference, not proof of cause."
+
+    // format: | folder: v1.1 How to read
+    MEASURE _Measures[How to read: city profile] =
+        "Latest values for " & [Highlight city] & ". Hover a value for its source, data tier and confidence."
+            & IF ( [All data selected], " All-data values are marked and rated Low unless an official level agrees.", "" )
 
 // Smoke test: one row per city for 2025. Expect blanks in the EUR columns for index-only and pending cities,
 // and both "price in" measures wherever a price index exists (salary base: Podgorica 2012, Sarajevo 2016).
@@ -1624,4 +3087,100 @@ SUMMARIZECOLUMNS (
     "Rank in gold", [Rank in gold],
     "Rank in salaries", [Rank in salaries],
     "Gold latest week", [Gold € per kg (latest week)]
+)
+
+// ---- v1.1 smoke tests ----------------------------------------------------------------------------------
+// Expected values: powerbi/smoke-test-v1.1.md (recomputed independently by qa/check_headlines.py). To compare one
+// result: copy it with its header row into qa/dax_result_v11.tsv and run python qa/check_headlines.py --dax
+// qa/dax_result_v11.tsv (the Data tier, Group or Join column says which table it is).
+
+// v1.1 cities, Official: kilograms, years of salary, last 12 months, tier of the € level.
+EVALUATE
+CALCULATETABLE (
+    ADDCOLUMNS (
+        VALUES ( DimCity[city] ),
+            "Data tier", [Data tier label],
+            "Level base year", [Level base year],
+            "Kg of gold per 70 m² (base year)", [Kg of gold per 70 m² (base year)],
+            "Kg of gold per 70 m² (latest)", [Kg of gold per 70 m² (latest)],
+            "Years of average net salary per 70 m² (base year)", [Years of average net salary per 70 m² (base year)],
+            "Years of average net salary per 70 m² (latest)", [Years of average net salary per 70 m² (latest)],
+            "Years of minimum net salary per 70 m² (base year)", [Years of minimum net salary per 70 m² (base year)],
+            "Years of minimum net salary per 70 m² (latest)", [Years of minimum net salary per 70 m² (latest)],
+            "12-month change in €", [12-month change in €],
+            "12-month change in gold", [12-month change in gold],
+            "12-month change in salaries", [12-month change in salaries],
+            "€ level tier", [€ level tier]
+    ),
+    TREATAS ( { "Official" }, 'Data tier'[Data tier] )
+)
+
+// v1.1 cities, All data: Athens, Bucharest and Tirana gain € values (gap fill); every index measure is unchanged.
+EVALUATE
+CALCULATETABLE (
+    ADDCOLUMNS (
+        VALUES ( DimCity[city] ),
+            "Data tier", [Data tier label],
+            "Level base year", [Level base year],
+            "Kg of gold per 70 m² (base year)", [Kg of gold per 70 m² (base year)],
+            "Kg of gold per 70 m² (latest)", [Kg of gold per 70 m² (latest)],
+            "Years of average net salary per 70 m² (base year)", [Years of average net salary per 70 m² (base year)],
+            "Years of average net salary per 70 m² (latest)", [Years of average net salary per 70 m² (latest)],
+            "Years of minimum net salary per 70 m² (base year)", [Years of minimum net salary per 70 m² (base year)],
+            "Years of minimum net salary per 70 m² (latest)", [Years of minimum net salary per 70 m² (latest)],
+            "12-month change in €", [12-month change in €],
+            "12-month change in gold", [12-month change in gold],
+            "12-month change in salaries", [12-month change in salaries],
+            "€ level tier", [€ level tier]
+    ),
+    TREATAS ( { "All data" }, 'Data tier'[Data tier] )
+)
+
+// v1.1 groups, Official: medians, counts and the gap to the opposite group, one row per group.
+EVALUATE
+CALCULATETABLE (
+    ADDCOLUMNS (
+        VALUES ( 'Group'[Group] ),
+            "Data tier", [Data tier label],
+            "Price in gold (latest), group median", [Price in gold (latest), group median],
+            "Price in salaries (latest), group median", [Price in salaries (latest), group median],
+            "Kg of gold (latest), group median", [Kg of gold (latest), group median],
+            "Years of average salary (latest), group median", [Years of average salary (latest), group median],
+            "12-month change in €, group median", [12-month change in €, group median],
+            "Cities cheaper in gold", [Cities cheaper in gold],
+            "Cities where apartments beat wages", [Cities where apartments beat wages],
+            "Group gap in gold", [Group gap in gold],
+            "Group gap in salaries", [Group gap in salaries]
+    ),
+    TREATAS ( { "Official" }, 'Data tier'[Data tier] )
+)
+
+// v1.1 groups, All data.
+EVALUATE
+CALCULATETABLE (
+    ADDCOLUMNS (
+        VALUES ( 'Group'[Group] ),
+            "Data tier", [Data tier label],
+            "Price in gold (latest), group median", [Price in gold (latest), group median],
+            "Price in salaries (latest), group median", [Price in salaries (latest), group median],
+            "Kg of gold (latest), group median", [Kg of gold (latest), group median],
+            "Years of average salary (latest), group median", [Years of average salary (latest), group median],
+            "12-month change in €, group median", [12-month change in €, group median],
+            "Cities cheaper in gold", [Cities cheaper in gold],
+            "Cities where apartments beat wages", [Cities where apartments beat wages],
+            "Group gap in gold", [Group gap in gold],
+            "Group gap in salaries", [Group gap in salaries]
+    ),
+    TREATAS ( { "All data" }, 'Data tier'[Data tier] )
+)
+
+// v1.1 joins: average yearly € index growth before and after each join, against capitals still outside.
+EVALUATE
+ADDCOLUMNS (
+    VALUES ( Joins[Join] ),
+        "Join growth before", [Join growth before],
+        "Join growth after", [Join growth after],
+        "Non-joiners growth before", [Non-joiners growth before],
+        "Non-joiners growth after", [Non-joiners growth after],
+        "Non-joiners compared", [Non-joiners compared]
 )

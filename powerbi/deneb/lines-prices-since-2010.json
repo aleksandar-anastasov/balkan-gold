@@ -1,0 +1,177 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "data": {
+    "name": "dataset"
+  },
+  "description": "Page 4. Rows: DimDate[QuarterStart]. Apartment € index, average net wage and consumer prices of the highlight city, all = 100 in the first year with both a price index and a net wage.",
+  "width": "container",
+  "height": "container",
+  "transform": [
+    {
+      "fold": [
+        "Chart: city apartments since base",
+        "Chart: city net wages since base",
+        "Chart: city consumer prices since base"
+      ]
+    },
+    {
+      "filter": "isValid(datum.value)"
+    },
+    {
+      "calculate": "datum.key === 'Chart: city apartments since base' ? 'Apartments' : datum.key === 'Chart: city net wages since base' ? 'Net wages' : datum.key === 'Chart: city consumer prices since base' ? 'Consumer prices' : datum.key",
+      "as": "Series"
+    }
+  ],
+  "layer": [
+    {
+      "mark": {
+        "type": "rule",
+        "strokeDash": [
+          2,
+          3
+        ],
+        "color": "#5E6B62",
+        "opacity": 0.35
+      },
+      "encoding": {
+        "y": {
+          "datum": 100
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "line",
+        "strokeWidth": 2,
+        "interpolate": "monotone"
+      },
+      "encoding": {
+        "x": {
+          "field": "QuarterStart",
+          "type": "temporal",
+          "title": null,
+          "axis": {
+            "format": "%Y",
+            "tickCount": "year"
+          }
+        },
+        "y": {
+          "field": "value",
+          "type": "quantitative",
+          "title": "Base year = 100",
+          "scale": {
+            "zero": false
+          }
+        },
+        "color": {
+          "field": "key",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "Chart: city apartments since base",
+              "Chart: city net wages since base",
+              "Chart: city consumer prices since base"
+            ],
+            "range": [
+              "#1F3A2E",
+              "#3D6A8A",
+              "#5E6B62"
+            ]
+          },
+          "legend": {
+            "labelExpr": "datum.label === 'Chart: city apartments since base' ? 'Apartments' : datum.label === 'Chart: city net wages since base' ? 'Net wages' : datum.label === 'Chart: city consumer prices since base' ? 'Consumer prices' : datum.label"
+          }
+        },
+        "strokeDash": {
+          "field": "key",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "Chart: city apartments since base",
+              "Chart: city net wages since base",
+              "Chart: city consumer prices since base"
+            ],
+            "range": [
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                4,
+                3
+              ]
+            ]
+          },
+          "legend": null
+        },
+        "tooltip": [
+          {
+            "field": "Series",
+            "title": "Series"
+          },
+          {
+            "field": "QuarterStart",
+            "type": "temporal",
+            "title": "Quarter",
+            "format": "%Y Q%q"
+          },
+          {
+            "field": "value",
+            "type": "quantitative",
+            "title": "Value",
+            "format": ".1f"
+          },
+          {
+            "field": "Chart: city name",
+            "title": "City"
+          },
+          {
+            "field": "Chart: city source",
+            "title": "Source"
+          },
+          {
+            "field": "Data tier label",
+            "title": "Tier"
+          },
+          {
+            "field": "Chart: city confidence",
+            "title": "Confidence"
+          }
+        ]
+      }
+    }
+  ],
+  "config": {
+    "font": "Segoe UI",
+    "background": "#FFFDF8",
+    "view": {
+      "stroke": null
+    },
+    "axis": {
+      "labelColor": "#5E6B62",
+      "titleColor": "#5E6B62",
+      "labelFontSize": 11,
+      "titleFontSize": 11,
+      "titleFontWeight": "normal",
+      "gridColor": "#EFE9DC",
+      "domainColor": "#E3DCCB",
+      "tickColor": "#E3DCCB"
+    },
+    "legend": {
+      "labelColor": "#1E2B24",
+      "titleColor": "#5E6B62",
+      "labelFontSize": 11,
+      "orient": "top",
+      "title": null
+    },
+    "text": {
+      "font": "Segoe UI",
+      "fontSize": 11,
+      "color": "#1E2B24"
+    }
+  }
+}

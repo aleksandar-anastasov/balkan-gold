@@ -1,0 +1,177 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "data": {
+    "name": "dataset"
+  },
+  "description": "Page 1. Rows: DimDate[QuarterStart]. Apartment € index and gold € index of the highlight city, both = 100 in its base year, with the group's median apartment index.",
+  "width": "container",
+  "height": "container",
+  "transform": [
+    {
+      "fold": [
+        "Chart: city apartment index",
+        "Chart: city gold index",
+        "Apartment € index, group median"
+      ]
+    },
+    {
+      "filter": "isValid(datum.value)"
+    },
+    {
+      "calculate": "datum.key === 'Chart: city apartment index' ? 'Apartment (city)' : datum.key === 'Chart: city gold index' ? 'Gold' : datum.key === 'Apartment € index, group median' ? 'Median apartment (group)' : datum.key",
+      "as": "Series"
+    }
+  ],
+  "layer": [
+    {
+      "mark": {
+        "type": "rule",
+        "strokeDash": [
+          2,
+          3
+        ],
+        "color": "#5E6B62",
+        "opacity": 0.35
+      },
+      "encoding": {
+        "y": {
+          "datum": 100
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "line",
+        "strokeWidth": 2,
+        "interpolate": "monotone"
+      },
+      "encoding": {
+        "x": {
+          "field": "QuarterStart",
+          "type": "temporal",
+          "title": null,
+          "axis": {
+            "format": "%Y",
+            "tickCount": "year"
+          }
+        },
+        "y": {
+          "field": "value",
+          "type": "quantitative",
+          "title": "Base year = 100",
+          "scale": {
+            "zero": false
+          }
+        },
+        "color": {
+          "field": "key",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "Chart: city apartment index",
+              "Chart: city gold index",
+              "Apartment € index, group median"
+            ],
+            "range": [
+              "#1F3A2E",
+              "#B08D57",
+              "#5E6B62"
+            ]
+          },
+          "legend": {
+            "labelExpr": "datum.label === 'Chart: city apartment index' ? 'Apartment (city)' : datum.label === 'Chart: city gold index' ? 'Gold' : datum.label === 'Apartment € index, group median' ? 'Median apartment (group)' : datum.label"
+          }
+        },
+        "strokeDash": {
+          "field": "key",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "Chart: city apartment index",
+              "Chart: city gold index",
+              "Apartment € index, group median"
+            ],
+            "range": [
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                4,
+                3
+              ]
+            ]
+          },
+          "legend": null
+        },
+        "tooltip": [
+          {
+            "field": "Series",
+            "title": "Series"
+          },
+          {
+            "field": "QuarterStart",
+            "type": "temporal",
+            "title": "Quarter",
+            "format": "%Y Q%q"
+          },
+          {
+            "field": "value",
+            "type": "quantitative",
+            "title": "Value",
+            "format": ".1f"
+          },
+          {
+            "field": "Chart: city name",
+            "title": "City"
+          },
+          {
+            "field": "Chart: city source",
+            "title": "Source"
+          },
+          {
+            "field": "Data tier label",
+            "title": "Tier"
+          },
+          {
+            "field": "Chart: city confidence",
+            "title": "Confidence"
+          }
+        ]
+      }
+    }
+  ],
+  "config": {
+    "font": "Segoe UI",
+    "background": "#FFFDF8",
+    "view": {
+      "stroke": null
+    },
+    "axis": {
+      "labelColor": "#5E6B62",
+      "titleColor": "#5E6B62",
+      "labelFontSize": 11,
+      "titleFontSize": 11,
+      "titleFontWeight": "normal",
+      "gridColor": "#EFE9DC",
+      "domainColor": "#E3DCCB",
+      "tickColor": "#E3DCCB"
+    },
+    "legend": {
+      "labelColor": "#1E2B24",
+      "titleColor": "#5E6B62",
+      "labelFontSize": 11,
+      "orient": "top",
+      "title": null
+    },
+    "text": {
+      "font": "Segoe UI",
+      "fontSize": 11,
+      "color": "#1E2B24"
+    }
+  }
+}

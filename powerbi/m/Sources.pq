@@ -6,7 +6,7 @@ let
         {"used_for", type text}, {"cities", type text}, {"reuse_terms", type text}, {"reuse_short", type text},
         {"terms_url", type text}, {"source_names", type text}
     }),
-    // Page A5 lists the sources of shown values: Official tier, not cross-check-only publishers.
-    ShownSourcesOnly = Table.SelectRows(Source, each [tier] = "official" and [used_for] <> "price cross-check")
+    // Sources of shown values, both tiers (the measures filter by tier); cross-check-only publishers stay out.
+    ShownSourcesOnly = Table.SelectRows(Source, each [used_for] <> "price cross-check")
 in
     ShownSourcesOnly
