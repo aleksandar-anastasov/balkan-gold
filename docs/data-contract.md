@@ -58,7 +58,7 @@ Grain: city × price_type × source_role × quarter, from 2010-Q1 (later where t
 
 ## 2. gold.csv: fact, gold price
 
-Grain: period_type × period. Monthly averages from 2010-01, weekly closes from 2026-12. Key: `period_type, period_start`. Source: BNR via Frankfurter (non-commercial use only; cite "BNR").
+Grain: period_type × period. Monthly averages from 2010-01, weekly closes from 2026-12. Key: `period_type, period_start`. Source: BNR via Frankfurter (attribution: "National Bank of Romania, converted to € per kg"; BNR asks that modified information say so).
 
 | Column | Type | Meaning |
 |---|---|---|
@@ -180,7 +180,7 @@ Grain: publisher. Key: `publisher`. Built by `scripts/build_sources.py` from the
 | publisher_url | text | publisher's data page |
 | used_for | text | comma list: gold price, exchange rates, price level, price index, net wage, minimum wage, inflation |
 | cities | text | capitals the publisher's data is used for; `all cities`, or `all except <one or two cities>` |
-| reuse_terms | text | `attribution required`, `attribution required, non-commercial only` or `open licence` (short form of `docs/sources.md`, Reuse terms) |
+| reuse_terms | text | `attribution required` or `open licence` (short form of `docs/sources.md`, Reuse terms) |
 | reuse_short | text | the same in a few words, for page A5 |
 | terms_url | text | the terms or licence page |
 | source_names | text | the exact source names in the data, joined with ` \| ` |

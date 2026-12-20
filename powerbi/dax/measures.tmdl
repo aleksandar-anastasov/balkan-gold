@@ -889,7 +889,7 @@ createOrReplace
 				RETURN
 				    "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:12px;color:#5E6B62;'>"
 				        & "<div>" & LegendHtml & "</div>"
-				        & "<div>All values in EUR · Gold: National Bank of Romania (BNR Monthly Bulletin), non-commercial use</div>"
+				        & "<div>All values in EUR · Gold: National Bank of Romania, converted to € per kg</div>"
 				        & "<div>Sources &amp; methodology: <a href='https://github.com/aleksandar-anastasov/balkan-gold' target='_blank' style='color:#1F3A2E;font-weight:600;text-decoration:none;'>github.com/aleksandar-anastasov/balkan-gold</a></div>"
 				        & "</div>"
 			displayFolder: Page A
@@ -954,7 +954,7 @@ createOrReplace
 			displayFolder: Pages A3 A4
 
 		measure 'HTML footer sources' =
-				"<div>All values in EUR · Gold: National Bank of Romania (BNR Monthly Bulletin), non-commercial use</div>"
+				"<div>All values in EUR · Gold: National Bank of Romania, converted to € per kg</div>"
 				    & "<div>Sources &amp; methodology: <a href='https://github.com/aleksandar-anastasov/balkan-gold' target='_blank' style='color:#1F3A2E;font-weight:600;text-decoration:none;'>github.com/aleksandar-anastasov/balkan-gold</a></div>"
 			displayFolder: Pages A3 A4
 

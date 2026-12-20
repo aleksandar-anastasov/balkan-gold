@@ -24,7 +24,7 @@ CAPITALS = ["Skopje", "Belgrade", "Sofia", "Zagreb", "Ljubljana", "Bucharest", "
 CURRENCY_CITIES = {"MKD": "Skopje", "RSD": "Belgrade", "BGN": "Sofia", "HRK": "Zagreb", "RON": "Bucharest",
                    "ALL": "Tirana", "BAM": "Sarajevo"}
 USE_ORDER = ["gold price", "exchange rates", "price level", "price index", "net wage", "minimum wage", "inflation"]
-TERMS = {"attribution required", "attribution required, non-commercial only", "open licence"}
+TERMS = {"attribution required", "open licence"}
 OUTPUT_COLUMNS = ["sort_order", "publisher", "publisher_url", "used_for", "cities", "reuse_terms", "reuse_short",
                   "terms_url", "source_names"]
 

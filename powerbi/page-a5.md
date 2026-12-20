@@ -44,7 +44,7 @@ The sources table has one row per publisher (13 rows), in the order of `sort_ord
 | Source | the publisher's name | its data page |
 | Used for | gold price, exchange rates, price level, price index, net wage, minimum wage or inflation | – |
 | Cities | the capitals the data is used for, `all cities`, or `all except Sarajevo` | – |
-| Reuse | the terms in a few words: attribution, CC BY 4.0, or attribution, non-commercial (BNR) | the licence or terms page |
+| Reuse | the terms in a few words: attribution or CC BY 4.0 | the licence or terms page |
 
 **Where the rows come from:** `scripts/build_sources.py` reads the source names behind every published value and matches each to a publisher in `data/curated/source_publishers.csv`.
 - A new source that matches no publisher stops the weekly run, so nothing is published without its reuse terms.
@@ -65,7 +65,7 @@ The text quotes Skopje's 53 as an example. If that number changes a lot after a 
 
 ### Footer
 
-- the non-commercial note;
+- the non-commercial note (our own rule, not a BNR requirement);
 - "All values in EUR";
 - the BNR attribution;
 - the repo link.

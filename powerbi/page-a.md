@@ -93,7 +93,7 @@ Install **HTML Content** (Daniel Marsh-Patrick) from AppSource: **Visualizations
 - **Footer:**
   - the confidence legend (same badges as the ranking);
   - "All values in EUR";
-  - the BNR attribution required by its terms (CLAUDE.md, non-commercial rule);
+  - the BNR attribution, which states the conversion as BNR's terms require: "Gold: National Bank of Romania, converted to € per kg";
   - the repo link.
 
 ## 4. Right panel: city slicer, view slicer, line chart
