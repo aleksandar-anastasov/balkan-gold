@@ -1,6 +1,6 @@
 # Data contract: processed CSVs read by Power BI
 
-The Power Query layer reads these eight files and nothing else (`powerbi/m/`, one file per query). All are built by the weekly run; a run that fails a check publishes nothing, so a file never mixes two runs.
+The Power Query layer reads these nine files and nothing else (`powerbi/m/`, one file per query). All are built by the weekly run; a run that fails a check publishes nothing, so a file never mixes two runs.
 
 **Base URL:** `https://raw.githubusercontent.com/aleksandar-anastasov/balkan-gold/main/data/processed/<file>`
 
@@ -169,6 +169,22 @@ Grain: city × measure. Key: `city, measure`. Built by `scripts/build_confidence
 
 €/m² and cost of 70 m² use `price level`. Combined measures (kg of gold, months of salary, price in gold, price in salaries) carry the lower rating of their parts, with steps 1–5 copied from the weaker part (the price part on a tie); the rule says which part.
 
+## 9. sources.csv: dimension, sources
+
+Grain: publisher. Key: `publisher`. Built by `scripts/build_sources.py` from the source names behind published values (apartment rows under review are left out) and `data/curated/source_publishers.csv`. The run fails if a published source name matches no publisher, so no source is published without its reuse terms. Read by the `Sources` query and page A5.
+
+| Column | Type | Meaning |
+|---|---|---|
+| sort_order | integer | display order (gold, exchange rates, then price and wage sources) |
+| publisher | text | organisation, as shown on page A5 |
+| publisher_url | text | publisher's data page |
+| used_for | text | comma list: gold price, exchange rates, price level, price index, net wage, minimum wage, inflation |
+| cities | text | capitals the publisher's data is used for; `all cities`, or `all except <one or two cities>` |
+| reuse_terms | text | `attribution required`, `attribution required, non-commercial only` or `open licence` (short form of `docs/sources.md`, Reuse terms) |
+| reuse_short | text | the same in a few words, for page A5 |
+| terms_url | text | the terms or licence page |
+| source_names | text | the exact source names in the data, joined with ` \| ` |
+
 ## Measures computed in Power BI
 
 Formulas over the files above, in `powerbi/dax/measures.dax`. All are per city and blank where an input is not `available`.
@@ -196,4 +212,4 @@ Formulas over the files above, in `powerbi/dax/measures.dax`. All are per city a
 
 ## Not read by Power BI
 
-Every other file in `data/processed/` is a pipeline input or a QA output (source series, gross wages, `net_validation.csv`, `apartment_index*.csv`). The Sources table is built in Power Query from the distinct `source_name` / `source_url` / `level_source` values of the files above, with reuse terms from `docs/sources.md`.
+Every other file in `data/processed/` is a pipeline input or a QA output (source series, gross wages, `net_validation.csv`, `apartment_index*.csv`). The Sources table reads `sources.csv` (section 9).

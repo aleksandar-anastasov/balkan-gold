@@ -20,7 +20,7 @@ In Power Query Editor, create each query with **New Source > Blank Query**, rena
 | 10 | `CityConfidence` | yes |
 | 11 | `DimCity` (uses Coverage) | yes |
 | 12 | `DimDate` | yes |
-| 13 | `Sources` (uses the facts) | yes |
+| 13 | `Sources` (reads `sources.csv`; no relationships) | yes |
 
 To skip loading a query, right-click it and clear **Enable load**. If Desktop asks about privacy levels, set the GitHub source to **Public**.
 
@@ -55,6 +55,7 @@ Each guide gives positions on the 1440 × 810 canvas, visual by visual.
 - `page-a.md`: page A (overview), including the HTML Content settings and the line-chart setup.
 - `page-a3.md`: page A3 (index since 2010): the highlight and view slicers, the SVG line chart and the change panel.
 - `page-a4.md`: page A4 (gold vs salaries): the SVG scatter and the "one apartment, four prices" panel.
+- `page-a5.md`: page A5 (sources & methodology): the sources table and "How to read this dashboard".
 
 ## 5. Theme (`theme/`)
 

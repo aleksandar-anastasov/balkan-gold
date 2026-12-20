@@ -9,10 +9,10 @@ Positions are in pixels on a 1440 × 810 canvas, given as x, y, width, height (*
  ┌──────────────────────────────────────────────────────────────────────────────────────┐ 0
  │ Header: eyebrow, title                                         [Gold pill] [Updated] │
  ├──────────────┬───────────────────────────────────────────────┬──────────────────────┤ 104
- │ [City ▾]     │              [In gold|In salaries|In EUR]      │ Change since base    │
- ├──────────────┴───────────────────────────────────────────────┤ year: 11 cities,     │ 168
- │ Chart: one line per city, highlighted city in gold           │ sorted               │
- │                                                               │                      │
+ │ [City ▾]     │              [In gold|In salaries|In EUR]      │                      │
+ ├──────────────┴───────────────────────────────────────────────┼──────────────────────┤ 168
+ │ Chart: one line per city, highlighted city in gold           │ Change since base    │
+ │                                                               │ year: 11 cities      │
  ├───────────────────────────────────────────────────────────────┴──────────────────────┤ 762
  │ Line legend · BNR attribution · Sources & methodology                                │
  └──────────────────────────────────────────────────────────────────────────────────────┘ 810
@@ -69,7 +69,7 @@ No interactions need editing: the measures read the two slicer tables themselves
 |---|---|---|---|---|---|
 | Header | `HTML header A3` | 24 | 16 | 1392 | 80 |
 | Chart | `HTML A3 chart` | 24 | 168 | 1000 | 578 |
-| Change panel | `HTML A3 change panel` | 1040 | 104 | 376 | 642 |
+| Change panel | `HTML A3 change panel` | 1040 | 168 | 376 | 578 |
 | Footer | `HTML footer A3` | 24 | 762 | 1392 | 32 |
 
 ## 5. What each block shows
@@ -93,6 +93,7 @@ No interactions need editing: the measures read the two slicer tables themselves
 ### Change panel
 
 - Every city's latest value in the selected view, as a change against its base year (e.g. "−47%"), lowest first.
+- **Rounding:** the change is the rounded index minus 100, so it always matches the index shown elsewhere (index 56 → −44%). The same rule applies on every page.
 - The highlighted city is bold, with its value in gold.
 - The base year appears next to the city where it isn't 2010.
 - Bucharest ("under review") and Tirana ("no source") sit at the bottom.
@@ -116,7 +117,7 @@ With Skopje highlighted (latest quarter per city):
 | Belgrade | −52% | −34% | +103% | 2010 |
 | Zagreb | −50% | −1% | +108% | 2010 |
 | Skopje | −47% | −9% | +113% | 2010 |
-| Podgorica | −45% | −8% (2025 Q4) | +122% | 2010 / 2012 / 2010 |
+| Podgorica | −44% | −8% (2025 Q4) | +122% | 2010 / 2012 / 2010 |
 | Sarajevo | −27% | +16% | +159% | 2015 / 2016 / 2015 |
 | Sofia | −26% | −37% (2025 Q4) | +210% | 2010 |
 | Bucharest | under review | under review | under review | |

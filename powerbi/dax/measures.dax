@@ -673,7 +673,7 @@ DEFINE
             "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:1px solid #E3DCCB;'>"
                 & "<div>"
                 & "<div style='font-size:12px;font-weight:600;letter-spacing:2px;color:#B08D57;'>BALKAN CAPITALS · 2010 TO TODAY</div>"
-                & "<div style='font-size:28px;font-weight:600;color:#1F3A2E;margin-top:4px;'>Balkan apartments, priced in gold and salaries, since 2010</div>"
+                & "<div style='font-size:28px;font-weight:600;color:#1F3A2E;margin-top:4px;margin-left:-2px;'>Balkan apartments, priced in gold and salaries, since 2010</div>"
                 & "</div>"
                 & "<div style='display:flex;gap:8px;'>" & GoldPill & UpdatedPill & "</div>"
                 & "</div>"
@@ -698,7 +698,7 @@ DEFINE
                     & FORMAT ( DIVIDE ( GoldWeek, Gold2010 ), "0.0", "en-US" ) & " the 2010 average"
             )
         RETURN
-            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;padding:14px 18px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;min-height:100%;padding:14px 18px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
                 & "<div style='font-size:11px;font-weight:600;letter-spacing:1.5px;color:#5E6B62;'>GOLD, LATEST WEEK</div>"
                 & "<div style='font-size:34px;font-weight:600;color:#1E2B24;line-height:1.15;margin-top:6px;'>" & ValueText & "</div>"
                 & "<div style='font-size:12px;color:#5E6B62;margin-top:4px;'>" & SubText & "</div>"
@@ -720,12 +720,12 @@ DEFINE
                 DimCity[city] = CityName,
                 CityConfidence[measure] = "price in gold, 2010 = 100"
             )
-        VAR ChangePct = PriceGold / 100 - 1
+        VAR ChangePct = ( ROUND ( PriceGold, 0 ) - 100 ) / 100
         VAR ValueText =
             IF (
                 ISBLANK ( PriceGold ),
                 "–",
-                IF ( ROUND ( ChangePct, 2 ) < 0, UNICHAR ( 8722 ), "+" ) & FORMAT ( ABS ( ChangePct ), "0%", "en-US" )
+                IF ( ChangePct < 0, UNICHAR ( 8722 ), IF ( ChangePct > 0, "+" ) ) & FORMAT ( ABS ( ChangePct ), "0%", "en-US" )
             )
         VAR SubText =
             IF (
@@ -734,7 +734,7 @@ DEFINE
                 "In gold, " & YEAR ( LatestStart ) & " Q" & QUARTER ( LatestStart ) & " vs " & BaseYear & " " & Badge
             )
         RETURN
-            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;padding:14px 18px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;min-height:100%;padding:14px 18px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
                 & "<div style='font-size:11px;font-weight:600;letter-spacing:1.5px;color:#5E6B62;'>SKOPJE, PRICE IN GOLD</div>"
                 & "<div style='font-size:34px;font-weight:600;color:#1E2B24;line-height:1.15;margin-top:6px;'>" & ValueText & "</div>"
                 & "<div style='font-size:12px;color:#5E6B62;margin-top:4px;'>" & SubText & "</div>"
@@ -756,12 +756,12 @@ DEFINE
                 DimCity[city] = CityName,
                 CityConfidence[measure] = "price in salaries, 2010 = 100"
             )
-        VAR ChangePct = PriceSalaries / 100 - 1
+        VAR ChangePct = ( ROUND ( PriceSalaries, 0 ) - 100 ) / 100
         VAR ValueText =
             IF (
                 ISBLANK ( PriceSalaries ),
                 "–",
-                IF ( ROUND ( ChangePct, 2 ) < 0, UNICHAR ( 8722 ), "+" ) & FORMAT ( ABS ( ChangePct ), "0%", "en-US" )
+                IF ( ChangePct < 0, UNICHAR ( 8722 ), IF ( ChangePct > 0, "+" ) ) & FORMAT ( ABS ( ChangePct ), "0%", "en-US" )
             )
         VAR SubText =
             IF (
@@ -770,7 +770,7 @@ DEFINE
                 "In average net salaries, " & YEAR ( LatestStart ) & " Q" & QUARTER ( LatestStart ) & " vs " & BaseYear & " " & Badge
             )
         RETURN
-            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;padding:14px 18px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;min-height:100%;padding:14px 18px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
                 & "<div style='font-size:11px;font-weight:600;letter-spacing:1.5px;color:#5E6B62;'>SKOPJE, PRICE IN SALARIES</div>"
                 & "<div style='font-size:34px;font-weight:600;color:#1E2B24;line-height:1.15;margin-top:6px;'>" & ValueText & "</div>"
                 & "<div style='font-size:12px;color:#5E6B62;margin-top:4px;'>" & SubText & "</div>"
@@ -803,12 +803,12 @@ DEFINE
                 DimCity[city] = TopCity,
                 CityConfidence[measure] = "price index since 2010"
             )
-        VAR ChangePct = TopIndex / 100 - 1
+        VAR ChangePct = ( ROUND ( TopIndex, 0 ) - 100 ) / 100
         VAR ValueText =
             IF (
                 CityCount = 0,
                 "–",
-                IF ( ROUND ( ChangePct, 2 ) < 0, UNICHAR ( 8722 ), "+" ) & FORMAT ( ABS ( ChangePct ), "0%", "en-US" )
+                IF ( ChangePct < 0, UNICHAR ( 8722 ), IF ( ChangePct > 0, "+" ) ) & FORMAT ( ABS ( ChangePct ), "0%", "en-US" )
                     & "<span style='font-size:16px;font-weight:400;color:#5E6B62;'> " & TopCity & "</span>"
             )
         VAR SubText =
@@ -819,7 +819,7 @@ DEFINE
                     & CityCount & " cities " & Badge
             )
         RETURN
-            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;padding:14px 18px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;min-height:100%;padding:14px 18px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
                 & "<div style='font-size:11px;font-weight:600;letter-spacing:1.5px;color:#5E6B62;'>LARGEST PRICE CHANGE SINCE 2010</div>"
                 & "<div style='font-size:34px;font-weight:600;color:#1E2B24;line-height:1.15;margin-top:6px;'>" & ValueText & "</div>"
                 & "<div style='font-size:12px;color:#5E6B62;margin-top:4px;'>" & SubText & "</div>"
@@ -885,7 +885,7 @@ DEFINE
                 IF ( ISBLANK ( [@Value] ), 1000 + DimCity[city_sort], [@Value] ), ASC
             )
         RETURN
-            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;min-height:100%;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
                 & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>Apartment prices in gold, base year = 100</div>"
                 & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 10px;'>Latest quarter per city, base year 2010 unless shown. Lower = cheaper in gold than in the base year.</div>"
                 & RankingRows
@@ -978,7 +978,7 @@ DEFINE
         "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:1px solid #E3DCCB;'>"
             & "<div>"
             & "<div style='font-size:12px;font-weight:600;letter-spacing:2px;color:#B08D57;'>BALKAN CAPITALS · INDEXED, BASE YEAR = 100</div>"
-            & "<div style='font-size:28px;font-weight:600;color:#1F3A2E;margin-top:4px;'>Which capital got cheaper in gold, and which in salaries?</div>"
+            & "<div style='font-size:28px;font-weight:600;color:#1F3A2E;margin-top:4px;margin-left:-2px;'>Which capital got cheaper in gold, and which in salaries?</div>"
             & "</div>"
             & [HTML header pills]
             & "</div>"
@@ -1112,7 +1112,7 @@ DEFINE
             IF (
                 ISEMPTY ( CityPoints ),
                 "<div style='font-family:Segoe UI,sans-serif;color:#5E6B62;'>No index data</div>",
-                "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+                "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;min-height:100%;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
                     & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>Apartment price " & ViewName & ", base year = 100</div>"
                     & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 8px;'>" & SubtitleText & "</div>"
                     & "<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='" & SvgHeight & "' viewBox='0 0 " & SvgWidth & " " & SvgHeight
@@ -1138,7 +1138,7 @@ DEFINE
             CONCATENATEX (
                 CityTable,
                 VAR LatestValue = [@Latest]
-                VAR ChangePct = LatestValue / 100 - 1
+                VAR ChangePct = ( ROUND ( LatestValue, 0 ) - 100 ) / 100
                 VAR IsHighlight = DimCity[city] = HighlightName
                 VAR BaseNote =
                     IF (
@@ -1158,7 +1158,7 @@ DEFINE
                         ISBLANK ( LatestValue ),
                         "<span style='font-size:12px;font-style:italic;color:#5E6B62;'>" & ReasonText & "</span>",
                         "<span style='font-size:14px;" & IF ( IsHighlight, "font-weight:700;color:#B08D57;", "font-weight:600;color:#1E2B24;" ) & "'>"
-                            & IF ( ROUND ( ChangePct, 2 ) < 0, UNICHAR ( 8722 ), "+" ) & FORMAT ( ABS ( ChangePct ), "0%", "en-US" )
+                            & IF ( ChangePct < 0, UNICHAR ( 8722 ), IF ( ChangePct > 0, "+" ) ) & FORMAT ( ABS ( ChangePct ), "0%", "en-US" )
                             & "</span>"
                     )
                 RETURN
@@ -1177,7 +1177,7 @@ DEFINE
                 "Price index ÷ gold price, both in EUR. Latest quarter per city."
             )
         RETURN
-            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;min-height:100%;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
                 & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>Change since base year</div>"
                 & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 10px;'>" & NoteText & "</div>"
                 & RankingRows
@@ -1199,7 +1199,7 @@ DEFINE
         "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:1px solid #E3DCCB;'>"
             & "<div>"
             & "<div style='font-size:12px;font-weight:600;letter-spacing:2px;color:#B08D57;'>BALKAN CAPITALS · TWO YARDSTICKS</div>"
-            & "<div style='font-size:28px;font-weight:600;color:#1F3A2E;margin-top:4px;'>Every capital got cheaper in gold. For locals, only some did.</div>"
+            & "<div style='font-size:28px;font-weight:600;color:#1F3A2E;margin-top:4px;margin-left:-2px;'>Every capital got cheaper in gold. For locals, only some did.</div>"
             & "</div>"
             & [HTML header pills]
             & "</div>"
@@ -1241,24 +1241,38 @@ DEFINE
                 "@Px", PadLeft + ( [@Gold] - AxisXMin ) / ( AxisXMax - AxisXMin ) * PlotWidth,
                 "@Py", PadTop + ( AxisYMax - [@Salaries] ) / ( AxisYMax - AxisYMin ) * PlotHeight
             )
+        VAR BaseX = PadLeft + ( 100 - AxisXMin ) / ( AxisXMax - AxisXMin ) * PlotWidth
+        VAR BaseYPos = PadTop + ( AxisYMax - 100 ) / ( AxisYMax - AxisYMin ) * PlotHeight
+        // Label placement: right of the dot unless it would leave the plot, run into a close neighbour on the right
+        // or cross the vertical 100 line; a dot within 10 px of the horizontal 100 line gets its label moved away.
+        // Label width is estimated at 6.5 px per character (12 px Segoe UI).
         VAR LabelledCities =
             ADDCOLUMNS (
                 PlottedPoints,
                 "@LabelLeft",
                     VAR DotX = [@Px]
                     VAR DotY = [@Py]
+                    VAR LabelWidth = ( LEN ( DimCity[city] ) + 10 ) * 6.5
+                    VAR CrowdedRight =
+                        NOT ISEMPTY ( FILTER ( PlottedPoints, [@Px] > DotX && [@Px] - DotX < 130 && ABS ( [@Py] - DotY ) < 16 ) )
+                    VAR CrossesBase = DotX < BaseX && DotX + 14 + LabelWidth > BaseX
                     RETURN
-                        DotX > PadLeft + PlotWidth - 130
-                            || NOT ISEMPTY ( FILTER ( PlottedPoints, [@Px] > DotX && [@Px] - DotX < 130 && ABS ( [@Py] - DotY ) < 16 ) )
+                        DotX + 14 + LabelWidth > PadLeft + PlotWidth || CrowdedRight || CrossesBase,
+                "@LabelDy",
+                    VAR GapToBase = [@Py] - BaseYPos
+                    RETURN
+                        IF ( ABS ( GapToBase ) < 10, IF ( GapToBase >= 0, 18, -10 ), 4 )
             )
-        VAR BaseX = PadLeft + ( 100 - AxisXMin ) / ( AxisXMax - AxisXMin ) * PlotWidth
-        VAR BaseYPos = PadTop + ( AxisYMax - 100 ) / ( AxisYMax - AxisYMin ) * PlotHeight
         VAR BaseXText = FORMAT ( BaseX, "0.0", "en-US" )
         VAR BaseYText = FORMAT ( BaseYPos, "0.0", "en-US" )
-        VAR QuadrantShapes =
+        VAR QuadrantShade =
             "<rect x='" & PadLeft & "' y='" & BaseYText & "' width='" & FORMAT ( BaseX - PadLeft, "0.0", "en-US" )
                 & "' height='" & FORMAT ( PlotBottom - BaseYPos, "0.0", "en-US" ) & "' fill='#1F3A2E' fill-opacity='0.07'/>"
+        // Drawn after the gridlines, each on a panel-coloured box (about 7 px per character at 12 px semibold).
+        VAR QuadrantLabels =
+            "<rect x='" & PadLeft + 4 & "' y='" & PlotBottom - 28 & "' width='" & 30 * 7 + 12 & "' height='22' rx='3' fill='#FFFDF8' fill-opacity='0.85'/>"
                 & "<text x='" & PadLeft + 10 & "' y='" & PlotBottom - 12 & "' font-size='12' font-weight='600' fill='#1F3A2E'>cheaper in gold and for locals</text>"
+                & "<rect x='" & PadLeft + 4 & "' y='" & PadTop + 2 & "' width='" & 34 * 7 + 12 & "' height='22' rx='3' fill='#FFFDF8' fill-opacity='0.85'/>"
                 & "<text x='" & PadLeft + 10 & "' y='" & PadTop + 18 & "' font-size='12' font-weight='600' fill='#8A6C3F'>cheaper in gold, dearer for locals</text>"
         VAR GridX =
             CONCATENATEX (
@@ -1302,7 +1316,7 @@ DEFINE
                 RETURN
                     "<circle cx='" & DotX & "' cy='" & DotY & "' r='" & IF ( IsHighlight, 8, 5 ) & "' fill='"
                         & IF ( IsHighlight, "#B08D57", "#5E6B62" ) & "' stroke='#FFFDF8' stroke-width='1.5'><title>" & LabelText & "</title></circle>"
-                        & "<text x='" & DotX & "' y='" & DotY & "' dx='" & IF ( [@LabelLeft], -1, 1 ) * IF ( IsHighlight, 14, 11 ) & "' dy='4' text-anchor='"
+                        & "<text x='" & DotX & "' y='" & DotY & "' dx='" & IF ( [@LabelLeft], -1, 1 ) * IF ( IsHighlight, 14, 11 ) & "' dy='" & [@LabelDy] & "' text-anchor='"
                         & IF ( [@LabelLeft], "end", "start" ) & "' font-size='12' fill='#1E2B24' font-weight='" & IF ( IsHighlight, "700", "400" ) & "'>"
                         & LabelText & "</text>",
                 "",
@@ -1326,12 +1340,12 @@ DEFINE
                 DimCity[city_sort], ASC
             )
         RETURN
-            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;min-height:100%;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
                 & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>Price in gold vs price in salaries, latest quarter</div>"
                 & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 8px;'>Both = 100 in the base year. Left of the vertical line: less gold than then. Below the horizontal line: fewer months of average net pay.</div>"
                 & "<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='" & SvgHeight & "' viewBox='0 0 " & SvgWidth & " " & SvgHeight
                 & "' font-family='Segoe UI, sans-serif'>"
-                & QuadrantShapes & GridX & GridY & ReferenceLines & AxisTitles & DotMarks
+                & QuadrantShade & GridX & GridY & ReferenceLines & QuadrantLabels & AxisTitles & DotMarks
                 & "</svg>"
                 & "<div style='font-size:11px;color:#5E6B62;margin-top:4px;'>"
                 & IF ( NOT ISBLANK ( BaseNote ), "* Base year not 2010: " & BaseNote & ". " )
@@ -1428,7 +1442,7 @@ DEFINE
                 & IF ( ISBLANK ( SalaryRank ), "–", SalaryRank & SmallStart & " of " & SalaryCount & " · index " & FORMAT ( SalaryIndex, "0", "en-US" ) & "</span>" )
                 & RowEnd
         RETURN
-            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;min-height:100%;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
                 & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>One apartment, four prices</div>"
                 & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 6px;'>" & HighlightName & ", 70 m², latest data</div>"
                 & LevelRows
@@ -1450,6 +1464,81 @@ DEFINE
                 & "<div>" & LegendHtml & "</div>"
                 & [HTML footer sources]
                 & "</div>"
+
+    // ---- Page A5: sources and methodology ----------------------------------------------------------------
+
+    // format: | folder: Page A5
+    MEASURE _Measures[HTML header A5] =
+        "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:1px solid #E3DCCB;'>"
+            & "<div>"
+            & "<div style='font-size:12px;font-weight:600;letter-spacing:2px;color:#B08D57;'>BALKAN CAPITALS · WHERE THE NUMBERS COME FROM</div>"
+            & "<div style='font-size:28px;font-weight:600;color:#1F3A2E;margin-top:4px;margin-left:-2px;'>Sources &amp; methodology</div>"
+            & "</div>"
+            & [HTML header pills]
+            & "</div>"
+
+    // format: | folder: Page A5
+    MEASURE _Measures[HTML A5 sources] =
+        // One row per publisher from the Sources table (sources.csv): linked name, use, cities, reuse terms (linked).
+        VAR CellStyle = "padding:6px 10px 6px 0;border-bottom:1px solid #EFE9DC;vertical-align:top;"
+        VAR HeadStyle = "padding:0 10px 6px 0;border-bottom:1px solid #E3DCCB;text-align:left;font-size:11px;font-weight:600;letter-spacing:1px;color:#5E6B62;"
+        VAR SourceRows =
+            CONCATENATEX (
+                Sources,
+                "<tr>"
+                    & "<td style='" & CellStyle & "width:36%;'><a href='" & SUBSTITUTE ( Sources[publisher_url], "&", "&amp;" ) & "' target='_blank' style='color:#1F3A2E;font-weight:600;text-decoration:none;'>"
+                    & SUBSTITUTE ( Sources[publisher], "&", "&amp;" ) & "</a></td>"
+                    & "<td style='" & CellStyle & "width:24%;'>" & Sources[used_for] & "</td>"
+                    & "<td style='" & CellStyle & "width:24%;color:#5E6B62;'>" & Sources[cities] & "</td>"
+                    & "<td style='" & CellStyle & "width:16%;'><a href='" & SUBSTITUTE ( Sources[terms_url], "&", "&amp;" ) & "' target='_blank' style='color:#5E6B62;'>"
+                    & Sources[reuse_short] & "</a></td>"
+                    & "</tr>",
+                "",
+                Sources[sort_order], ASC
+            )
+        RETURN
+            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;min-height:100%;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+                & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>Sources</div>"
+                & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 10px;'>Official statistics only, each used under its published terms. Click a name for the data, or the terms for the licence.</div>"
+                & "<table style='width:100%;border-collapse:collapse;font-size:12px;color:#1E2B24;'>"
+                & "<tr><th style='" & HeadStyle & "'>SOURCE</th><th style='" & HeadStyle & "'>USED FOR</th><th style='" & HeadStyle & "'>CITIES</th><th style='" & HeadStyle & "'>REUSE</th></tr>"
+                & SourceRows
+                & "</table>"
+                & "</div>"
+
+    // format: | folder: Page A5
+    MEASURE _Measures[HTML A5 how to read] =
+        // Fixed text for a general reader. Numbers quoted here (Skopje 53) are examples; keep them in step with page A.
+        VAR PointStyle = "margin:0 0 12px 0;font-size:13px;line-height:1.45;color:#1E2B24;"
+        VAR LeadStyle = "font-weight:600;color:#1F3A2E;"
+        RETURN
+            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;min-height:100%;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+                & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;margin-bottom:12px;'>How to read this dashboard</div>"
+                & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Two yardsticks.</span> "
+                & "“Price in gold” compares how apartment prices moved with how the gold price moved. “Price in salaries” does the same with average take-home pay. "
+                & "Both start at 100: a value of 53 means the apartment now costs 47% less gold than in the starting year.</p>"
+                & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Starting year.</span> "
+                & "2010 for most cities. Where a city’s data begins later, its own first year is the start, and the dashboard says so (Sarajevo, Podgorica, Pristina).</p>"
+                & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Some cities show no euro price.</span> "
+                & "Skopje, Athens and Pristina publish how prices change, but no official price per m² that matches. They take part in every comparison, without a € figure.</p>"
+                & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Bucharest and Tirana.</span> "
+                & "Bucharest is on hold: the official index and listing prices disagree too much to publish it yet. Tirana has no official price data that may be reused.</p>"
+                & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Take-home pay.</span> "
+                & "Average net wages from national statistics offices. Sofia, Athens and Bucharest use Eurostat’s estimate for a single worker on the average wage. "
+                & "Net minimum wages are worked out from the gross minimum wage and each country’s tax rules.</p>"
+                & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Confidence: High, Medium, Low.</span> "
+                & "High means official figures measured directly. A rating drops for estimates, listing prices, a short history, old data, or a second source that disagrees.</p>"
+                & "<p style='" & PointStyle & "margin-bottom:0;'><span style='" & LeadStyle & "'>Updates.</span> "
+                & "Gold and exchange rates every week; prices, wages and inflation whenever each office publishes. All values are in euros, converted at the rate of the same period. "
+                & "The header shows the latest gold date, and each figure names its quarter.</p>"
+                & "</div>"
+
+    // format: | folder: Page A5
+    MEASURE _Measures[HTML footer A5] =
+        "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:12px;color:#5E6B62;'>"
+            & "<div>Non-commercial project · no ads, paywall or sponsorship while BNR data is used</div>"
+            & [HTML footer sources]
+            & "</div>"
 
 // Smoke test: one row per city for 2025. Expect blanks in the EUR columns for index-only and pending cities,
 // and both "price in" measures wherever a price index exists (salary base: Podgorica 2012, Sarajevo 2016).

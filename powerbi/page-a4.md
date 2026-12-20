@@ -8,10 +8,11 @@ Positions are in pixels on a 1440 × 810 canvas, given as x, y, width, height (*
  0                                                                                     1440
  ┌──────────────────────────────────────────────────────────────────────────────────────┐ 0
  │ Header: eyebrow, title                                         [Gold pill] [Updated] │
- ├──────────────┬─────────────────────────────────────────────┬────────────────────────┤ 104
- │ [City ▾]     │                                              │ One apartment,         │
- ├──────────────┘                                              │ four prices            │ 168
- │ Scatter: x = price in gold, y = price in salaries           │ (highlighted city)     │
+ ├──────────────┐                                                                       │ 104
+ │ [City ▾]     │                                                                       │
+ ├──────────────┴──────────────────────────────────────────────┬────────────────────────┤ 168
+ │ Scatter: x = price in gold, y = price in salaries           │ One apartment, four    │
+ │                                                              │ prices (highlighted)   │
  │                                                              │                        │
  ├──────────────────────────────────────────────────────────────┴────────────────────────┤ 762
  │ Dot legend · confidence legend · BNR attribution · Sources & methodology             │
@@ -41,7 +42,7 @@ Use the HTML Content settings from `page-a.md`, section 3. No interactions need 
 |---|---|---|---|---|---|
 | Header | `HTML header A4` | 24 | 16 | 1392 | 80 |
 | Scatter | `HTML A4 scatter` | 24 | 168 | 952 | 578 |
-| Four prices | `HTML A4 four prices` | 992 | 104 | 424 | 642 |
+| Four prices | `HTML A4 four prices` | 992 | 168 | 424 | 578 |
 | Footer | `HTML footer A4` | 24 | 762 | 1392 | 32 |
 
 ## 4. What each block shows
@@ -50,9 +51,9 @@ Use the HTML Content settings from `page-a.md`, section 3. No interactions need 
 
 - **Dots:** one per city with both values, each the latest quarter, base year = 100.
   - x is price in gold; y is price in salaries, using the latest quarter whose year has a wage.
-  - Each label shows the city and both values. A label moves to the left of its dot when another dot sits close on its right.
+  - Each label shows the city and both values. A label moves to the left of its dot when it would leave the plot, run into a close dot on its right, or cross the vertical 100 line. A dot within 10 px of the horizontal 100 line gets its label moved above or below, off the line (Zagreb, 99).
 - **Reference lines:** dashed lines at 100 on both axes.
-- **Shaded quadrant:** below y = 100 and left of x = 100, labelled "cheaper in gold and for locals". The area above y = 100 is labelled "cheaper in gold, dearer for locals".
+- **Shaded quadrant:** below y = 100 and left of x = 100, labelled "cheaper in gold and for locals". The area above y = 100 is labelled "cheaper in gold, dearer for locals". Both labels sit on a panel-coloured box (#FFFDF8, 85% opacity) so gridlines don't run through them.
 - **Highlighted city:** a larger gold dot.
 - **Note under the chart:**
   - Base years other than 2010 are flagged with an asterisk on the label and listed: Sarajevo gold 2015, salaries 2016; Podgorica salaries 2012; Pristina 2018.

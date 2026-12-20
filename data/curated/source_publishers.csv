@@ -1,0 +1,14 @@
+sort_order,publisher,name_pattern,publisher_url,reuse_terms,reuse_short,terms_url
+1,National Bank of Romania (BNR),^National Bank of Romania gold,https://www.bnr.ro/,"attribution required, non-commercial only","attribution, non-commercial",https://www.bnr.ro/uploads/2025-07-08monthlybulletin05_documentpdf_545_1751974213.pdf
+2,"Central banks: ECB, Banca d'Italia, NBRM; fixed rates of BNB and CBBH","^(European Central Bank|Banca d'Italia|National Bank of the Republic of North Macedonia, via|Bulgarian National Bank|Central Bank of Bosnia)",https://frankfurter.dev/,attribution required,attribution,https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html
+3,Bank for International Settlements (BIS),"^BIS, based on",https://data.bis.org/topics/RPP,attribution required,attribution,https://www.bis.org/terms_statistics.htm
+4,Eurostat,^Eurostat,https://ec.europa.eu/eurostat,attribution required,attribution,https://ec.europa.eu/eurostat/web/main/help/copyright-notice
+5,State Statistical Office of North Macedonia (MakStat),^State Statistical Office of North Macedonia,https://www.stat.gov.mk/,attribution required,attribution,https://www.stat.gov.mk/PrikaziSoopstenie_en.aspx?rbrtxt=40
+6,Statistical Office of Serbia (SORS),^Statistical Office of Serbia,https://www.stat.gov.rs/en-us/,attribution required,attribution,https://www.stat.gov.rs/en-us/copyright/
+7,National Statistical Institute of Bulgaria (NSI),^NSI,https://www.nsi.bg/en,attribution required,attribution,https://www.nsi.bg/en/pages/license-to-use-statistical-information-produced-and-disseminated-by-the-national-statistical-institute-485
+8,Croatian Bureau of Statistics (DZS),^Croatian Bureau of Statistics,https://dzs.gov.hr/,attribution required,attribution,https://dzs.gov.hr/uvjeti-koristenja/76
+9,Statistical Office of Slovenia (SURS),^SURS,https://www.stat.si/,attribution required,attribution,https://www.stat.si/StatWeb/en/StaticPages/Index/Copyright
+10,Surveying and Mapping Authority of Slovenia (GURS),GURS,https://www.e-prostor.gov.si/,open licence,CC BY 4.0,https://www.e-prostor.gov.si/dostopi/javni-dostop/
+11,Institute for Statistics of FBiH (FZS),^Institute for Statistics of FBiH,https://fzs.ba/,attribution required,attribution,https://fzs.ba/
+12,Statistical Office of Montenegro (MONSTAT),^MONSTAT,https://monstat.org/eng/,open licence,CC BY 4.0,https://monstat.org/eng/page.php?id=2242&pageid=1
+13,Kosovo Agency of Statistics (KAS),^Kosovo Agency of Statistics,https://ask.rks-gov.net/,attribution required,attribution,https://askapi.rks-gov.net/Custom/a101cc8d-242e-470f-9c27-27c205831e03.pdf

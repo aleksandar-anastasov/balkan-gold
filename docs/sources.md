@@ -76,6 +76,8 @@ Status: proposed → tested → adopted.
 
 `reuse_terms` per source: **open licence** · **attribution required** · **unclear** · **not allowed** · **relay** (a service that passes on another source's data; the data's terms are the original source's). "Unclear" means no terms page was found or read yet, or the terms do not clearly cover automated access and republishing. Rule (CLAUDE.md): only sources whose terms allow automated access and republishing; a source marked unclear can run as an unpublished cross-check (`UNPUBLISHED_SOURCES`, `scripts/common.py`) but not as published data. Checked 2026-12-12.
 
+The published sources carry a short form of these terms in `data/curated/source_publishers.csv` (one row per publisher, read by `scripts/build_sources.py` for page A5). When a row below changes, change that file too: the weekly run fails if a published source has no publisher there.
+
 | Source | Used for | reuse_terms | Terms link | Notes |
 | --- | --- | --- | --- | --- |
 | BIS residential property prices (WS_DPP, WS_SPP) | Trend: Athens, Sofia, Bucharest, Zagreb, Ljubljana, Skopje, Belgrade, Serbia (published) | attribution required | [BIS terms for statistics](https://www.bis.org/terms_statistics.htm) | Decided 2026-12-13: "The use of the statistics is unrestricted, provided that... the BIS must be cited as the source" (quote supplied by Aleksandar; the page answers HTTP 403 to scripts and could not be re-read on 2026-12-13). No implied endorsement. Attribution per line: "BIS, based on <compiler>" (Bank of Greece, NSI Bulgaria, INS Romania, DZS Croatia, SURS Slovenia, National Bank of the Republic of North Macedonia, RGZ Serbia), set in `scripts/fetch_bis_capitals.py` |
