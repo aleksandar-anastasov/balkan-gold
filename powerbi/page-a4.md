@@ -49,7 +49,7 @@ Use the HTML Content settings from `page-a.md`, section 3. No interactions need 
 
 ### Scatter
 
-- **Dots:** one per city with both values, each the latest quarter, base year = 100.
+- **Dots:** one per city with both values, each the latest quarter, base-year average = 100.
   - x is price in gold; y is price in salaries, using the latest quarter whose year has a wage.
   - Each label shows the city and both values. A label moves to the left of its dot when it would leave the plot, run into a close dot on its right, or cross the vertical 100 line. A dot within 10 px of the horizontal 100 line gets its label moved above or below, off the line (Zagreb, 99).
 - **Reference lines:** dashed lines at 100 on both axes.

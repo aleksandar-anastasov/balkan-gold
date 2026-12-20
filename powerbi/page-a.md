@@ -88,7 +88,7 @@ Install **HTML Content** (Daniel Marsh-Patrick) from AppSource: **Visualizations
   - Sarajevo (2015) and Pristina (2018) are left out because their periods are shorter.
   - Bucharest is under review and Tirana has no source, so neither has an index.
 - **Ranking:** all 11 cities by price in gold, lowest first, using each city's latest quarter.
-  - The bar track is the base year (= 100). A label shows the base year where it isn't 2010.
+  - The bar track is the base-year average (= 100). A label ("2015 average = 100") shows the base year where it isn't 2010.
   - Bucharest reads "under review" and Tirana "no source". Both sit at the bottom with no bar and no badge.
 - **Footer:**
   - the confidence legend (same badges as the ranking);
@@ -164,10 +164,10 @@ Insert a native **Line chart** at x 616, y 312, w 784, h 418.
 
 **Analytics pane > Constant line > Add:**
 - Value 100, color #B08D57, style dashed, width 1.
-- Data label on: text "Base year = 100", position left, color #B08D57.
+- Data label on: text "Base-year average = 100", position left, color #B08D57.
 
 **What it shows:**
-- Each point is one quarter: the apartment price index ÷ gold (or ÷ the net wage index), both in EUR, = 100 in the base year.
+- Each point is one quarter: the apartment price index ÷ gold (or ÷ the net wage index), both in EUR, with the base-year average = 100. A quarter can sit above or below 100 in the base year itself.
 - The title gives the base year, which can differ by city and by view: Podgorica salaries 2012, Sarajevo gold 2015 and salaries 2016, Pristina 2018.
 - **Blank lines:**
   - Bucharest (under review) and Tirana (no source) show no line, and the subtitle says why.
@@ -181,4 +181,18 @@ Insert a native **Line chart** at x 616, y 312, w 784, h 418.
 2. Click each city in the slicer:
    - Bucharest and Tirana must show an empty chart with the reason in the subtitle.
    - Sarajevo and Pristina must show their own base year in the title.
-3. Switch the theme to dark only if you also change the HTML measures: their colors are hard-coded to the light palette.
+3. Run `python qa/check_headlines.py`: it recomputes every number on pages A, A3, A4 and A5 from `data/processed` and compares with the expected values in the guides (or, with `--dax <file>`, with the third `EVALUATE` pasted from DAX query view). `python qa/spot_check_sources.py` compares one price figure and the latest net wage per city with the raw files and the live sources.
+4. Switch the theme to dark only if you also change the HTML measures: their colors are hard-coded to the light palette.
+
+## 6. Expected values
+
+Checked in Desktop on 2026-12-20 against the data of commit 8a2eac0. `qa/check_headlines.py` recomputes them from `data/processed`.
+
+| KPI | Value | Detail |
+|---|---|---|
+| Gold, latest week | €110,727 / kg | 11 Dec 2026 close, ×3.7 the 2010 average |
+| Skopje, price in gold | −47% | 2026 Q3 vs 2010 average |
+| Skopje, price in salaries | −9% | 2026 Q3 vs 2010 average |
+| Largest price change since 2010 | +210% Sofia | 2026 Q2 vs 2010 average, 7 cities |
+
+Ranking (price in gold, latest quarter): Athens 30, Pristina 36 (2018 average = 100), Ljubljana 43, Belgrade 48, Zagreb 50, Skopje 53, Podgorica 56, Sarajevo 73 (2015 average = 100), Sofia 74, Bucharest under review, Tirana no source.

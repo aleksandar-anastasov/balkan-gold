@@ -82,7 +82,7 @@ No interactions need editing: the measures read the two slicer tables themselves
     - *In gold:* price index ÷ gold.
     - *In salaries:* price index ÷ average net wage index.
     - *In EUR:* the price index converted to EUR.
-  - Each line is 100 in its own base year: 2010, or Sarajevo 2015/2016 and Pristina 2018, and Podgorica 2012 in salaries.
+  - Each line is 100 for the average of its own base year (labelled "2010 average = 100"), so a line can start above or below 100: 2010, or Sarajevo 2015/2016 and Pristina 2018, and Podgorica 2012 in salaries.
 - **Highlighted city:** thick gold (#B08D57), labelled with its latest value. The other cities are thin grey (#B9BFB8). Hovering a grey line shows the city's name.
 - **Axes:**
   - The dashed line marks 100.

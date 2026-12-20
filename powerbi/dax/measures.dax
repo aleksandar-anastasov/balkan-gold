@@ -98,12 +98,12 @@ DEFINE
 
     // format: | folder: Prices
     MEASURE _Measures[Index base label] =
-        // "2010 = 100", or the line's own base year where it starts later (Sarajevo, Pristina).
+        // "2010 average = 100", or the line's own base year where it starts later (Sarajevo, Pristina).
         VAR BaseYear = [Index base year]
         RETURN
             IF (
                 NOT ISBLANK ( BaseYear ),
-                BaseYear & " = 100" & IF ( BaseYear <> 2010, " (series starts " & BaseYear & ")" )
+                BaseYear & " average = 100" & IF ( BaseYear <> 2010, " (series starts " & BaseYear & ")" )
             )
 
     // format: | folder: Prices
@@ -172,7 +172,7 @@ DEFINE
     MEASURE _Measures[Price in gold base label] =
         VAR BaseYear = [Price in gold base year]
         RETURN
-            IF ( NOT ISBLANK ( BaseYear ), BaseYear & " = 100" )
+            IF ( NOT ISBLANK ( BaseYear ), BaseYear & " average = 100" )
 
     // format: 0.0 | folder: Headline
     MEASURE _Measures[Price in gold, 2010 = 100] =
@@ -261,7 +261,7 @@ DEFINE
     MEASURE _Measures[Price in salaries base label] =
         VAR BaseYear = [Price in salaries base year]
         RETURN
-            IF ( NOT ISBLANK ( BaseYear ), BaseYear & " = 100" )
+            IF ( NOT ISBLANK ( BaseYear ), BaseYear & " average = 100" )
 
     // format: 0.0 | folder: Headline
     MEASURE _Measures[Price in salaries, 2010 = 100] =
@@ -731,7 +731,7 @@ DEFINE
             IF (
                 ISBLANK ( PriceGold ),
                 "Pending",
-                "In gold, " & YEAR ( LatestStart ) & " Q" & QUARTER ( LatestStart ) & " vs " & BaseYear & " " & Badge
+                "In gold, " & YEAR ( LatestStart ) & " Q" & QUARTER ( LatestStart ) & " vs " & BaseYear & " average " & Badge
             )
         RETURN
             "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:14px 18px 12px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
@@ -767,7 +767,7 @@ DEFINE
             IF (
                 ISBLANK ( PriceSalaries ),
                 "Pending",
-                "In average net salaries, " & YEAR ( LatestStart ) & " Q" & QUARTER ( LatestStart ) & " vs " & BaseYear & " " & Badge
+                "In average net salaries, " & YEAR ( LatestStart ) & " Q" & QUARTER ( LatestStart ) & " vs " & BaseYear & " average " & Badge
             )
         RETURN
             "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:14px 18px 12px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
@@ -815,7 +815,7 @@ DEFINE
             IF (
                 CityCount = 0,
                 "Pending",
-                "In EUR, " & YEAR ( LatestStart ) & " Q" & QUARTER ( LatestStart ) & " vs 2010 · "
+                "In EUR, " & YEAR ( LatestStart ) & " Q" & QUARTER ( LatestStart ) & " vs 2010 average · "
                     & CityCount & " cities " & Badge
             )
         RETURN
@@ -846,7 +846,7 @@ DEFINE
                 VAR BaseNote =
                     IF (
                         NOT ISBLANK ( [@BaseYear] ) && [@BaseYear] <> 2010,
-                        "<div style='font-size:10px;color:#5E6B62;'>" & [@BaseYear] & " = 100</div>"
+                        "<div style='font-size:10px;color:#5E6B62;'>" & [@BaseYear] & " average = 100</div>"
                     )
                 VAR ReasonText =
                     SWITCH (
@@ -886,8 +886,8 @@ DEFINE
             )
         RETURN
             "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
-                & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>Apartment prices in gold, base year = 100</div>"
-                & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 10px;'>Latest quarter per city, base year 2010 unless shown. Lower = cheaper in gold than in the base year.</div>"
+                & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>Apartment prices in gold, base-year average = 100</div>"
+                & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 10px;'>Latest quarter per city, 2010 average = 100 unless shown. Lower = cheaper in gold than in the base year.</div>"
                 & RankingRows
                 & "</div>"
 
@@ -977,7 +977,7 @@ DEFINE
     MEASURE _Measures[HTML header A3] =
         "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:1px solid #E3DCCB;'>"
             & "<div>"
-            & "<div style='font-size:12px;font-weight:600;letter-spacing:2px;color:#B08D57;'>BALKAN CAPITALS · INDEXED, BASE YEAR = 100</div>"
+            & "<div style='font-size:12px;font-weight:600;letter-spacing:2px;color:#B08D57;'>BALKAN CAPITALS · INDEXED, BASE-YEAR AVERAGE = 100</div>"
             & "<div style='font-size:28px;font-weight:600;color:#1F3A2E;margin-top:4px;margin-left:-2px;'>Which capital got cheaper in gold, and which in salaries?</div>"
             & "</div>"
             & [HTML header pills]
@@ -1057,7 +1057,7 @@ DEFINE
         VAR BaseLine =
             "<line x1='" & PadLeft & "' x2='" & PadLeft + PlotWidth & "' y1='" & BaseY & "' y2='" & BaseY
                 & "' stroke='#5E6B62' stroke-width='1' stroke-dasharray='4 4'/>"
-                & "<text x='" & PadLeft + PlotWidth & "' y='" & BaseY & "' dy='-5' text-anchor='end' font-size='11' fill='#5E6B62'>base year = 100</text>"
+                & "<text x='" & PadLeft + PlotWidth & "' y='" & BaseY & "' dy='-5' text-anchor='end' font-size='11' fill='#5E6B62'>base-year average = 100</text>"
         VAR OtherLines =
             CONCATENATEX (
                 FILTER ( ALL ( DimCity[city] ), DimCity[city] <> HighlightName ),
@@ -1105,7 +1105,7 @@ DEFINE
             IF (
                 ISEMPTY ( HighlightPoints ),
                 HighlightName & ": " & IF ( ISBLANK ( HighlightStatus ), "no data", HighlightStatus ) & ". Grey: the other capitals.",
-                "Gold: " & HighlightName & ", " & HighlightBase & " = 100. Grey: the other capitals, each from its own base year."
+                "Gold: " & HighlightName & ", " & HighlightBase & " average = 100. Grey: the other capitals, each from its own base year."
             )
                 & IF ( [Index view order] = 2, " National indices converted to EUR at each quarter's average rate." )
         RETURN
@@ -1113,7 +1113,7 @@ DEFINE
                 ISEMPTY ( CityPoints ),
                 "<div style='font-family:Segoe UI,sans-serif;color:#5E6B62;'>No index data</div>",
                 "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
-                    & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>Apartment price " & ViewName & ", base year = 100</div>"
+                    & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>Apartment price " & ViewName & ", base-year average = 100</div>"
                     & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 8px;'>" & SubtitleText & "</div>"
                     & "<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='" & SvgHeight & "' viewBox='0 0 " & SvgWidth & " " & SvgHeight
                     & "' font-family='Segoe UI, sans-serif'>"
@@ -1143,7 +1143,7 @@ DEFINE
                 VAR BaseNote =
                     IF (
                         NOT ISBLANK ( [@BaseYear] ) && [@BaseYear] <> 2010,
-                        "<span style='font-size:10px;font-weight:400;color:#5E6B62;margin-left:6px;'>" & [@BaseYear] & " = 100</span>"
+                        "<span style='font-size:10px;font-weight:400;color:#5E6B62;margin-left:6px;'>" & [@BaseYear] & " average = 100</span>"
                     )
                 VAR ReasonText =
                     SWITCH (
@@ -1188,7 +1188,7 @@ DEFINE
         "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:12px;color:#5E6B62;'>"
             & "<div><span style='display:inline-block;width:18px;height:3px;background:#B08D57;vertical-align:middle;'></span> highlighted city · "
             & "<span style='display:inline-block;width:18px;height:1px;background:#B9BFB8;vertical-align:middle;'></span> other capitals · "
-            & "<span style='display:inline-block;width:18px;border-top:1px dashed #5E6B62;vertical-align:middle;'></span> base year = 100</div>"
+            & "<span style='display:inline-block;width:18px;border-top:1px dashed #5E6B62;vertical-align:middle;'></span> base-year average = 100</div>"
             & [HTML footer sources]
             & "</div>"
 
@@ -1301,9 +1301,9 @@ DEFINE
                 & "<line x1='" & PadLeft & "' x2='" & PadLeft + PlotWidth & "' y1='" & BaseYText & "' y2='" & BaseYText & "' stroke='#5E6B62' stroke-width='1' stroke-dasharray='4 4'/>"
         VAR AxisTitles =
             "<text x='" & FORMAT ( PadLeft + PlotWidth / 2, "0", "en-US" ) & "' y='" & SvgHeight - 6 & "' text-anchor='middle' font-size='12' fill='#5E6B62'>"
-                & "Price in gold, base year = 100 (lower = less gold)</text>"
+                & "Price in gold, base-year average = 100 (lower = less gold)</text>"
                 & "<text transform='translate(14," & FORMAT ( PadTop + PlotHeight / 2, "0", "en-US" ) & ") rotate(-90)' text-anchor='middle' font-size='12' fill='#5E6B62'>"
-                & "Price in salaries, base year = 100 (lower = fewer months of pay)</text>"
+                & "Price in salaries, base-year average = 100 (lower = fewer months of pay)</text>"
         VAR DotMarks =
             CONCATENATEX (
                 LabelledCities,
@@ -1342,13 +1342,13 @@ DEFINE
         RETURN
             "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
                 & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>Price in gold vs price in salaries, latest quarter</div>"
-                & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 8px;'>Both = 100 in the base year. Left of the vertical line: less gold than then. Below the horizontal line: fewer months of average net pay.</div>"
+                & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 8px;'>Both: base-year average = 100. Left of the vertical line: less gold than then. Below the horizontal line: fewer months of average net pay.</div>"
                 & "<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='" & SvgHeight & "' viewBox='0 0 " & SvgWidth & " " & SvgHeight
                 & "' font-family='Segoe UI, sans-serif'>"
                 & QuadrantShade & GridX & GridY & ReferenceLines & QuadrantLabels & AxisTitles & DotMarks
                 & "</svg>"
                 & "<div style='font-size:11px;color:#5E6B62;margin-top:4px;'>"
-                & IF ( NOT ISBLANK ( BaseNote ), "* Base year not 2010: " & BaseNote & ". " )
+                & IF ( NOT ISBLANK ( BaseNote ), "* Base year not 2010 (that year's average = 100): " & BaseNote & ". " )
                 & IF ( NOT ISBLANK ( NotShownNote ), "Not shown: " & NotShownNote & "." )
                 & "</div>"
                 & "</div>"
@@ -1516,9 +1516,10 @@ DEFINE
                 & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;margin-bottom:12px;'>How to read this dashboard</div>"
                 & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Two yardsticks.</span> "
                 & "“Price in gold” compares how apartment prices moved with how the gold price moved. “Price in salaries” does the same with average take-home pay. "
-                & "Both start at 100: a value of 53 means the apartment now costs 47% less gold than in the starting year.</p>"
+                & "Both are 100 for the starting year's average: a value of 53 means the apartment now costs 47% less gold than then. "
+                & "Because the base is a whole year's average, a quarterly line can start above or below 100.</p>"
                 & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Starting year.</span> "
-                & "2010 for most cities. Where a city’s data begins later, its own first year is the start, and the dashboard says so (Sarajevo, Podgorica, Pristina).</p>"
+                & "2010 for most cities (2010 average = 100). Where a city’s data begins later, its own first year is the start, and the dashboard says so (Sarajevo, Podgorica, Pristina).</p>"
                 & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Some cities show no euro price.</span> "
                 & "Skopje, Athens and Pristina publish how prices change, but no official price per m² that matches. They take part in every comparison, without a € figure.</p>"
                 & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Bucharest and Tirana.</span> "
@@ -1536,7 +1537,7 @@ DEFINE
     // format: | folder: Page A5
     MEASURE _Measures[HTML footer A5] =
         "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:12px;color:#5E6B62;'>"
-            & "<div>Non-commercial project · no ads, paywall or sponsorship while BNR data is used</div>"
+            & "<div>Non-commercial project · no ads, paywall or sponsorship</div>"
             & [HTML footer sources]
             & "</div>"
 
