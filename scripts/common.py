@@ -32,6 +32,9 @@ RUN_STATUS_DIR = ROOT / "data" / "run_status"
 SOFT_FAILURE_DIR = RUN_STATUS_DIR / "soft_failures"
 DAILY_SPIKES_FILE = RUN_STATUS_DIR / "daily_spikes.json"
 PERIOD_JUMPS_DIR = RUN_STATUS_DIR / "period_jumps"  # one JSON file per source
+# Files downloaded in this run that a later fetcher of the same run reads instead of downloading again.
+# Shared only within one workflow run (BALKAN_GOLD_RUN_ID, set by the workflow); a local run without it shares nothing.
+SHARED_DOWNLOADS_FILE = RUN_STATUS_DIR / "shared_downloads.json"
 
 USER_AGENT = "balkan-gold/0.1 (+https://github.com/aleksandar-anastasov/balkan-gold)"
 TIMEOUT_SECONDS = 60
@@ -161,13 +164,32 @@ def describe_response(response: requests.Response) -> str:
     return ", ".join(parts)
 
 
+def latest_raw_copy(base: Path, name: str) -> Path | None:
+    """The newest saved copy of a raw file across run dates: <date>/<name> or <date>/<stem>_<HHMMSS><suffix>."""
+    stem, suffix = Path(name).stem, Path(name).suffix
+    pattern = re.compile(rf"^{re.escape(stem)}(?:_(\d{{6}}))?{re.escape(suffix)}$")
+    copies = []
+    for path in base.glob(f"*/{stem}*{suffix}"):
+        match = pattern.match(path.name)
+        if match:
+            copies.append(((path.parent.name, match[1] or ""), path))
+    return max(copies)[1] if copies else None
+
+
 def save_raw(name: str, content: bytes, *, unpublished: bool = False) -> Path:
     """Store a response byte-for-byte under data/raw/<run date>/ (data/unpublished/raw/ if unpublished).
 
+    Only changed content is stored: if the newest saved copy of this file has the same SHA-256, nothing is
+    written and that copy is returned, so an unchanged source adds nothing to the repository.
     data/raw is append-only: if the name is already taken today, the new snapshot gets a UTC time
     suffix instead of replacing the earlier one.
     """
-    folder = (UNPUBLISHED_DIR / "raw" if unpublished else RAW_DIR) / run_date()
+    base = UNPUBLISHED_DIR / "raw" if unpublished else RAW_DIR
+    previous = latest_raw_copy(base, name)
+    if previous and hashlib.sha256(previous.read_bytes()).digest() == hashlib.sha256(content).digest():
+        log.info("Raw %s unchanged since %s; not saved again", name, previous.relative_to(ROOT).as_posix())
+        return previous
+    folder = base / run_date()
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / name
     if path.exists():
@@ -187,6 +209,36 @@ def store_raw(name: str, content: bytes) -> Path:
         if hashlib.sha256(earlier.read_bytes()).hexdigest() == digest:
             return earlier
     return save_raw(name, content)
+
+
+def fetch_shared(url: str, raw_name: str) -> requests.Response:
+    """Fetch a URL once per workflow run and save it once; later fetchers in the same run read the saved copy.
+
+    For a file several fetchers parse (the DZS wage workbook, the MONSTAT earnings page). A reused copy comes
+    back as a Response with status 200, the original URL and Content-Type, and the saved bytes.
+    """
+    run_id = os.environ.get("BALKAN_GOLD_RUN_ID")
+    shared = {}
+    if run_id and SHARED_DOWNLOADS_FILE.exists():
+        note = json.loads(SHARED_DOWNLOADS_FILE.read_text(encoding="utf-8"))
+        shared = note["downloads"] if note["run_id"] == run_id else {}
+    entry = shared.get(url)
+    if entry and (ROOT / entry["copy"]).exists():
+        reused = requests.Response()
+        reused._content = (ROOT / entry["copy"]).read_bytes()
+        reused.status_code, reused.url = 200, url
+        reused.headers["Content-Type"] = entry["content_type"]
+        log.info("Reusing %s from this run's download (%s)", url, entry["copy"])
+        return reused
+    response = fetch(url)
+    copy = save_raw(raw_name, response.content)
+    if run_id:
+        shared[url] = {"copy": copy.relative_to(ROOT).as_posix(),
+                       "content_type": response.headers.get("Content-Type", "")}
+        RUN_STATUS_DIR.mkdir(parents=True, exist_ok=True)
+        SHARED_DOWNLOADS_FILE.write_text(json.dumps({"run_id": run_id, "downloads": shared}, indent=1) + "\n",
+                                         encoding="utf-8")
+    return response
 
 
 def fetch_unless_unchanged(url: str, raw_name: str) -> tuple[bytes, str | None]:

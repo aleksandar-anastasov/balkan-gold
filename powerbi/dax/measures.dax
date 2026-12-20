@@ -698,7 +698,7 @@ DEFINE
                     & FORMAT ( DIVIDE ( GoldWeek, Gold2010 ), "0.0", "en-US" ) & " the 2010 average"
             )
         RETURN
-            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;min-height:100%;padding:14px 18px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:14px 18px 12px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
                 & "<div style='font-size:11px;font-weight:600;letter-spacing:1.5px;color:#5E6B62;'>GOLD, LATEST WEEK</div>"
                 & "<div style='font-size:34px;font-weight:600;color:#1E2B24;line-height:1.15;margin-top:6px;'>" & ValueText & "</div>"
                 & "<div style='font-size:12px;color:#5E6B62;margin-top:4px;'>" & SubText & "</div>"
@@ -734,7 +734,7 @@ DEFINE
                 "In gold, " & YEAR ( LatestStart ) & " Q" & QUARTER ( LatestStart ) & " vs " & BaseYear & " " & Badge
             )
         RETURN
-            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;min-height:100%;padding:14px 18px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:14px 18px 12px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
                 & "<div style='font-size:11px;font-weight:600;letter-spacing:1.5px;color:#5E6B62;'>SKOPJE, PRICE IN GOLD</div>"
                 & "<div style='font-size:34px;font-weight:600;color:#1E2B24;line-height:1.15;margin-top:6px;'>" & ValueText & "</div>"
                 & "<div style='font-size:12px;color:#5E6B62;margin-top:4px;'>" & SubText & "</div>"
@@ -770,7 +770,7 @@ DEFINE
                 "In average net salaries, " & YEAR ( LatestStart ) & " Q" & QUARTER ( LatestStart ) & " vs " & BaseYear & " " & Badge
             )
         RETURN
-            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;min-height:100%;padding:14px 18px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:14px 18px 12px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
                 & "<div style='font-size:11px;font-weight:600;letter-spacing:1.5px;color:#5E6B62;'>SKOPJE, PRICE IN SALARIES</div>"
                 & "<div style='font-size:34px;font-weight:600;color:#1E2B24;line-height:1.15;margin-top:6px;'>" & ValueText & "</div>"
                 & "<div style='font-size:12px;color:#5E6B62;margin-top:4px;'>" & SubText & "</div>"
@@ -819,7 +819,7 @@ DEFINE
                     & CityCount & " cities " & Badge
             )
         RETURN
-            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;min-height:100%;padding:14px 18px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:14px 18px 12px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
                 & "<div style='font-size:11px;font-weight:600;letter-spacing:1.5px;color:#5E6B62;'>LARGEST PRICE CHANGE SINCE 2010</div>"
                 & "<div style='font-size:34px;font-weight:600;color:#1E2B24;line-height:1.15;margin-top:6px;'>" & ValueText & "</div>"
                 & "<div style='font-size:12px;color:#5E6B62;margin-top:4px;'>" & SubText & "</div>"
@@ -885,7 +885,7 @@ DEFINE
                 IF ( ISBLANK ( [@Value] ), 1000 + DimCity[city_sort], [@Value] ), ASC
             )
         RETURN
-            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;min-height:100%;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
                 & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>Apartment prices in gold, base year = 100</div>"
                 & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 10px;'>Latest quarter per city, base year 2010 unless shown. Lower = cheaper in gold than in the base year.</div>"
                 & RankingRows
@@ -1112,7 +1112,7 @@ DEFINE
             IF (
                 ISEMPTY ( CityPoints ),
                 "<div style='font-family:Segoe UI,sans-serif;color:#5E6B62;'>No index data</div>",
-                "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;min-height:100%;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+                "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
                     & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>Apartment price " & ViewName & ", base year = 100</div>"
                     & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 8px;'>" & SubtitleText & "</div>"
                     & "<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='" & SvgHeight & "' viewBox='0 0 " & SvgWidth & " " & SvgHeight
@@ -1177,7 +1177,7 @@ DEFINE
                 "Price index ÷ gold price, both in EUR. Latest quarter per city."
             )
         RETURN
-            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;min-height:100%;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
                 & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>Change since base year</div>"
                 & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 10px;'>" & NoteText & "</div>"
                 & RankingRows
@@ -1340,7 +1340,7 @@ DEFINE
                 DimCity[city_sort], ASC
             )
         RETURN
-            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;min-height:100%;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
                 & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>Price in gold vs price in salaries, latest quarter</div>"
                 & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 8px;'>Both = 100 in the base year. Left of the vertical line: less gold than then. Below the horizontal line: fewer months of average net pay.</div>"
                 & "<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='" & SvgHeight & "' viewBox='0 0 " & SvgWidth & " " & SvgHeight
@@ -1442,7 +1442,7 @@ DEFINE
                 & IF ( ISBLANK ( SalaryRank ), "–", SalaryRank & SmallStart & " of " & SalaryCount & " · index " & FORMAT ( SalaryIndex, "0", "en-US" ) & "</span>" )
                 & RowEnd
         RETURN
-            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;min-height:100%;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
                 & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>One apartment, four prices</div>"
                 & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 6px;'>" & HighlightName & ", 70 m², latest data</div>"
                 & LevelRows
@@ -1497,7 +1497,7 @@ DEFINE
                 Sources[sort_order], ASC
             )
         RETURN
-            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;min-height:100%;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
                 & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>Sources</div>"
                 & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 10px;'>Official statistics only, each used under its published terms. Click a name for the data, or the terms for the licence.</div>"
                 & "<table style='width:100%;border-collapse:collapse;font-size:12px;color:#1E2B24;'>"
@@ -1512,7 +1512,7 @@ DEFINE
         VAR PointStyle = "margin:0 0 12px 0;font-size:13px;line-height:1.45;color:#1E2B24;"
         VAR LeadStyle = "font-weight:600;color:#1F3A2E;"
         RETURN
-            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;min-height:100%;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
                 & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;margin-bottom:12px;'>How to read this dashboard</div>"
                 & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Two yardsticks.</span> "
                 & "“Price in gold” compares how apartment prices moved with how the gold price moved. “Price in salaries” does the same with average take-home pay. "

@@ -13,7 +13,7 @@ A GitHub Actions workflow runs once a week. It fetches the gold price and exchan
 
 | Folder | Contents |
 | --- | --- |
-| `data/raw/` | Raw source snapshots, one dated folder per run. Never edited. |
+| `data/raw/` | Raw source snapshots in dated folders. A file is saved only when its content changed since its last saved copy. Never edited. |
 | `data/curated/` | Reference tables kept in code review: source list, city definitions, fixed exchange-rate pegs. |
 | `data/processed/` | Clean tables the report reads. Generated, not edited by hand. |
 | `scripts/` | Fetch, build and validation scripts (Python). |

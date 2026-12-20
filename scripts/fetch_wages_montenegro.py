@@ -17,8 +17,8 @@ import sys
 
 import pandas as pd
 
-from common import (CheckFailed, check, describe_response, fetch, find_period_jumps, log, record_period_jumps,
-                    run_date, save_raw, setup_logging, write_processed)
+from common import (CheckFailed, check, describe_response, fetch_shared, find_period_jumps, log, record_period_jumps,
+                    run_date, setup_logging, write_processed)
 
 PAGE_URL = "https://monstat.org/DS/ZARADE/Zarade_podaci.html?lang=en"
 SECTORS = re.compile(r"^const SEC=(\[.*\]);$", re.MULTILINE)
@@ -57,8 +57,7 @@ def main() -> int:
     setup_logging()
     as_of = pd.Timestamp(run_date())
     try:
-        response = fetch(PAGE_URL)
-        save_raw("monstat_zarade_podaci.html", response.content)
+        response = fetch_shared(PAGE_URL, "monstat_zarade_podaci.html")  # fetch_gross_wages.py reads the same page
         try:
             data = parse(response.content)
         except CheckFailed as failure:  # same check, plus what the server sent instead of the data page

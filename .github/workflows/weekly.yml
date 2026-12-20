@@ -3,6 +3,7 @@
 # last good file in data/processed stays, and the build steps still run on it. Build steps stop the job on a failed
 # check, before the commit: nothing half-built reaches main. The last step lists the failed sources and turns the
 # run red, so a failure is never silent; the raw snapshot of the failed response is committed for diagnosis.
+# Raw files are committed only when their content changed since the last saved copy (scripts/common.py, save_raw).
 name: Weekly data refresh
 
 on:
@@ -19,6 +20,9 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # Lets fetchers of this run share one download of a file they all parse (scripts/common.py, fetch_shared).
+      BALKAN_GOLD_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v7
 

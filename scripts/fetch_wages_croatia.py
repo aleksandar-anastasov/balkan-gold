@@ -28,8 +28,8 @@ from urllib.parse import urljoin
 
 import pandas as pd
 
-from common import (CheckFailed, check, clear_soft_failure, fetch, find_period_jumps, log, record_period_jumps,
-                    record_soft_failure, run_date, save_raw, setup_logging, write_processed)
+from common import (CheckFailed, check, clear_soft_failure, fetch, fetch_shared, find_period_jumps, log,
+                    record_period_jumps, record_soft_failure, run_date, setup_logging, write_processed)
 from fetch_wages_pxweb import CROATIA_TABLES, query
 
 INDEX_PAGE = "https://podaci.dzs.hr/hr/statistika-u-nizu/"
@@ -173,8 +173,7 @@ def main() -> int:
     setup_logging()
     try:
         url = workbook_url()
-        response = fetch(url)
-        save_raw("dzs_statistika_u_nizu_place.xlsx", response.content)
+        response = fetch_shared(url, "dzs_statistika_u_nizu_place.xlsx")  # fetch_gross_wages.py reads the same file
         book = zipfile.ZipFile(io.BytesIO(response.content))
         frame = splice(monthly_total(book, OLD_SHEET), monthly_total(book, JOPPD_SHEET))
         frame["from_t01"] = False

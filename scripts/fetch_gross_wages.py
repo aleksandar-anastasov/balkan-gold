@@ -26,7 +26,7 @@ import fetch_wages_croatia as croatia
 import fetch_wages_montenegro as montenegro
 import fetch_wages_pxweb as pxweb
 import fetch_wages_serbia as serbia
-from common import CheckFailed, check, fetch, log, run_date, save_raw, setup_logging, write_processed
+from common import CheckFailed, check, fetch, fetch_shared, log, run_date, save_raw, setup_logging, write_processed
 
 MK_GROSS = pxweb.Country("gross_wage_north_macedonia.csv", "Skopje", "MK", "month", [
     pxweb.Table("makstat_125_bruto", "https://makstat.stat.gov.mk/PXWeb/api/v1/en/MakStat/PazarNaTrud/Plati/"
@@ -76,8 +76,7 @@ def serbia_gross() -> pd.DataFrame:
 
 
 def montenegro_gross() -> pd.DataFrame:
-    response = fetch(montenegro.PAGE_URL)
-    save_raw("monstat_zarade_podaci_gross.html", response.content)
+    response = fetch_shared(montenegro.PAGE_URL, "monstat_zarade_podaci.html")  # shared with fetch_wages_montenegro.py
     data = montenegro.parse(response.content, montenegro.GROSS)
     return frame("Podgorica", "ME", "year", [pd.Period(str(y), freq="Y") for y in data["year"]], list(data["value"]),
                  "EUR", "MONSTAT, average gross earnings, Montenegro, annual average (earnings data page)",
@@ -86,8 +85,7 @@ def montenegro_gross() -> pd.DataFrame:
 
 def croatia_gross() -> pd.DataFrame:
     url = croatia.workbook_url()
-    content = fetch(url).content
-    save_raw("dzs_statistika_u_nizu_place_gross.xlsx", content)
+    content = fetch_shared(url, "dzs_statistika_u_nizu_place.xlsx").content  # shared with fetch_wages_croatia.py
     book = zipfile.ZipFile(io.BytesIO(content))
     data = croatia.splice(croatia.monthly_total(book, HR_OLD_SHEET), croatia.monthly_total(book, HR_JOPPD_SHEET))
     return frame("Zagreb", "HR", "month", list(data["period"]), list(data["net_wage"]), list(data["currency"]),
