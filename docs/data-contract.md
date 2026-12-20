@@ -187,6 +187,10 @@ Formulas over the files above, in `powerbi/dax/measures.dax`. All are per city a
 | Index since 2010 / Price in gold (latest) | the measure at the latest quarter with an `index_value` on the headline line | no price line |
 | Price in salaries (latest) | the measure at the latest quarter whose year has an `available` net wage | as for price in salaries |
 | Confidence | `city_confidence.confidence` for the measure in context; with none, the city's headline: `price in gold, 2010 = 100`, falling back to `price index since 2010` | not rated |
+| € per m² / kg of gold per 70 m² (latest) | the measure at the latest quarter with a € level on the headline line | index only, under review, no source |
+| Months of average / minimum net salary (latest) | the measure at the latest € quarter whose year has an `available` wage | as above, or no wage |
+| Rank in gold / in salaries | position of the city's latest price in gold / in salaries among cities with a value, lowest = 1 (largest fall against the base year); ties share a rank | no value |
+| Index view value / latest / base year | price in gold, price in salaries or the EUR price index, as picked in the `Index view` field parameter (default in gold) | as for the picked measure |
 
 **Base year = the first year where both series exist**, shown in the label (`Price in gold base label`, `Price in salaries base label`, e.g. "2012 = 100"). Gold starts in 2010, so price in gold uses the price line's first year (2010; Sarajevo 2015, Pristina 2018). Price in salaries uses the later of that and the first year with an available net wage (Podgorica 2012, Sarajevo 2016, Pristina 2018). Both sides are in EUR: `index_value` is in EUR terms, gold and wages are EUR. Below 100 means the apartment costs less gold, or fewer salaries, than in the base year.
 

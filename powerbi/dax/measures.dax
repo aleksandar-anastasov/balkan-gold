@@ -430,6 +430,134 @@ DEFINE
                 )
             )
 
+    // format: d mmm yyyy | folder: Latest
+    MEASURE _Measures[Latest price quarter] =
+        // Start of the latest quarter with a € level on the city's headline line (blank for index-only lines).
+        VAR IsOneCity = HASONEVALUE ( DimCity[city] )
+        VAR LatestStart =
+            CALCULATE (
+                MAX ( ApartmentPrices[period_start] ),
+                ApartmentPrices[is_headline] = TRUE (),
+                ApartmentPrices[status] = "available",
+                REMOVEFILTERS ( DimDate )
+            )
+        RETURN
+            IF ( IsOneCity, LatestStart )
+
+    // format: 0.00 | folder: Latest
+    MEASURE _Measures[Kg of gold per 70 m² (latest)] =
+        VAR LatestStart = [Latest price quarter]
+        RETURN
+            IF (
+                NOT ISBLANK ( LatestStart ),
+                CALCULATE ( [Kg of gold per 70 m²], REMOVEFILTERS ( DimDate ), DimDate[QuarterStart] = LatestStart )
+            )
+
+    // format: d mmm yyyy | folder: Latest
+    MEASURE _Measures[Months of average salary quarter] =
+        // Latest € quarter whose year has an available average net wage.
+        VAR IsOneCity = HASONEVALUE ( DimCity[city] )
+        VAR LatestWageYear =
+            CALCULATE ( MAX ( Salaries[year] ), Salaries[status] = "available" )
+        VAR LatestStart =
+            CALCULATE (
+                MAX ( ApartmentPrices[period_start] ),
+                ApartmentPrices[is_headline] = TRUE (),
+                ApartmentPrices[status] = "available",
+                YEAR ( ApartmentPrices[period_start] ) <= LatestWageYear,
+                REMOVEFILTERS ( DimDate )
+            )
+        RETURN
+            IF ( IsOneCity && NOT ISBLANK ( LatestWageYear ), LatestStart )
+
+    // format: 0.0 | folder: Latest
+    MEASURE _Measures[Months of average net salary (latest)] =
+        VAR LatestStart = [Months of average salary quarter]
+        RETURN
+            IF (
+                NOT ISBLANK ( LatestStart ),
+                CALCULATE (
+                    [Months of average net salary],
+                    REMOVEFILTERS ( DimDate ),
+                    DimDate[QuarterStart] = LatestStart
+                )
+            )
+
+    // format: d mmm yyyy | folder: Latest
+    MEASURE _Measures[Months of minimum salary quarter] =
+        // Latest € quarter whose year has an available net minimum wage.
+        VAR IsOneCity = HASONEVALUE ( DimCity[city] )
+        VAR LatestWageYear =
+            CALCULATE ( MAX ( MinimumWage[year] ), MinimumWage[net_status] = "available" )
+        VAR LatestStart =
+            CALCULATE (
+                MAX ( ApartmentPrices[period_start] ),
+                ApartmentPrices[is_headline] = TRUE (),
+                ApartmentPrices[status] = "available",
+                YEAR ( ApartmentPrices[period_start] ) <= LatestWageYear,
+                REMOVEFILTERS ( DimDate )
+            )
+        RETURN
+            IF ( IsOneCity && NOT ISBLANK ( LatestWageYear ), LatestStart )
+
+    // format: 0.0 | folder: Latest
+    MEASURE _Measures[Months of minimum net salary (latest)] =
+        VAR LatestStart = [Months of minimum salary quarter]
+        RETURN
+            IF (
+                NOT ISBLANK ( LatestStart ),
+                CALCULATE (
+                    [Months of minimum net salary],
+                    REMOVEFILTERS ( DimDate ),
+                    DimDate[QuarterStart] = LatestStart
+                )
+            )
+
+    // format: 0 | folder: Latest
+    MEASURE _Measures[Rank in gold] =
+        // 1 = the largest fall in gold against the base year, among cities with a value. Ties share a rank.
+        VAR CityPriceGold = [Price in gold (latest)]
+        VAR RankedCities =
+            FILTER (
+                ADDCOLUMNS ( ALL ( DimCity[city] ), "@PriceGold", [Price in gold (latest)] ),
+                NOT ISBLANK ( [@PriceGold] )
+            )
+        RETURN
+            IF ( NOT ISBLANK ( CityPriceGold ), COUNTROWS ( FILTER ( RankedCities, [@PriceGold] < CityPriceGold ) ) + 1 )
+
+    // format: 0 | folder: Latest
+    MEASURE _Measures[Cities ranked in gold] =
+        COUNTROWS (
+            FILTER (
+                ADDCOLUMNS ( ALL ( DimCity[city] ), "@PriceGold", [Price in gold (latest)] ),
+                NOT ISBLANK ( [@PriceGold] )
+            )
+        )
+
+    // format: 0 | folder: Latest
+    MEASURE _Measures[Rank in salaries] =
+        // 1 = the largest fall in months of average net pay against the base year.
+        VAR CityPriceSalaries = [Price in salaries (latest)]
+        VAR RankedCities =
+            FILTER (
+                ADDCOLUMNS ( ALL ( DimCity[city] ), "@PriceSalaries", [Price in salaries (latest)] ),
+                NOT ISBLANK ( [@PriceSalaries] )
+            )
+        RETURN
+            IF (
+                NOT ISBLANK ( CityPriceSalaries ),
+                COUNTROWS ( FILTER ( RankedCities, [@PriceSalaries] < CityPriceSalaries ) ) + 1
+            )
+
+    // format: 0 | folder: Latest
+    MEASURE _Measures[Cities ranked in salaries] =
+        COUNTROWS (
+            FILTER (
+                ADDCOLUMNS ( ALL ( DimCity[city] ), "@PriceSalaries", [Price in salaries (latest)] ),
+                NOT ISBLANK ( [@PriceSalaries] )
+            )
+        )
+
     // ---- Confidence ------------------------------------------------------------------------------------
     // CityConfidence has one row per city and measure. [Confidence] follows a CityConfidence[measure] in
     // context (e.g. a table visual listing measures or a named variant below). With none in context it rates the
@@ -778,6 +906,551 @@ DEFINE
                 & "<div>Sources &amp; methodology: <a href='https://github.com/aleksandar-anastasov/balkan-gold' target='_blank' style='color:#1F3A2E;font-weight:600;text-decoration:none;'>github.com/aleksandar-anastasov/balkan-gold</a></div>"
                 & "</div>"
 
+    // ---- Pages A3 and A4: shared -----------------------------------------------------------------------
+    // HighlightCity is a disconnected copy of the city list: its slicer picks the highlighted city without
+    // filtering the others. 'Index view' is a field parameter (In gold / In salaries / In EUR); the HTML measures
+    // read its order column. Both tables are created by measures.tmdl (from dax/model-tables.tmdl).
+
+    // format: | folder: Pages A3 A4
+    MEASURE _Measures[Highlight city] =
+        SELECTEDVALUE ( HighlightCity[city], "Skopje" )
+
+    // format: 0 | folder: Pages A3 A4
+    MEASURE _Measures[Index view order] =
+        // 0 in gold (also when nothing is selected), 1 in salaries, 2 in EUR.
+        SELECTEDVALUE ( 'Index view'[Index view Order], 0 )
+
+    // format: | folder: Pages A3 A4
+    MEASURE _Measures[Index view name] =
+        SWITCH ( [Index view order], 1, "in average net salaries", 2, "in EUR", "in gold" )
+
+    // format: 0.0 | folder: Pages A3 A4
+    MEASURE _Measures[Index view value] =
+        SWITCH (
+            [Index view order],
+            1, [Price in salaries, 2010 = 100],
+            2, [Index since 2010],
+            [Price in gold, 2010 = 100]
+        )
+
+    // format: 0.0 | folder: Pages A3 A4
+    MEASURE _Measures[Index view latest] =
+        SWITCH (
+            [Index view order],
+            1, [Price in salaries (latest)],
+            2, [Index since 2010 (latest)],
+            [Price in gold (latest)]
+        )
+
+    // format: 0 | folder: Pages A3 A4
+    MEASURE _Measures[Index view base year] =
+        SWITCH (
+            [Index view order],
+            1, [Price in salaries base year],
+            2, [Index base year],
+            [Price in gold base year]
+        )
+
+    // format: | folder: Pages A3 A4
+    MEASURE _Measures[HTML header pills] =
+        VAR GoldWeek = [Gold € per kg (latest week)]
+        VAR DataAsOf = [Gold data as of]
+        VAR PillStyle = "display:inline-block;padding:6px 14px;border-radius:999px;font-size:13px;white-space:nowrap;"
+        RETURN
+            "<div style='display:flex;gap:8px;'>"
+                & "<span style='" & PillStyle & "background:#1F3A2E;color:#F5F1E8;'>Gold, latest week <b style='color:#C9A96E;'>"
+                & IF ( ISBLANK ( GoldWeek ), "pending", "€" & FORMAT ( GoldWeek, "#,0", "en-US" ) & " / kg" )
+                & "</b></span>"
+                & "<span style='" & PillStyle & "border:1px solid #B08D57;color:#5E6B62;'>Updated weekly · "
+                & IF ( ISBLANK ( DataAsOf ), "pending", FORMAT ( DataAsOf, "d mmm yyyy", "en-US" ) )
+                & "</span>"
+                & "</div>"
+
+    // format: | folder: Pages A3 A4
+    MEASURE _Measures[HTML footer sources] =
+        "<div>All values in EUR · Gold: National Bank of Romania (BNR Monthly Bulletin), non-commercial use</div>"
+            & "<div>Sources &amp; methodology: <a href='https://github.com/aleksandar-anastasov/balkan-gold' target='_blank' style='color:#1F3A2E;font-weight:600;text-decoration:none;'>github.com/aleksandar-anastasov/balkan-gold</a></div>"
+
+    // ---- Page A3: index since 2010 ---------------------------------------------------------------------
+
+    // format: | folder: Page A3
+    MEASURE _Measures[HTML header A3] =
+        "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:1px solid #E3DCCB;'>"
+            & "<div>"
+            & "<div style='font-size:12px;font-weight:600;letter-spacing:2px;color:#B08D57;'>BALKAN CAPITALS · INDEXED, BASE YEAR = 100</div>"
+            & "<div style='font-size:28px;font-weight:600;color:#1F3A2E;margin-top:4px;'>Which capital got cheaper in gold, and which in salaries?</div>"
+            & "</div>"
+            & [HTML header pills]
+            & "</div>"
+
+    // format: | folder: Page A3
+    MEASURE _Measures[HTML A3 chart] =
+        // One line per city from its base year: grey, the highlighted city thick gold with its latest value.
+        // The y axis is scaled to the data (100 always included); the x axis runs from 2010 to the latest quarter.
+        VAR HighlightName = [Highlight city]
+        VAR ViewName = [Index view name]
+        VAR LastQuarter =
+            CALCULATE (
+                MAX ( ApartmentPrices[period_start] ),
+                ApartmentPrices[is_headline] = TRUE (),
+                NOT ISBLANK ( ApartmentPrices[index_value] ),
+                REMOVEFILTERS ( DimDate ),
+                REMOVEFILTERS ( DimCity )
+            )
+        VAR ChartStart = DATE ( 2010, 1, 1 )
+        VAR QuarterList =
+            CALCULATETABLE (
+                VALUES ( DimDate[QuarterStart] ),
+                REMOVEFILTERS ( DimDate ),
+                DimDate[QuarterStart] <= LastQuarter
+            )
+        VAR CityPoints =
+            FILTER (
+                ADDCOLUMNS ( CROSSJOIN ( ALL ( DimCity[city] ), QuarterList ), "@Value", [Index view value] ),
+                NOT ISBLANK ( [@Value] )
+            )
+        VAR LowValue = MIN ( MINX ( CityPoints, [@Value] ), 100 )
+        VAR HighValue = MAX ( MAXX ( CityPoints, [@Value] ), 100 )
+        VAR ValueSpan = HighValue - LowValue
+        VAR TickStep =
+            SWITCH ( TRUE (), ValueSpan <= 60, 10, ValueSpan <= 150, 25, ValueSpan <= 300, 50, 100 )
+        VAR AxisMin = FLOOR ( LowValue - TickStep * 0.1, TickStep )
+        VAR AxisMax = CEILING ( HighValue + TickStep * 0.1, TickStep )
+        VAR SvgWidth = 960
+        VAR SvgHeight = 460
+        VAR PadLeft = 44
+        VAR PadRight = 120
+        VAR PadTop = 12
+        VAR PadBottom = 28
+        VAR PlotWidth = SvgWidth - PadLeft - PadRight
+        VAR PlotHeight = SvgHeight - PadTop - PadBottom
+        VAR TotalDays = DATEDIFF ( ChartStart, LastQuarter, DAY )
+        VAR PlottedPoints =
+            ADDCOLUMNS (
+                CityPoints,
+                "@X", PadLeft + DATEDIFF ( ChartStart, DimDate[QuarterStart], DAY ) / TotalDays * PlotWidth,
+                "@Y", PadTop + ( AxisMax - [@Value] ) / ( AxisMax - AxisMin ) * PlotHeight
+            )
+        VAR Gridlines =
+            CONCATENATEX (
+                GENERATESERIES ( AxisMin, AxisMax, TickStep ),
+                VAR TickY = FORMAT ( PadTop + ( AxisMax - [Value] ) / ( AxisMax - AxisMin ) * PlotHeight, "0.0", "en-US" )
+                RETURN
+                    "<line x1='" & PadLeft & "' x2='" & PadLeft + PlotWidth & "' y1='" & TickY & "' y2='" & TickY
+                        & "' stroke='#EFE9DC' stroke-width='1'/>"
+                        & "<text x='" & PadLeft - 8 & "' y='" & TickY & "' dy='4' text-anchor='end' font-size='11' fill='#5E6B62'>"
+                        & FORMAT ( [Value], "0", "en-US" ) & "</text>",
+                "",
+                [Value], ASC
+            )
+        VAR YearLabels =
+            CONCATENATEX (
+                GENERATESERIES ( 2010, YEAR ( LastQuarter ), 2 ),
+                VAR TickX = FORMAT ( PadLeft + DATEDIFF ( ChartStart, DATE ( [Value], 1, 1 ), DAY ) / TotalDays * PlotWidth, "0.0", "en-US" )
+                RETURN
+                    "<text x='" & TickX & "' y='" & SvgHeight - 8 & "' text-anchor='middle' font-size='11' fill='#5E6B62'>"
+                        & [Value] & "</text>",
+                "",
+                [Value], ASC
+            )
+        VAR BaseY = FORMAT ( PadTop + ( AxisMax - 100 ) / ( AxisMax - AxisMin ) * PlotHeight, "0.0", "en-US" )
+        VAR BaseLine =
+            "<line x1='" & PadLeft & "' x2='" & PadLeft + PlotWidth & "' y1='" & BaseY & "' y2='" & BaseY
+                & "' stroke='#5E6B62' stroke-width='1' stroke-dasharray='4 4'/>"
+                & "<text x='" & PadLeft + PlotWidth & "' y='" & BaseY & "' dy='-5' text-anchor='end' font-size='11' fill='#5E6B62'>base year = 100</text>"
+        VAR OtherLines =
+            CONCATENATEX (
+                FILTER ( ALL ( DimCity[city] ), DimCity[city] <> HighlightName ),
+                VAR LineCity = DimCity[city]
+                VAR LinePoints = FILTER ( PlottedPoints, DimCity[city] = LineCity )
+                RETURN
+                    IF (
+                        NOT ISEMPTY ( LinePoints ),
+                        "<path d='M"
+                            & CONCATENATEX (
+                                LinePoints,
+                                FORMAT ( [@X], "0.0", "en-US" ) & "," & FORMAT ( [@Y], "0.0", "en-US" ),
+                                " L",
+                                DimDate[QuarterStart], ASC
+                            )
+                            & "' fill='none' stroke='#B9BFB8' stroke-width='1.25'><title>" & LineCity & "</title></path>"
+                    ),
+                ""
+            )
+        VAR HighlightPoints = FILTER ( PlottedPoints, DimCity[city] = HighlightName )
+        VAR LastPoint = TOPN ( 1, HighlightPoints, DimDate[QuarterStart], DESC )
+        VAR LastX = FORMAT ( MAXX ( LastPoint, [@X] ), "0.0", "en-US" )
+        VAR LastY = FORMAT ( MAXX ( LastPoint, [@Y] ), "0.0", "en-US" )
+        VAR LastValue = MAXX ( LastPoint, [@Value] )
+        VAR HighlightLine =
+            IF (
+                NOT ISEMPTY ( HighlightPoints ),
+                "<path d='M"
+                    & CONCATENATEX (
+                        HighlightPoints,
+                        FORMAT ( [@X], "0.0", "en-US" ) & "," & FORMAT ( [@Y], "0.0", "en-US" ),
+                        " L",
+                        DimDate[QuarterStart], ASC
+                    )
+                    & "' fill='none' stroke='#B08D57' stroke-width='3' stroke-linejoin='round'/>"
+                    & "<circle cx='" & LastX & "' cy='" & LastY & "' r='4' fill='#B08D57'/>"
+                    & "<text x='" & LastX & "' y='" & LastY & "' dx='8' dy='4' font-size='13' font-weight='600' fill='#1E2B24'>"
+                    & HighlightName & " " & FORMAT ( LastValue, "0", "en-US" ) & "</text>"
+            )
+        VAR HighlightBase =
+            CALCULATE ( [Index view base year], REMOVEFILTERS ( DimCity ), DimCity[city] = HighlightName )
+        VAR HighlightStatus =
+            CALCULATE ( [Price status], REMOVEFILTERS ( DimCity ), DimCity[city] = HighlightName )
+        VAR SubtitleText =
+            IF (
+                ISEMPTY ( HighlightPoints ),
+                HighlightName & ": " & IF ( ISBLANK ( HighlightStatus ), "no data", HighlightStatus ) & ". Grey: the other capitals.",
+                "Gold: " & HighlightName & ", " & HighlightBase & " = 100. Grey: the other capitals, each from its own base year."
+            )
+                & IF ( [Index view order] = 2, " National indices converted to EUR at each quarter's average rate." )
+        RETURN
+            IF (
+                ISEMPTY ( CityPoints ),
+                "<div style='font-family:Segoe UI,sans-serif;color:#5E6B62;'>No index data</div>",
+                "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+                    & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>Apartment price " & ViewName & ", base year = 100</div>"
+                    & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 8px;'>" & SubtitleText & "</div>"
+                    & "<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='" & SvgHeight & "' viewBox='0 0 " & SvgWidth & " " & SvgHeight
+                    & "' font-family='Segoe UI, sans-serif'>"
+                    & Gridlines & YearLabels & BaseLine & OtherLines & HighlightLine
+                    & "</svg>"
+                    & "</div>"
+            )
+
+    // format: | folder: Page A3
+    MEASURE _Measures[HTML A3 change panel] =
+        // Every city's change since its base year in the selected view, lowest first; cities without a value last.
+        VAR HighlightName = [Highlight city]
+        VAR ViewOrder = [Index view order]
+        VAR CityTable =
+            ADDCOLUMNS (
+                ALL ( DimCity[city], DimCity[city_sort] ),
+                "@Latest", [Index view latest],
+                "@BaseYear", [Index view base year],
+                "@Status", CALCULATE ( SELECTEDVALUE ( Coverage[status] ), Coverage[measure] = "price" )
+            )
+        VAR RankingRows =
+            CONCATENATEX (
+                CityTable,
+                VAR LatestValue = [@Latest]
+                VAR ChangePct = LatestValue / 100 - 1
+                VAR IsHighlight = DimCity[city] = HighlightName
+                VAR BaseNote =
+                    IF (
+                        NOT ISBLANK ( [@BaseYear] ) && [@BaseYear] <> 2010,
+                        "<span style='font-size:10px;font-weight:400;color:#5E6B62;margin-left:6px;'>" & [@BaseYear] & " = 100</span>"
+                    )
+                VAR ReasonText =
+                    SWITCH (
+                        [@Status],
+                        "under review", "under review",
+                        "not available", "no source",
+                        "pending", "pending",
+                        "no data"
+                    )
+                VAR ValueHtml =
+                    IF (
+                        ISBLANK ( LatestValue ),
+                        "<span style='font-size:12px;font-style:italic;color:#5E6B62;'>" & ReasonText & "</span>",
+                        "<span style='font-size:14px;" & IF ( IsHighlight, "font-weight:700;color:#B08D57;", "font-weight:600;color:#1E2B24;" ) & "'>"
+                            & IF ( ROUND ( ChangePct, 2 ) < 0, UNICHAR ( 8722 ), "+" ) & FORMAT ( ABS ( ChangePct ), "0%", "en-US" )
+                            & "</span>"
+                    )
+                RETURN
+                    "<div style='display:flex;justify-content:space-between;align-items:center;height:40px;border-bottom:1px solid #EFE9DC;'>"
+                        & "<div style='font-size:13px;color:#1E2B24;" & IF ( IsHighlight, "font-weight:700;" ) & "'>" & DimCity[city] & BaseNote & "</div>"
+                        & ValueHtml
+                        & "</div>",
+                "",
+                IF ( ISBLANK ( [@Latest] ), 1000 + DimCity[city_sort], [@Latest] ), ASC
+            )
+        VAR NoteText =
+            SWITCH (
+                ViewOrder,
+                1, "Price index ÷ average net wage index. Latest quarter whose year has a published wage.",
+                2, "Price index in EUR. Latest quarter per city.",
+                "Price index ÷ gold price, both in EUR. Latest quarter per city."
+            )
+        RETURN
+            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+                & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>Change since base year</div>"
+                & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 10px;'>" & NoteText & "</div>"
+                & RankingRows
+                & "</div>"
+
+    // format: | folder: Page A3
+    MEASURE _Measures[HTML footer A3] =
+        "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:12px;color:#5E6B62;'>"
+            & "<div><span style='display:inline-block;width:18px;height:3px;background:#B08D57;vertical-align:middle;'></span> highlighted city · "
+            & "<span style='display:inline-block;width:18px;height:1px;background:#B9BFB8;vertical-align:middle;'></span> other capitals · "
+            & "<span style='display:inline-block;width:18px;border-top:1px dashed #5E6B62;vertical-align:middle;'></span> base year = 100</div>"
+            & [HTML footer sources]
+            & "</div>"
+
+    // ---- Page A4: gold vs salaries ---------------------------------------------------------------------
+
+    // format: | folder: Page A4
+    MEASURE _Measures[HTML header A4] =
+        "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:1px solid #E3DCCB;'>"
+            & "<div>"
+            & "<div style='font-size:12px;font-weight:600;letter-spacing:2px;color:#B08D57;'>BALKAN CAPITALS · TWO YARDSTICKS</div>"
+            & "<div style='font-size:28px;font-weight:600;color:#1F3A2E;margin-top:4px;'>Every capital got cheaper in gold. For locals, only some did.</div>"
+            & "</div>"
+            & [HTML header pills]
+            & "</div>"
+
+    // format: | folder: Page A4
+    MEASURE _Measures[HTML A4 scatter] =
+        // x = price in gold, y = price in salaries, both latest and base year = 100. Cities with both values only.
+        // A label goes left of its dot when another dot sits close on its right, so neighbours do not overprint.
+        VAR HighlightName = [Highlight city]
+        VAR CityTable =
+            ADDCOLUMNS (
+                ALL ( DimCity[city], DimCity[city_sort] ),
+                "@Gold", [Price in gold (latest)],
+                "@Salaries", [Price in salaries (latest)],
+                "@GoldBase", [Price in gold base year],
+                "@SalaryBase", [Price in salaries base year],
+                "@Status", CALCULATE ( SELECTEDVALUE ( Coverage[status] ), Coverage[measure] = "price" )
+            )
+        VAR ShownCities = FILTER ( CityTable, NOT ISBLANK ( [@Gold] ) && NOT ISBLANK ( [@Salaries] ) )
+        VAR NotShownCities = FILTER ( CityTable, ISBLANK ( [@Gold] ) || ISBLANK ( [@Salaries] ) )
+        VAR AxisXMin = FLOOR ( MIN ( MINX ( ShownCities, [@Gold] ), 100 ) - 5, 10 )
+        VAR AxisXMax = CEILING ( MAX ( MAXX ( ShownCities, [@Gold] ), 100 ) + 5, 10 )
+        VAR AxisYMin = FLOOR ( MIN ( MINX ( ShownCities, [@Salaries] ), 100 ) - 5, 10 )
+        VAR AxisYMax = CEILING ( MAX ( MAXX ( ShownCities, [@Salaries] ), 100 ) + 5, 10 )
+        VAR StepX = IF ( AxisXMax - AxisXMin > 100, 20, 10 )
+        VAR StepY = IF ( AxisYMax - AxisYMin > 100, 20, 10 )
+        VAR SvgWidth = 910
+        VAR SvgHeight = 440
+        VAR PadLeft = 56
+        VAR PadRight = 24
+        VAR PadTop = 12
+        VAR PadBottom = 44
+        VAR PlotWidth = SvgWidth - PadLeft - PadRight
+        VAR PlotHeight = SvgHeight - PadTop - PadBottom
+        VAR PlotBottom = PadTop + PlotHeight
+        VAR PlottedPoints =
+            ADDCOLUMNS (
+                ShownCities,
+                "@Px", PadLeft + ( [@Gold] - AxisXMin ) / ( AxisXMax - AxisXMin ) * PlotWidth,
+                "@Py", PadTop + ( AxisYMax - [@Salaries] ) / ( AxisYMax - AxisYMin ) * PlotHeight
+            )
+        VAR LabelledCities =
+            ADDCOLUMNS (
+                PlottedPoints,
+                "@LabelLeft",
+                    VAR DotX = [@Px]
+                    VAR DotY = [@Py]
+                    RETURN
+                        DotX > PadLeft + PlotWidth - 130
+                            || NOT ISEMPTY ( FILTER ( PlottedPoints, [@Px] > DotX && [@Px] - DotX < 130 && ABS ( [@Py] - DotY ) < 16 ) )
+            )
+        VAR BaseX = PadLeft + ( 100 - AxisXMin ) / ( AxisXMax - AxisXMin ) * PlotWidth
+        VAR BaseYPos = PadTop + ( AxisYMax - 100 ) / ( AxisYMax - AxisYMin ) * PlotHeight
+        VAR BaseXText = FORMAT ( BaseX, "0.0", "en-US" )
+        VAR BaseYText = FORMAT ( BaseYPos, "0.0", "en-US" )
+        VAR QuadrantShapes =
+            "<rect x='" & PadLeft & "' y='" & BaseYText & "' width='" & FORMAT ( BaseX - PadLeft, "0.0", "en-US" )
+                & "' height='" & FORMAT ( PlotBottom - BaseYPos, "0.0", "en-US" ) & "' fill='#1F3A2E' fill-opacity='0.07'/>"
+                & "<text x='" & PadLeft + 10 & "' y='" & PlotBottom - 12 & "' font-size='12' font-weight='600' fill='#1F3A2E'>cheaper in gold and for locals</text>"
+                & "<text x='" & PadLeft + 10 & "' y='" & PadTop + 18 & "' font-size='12' font-weight='600' fill='#8A6C3F'>cheaper in gold, dearer for locals</text>"
+        VAR GridX =
+            CONCATENATEX (
+                GENERATESERIES ( AxisXMin, AxisXMax, StepX ),
+                VAR TickX = FORMAT ( PadLeft + ( [Value] - AxisXMin ) / ( AxisXMax - AxisXMin ) * PlotWidth, "0.0", "en-US" )
+                RETURN
+                    "<line x1='" & TickX & "' x2='" & TickX & "' y1='" & PadTop & "' y2='" & PlotBottom & "' stroke='#EFE9DC' stroke-width='1'/>"
+                        & "<text x='" & TickX & "' y='" & PlotBottom + 16 & "' text-anchor='middle' font-size='11' fill='#5E6B62'>"
+                        & FORMAT ( [Value], "0", "en-US" ) & "</text>",
+                "",
+                [Value], ASC
+            )
+        VAR GridY =
+            CONCATENATEX (
+                GENERATESERIES ( AxisYMin, AxisYMax, StepY ),
+                VAR TickY = FORMAT ( PadTop + ( AxisYMax - [Value] ) / ( AxisYMax - AxisYMin ) * PlotHeight, "0.0", "en-US" )
+                RETURN
+                    "<line x1='" & PadLeft & "' x2='" & PadLeft + PlotWidth & "' y1='" & TickY & "' y2='" & TickY & "' stroke='#EFE9DC' stroke-width='1'/>"
+                        & "<text x='" & PadLeft - 8 & "' y='" & TickY & "' dy='4' text-anchor='end' font-size='11' fill='#5E6B62'>"
+                        & FORMAT ( [Value], "0", "en-US" ) & "</text>",
+                "",
+                [Value], ASC
+            )
+        VAR ReferenceLines =
+            "<line x1='" & BaseXText & "' x2='" & BaseXText & "' y1='" & PadTop & "' y2='" & PlotBottom & "' stroke='#5E6B62' stroke-width='1' stroke-dasharray='4 4'/>"
+                & "<line x1='" & PadLeft & "' x2='" & PadLeft + PlotWidth & "' y1='" & BaseYText & "' y2='" & BaseYText & "' stroke='#5E6B62' stroke-width='1' stroke-dasharray='4 4'/>"
+        VAR AxisTitles =
+            "<text x='" & FORMAT ( PadLeft + PlotWidth / 2, "0", "en-US" ) & "' y='" & SvgHeight - 6 & "' text-anchor='middle' font-size='12' fill='#5E6B62'>"
+                & "Price in gold, base year = 100 (lower = less gold)</text>"
+                & "<text transform='translate(14," & FORMAT ( PadTop + PlotHeight / 2, "0", "en-US" ) & ") rotate(-90)' text-anchor='middle' font-size='12' fill='#5E6B62'>"
+                & "Price in salaries, base year = 100 (lower = fewer months of pay)</text>"
+        VAR DotMarks =
+            CONCATENATEX (
+                LabelledCities,
+                VAR IsHighlight = DimCity[city] = HighlightName
+                VAR OtherBase = [@GoldBase] <> 2010 || [@SalaryBase] <> 2010
+                VAR DotX = FORMAT ( [@Px], "0.0", "en-US" )
+                VAR DotY = FORMAT ( [@Py], "0.0", "en-US" )
+                VAR LabelText =
+                    DimCity[city] & IF ( OtherBase, "*" ) & " " & FORMAT ( [@Gold], "0", "en-US" ) & " · " & FORMAT ( [@Salaries], "0", "en-US" )
+                RETURN
+                    "<circle cx='" & DotX & "' cy='" & DotY & "' r='" & IF ( IsHighlight, 8, 5 ) & "' fill='"
+                        & IF ( IsHighlight, "#B08D57", "#5E6B62" ) & "' stroke='#FFFDF8' stroke-width='1.5'><title>" & LabelText & "</title></circle>"
+                        & "<text x='" & DotX & "' y='" & DotY & "' dx='" & IF ( [@LabelLeft], -1, 1 ) * IF ( IsHighlight, 14, 11 ) & "' dy='4' text-anchor='"
+                        & IF ( [@LabelLeft], "end", "start" ) & "' font-size='12' fill='#1E2B24' font-weight='" & IF ( IsHighlight, "700", "400" ) & "'>"
+                        & LabelText & "</text>",
+                "",
+                IF ( DimCity[city] = HighlightName, 1, 0 ), ASC,
+                DimCity[city_sort], ASC
+            )
+        VAR BaseNote =
+            CONCATENATEX (
+                FILTER ( ShownCities, [@GoldBase] <> 2010 || [@SalaryBase] <> 2010 ),
+                DimCity[city] & " gold " & [@GoldBase] & ", salaries " & [@SalaryBase],
+                "; ",
+                DimCity[city_sort], ASC
+            )
+        VAR NotShownNote =
+            CONCATENATEX (
+                NotShownCities,
+                DimCity[city] & " ("
+                    & SWITCH ( [@Status], "under review", "under review", "not available", "no source", "pending", "pending", "no salary index" )
+                    & ")",
+                ", ",
+                DimCity[city_sort], ASC
+            )
+        RETURN
+            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+                & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>Price in gold vs price in salaries, latest quarter</div>"
+                & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 8px;'>Both = 100 in the base year. Left of the vertical line: less gold than then. Below the horizontal line: fewer months of average net pay.</div>"
+                & "<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='" & SvgHeight & "' viewBox='0 0 " & SvgWidth & " " & SvgHeight
+                & "' font-family='Segoe UI, sans-serif'>"
+                & QuadrantShapes & GridX & GridY & ReferenceLines & AxisTitles & DotMarks
+                & "</svg>"
+                & "<div style='font-size:11px;color:#5E6B62;margin-top:4px;'>"
+                & IF ( NOT ISBLANK ( BaseNote ), "* Base year not 2010: " & BaseNote & ". " )
+                & IF ( NOT ISBLANK ( NotShownNote ), "Not shown: " & NotShownNote & "." )
+                & "</div>"
+                & "</div>"
+
+    // format: | folder: Page A4
+    MEASURE _Measures[HTML A4 four prices] =
+        // The highlighted city's apartment in EUR, gold and months of net pay, plus its ranks in both yardsticks.
+        // Index-only, under-review and no-source cities show why instead of the € rows.
+        VAR HighlightName = [Highlight city]
+        VAR PricePerM2 = CALCULATE ( [€ per m² (latest)], REMOVEFILTERS ( DimCity ), DimCity[city] = HighlightName )
+        VAR PriceQuarter = CALCULATE ( [Latest price quarter], REMOVEFILTERS ( DimCity ), DimCity[city] = HighlightName )
+        VAR GoldKg = CALCULATE ( [Kg of gold per 70 m² (latest)], REMOVEFILTERS ( DimCity ), DimCity[city] = HighlightName )
+        VAR AverageMonths = CALCULATE ( [Months of average net salary (latest)], REMOVEFILTERS ( DimCity ), DimCity[city] = HighlightName )
+        VAR AverageQuarter = CALCULATE ( [Months of average salary quarter], REMOVEFILTERS ( DimCity ), DimCity[city] = HighlightName )
+        VAR MinimumMonths = CALCULATE ( [Months of minimum net salary (latest)], REMOVEFILTERS ( DimCity ), DimCity[city] = HighlightName )
+        VAR MinimumQuarter = CALCULATE ( [Months of minimum salary quarter], REMOVEFILTERS ( DimCity ), DimCity[city] = HighlightName )
+        VAR PriceStatus =
+            CALCULATE (
+                SELECTEDVALUE ( Coverage[status] ),
+                REMOVEFILTERS ( DimCity ),
+                DimCity[city] = HighlightName,
+                Coverage[measure] = "price"
+            )
+        VAR MinimumStatus =
+            CALCULATE (
+                SELECTEDVALUE ( Coverage[status] ),
+                REMOVEFILTERS ( DimCity ),
+                DimCity[city] = HighlightName,
+                Coverage[measure] = "minimum wage (net)"
+            )
+        VAR GoldIndex = CALCULATE ( [Price in gold (latest)], REMOVEFILTERS ( DimCity ), DimCity[city] = HighlightName )
+        VAR SalaryIndex = CALCULATE ( [Price in salaries (latest)], REMOVEFILTERS ( DimCity ), DimCity[city] = HighlightName )
+        VAR GoldRank = CALCULATE ( [Rank in gold], REMOVEFILTERS ( DimCity ), DimCity[city] = HighlightName )
+        VAR SalaryRank = CALCULATE ( [Rank in salaries], REMOVEFILTERS ( DimCity ), DimCity[city] = HighlightName )
+        VAR GoldCount = [Cities ranked in gold]
+        VAR SalaryCount = [Cities ranked in salaries]
+        VAR BadgeHtml = CALCULATE ( [Confidence badge], REMOVEFILTERS ( DimCity ), DimCity[city] = HighlightName )
+        VAR RatingText = CALCULATE ( [Confidence], REMOVEFILTERS ( DimCity ), DimCity[city] = HighlightName )
+        VAR RowStart = "<div style='display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #EFE9DC;'><div><div style='font-size:13px;color:#1E2B24;'>"
+        VAR PeriodStart = "</div><div style='font-size:11px;color:#5E6B62;'>"
+        VAR ValueStart = "</div></div><div style='font-size:20px;font-weight:600;color:#1E2B24;white-space:nowrap;'>"
+        VAR RowEnd = "</div></div>"
+        VAR SmallStart = "<span style='font-size:13px;font-weight:400;color:#5E6B62;'>"
+        VAR DisplayBasis =
+            CALCULATE (
+                SELECTEDVALUE ( ApartmentPrices[display_basis] ),
+                REMOVEFILTERS ( DimCity ),
+                DimCity[city] = HighlightName,
+                ApartmentPrices[is_headline] = TRUE ()
+            )
+        // Sarajevo is shown as annual averages (thin quarterly samples): label the year, not the quarter.
+        VAR PriceLabel =
+            IF (
+                DisplayBasis = "annual average",
+                YEAR ( PriceQuarter ) & ", annual average",
+                YEAR ( PriceQuarter ) & " Q" & QUARTER ( PriceQuarter )
+            )
+        VAR MinimumRow =
+            RowStart & "Months of minimum net salary" & PeriodStart
+                & IF (
+                    ISBLANK ( MinimumMonths ),
+                    IF ( MinimumStatus = "not applicable", "no national minimum wage", "net minimum wage pending" ),
+                    YEAR ( MinimumQuarter ) & " Q" & QUARTER ( MinimumQuarter )
+                )
+                & ValueStart & IF ( ISBLANK ( MinimumMonths ), "–", FORMAT ( MinimumMonths, "0", "en-US" ) ) & RowEnd
+        VAR LevelRows =
+            IF (
+                NOT ISBLANK ( PricePerM2 ),
+                RowStart & "Price per m²" & PeriodStart & PriceLabel & ValueStart & "€" & FORMAT ( PricePerM2, "#,0", "en-US" ) & RowEnd
+                    & RowStart & "70 m² in EUR" & PeriodStart & PriceLabel & ValueStart & "€" & FORMAT ( PricePerM2 * 70, "#,0", "en-US" ) & RowEnd
+                    & RowStart & "70 m² in gold" & PeriodStart & PriceLabel & ValueStart & FORMAT ( GoldKg, "0.00", "en-US" ) & SmallStart & " kg</span>" & RowEnd
+                    & RowStart & "Months of average net salary" & PeriodStart
+                    & IF ( ISBLANK ( AverageMonths ), "wage pending", YEAR ( AverageQuarter ) & " Q" & QUARTER ( AverageQuarter ) )
+                    & ValueStart & IF ( ISBLANK ( AverageMonths ), "–", FORMAT ( AverageMonths, "0", "en-US" ) ) & RowEnd
+                    & MinimumRow,
+                "<div style='padding:12px 14px;margin:6px 0;background:#F5F1E8;border-radius:6px;font-size:13px;color:#1E2B24;'>"
+                    & SWITCH (
+                        PriceStatus,
+                        "index only", "No official level with a matching basis: the € price, kg of gold and months of salary are not shown. The index-based ranks below still apply.",
+                        "under review", "Price under review: no € price, index or rank is published for " & HighlightName & " until the source gap is explained.",
+                        "not available", "No reusable price source for " & HighlightName & ".",
+                        "Price pending."
+                    )
+                    & "</div>"
+            )
+        VAR RankRows =
+            RowStart & "Rank in gold" & PeriodStart & "1 = largest fall vs base year" & ValueStart
+                & IF ( ISBLANK ( GoldRank ), "–", GoldRank & SmallStart & " of " & GoldCount & " · index " & FORMAT ( GoldIndex, "0", "en-US" ) & "</span>" )
+                & RowEnd
+                & RowStart & "Rank in salaries" & PeriodStart & "1 = largest fall vs base year" & ValueStart
+                & IF ( ISBLANK ( SalaryRank ), "–", SalaryRank & SmallStart & " of " & SalaryCount & " · index " & FORMAT ( SalaryIndex, "0", "en-US" ) & "</span>" )
+                & RowEnd
+        RETURN
+            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+                & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>One apartment, four prices</div>"
+                & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 6px;'>" & HighlightName & ", 70 m², latest data</div>"
+                & LevelRows
+                & RankRows
+                & "<div style='font-size:12px;color:#5E6B62;margin-top:12px;'>Confidence (price in gold): " & BadgeHtml & " "
+                & IF ( ISBLANK ( RatingText ), "not rated", RatingText ) & "</div>"
+                & "</div>"
+
+    // format: | folder: Page A4
+    MEASURE _Measures[HTML footer A4] =
+        VAR BaseStyle = "display:inline-block;box-sizing:border-box;width:18px;height:18px;line-height:18px;border-radius:4px;font-size:10px;font-weight:700;text-align:center;vertical-align:middle;"
+        VAR LegendHtml =
+            "<span style='display:inline-block;width:10px;height:10px;border-radius:50%;background:#B08D57;vertical-align:middle;'></span> highlighted city · * base year not 2010 · Confidence: "
+                & "<span style='" & BaseStyle & "background:#1F3A2E;color:#FFFDF8;'>H</span> "
+                & "<span style='" & BaseStyle & "background:#B08D57;color:#1E2B24;'>M</span> "
+                & "<span style='" & BaseStyle & "line-height:16px;border:1px solid #5E6B62;color:#5E6B62;'>L</span>"
+        RETURN
+            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:12px;color:#5E6B62;'>"
+                & "<div>" & LegendHtml & "</div>"
+                & [HTML footer sources]
+                & "</div>"
+
 // Smoke test: one row per city for 2025. Expect blanks in the EUR columns for index-only and pending cities,
 // and both "price in" measures wherever a price index exists (salary base: Podgorica 2012, Sarajevo 2016).
 EVALUATE
@@ -809,5 +1482,32 @@ SUMMARIZECOLUMNS (
     "Price in salaries quarter", [Price in salaries latest quarter],
     "Price in salaries (latest)", [Price in salaries (latest)],
     "Confidence", [Confidence],
+    "Gold latest week", [Gold € per kg (latest week)]
+)
+
+// Pages A3 and A4: latest values per city. Expected (2026-12 data):
+//   city       gold  salaries  EUR index  €/m²   kg    months avg  months min  rank gold/salaries
+//   Skopje     53.1  90.7      212.7      -      -     -           -           6 / 4
+//   Belgrade   48.3  66.1      202.8      2,956  1.66  203         376         4 / 2
+//   Sofia      74.0  63.4      310.3      2,489  1.40  133         376         9 / 1
+//   Zagreb     49.7  99.0      208.4      3,518  1.97  160         308         5 / 6
+//   Ljubljana  43.0  103.5     180.3      5,633  3.16  234         395         3 / 7
+//   Athens     30.3  107.2     127.0      -      -     -           -           1 / 8
+//   Sarajevo   73.1  116.0     259.1      2,213  1.30  177         -           8 / 9
+//   Podgorica  55.5  91.8      222.3      2,530  1.49  148         -           7 / 5
+//   Pristina   36.4  83.2      131.3      -      -     -           -           2 / 3
+//   Bucharest and Tirana: all blank.
+EVALUATE
+SUMMARIZECOLUMNS (
+    DimCity[city],
+    "Price in gold (latest)", [Price in gold (latest)],
+    "Price in salaries (latest)", [Price in salaries (latest)],
+    "Index (latest)", [Index since 2010 (latest)],
+    "€ per m² (latest)", [€ per m² (latest)],
+    "Kg of gold (latest)", [Kg of gold per 70 m² (latest)],
+    "Months avg (latest)", [Months of average net salary (latest)],
+    "Months min (latest)", [Months of minimum net salary (latest)],
+    "Rank in gold", [Rank in gold],
+    "Rank in salaries", [Rank in salaries],
     "Gold latest week", [Gold € per kg (latest week)]
 )

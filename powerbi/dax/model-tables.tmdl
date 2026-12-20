@@ -1,0 +1,60 @@
+	table HighlightCity
+
+		column city
+			dataType: string
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [city]
+			sortByColumn: city_sort
+
+		column city_sort
+			dataType: int64
+			isHidden
+			formatString: 0
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [city_sort]
+
+		partition HighlightCity = calculated
+			mode: import
+			source = SELECTCOLUMNS ( DimCity, "city", DimCity[city], "city_sort", DimCity[city_sort] )
+
+	table 'Index view'
+
+		column 'Index view'
+			dataType: string
+			summarizeBy: none
+			sourceColumn: [Value1]
+			sortByColumn: 'Index view Order'
+
+			relatedColumnDetails
+				groupByColumn: 'Index view Fields'
+
+		column 'Index view Fields'
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: [Value2]
+			sortByColumn: 'Index view Order'
+
+			extendedProperty ParameterMetadata =
+					{
+					  "version": 3,
+					  "kind": 2
+					}
+
+		column 'Index view Order'
+			dataType: int64
+			isHidden
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: [Value3]
+
+		partition 'Index view' = calculated
+			mode: import
+			source =
+					{
+					    ( "In gold", NAMEOF ( '_Measures'[Price in gold, 2010 = 100] ), 0 ),
+					    ( "In salaries", NAMEOF ( '_Measures'[Price in salaries, 2010 = 100] ), 1 ),
+					    ( "In EUR", NAMEOF ( '_Measures'[Index since 2010] ), 2 )
+					}

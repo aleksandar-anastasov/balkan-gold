@@ -34,16 +34,27 @@ To skip loading a query, right-click it and clear **Enable load**. If Desktop as
 
 ## 3. Measures (`dax/`)
 
-- **Create them:** open TMDL view, paste `dax/measures.tmdl` and click **Apply**. This creates (or replaces) the `_Measures` table with every measure, its format string and display folder.
+- **Create them:** open TMDL view, paste `dax/measures.tmdl` and click **Apply**. This creates (or replaces):
+  - the `_Measures` table, with every measure, its format string and display folder;
+  - the two tables pages A3 and A4 read: `HighlightCity` (a disconnected city list for the highlight slicer) and the `Index view` field parameter (In gold / In salaries / In EUR).
+
+  Click **Refresh** afterwards so the calculated tables fill.
 - **Field parameter:** then paste `dax/price-view.tmdl` and apply it. It adds the `Price view` table (In gold / In salaries) and the two line-chart title measures. This file is hand-written, not generated.
 - **Test them:** paste `dax/measures.dax` into DAX query view and run it.
   - The first `EVALUATE` returns one row per city for 2025. Index-only cities (Skopje, Athens, Pristina) should show an index but no € values; Bucharest (under review) and Tirana show none.
   - The second `EVALUATE` lists the latest values that page A uses.
-- **Change a measure:** edit `dax/measures.dax`, the source of truth, then run `python powerbi/build_tmdl.py` to regenerate `measures.tmdl`. Never edit the `.tmdl` by hand.
+  - The third lists the latest values, levels and ranks that pages A3 and A4 use, with the expected numbers in the comment above it.
+- **Change a measure:** edit `dax/measures.dax`, the source of truth, then run `python powerbi/build_tmdl.py` to regenerate `measures.tmdl`. Never edit the generated `.tmdl` by hand.
+  - To change the A3/A4 tables, edit `dax/model-tables.tmdl`. It is a fragment that the generator appends, not a script to paste on its own.
+  - The generator stops if a variable is named like a DAX function or keyword.
 
 ## 4. Pages
 
-- `page-a.md`: page A (overview). It gives visual by visual positions on the 1440 × 810 canvas, the HTML Content settings and the line-chart setup.
+Each guide gives positions on the 1440 × 810 canvas, visual by visual.
+
+- `page-a.md`: page A (overview), including the HTML Content settings and the line-chart setup.
+- `page-a3.md`: page A3 (index since 2010): the highlight and view slicers, the SVG line chart and the change panel.
+- `page-a4.md`: page A4 (gold vs salaries): the SVG scatter and the "one apartment, four prices" panel.
 
 ## 5. Theme (`theme/`)
 

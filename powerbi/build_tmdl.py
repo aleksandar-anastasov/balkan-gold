@@ -5,6 +5,7 @@ Every "MEASURE _Measures[Name] =" block becomes a measure on the _Measures table
 display folder from the "// format: ... | folder: ..." line above it. It stops, writing nothing, if a variable
 in measures.dax or price-view.tmdl is named like a DAX function or keyword (VAR Value, VAR Year, ...). The script is a createOrReplace of the
 _Measures table: pasted into Power BI Desktop's TMDL view and applied, it creates the table and every measure.
+dax/model-tables.tmdl (HighlightCity, the 'Index view' field parameter) is appended to the same script.
 
 Usage: python powerbi/build_tmdl.py
 """
@@ -23,7 +24,8 @@ HEADER = re.compile(rf"^\s*MEASURE {TABLE}\[(?P<name>[^\]]+)\]\s*=\s*$")
 META = re.compile(r"^\s*// format:(?P<format>[^|]*)\|\s*folder:(?P<folder>.*)$")
 BLOCK_END = re.compile(r"^\s*(// format:|// ----|MEASURE |EVALUATE)")
 VAR_NAME = re.compile(r"\bVAR\s+([A-Za-z_][A-Za-z0-9_]*)", re.IGNORECASE)
-HAND_WRITTEN = [HERE / "dax" / "price-view.tmdl"]  # checked too, not generated
+MODEL_TABLES = HERE / "dax" / "model-tables.tmdl"  # hand-written tables the measures read, appended to the script
+HAND_WRITTEN = [HERE / "dax" / "price-view.tmdl", MODEL_TABLES]  # checked too, not generated
 
 # DAX function names and keywords. A variable with one of these names fails in Power BI ("The syntax for 'Value'
 # is incorrect"; also ROWS, a reserved word with no function), so the generator refuses it. Names with a dot (STDEV.S) cannot be variable names anyway.
@@ -131,6 +133,9 @@ def render(measures: list[dict]) -> str:
     out += ["\t\tcolumn Value", "\t\t\tdataType: string", "\t\t\tisHidden", "\t\t\tsummarizeBy: none",
             "\t\t\tisNameInferred", "\t\t\tsourceColumn: [Value]", "",
             f"\t\tpartition {TABLE} = calculated", "\t\t\tmode: import", "\t\t\tsource = ROW ( \"Value\", \"\" )", ""]
+    # HighlightCity and the 'Index view' field parameter: in the same script, so the measures that read them never
+    # meet a model without them.
+    out.append(MODEL_TABLES.read_text(encoding="utf-8").rstrip("\n") + "\n")
     return "\n".join(out)
 
 
