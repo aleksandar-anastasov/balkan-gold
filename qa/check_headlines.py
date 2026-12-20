@@ -12,6 +12,17 @@ The recomputation uses pandas and the written definitions in docs/data-contract.
   months of salary   70 m2 cost / the net wage of the quarter's year; latest = latest EUR quarter whose year has one
   ranks              1 + number of cities with a lower value; ties share a rank
 
+New rows (2026-12-20), recomputed from their inputs and compared with the processed files (source "new rows"):
+  All-data points    each recorded point = the Deloitte figure as published (apartment_points_deloitte.csv)
+  Athens anchor      every quarter = 4,098 x BoG index / average BoG index of 2024 (apartment_index.csv, EUR)
+  Zagreb MPGI        EUR = HRK median / average of the year's monthly HRK rates (2019-2021), euros as published after
+  Tirana net wage    month by month from INSTAT gross: 11.2% contributions, allowance 50,000 / 35,000 / 30,000 by
+                     gross, 13% to 170,000 then 23% on gross less allowance; EUR at the month's rate; annual mean,
+                     the latest year as its last 12 months
+  Tirana net minimum Eurostat gross EUR x net/gross of the national-currency gross, average of the half-years
+  All-data rating    Medium if the Official headline level (annual average) is within 10% in every year compared
+                     and the latest point is no older than the year before the run year, otherwise Low
+
 Usage:
   python qa/check_headlines.py                 recompute on the working tree's data/processed
   python qa/check_headlines.py --ref 8a2eac0   recompute on data/processed as committed at that ref
@@ -475,6 +486,97 @@ def compare_dax(path: Path, ref: str | None) -> list[dict]:
     return rows
 
 
+def albania_net(gross: float) -> float:
+    """Law 29/2023 as written (arts. 22, 24, 69(2)), independent of gross_to_net.py."""
+    allowance = 50_000 if gross <= 50_000 else 35_000 if gross <= 60_000 else 30_000
+    taxable = max(gross - allowance, 0)
+    tax = 0.13 * min(taxable, 170_000) + 0.23 * max(taxable - 170_000, 0)
+    return gross - 0.112 * gross - tax
+
+
+def new_rows(ref: str | None) -> list[dict]:
+    rows = []
+
+    def add(city: str, metric: str, expected, ours, places: int = 2) -> None:
+        rows.append({"source": "new rows", "city": city, "metric": metric, "expected": f"{expected:,.{places}f}",
+                     "recomputed": f"{ours:,.{places}f}",
+                     "match": abs(float(expected) - float(ours)) <= 0.5 * 10 ** -places + 1e-9})
+
+    prices = read("apartment_prices.csv", ref)
+    prices["year"] = prices["period"].str[:4]
+    points = read("apartment_points_deloitte.csv", ref)
+    points["period"] = points["period"].astype(str)
+    all_data = prices[prices["tier"] == "all_data"]
+    for (city, year), group in all_data[all_data["method"].str.startswith("recorded point")].groupby(["city", "year"]):
+        published = points[(points["city"] == city) & (points["period"] == year)]["eur_per_m2"]
+        add(city, f"All data {year}, € per m² (as published)", group["eur_per_m2"].iloc[0], published.iloc[0], 0)
+
+    index = read("apartment_index.csv", ref)
+    bog = index[index["series_key"] == "Q.GR.3.8.0.0.1.0"].set_index("period")["index_value"]
+    anchor = points[(points["city"] == "Athens") & (points["period"] == "2024")]["eur_per_m2"].iloc[0]
+    base = bog[[p for p in bog.index if p.startswith("2024")]].mean()
+    athens = all_data[all_data["method"].isin(["anchor + index", "anchor"]) & (all_data["city"] == "Athens")]
+    gaps = [abs(r.eur_per_m2 - anchor * bog[r.period] / base) for r in athens.itertuples()]
+    latest = athens.iloc[-1]
+    add("Athens", f"All-data anchor, {latest['period']} € per m²", latest["eur_per_m2"],
+        anchor * bog[latest["period"]] / base)
+    add("Athens", f"All-data anchor, largest gap over {len(gaps)} quarters", 0, max(gaps))
+
+    fx = read("fx.csv", ref)
+    monthly = fx[fx["period_type"] == "month"].assign(month=lambda f: f["period_start"].str[:7])
+    mpgi = read("apartment_level_zagreb_mpgi.csv", ref)
+    cross = prices[(prices["city"] == "Zagreb") & (prices["source_role"] == "crosscheck")]
+    for row in mpgi.itertuples():
+        year = str(row.period)
+        if pd.notna(row.hrk_per_m2):
+            rate = monthly[(monthly["currency"] == "HRK") & monthly["month"].str.startswith(year)]["units_per_eur"]
+            ours = row.hrk_per_m2 / rate.mean()
+        else:
+            ours = row.eur_per_m2
+        add("Zagreb", f"MPGI {year}, € per m²", cross[cross["year"] == year]["eur_per_m2"].iloc[0], ours)
+
+    gross = read("gross_wage_albania.csv", ref)
+    all_rates = monthly[monthly["currency"] == "ALL"].set_index("month")["units_per_eur"]
+    months = []
+    for row in gross.itertuples():
+        for month in pd.period_range(row.period_start, row.period_end, freq="M"):
+            if month >= pd.Period("2023-06", freq="M"):
+                months.append((month, albania_net(row.gross_wage) / all_rates[str(month)]))
+    net = pd.Series(dict(months)).sort_index()
+    salaries = read("salaries_annual.csv", ref)
+    tirana = salaries[(salaries["city"] == "Tirana") & (salaries["status"] == "available")]
+    for row in tirana.itertuples():
+        year_months = net[[m.year == row.year for m in net.index]]
+        span = year_months if len(year_months) == 12 else net.tail(12)
+        add("Tirana", f"net wage {row.year} ({row.basis}), €", row.net_wage_eur, span.mean())
+
+    nac = read("minimum_wage_eurostat_nac.csv", ref)
+    eur = read("minimum_wage_eurostat.csv", ref)
+    halves = nac[nac["country_code"] == "AL"].merge(eur[eur["country_code"] == "AL"][["period", "eur_per_month_gross"]],
+                                                   on="period")
+    halves["net_eur"] = [e * albania_net(g) / g for e, g in zip(halves["eur_per_month_gross"], halves["nac_per_month_gross"])]
+    minimum = read("minimum_wage_annual.csv", ref)
+    for row in minimum[(minimum["city"] == "Tirana") & minimum["net_eur"].notna()].itertuples():
+        own = halves[halves["period"].str.startswith(str(row.year))]
+        add("Tirana", f"net minimum wage {row.year}, €", row.net_eur, own["net_eur"].mean())
+
+    confidence = read("city_confidence.csv", ref)
+    run_year = int(read("gold.csv", ref)["period_end"].max()[:4])  # the year of the latest gold week
+    official = prices[(prices["tier"] == "official") & (prices["is_headline"].astype(str) == "True")
+                      & prices["eur_per_m2"].notna()].groupby(["city", "year"])["eur_per_m2"].mean()
+    for row in confidence[confidence["tier"] == "all_data"].itertuples():
+        badge = row.measure.removeprefix("price level (all data, ").removesuffix(")")
+        line = all_data[(all_data["city"] == row.city) & (all_data["price_badge"] == badge)]
+        years = sorted(set(line["year"]))
+        compared = [(y, points[(points["city"] == row.city) & (points["period"] == y)]["eur_per_m2"].iloc[0]
+                     / official[(row.city, y)] - 1) for y in years if (row.city, y) in official.index]
+        agrees = bool(compared) and all(abs(gap) <= 0.10 for _, gap in compared)
+        ours = "Medium" if agrees and int(years[-1]) >= run_year - 1 else "Low"
+        rows.append({"source": "new rows", "city": row.city, "metric": f"confidence, {row.measure}",
+                     "expected": row.confidence, "recomputed": ours, "match": row.confidence == ours})
+    return rows
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--ref", help="read data/processed as committed at this git ref")
@@ -495,6 +597,8 @@ def main() -> int:
             else:
                 ours = shown(result, city, metric)
             rows.append({**item, "recomputed": ours, "match": normalise(ours) == normalise(item["expected"])})
+        if args.ref is None or "tier" in read("apartment_prices.csv", args.ref):
+            rows += new_rows(args.ref)
 
     if not rows:
         raise SystemExit("Nothing to compare: no values were read.")

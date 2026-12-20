@@ -32,7 +32,7 @@ import sys
 import pandas as pd
 
 from common import PROCESSED_DIR, CheckFailed, check, log, run_date, setup_logging, write_processed
-from gross_to_net import load_rules, minimum_wage_net
+from gross_to_net import load_rules, minimum_wage_net, net_in
 
 CAPITALS = ["Skopje", "Belgrade", "Sofia", "Zagreb", "Ljubljana", "Bucharest", "Athens", "Tirana", "Sarajevo",
             "Podgorica", "Pristina"]
@@ -48,6 +48,9 @@ NET_WAGE_FILES = {
     "Sarajevo": "net_wage_fbih.csv",  # FZS, Federation of BiH (entity-wide), from 2016
 }
 EUROSTAT_NET_CITIES = {"Athens": "EL", "Bucharest": "RO", "Sofia": "BG"}  # earn_nt_net, model net (single, 100% AW)
+# Cities with an official gross wage only: net calculated with the rules in tax_parameters.csv (is_calculated).
+CALCULATED_NET_CITIES = {"Tirana": ("gross_wage_albania.csv", "AL")}  # INSTAT, quarterly gross
+CALCULATED_NET_NOTE = "net calculated from the official gross with the tax rules in force (gross_to_net.py)"
 
 # Why a measure has no data yet, per city (planned steps from the fetcher list in docs/sources.md).
 PENDING = {
@@ -161,6 +164,25 @@ def annual_wage_years(data: pd.DataFrame, value: str, divisor: int, model: bool)
     return rows
 
 
+def calculated_wage_years(city: str, gross_file: str, code: str, fx: pd.DataFrame) -> list[dict]:
+    """Net wage per month from an official gross (each quarter's gross for its three months), then as for monthly net
+    files: annual averages, the latest year as its last 12 months. Months without tax rows are left out."""
+    rules = load_rules()
+    gross = read(gross_file)
+    months = []
+    for row in gross.itertuples():
+        for month in pd.period_range(row.period_start, row.period_end, freq="M"):
+            result = net_in(rules, code, month.start_time, float(row.gross_wage), row.currency)
+            if result is not None:
+                months.append({"period": str(month), "period_type": "month", "net_wage": result[0],
+                               "currency": result[1], "is_break": False, "source_name": row.source_name,
+                               "note": CALCULATED_NET_NOTE})
+    if not months:
+        return []
+    rows = monthly_wage_years(city, pd.DataFrame(months), fx)
+    return [{**row, "is_calculated": True} for row in rows]
+
+
 SALARY_COLUMNS = ["year", "status", "net_wage_eur", "periods", "is_complete", "basis", "basis_start", "basis_end",
                   "is_break", "is_calculated",
                   "is_model", "is_reconstructed", "source_name", "note"]
@@ -174,6 +196,8 @@ def salaries(fx: pd.DataFrame) -> pd.DataFrame:
             data = read(NET_WAGE_FILES[city])
             rows = (monthly_wage_years(city, data, fx) if (data["period_type"] == "month").all()
                     else annual_wage_years(data, "net_wage", 1, model=False))
+        elif city in CALCULATED_NET_CITIES:
+            rows = calculated_wage_years(city, *CALCULATED_NET_CITIES[city], fx)
         elif city in EUROSTAT_NET_CITIES:
             rows = annual_wage_years(eurostat[eurostat["country_code"] == EUROSTAT_NET_CITIES[city]],
                                      "eur_per_year_net", 12, model=True)
@@ -346,7 +370,7 @@ def coverage(salary: pd.DataFrame, minimum: pd.DataFrame, prices_by_city: dict, 
 def price_lines() -> dict:
     """Per city, its primary price lines, headline first."""
     prices = read("apartment_prices.csv")
-    prices = prices[prices["source_role"] == "primary"]
+    prices = prices[(prices["source_role"] == "primary") & (prices["tier"] == "official")]  # All data: no coverage row
     lines = {}
     for (city, _), group in prices.groupby(["city", "price_type"]):
         lines.setdefault(city, []).append({

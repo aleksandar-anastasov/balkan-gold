@@ -4,7 +4,7 @@ One row per city and measure in data/processed/city_confidence.csv. The rating i
 kept in its own column so a rating can be traced (docs/methodology.md, Confidence rating):
 
     1. source tier     1 official measured (High), 2 official inputs calculated or modelled (Medium),
-                       3 listing-based (Low)
+                       3 listing-based (Low), 4 All data (Low; Medium only when an Official level agrees)
     2. cap             the most the line can be rated (apartment_prices.csv confidence_cap for levels,
                        build.INDEX_CONFIDENCE_CAPS for the index, the anchor's own confidence)
     3. cross-check     one level down if a cross-check differs and the difference is not reviewed
@@ -17,6 +17,8 @@ Measures without data (pending, not available, not applicable, or an EUR level o
 rated: confidence stays empty and the status says why. Combined measures (kg of gold, months of salary) take the
 lower rating of their parts; so do price in gold and price in salaries (index ratios, base year = 100). Their step
 columns are copied from that weaker part (the price part on a tie), and the rule names it.
+Column tier: "official" for every measure above; "all_data" rows rate the All-data price lines (all_data_rows),
+which never feed the Official measures.
 
 Inputs (data/processed): apartment_prices.csv, coverage.csv, salaries_annual.csv, minimum_wage_annual.csv,
 inflation_annual.csv, net_validation.csv, the cross-check inputs of qa_crosscheck.py, and data/curated/anchors.csv.
@@ -29,10 +31,10 @@ import sys
 
 import pandas as pd
 
-from build import INDEX_CONFIDENCE_CAPS
+from build import ALL_DATA_CAP, INDEX_CONFIDENCE_CAPS
 from common import CURATED_DIR, PROCESSED_DIR, UNPUBLISHED_DIR, CheckFailed, check, log, run_date, setup_logging, \
     write_processed
-from qa_crosscheck import INDEX_CROSSCHECKS, compare, index_windows, load_reviewed_windows
+from qa_crosscheck import INDEX_CROSSCHECKS, compare, compare_all_data, index_windows, load_reviewed_windows
 
 CAPITALS = ["Skopje", "Belgrade", "Sofia", "Zagreb", "Ljubljana", "Bucharest", "Athens", "Tirana", "Sarajevo",
             "Podgorica", "Pristina"]
@@ -47,7 +49,7 @@ COUNTRY = {"Skopje": "MK", "Belgrade": "RS", "Sofia": "BG", "Zagreb": "HR", "Lju
            "Athens": "EL", "Tirana": "AL", "Sarajevo": "BA", "Podgorica": "ME", "Pristina": "XK"}
 GOLD_RATING = "High"  # BNR daily fixing, complete from 2010
 UNRATED = {"pending", "not available", "not applicable", "index only", "under review"}
-OUTPUT_COLUMNS = ["city", "measure", "status", "confidence", "source_tier", "cap", "crosscheck", "recency",
+OUTPUT_COLUMNS = ["city", "measure", "tier", "status", "confidence", "source_tier", "cap", "crosscheck", "recency",
                   "years_covered", "rule"]
 
 
@@ -115,8 +117,12 @@ def years_step(years_with_data: set[int]) -> tuple[bool, str]:
 
 # ---- prices -------------------------------------------------------------------------------------------------
 
-def price_crosschecks(prices: pd.DataFrame) -> dict[tuple[str, str], tuple[bool, str]]:
-    """Per city and price type: result of the quarter-by-quarter and rolling-window cross-checks."""
+def price_crosschecks(prices: pd.DataFrame) -> dict[tuple[str, str], dict[str, tuple[bool, str]]]:
+    """Per city and price type, for the "level" and the "index" rating: result of the cross-checks.
+
+    The level counts every cross-check (quarter-by-quarter levels and rolling index windows). The index counts the
+    rolling-window cross-check where one is configured (it compares trends), otherwise the level comparison.
+    """
     frames = [prices.assign(is_published=True)]
     unpublished = UNPUBLISHED_DIR / "apartment_prices_unpublished.csv"
     if unpublished.exists():
@@ -125,7 +131,8 @@ def price_crosschecks(prices: pd.DataFrame) -> dict[tuple[str, str], tuple[bool,
     results = {}
     for (city, price_type), group in pairs.groupby(["city", "price_type"]):
         flagged = int(group["flagged"].sum())
-        results[(city, price_type)] = (flagged == 0, f"{len(group)} quarters compared, {flagged} above 10%")
+        result = (flagged == 0, f"{len(group)} quarters compared, {flagged} above 10%")
+        results[(city, price_type)] = {"level": result, "index": result}
     reviewed = load_reviewed_windows()
     index = read("apartment_index.csv")
     for city, (level_file, series_key) in INDEX_CROSSCHECKS.items():
@@ -134,7 +141,9 @@ def price_crosschecks(prices: pd.DataFrame) -> dict[tuple[str, str], tuple[bool,
         new = int((windows["flagged"] & ~windows["reviewed"]).sum())
         text = (f"{len(windows)} 3-year windows against {series_key}, {int(windows['flagged'].sum())} above 15 points"
                 f" ({int(windows['reviewed'].sum())} reviewed, {new} not)")
-        results[(city, "sales")] = (new == 0, text)
+        level_ok, level_text = results.get((city, "sales"), {"level": (True, None)})["level"]
+        results[(city, "sales")] = {"level": (level_ok and new == 0, "; ".join(filter(None, [level_text, text]))),
+                                    "index": (new == 0, text)}
     return results
 
 
@@ -148,7 +157,7 @@ def price_rows(prices: pd.DataFrame, coverage: pd.DataFrame) -> list[dict]:
     crosschecks = price_crosschecks(prices)
     anchors = anchor_caps()
     rows = []
-    primary = prices[prices["source_role"] == "primary"]
+    primary = prices[(prices["source_role"] == "primary") & (prices["tier"] == "official")]
     for city in CAPITALS:
         lines = primary[primary["city"] == city]
         cover = coverage[(coverage["city"] == city) & coverage["measure"].str.startswith("price")]
@@ -164,7 +173,7 @@ def price_rows(prices: pd.DataFrame, coverage: pd.DataFrame) -> list[dict]:
             measure_name = "price" if headline else f"price ({badge})"
             status = cover.loc[cover["measure"] == measure_name, "status"].iloc[0]
             tier = (3, "listing-based") if price_type == "asking" else (1, "official statistics or register")
-            crosscheck = crosschecks.get((city, price_type), (True, "none"))
+            crosscheck = crosschecks.get((city, price_type), {"level": (True, "none"), "index": (True, "none")})
             year = line["period"].str[:4].astype(int)
 
             level = line[line["eur_per_m2"].notna()]
@@ -181,7 +190,7 @@ def price_rows(prices: pd.DataFrame, coverage: pd.DataFrame) -> list[dict]:
                     cap = anchor_cap if cap is None else min(cap, anchor_cap, key=lambda c: LEVELS.index(c[0]))
                 recent = (run_quarter - last).n <= RECENT_QUARTERS
                 rows.append({"city": city, "measure": level_name, "status": status,
-                             **rate(tier, cap, crosscheck, (recent, f"latest {last}"),
+                             **rate(tier, cap, crosscheck["level"], (recent, f"latest {last}"),
                                     years_step(set(year[line["eur_per_m2"].notna()])))})
             if not headline:
                 continue  # the index since 2010 is shown for the headline line only
@@ -195,9 +204,41 @@ def price_rows(prices: pd.DataFrame, coverage: pd.DataFrame) -> list[dict]:
             cap = INDEX_CONFIDENCE_CAPS.get((city, price_type))
             index_status = "partial" if indexed["index_base_year"].iloc[0] > FIRST_YEAR else "available"
             rows.append({"city": city, "measure": "price index since 2010", "status": index_status,
-                         **rate(tier, None if cap is None else (cap, "index cap in build.py"), crosscheck,
+                         **rate(tier, None if cap is None else (cap, "index cap in build.py"), crosscheck["index"],
                                 ((run_quarter - last).n <= RECENT_QUARTERS, f"latest {last}"),
                                 years_step(set(year[line["index_value"].notna()])))})
+    return rows
+
+
+def all_data_rows(prices: pd.DataFrame) -> list[dict]:
+    """All-data price lines: tier 4 (Low); Medium only when a second source agrees, i.e. the city's Official level
+    is within 10% in every year compared (qa_crosscheck.compare_all_data), then lowered for recency as usual."""
+    comparison = compare_all_data(prices)
+    lines = prices[prices["tier"] == "all_data"]
+    rows = []
+    for (city, price_type), line in lines.groupby(["city", "price_type"]):
+        badge = line["price_badge"].iloc[0]
+        years = set(line["period"].str[:4])
+        own = comparison[(comparison["city"] == city) & comparison["year"].isin(years)
+                         & (comparison["comparison"] == "official level")] if not comparison.empty else comparison
+        if own.empty:
+            agrees, text = False, "no Official level to compare"
+        else:
+            agreeing = int(own["agrees"].sum())
+            agrees = agreeing == len(own)
+            text = f"Official level within 10% in {agreeing} of {len(own)} years"
+        last = int(line["period"].max()[:4])
+        recent = last >= int(run_date()[:4]) - RECENT_YEARS  # annual points: as for annual measures
+        level = "Medium" if agrees else "Low"
+        steps = ["tier 4, All data (Low)", f"raised to Medium: second source agrees ({text})" if agrees
+                 else f"stays Low: {text}"]
+        if not recent and level != "Low":
+            level = lower(level)
+            steps.append(f"down one for recency: latest {last}")
+        rows.append({"city": city, "measure": f"price level (all data, {badge})", "status": "available",
+                     "confidence": level, "source_tier": "4 (All data)", "cap": ALL_DATA_CAP, "crosscheck": text,
+                     "recency": f"latest {last}", "years_covered": f"{len(years)} years ({min(years)}-{max(years)})",
+                     "rule": "; ".join(steps) + f" = {level}", "tier": "all_data"})
     return rows
 
 
@@ -331,6 +372,7 @@ def build() -> pd.DataFrame:
     prices, coverage, validation = read("apartment_prices.csv"), read("coverage.csv"), read("net_validation.csv")
     rows = price_rows(prices, coverage) + annual_rows(coverage, validation)
     rows += combined_rows(rows) + relative_index_rows(rows, prices)
+    rows = [{"tier": "official", **row} for row in rows] + all_data_rows(prices)
     table = pd.DataFrame(rows)[OUTPUT_COLUMNS]
     check(not table.duplicated(["city", "measure"]).any(), "city_confidence: duplicate city and measure")
     rated = table["confidence"] != ""

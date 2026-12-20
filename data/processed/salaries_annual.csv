@@ -118,23 +118,23 @@ Athens,2023,available,1501.87,1,True,annual,2023-01,2023-12,False,False,True,Fal
 Athens,2024,available,1670.13,1,True,annual,2024-01,2024-12,True,False,True,False,"Eurostat, Annual net earnings, single person without children, 100% of average wage, EUR (earn_nt_net)",annual net earnings / 12 (Eurostat tax-benefit model)
 Athens,2025,available,1791.52,1,True,annual,2025-01,2025-12,False,False,True,False,"Eurostat, Annual net earnings, single person without children, 100% of average wage, EUR (earn_nt_net)",annual net earnings / 12 (Eurostat tax-benefit model)
 Athens,2026,pending,,,,,,,,,,,,not yet published by the source
-Tirana,2010,pending,,,,,,,,,,,,net calculated from INSTAT gross (fetchers #6 gross-to-net and #7 INSTAT)
-Tirana,2011,pending,,,,,,,,,,,,net calculated from INSTAT gross (fetchers #6 gross-to-net and #7 INSTAT)
-Tirana,2012,pending,,,,,,,,,,,,net calculated from INSTAT gross (fetchers #6 gross-to-net and #7 INSTAT)
-Tirana,2013,pending,,,,,,,,,,,,net calculated from INSTAT gross (fetchers #6 gross-to-net and #7 INSTAT)
-Tirana,2014,pending,,,,,,,,,,,,net calculated from INSTAT gross (fetchers #6 gross-to-net and #7 INSTAT)
-Tirana,2015,pending,,,,,,,,,,,,net calculated from INSTAT gross (fetchers #6 gross-to-net and #7 INSTAT)
-Tirana,2016,pending,,,,,,,,,,,,net calculated from INSTAT gross (fetchers #6 gross-to-net and #7 INSTAT)
-Tirana,2017,pending,,,,,,,,,,,,net calculated from INSTAT gross (fetchers #6 gross-to-net and #7 INSTAT)
-Tirana,2018,pending,,,,,,,,,,,,net calculated from INSTAT gross (fetchers #6 gross-to-net and #7 INSTAT)
-Tirana,2019,pending,,,,,,,,,,,,net calculated from INSTAT gross (fetchers #6 gross-to-net and #7 INSTAT)
-Tirana,2020,pending,,,,,,,,,,,,net calculated from INSTAT gross (fetchers #6 gross-to-net and #7 INSTAT)
-Tirana,2021,pending,,,,,,,,,,,,net calculated from INSTAT gross (fetchers #6 gross-to-net and #7 INSTAT)
-Tirana,2022,pending,,,,,,,,,,,,net calculated from INSTAT gross (fetchers #6 gross-to-net and #7 INSTAT)
-Tirana,2023,pending,,,,,,,,,,,,net calculated from INSTAT gross (fetchers #6 gross-to-net and #7 INSTAT)
-Tirana,2024,pending,,,,,,,,,,,,net calculated from INSTAT gross (fetchers #6 gross-to-net and #7 INSTAT)
-Tirana,2025,pending,,,,,,,,,,,,net calculated from INSTAT gross (fetchers #6 gross-to-net and #7 INSTAT)
-Tirana,2026,pending,,,,,,,,,,,,net calculated from INSTAT gross (fetchers #6 gross-to-net and #7 INSTAT)
+Tirana,2010,not available,,,,,,,,,,,,not covered by the source
+Tirana,2011,not available,,,,,,,,,,,,not covered by the source
+Tirana,2012,not available,,,,,,,,,,,,not covered by the source
+Tirana,2013,not available,,,,,,,,,,,,not covered by the source
+Tirana,2014,not available,,,,,,,,,,,,not covered by the source
+Tirana,2015,not available,,,,,,,,,,,,not covered by the source
+Tirana,2016,not available,,,,,,,,,,,,not covered by the source
+Tirana,2017,not available,,,,,,,,,,,,not covered by the source
+Tirana,2018,not available,,,,,,,,,,,,not covered by the source
+Tirana,2019,not available,,,,,,,,,,,,not covered by the source
+Tirana,2020,not available,,,,,,,,,,,,not covered by the source
+Tirana,2021,not available,,,,,,,,,,,,not covered by the source
+Tirana,2022,not available,,,,,,,,,,,,not covered by the source
+Tirana,2023,not available,,,,,,,,,,,,only 6 period(s) of the year in the source; not covered by the source
+Tirana,2024,available,622.36,12,True,annual,2024-01,2024-12,False,True,False,False,"INSTAT – Institute of Statistics, average monthly gross wage per employee (tax administration data)",net calculated from the official gross with the tax rules in force (gross_to_net.py)
+Tirana,2025,available,691.56,12,True,annual,2025-01,2025-12,False,True,False,False,"INSTAT – Institute of Statistics, average monthly gross wage per employee (tax administration data)",net calculated from the official gross with the tax rules in force (gross_to_net.py)
+Tirana,2026,available,759.24,9,False,trailing_12m,2025-10,2026-09,False,True,False,False,"INSTAT – Institute of Statistics, average monthly gross wage per employee (tax administration data)",net calculated from the official gross with the tax rules in force (gross_to_net.py)
 Sarajevo,2010,not available,,,,,,,,,,,,not covered by the source
 Sarajevo,2011,not available,,,,,,,,,,,,not covered by the source
 Sarajevo,2012,not available,,,,,,,,,,,,not covered by the source

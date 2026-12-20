@@ -20,7 +20,12 @@ cumulative change over rolling INDEX_WINDOW_YEARS years: the change in the sourc
 year Y against the change in the index's annual average (complete years of four quarters) over the same span.
 A window is flagged when the two changes differ by more than INDEX_THRESHOLD (percentage points).
 
-Input:  data/processed/apartment_prices.csv and data/unpublished/apartment_prices_unpublished.csv (build.py)
+All-data points (apartment_points_deloitte.csv) are compared, year by year, with the city's Official headline
+level (annual average of its quarters): gap = all data / official - 1, agreeing when within THRESHOLD. Only
+Official lines take part in the primary vs cross-check comparison above.
+
+Input:  data/processed/apartment_prices.csv and data/unpublished/apartment_prices_unpublished.csv (build.py),
+        data/processed/apartment_points_deloitte.csv
 Output: qa/crosscheck_<run date>.md
 """
 
@@ -51,8 +56,14 @@ INDEX_WINDOW_YEARS = 3
 INDEX_CROSSCHECKS = {"Zagreb": ("apartment_level_zagreb.csv", "Q.HR.2.1.0.1.6.0")}
 
 
+def official(prices: pd.DataFrame) -> pd.DataFrame:
+    """Official-tier rows (files written before the tier column count as Official)."""
+    return prices[prices["tier"] == "official"] if "tier" in prices else prices
+
+
 def compare(prices: pd.DataFrame) -> pd.DataFrame:
-    """One row per city, price type and quarter that has both a primary and a cross-check value."""
+    """One row per city, price type and quarter that has both a primary and a cross-check value (Official tier)."""
+    prices = official(prices)
     columns = KEY + ["eur_per_m2", "is_estimated", "level_source", "is_published"]
     primary = prices.loc[prices["source_role"] == "primary", columns]
     crosscheck = prices.loc[prices["source_role"] == "crosscheck", columns]
@@ -62,8 +73,71 @@ def compare(prices: pd.DataFrame) -> pd.DataFrame:
     return pairs.sort_values(KEY).reset_index(drop=True)
 
 
+ALL_DATA_POINTS_FILE = "apartment_points_deloitte.csv"
+
+
+def compare_all_data(prices: pd.DataFrame) -> pd.DataFrame:
+    """Each All-data point against the city's Official headline level of the same year (annual average).
+
+    published: the point is in apartment_prices.csv (All-data tier). For an anchored All-data line, the points of
+    other years are also compared with the anchored series (comparison "anchored series").
+    """
+    path = PROCESSED_DIR / ALL_DATA_POINTS_FILE
+    if not path.exists():
+        return pd.DataFrame()
+    points = pd.read_csv(path, dtype={"period": str}, keep_default_na=False)
+    prices = prices.assign(year=prices["period"].str[:4])
+    headline = official(prices)
+    headline = headline[(headline["is_headline"].astype(str).str.lower() == "true") & headline["eur_per_m2"].notna()]
+    levels = headline.groupby(["city", "year"]).agg(official=("eur_per_m2", "mean"),
+                                                    badge=("price_badge", "first"),
+                                                    estimated=("is_estimated", lambda s: s.astype(str).str.lower()
+                                                               .eq("true").all()))
+    all_data = prices[prices["tier"] == "all_data"] if "tier" in prices else prices.iloc[0:0]
+    published = set(zip(all_data.loc[all_data["method"].str.startswith(("recorded point", "anchor")), "city"],
+                        all_data.loc[all_data["method"].str.startswith(("recorded point", "anchor")), "year"]))
+    anchored = all_data[all_data["method"] == "anchor + index"].groupby(["city", "year"])["eur_per_m2"].mean()
+    rows = []
+    for point in points.itertuples():
+        base = {"city": point.city, "year": point.period, "all_data": float(point.eur_per_m2),
+                "basis": f"{point.price_basis}, {point.dwelling_scope}", "edition": point.edition,
+                "published": (point.city, point.period) in published}
+        if (point.city, point.period) in levels.index:
+            level = levels.loc[(point.city, point.period)]
+            rows.append({**base, "comparison": "official level", "other": level["official"],
+                         "other_basis": level["badge"] + (" (estimated)" if level["estimated"] else "")})
+        anchor_years = set(all_data.loc[(all_data["city"] == point.city) & (all_data["method"] == "anchor"), "year"])
+        if (point.city, point.period) in anchored.index and point.period not in anchor_years:
+            rows.append({**base, "comparison": "anchored series", "other": anchored[(point.city, point.period)],
+                         "other_basis": "All-data anchor carried by the official index"})
+    table = pd.DataFrame(rows)
+    if table.empty:
+        return table
+    table["gap"] = table["all_data"] / table["other"] - 1
+    table["agrees"] = table["gap"].abs() <= THRESHOLD
+    return table.sort_values(["city", "year", "comparison"]).reset_index(drop=True)
+
+
+def all_data_section(prices: pd.DataFrame) -> list[str]:
+    table = compare_all_data(prices)
+    lines = ["## All data vs Official", ""]
+    if table.empty:
+        return lines + ["No All-data points to compare.", ""]
+    lines += [f"Deloitte Property Index figures (as published) against the city's Official headline level, annual "
+              f"average of its quarters (or the anchored All-data series). Gap = all data / other - 1; agrees "
+              f"within {THRESHOLD:.0%}. Published = shown in the All-data tier of apartment_prices.csv.", ""]
+    shown = pd.DataFrame({
+        "city": table["city"], "year": table["year"], "all data (EUR/m2)": table["all_data"].map("{:,.0f}".format),
+        "basis": table["basis"], "compared with": table["comparison"] + ": " + table["other_basis"],
+        "other (EUR/m2)": table["other"].map("{:,.0f}".format), "gap": table["gap"].map("{:+.1%}".format),
+        "agrees": table["agrees"].map({True: "yes", False: "no"}),
+        "published": table["published"].map({True: "yes", False: "no"})})
+    return lines + [markdown_table(shown), ""]
+
+
 def line_summary(prices: pd.DataFrame, pairs: pd.DataFrame) -> pd.DataFrame:
     """Per city and price type: which roles exist, how many quarters overlap, how many are flagged."""
+    prices = official(prices)
     rows = []
     for (city, price_type), group in prices.groupby(["city", "price_type"], sort=True):
         roles = set(group["source_role"])
@@ -423,7 +497,7 @@ def main() -> int:
     for note in failures:
         log.warning("Cross-check source %s failed this run: %s", note["source"], note["message"])
     target.write_text(report(prices, pairs, date, failures, daily_spikes(), reviewed, period_jumps(),
-                             reviewed_jumps, warnings),
+                             reviewed_jumps, warnings) + "\n" + "\n".join(all_data_section(prices)),
                       encoding="utf-8", newline="\n")
     log.info("Compared %d quarters, %d flagged above %.0f%%; wrote %s", len(pairs), int(pairs["flagged"].sum()),
              THRESHOLD * 100, target.relative_to(ROOT))

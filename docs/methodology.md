@@ -25,6 +25,7 @@ Draft. Filled in during the data build (Phase 2).
 
 `scripts/build.py` produces quarterly EUR/m² series per capital (`data/processed/apartment_prices.csv`).
 
+- **Two tiers, never mixed** (`tier`): Official lines follow every rule below; All-data lines (CLAUDE.md, All-data tier) come from aggregate non-official sources whose terms allow reuse, sit next to the Official ones and never feed an Official measure (see "All data" below).
 - **Two price lines per city**, never mixed: `price_type = sales` (official or recorded transaction prices) and `price_type = asking` (published listing-based prices). A city may have one, both or neither.
 - **One primary source per line, optionally one cross-check** (`source_role = primary | crosscheck`). The dashboard shows primary rows; cross-check rows exist only to test them.
 - Each scripted source declares its line in `build.py` (`MEASURED_LINES` for level files, `INDEX_PRICE_TYPE` for indices); an undeclared source stops the build. An anchor is only carried by an index of the same price type.
@@ -49,6 +50,33 @@ Draft. Filled in during the data build (Phase 2).
 - **Cross-check:** RGZ quarterly market reports, Table 10, average price of all flats sold in Belgrade's inner urban area (cadastral municipalities such as Stari grad, Vračar, Savski venac and Novi Beograd), from 2026-Q1. Only this 2026 layout is read. RGZ's reuse terms are unclear and, under the no-outreach rule, will not be requested, so it stays an unpublished cross-check permanently (see above).
 - **Confidence capped at Medium:** the level covers new dwellings only and ends in 2024; 2010–2016 follow the whole-country index.
 
+### All data (decision 2026-12-20)
+
+- **Source:** Deloitte Property Index, editions 12 (August 2023, data 2022) to 15 (October 2026, data 2025), `scripts/fetch_deloitte.py`. Every edition the script reaches is parsed: four known PDF URLs plus links on Deloitte Luxembourg's Property Index page (2017 and 2022 editions return 404). Terms: view, copy and distribute for information, non-commercial, with attribution, no modification; so the figures are stored exactly as printed (whole euros per m²), with "Deloitte, Property Index, <n>th edition (<month year>)" as the source.
+- **Basis per figure** from the chart title and the legend markers next to the city or its country code: editions 12–13 "average transaction price of a new dwelling" (Romania and Serbia marked "bid price"; Slovenia 2023 "median sales price of apartments on the secondary market"), editions 14–15 "average bid prices of a new dwelling" (Bucharest 2024–2025 and Tirana 2025 marked "all dwellings, new and older"). Bid prices are `price_type` asking; transaction prices sales. Any unexplained marker, missing title, wrong data year or implausible value stops the fetch and keeps the last good file.
+- **Lines published:**
+  - Athens: the 2024 figure (€4,098, bid price, new dwellings) anchors a series carried back to 2010 and forward by the Bank of Greece index, as Ljubljana's GURS anchor (`ALL_DATA_ANCHORS`). The 2025 figure (€4,364) lands within 0.1% of the anchored 2025 average (€4,367); the 2022–2023 transaction figures sit 10–12% below it.
+  - Tirana and Bucharest: one 2024 point each (€2,000 and €1,757), not carried by any index. Bucharest's Official line stays under review. The 2026 edition also has 2025 points (Tirana €2,100, Bucharest €2,026, both "all dwellings"); they are in `apartment_points_deloitte.csv` but not published.
+  - Belgrade, Ljubljana, Sarajevo: every edition's figure as a second source next to the Official level (recorded points, one per year).
+  - Zagreb's Deloitte figures are fetched and compared but not published (Zagreb has a second Official source, MPGI).
+- **Against the Official levels** (Official headline, annual average of its quarters; `qa/crosscheck_<date>.md`, "All data vs Official"):
+
+| City | Year | Deloitte (basis) | Official | Gap |
+|---|---|---|---|---|
+| Belgrade | 2022 | 2,587 (bid, new) | 2,586 (new-build sales, estimated) | +0.0% |
+| Belgrade | 2023 | 2,413 (bid, new) | 2,654 | −9.1% |
+| Belgrade | 2024 | 2,436 (bid, new) | 2,660 | −8.4% |
+| Belgrade | 2025 | 2,923 (bid, new) | 2,823 | +3.6% |
+| Ljubljana | 2022 | 3,359 (transaction, new) | 4,785 (sales, estimated) | −29.8% |
+| Ljubljana | 2023 | 3,990 (median, secondary-market flats) | 4,890 | −18.4% |
+| Ljubljana | 2024 | 5,500 (bid, new) | 5,246 | +4.8% |
+| Sarajevo | 2022 | 1,631 (transaction, new) | 1,489 (new-build sales) | +9.5% |
+| Sarajevo | 2024 | 1,823 (bid, new) | 1,809 | +0.7% |
+| Zagreb (not published) | 2022–2025 | 2,579 / 2,684 / 2,917 / 3,172 | 2,593 / 2,692 / 2,911 / 3,193 | −0.7% to +0.2% |
+
+  Deloitte's national offices draw on national statistics where they exist, so close agreement (Zagreb, Belgrade 2022) partly reflects a shared source, not independent confirmation. Ljubljana 2022–2023 differs on basis (new-build transactions, secondary-market median) from the Official line (GURS median of used flats carried by the SURS index).
+- **Confidence:** All data is Low at most, unless a second source agrees (Confidence rating, below).
+
 ### Athens
 
 - The Bank of Greece index (via BIS) is built from bank valuations of flats financed by credit institutions, not from transaction prices. It is treated as the sales line (basis "bank valuations"), the closer of the two types, and its confidence is capped at Medium.
@@ -64,6 +92,20 @@ Draft. Filled in during the data build (Phase 2).
 - **Level:** DZS (Croatian Bureau of Statistics), average price per m² of new dwellings sold, City of Zagreb, all sellers (POS, the state-subsidised scheme, included), half-years from 2010-H1 ("Statistika u nizu", table 3.1.8). The source is half-yearly throughout, so each half-year is a measurement (`is_estimated = false`, method "measured half-year"), applied to both of its quarters; the dashboard shows Zagreb half-yearly (`display_basis`).
 - **Currency:** to 2022 the kuna figures DZS publishes are converted at the same period's average rate; from 2023 the euro figures are used as published. The fetcher checks that DZS's euro figure × 7.53450 equals its kuna figure for every kuna period, which confirms the unit.
 - **Cross-check:** the BIS index for Zagreb (all dwellings) does not feed the line. The QA report compares cumulative changes over rolling 3-year windows and flags windows more than 15 points apart (2026-12-13: 3 of 13 windows, 2017–2020 +19.3 points, 2018–2021 +16.1 and 2022–2025 +17.0). All three are reviewed in `qa/reviewed_index_windows.csv` as a segment difference: new-build prices against all dwellings. A reviewed window is flagged again if its difference moves by 1 point or more. The jump of 2022-H1 (+20.8%) is reviewed: consistent with BIS +18.2% in 2022.
+- **Second Official source, cross-check (from 2026-12-20):** MPGI (Ministry of Physical Planning, Construction and State Assets), annual market review "Pregled tržišta nekretnina", table 3.2: median price per m² of all flats and apartments sold in Grad Zagreb (new and existing, every seller, from the tax administration's register of contracts), `scripts/fetch_zagreb_mpgi.py`. Editions 2020–2025 are reachable at the URL pattern; each gives two years, and the newer edition wins (2023 revised from €2,299 to €2,332). The 2022 edition has no usable text layer; its years come from the 2021 and 2023 editions. Kuna to 2021, converted at the year's average rate; euros from 2022. Coverage 2019–2025: the 2012–2018 figures are in the first edition and an electronic annex that are not on mpgi.gov.hr (the Institute of Economics, eizg.hr, which hosted them, fails TLS verification: its server does not send the intermediate certificate). Published in `apartment_prices.csv` as Zagreb's `crosscheck` line (badge "sales", `display_basis` "annual"); the dashboard does not show it.
+- **MPGI against DZS** (DZS annual average of its two half-years):
+
+| Year | DZS, new dwellings, average | MPGI, all flats, median | Gap |
+|---|---|---|---|
+| 2019 | 1,703 | 1,431 | −16.0% |
+| 2020 | 1,860 | 1,466 | −21.2% |
+| 2021 | 1,947 | 1,598 | −17.9% |
+| 2022 | 2,578 | 1,929 | −25.2% |
+| 2023 | 2,684 | 2,332 | −13.1% |
+| 2024 | 2,917 | 2,682 | −8.1% |
+| 2025 | 3,129 | 2,917 | −6.8% |
+
+  The gap is a basis difference (new-build average against the median of all flats, most of them existing) and has narrowed from about −25% to −7% since 2022; over 3-year windows MPGI rose faster (2022–2025: +51% against +21%). 24 of 28 quarters are more than 10% apart, so the cross-check step lowers Zagreb's € level to Low (Confidence rating); the index since 2010 keeps its own cross-check (BIS windows) and stays Medium.
 - Confidence capped at Medium (new dwellings only).
 
 ### Ljubljana
@@ -93,6 +135,7 @@ Draft. Filled in during the data build (Phase 2).
   - **Croatia**, 2010 onward, Zagreb resident: contributions 20% (Zakon o doprinosima, NN 84/08); allowance and brackets from Zakon o porezu na dohodak and its amendments in Narodne novine (NN 73/08, 80/10, 22/12, 143/14, 115/16, 106/18, 121/19, 138/20, 151/22, 114/23, 152/24); Zagreb surtax 18% to 2023, Zagreb's own rates from 2024 (23.6/35.4%, 23/33% from March 2025) per the Tax Administration rate tables; from 2024 the low-wage reduction of the pension base (NN 114/23). For March 2012 to 2014 the monthly thresholds are the law's annual amounts divided by 12. The 2009–2010 crisis tax is not modelled. Eurostat model gap −0.58% to +0.29% (2013–2025); official net: information only (above).
   - **Slovenia**, 2010 onward: monthly withholding brackets and general allowance, with its low-income schedule, from the FURS table for each year; contributions 22.1%, 23.1% from July 2025 (long-term care); the flat compulsory health contribution (OZP) from 2024. Eurostat model gap 0.00% every year 2010–2025; official net +0.6% to +2.3%, above 2% in 2010–2012 (warnings: the official average includes people with reliefs for dependants).
   - **Bulgaria**, 2010 to 2025: flat 10% on gross less contributions (ZDDFL art. 48); employee contributions (pension 6.7–8.38%, supplementary pension 2.2%, health 3.2%) and the monthly insurable-income ceiling from the National Social Security Institute table. Eurostat model gap 0.00% every year. 2026 (the euro switch) is pending.
+  - **Albania**, from 2023-06 (decision 2026-12-20, one reviewed reading on qbz.gov.al, the official publications centre, in a headless browser; PDF checksums match those qbz.gov.al publishes): Law 29/2023 on income tax, art. 69(2) for June 2023–December 2024 and arts. 22(1) and 24(1) from January 2025 (art. 72; original text in Fletorja Zyrtare 70/2023; Law 125/2026 changes the rates only from 2027). Monthly allowance by gross wage: 50,000 ALL up to 50,000 (no tax), 35,000 from 50,001 to 60,000, 30,000 above; 13% on the rest up to 170,000 a month, 23% above; tax base gross. Employee contributions 11.2%: social insurance 9.5% (Law 7703/1993, art. 9) and half of the 3.4% health contribution (Law 10383/2011, art. 8). Tirana's net average wage is calculated month by month from INSTAT's quarterly average gross wage (`scripts/fetch_wages_albania.py`, from 2023-Q3; INSTAT's workbook keeps 13 quarters, so older quarters are kept from the last processed file), and the net minimum wage from Eurostat's gross minimum wage. Albania publishes no net wage and Eurostat's model has no Albanian data, so nothing can validate them: `is_calculated`, tier 2 (Medium at most). 2024: €622, 2025: €692, 2026 (last 12 months to September): €759; net minimum wage 2024 €348, 2025 €362, 2026 €465. Earlier years stay pending (Law 8438/1998 rules not entered).
   - **Pending, with reasons** (shown in the QA report):
     - Montenegro: the 2010–2025 rules history is not yet sourced to consolidated official texts.
     - Romania: Eurostat's model net differs about 7% from the statutory calculation in 2018–2023 (and unevenly before); no rows until that is explained.
@@ -126,9 +169,9 @@ Draft. Filled in during the data build (Phase 2).
 
 `scripts/build_confidence.py` rates every city and measure High, Medium or Low after the QA step and writes `data/processed/city_confidence.csv`, one row per city and measure, with each step in its own column and the rule in words. Measured points are flagged separately (`is_estimated`), not through the rating.
 
-1. **Source tier** sets the starting point. Tier 1, official measured statistics or registers (statistical offices, central banks via BIS, cadastres, Eurostat HICP): High. Tier 2, official inputs calculated or modelled (net from gross with `tax_parameters.csv`, Eurostat model net): Medium. Tier 3, listing-based (asking prices): Low.
+1. **Source tier** sets the starting point. Tier 1, official measured statistics or registers (statistical offices, central banks via BIS, cadastres, Eurostat HICP): High. Tier 2, official inputs calculated or modelled (net from gross with `tax_parameters.csv`, Eurostat model net): Medium. Tier 3, listing-based (asking prices): Low. Tier 4, All data (aggregate non-official sources): Low, raised to Medium only when a second source agrees, that is the city's Official level is within 10% in every year compared; then lowered for recency as an annual value (older than the year before the run year). An All-data point with no Official level to compare (Athens, Tirana, Bucharest) stays Low. All-data rows (`tier = all_data`, measure `price level (all data, <badge>)`) never feed an Official measure.
 2. **Cap.** The rating cannot exceed the line's cap: `confidence_cap` for € levels (Low for asking; Medium for new-build only, valuations, an anchor carried by an index, a chained series), the anchor's own `confidence` in anchors.csv, and for the index since 2010 a separate cap that counts only what limits the trend (asking, valuations, new-build only, the Belgrade pre-2017 national index, the Sofia chain). An anchor sets the level, not the movement, so Ljubljana's index is not capped.
-3. **Cross-check.** One level down if a cross-check disagrees and the difference is not reviewed: price quarters more than 10% apart, rolling 3-year windows more than 15 points apart (reviewed windows in `qa/reviewed_index_windows.csv` do not count), or, for a net calculated from gross, a gap above 2% in the country's binding gross-to-net check (Eurostat model where there is one, otherwise official average or legal minimum net). No cross-check: no change.
+3. **Cross-check.** One level down if a cross-check disagrees and the difference is not reviewed: price quarters more than 10% apart (the € level only, where the line also has an index cross-check: Zagreb's level counts both MPGI and the BIS windows, its index the BIS windows only), rolling 3-year windows more than 15 points apart (reviewed windows in `qa/reviewed_index_windows.csv` do not count), or, for a net calculated from gross, a gap above 2% in the country's binding gross-to-net check (Eurostat model where there is one, otherwise official average or legal minimum net). No cross-check: no change.
 4. **Recency.** One level down if the latest price is more than 3 quarters before the run quarter, or the latest annual value is older than the year before the run year.
 5. **Years covered.** One level down if fewer than 75% of the complete years since 2010 have data.
 

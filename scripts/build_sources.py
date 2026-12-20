@@ -5,6 +5,10 @@ data/curated/source_publishers.csv (first matching name_pattern, in sort_order).
 matches no publisher, so a new source cannot be published without its reuse terms. The terms are the short form of
 docs/sources.md (Reuse terms), which stays the reference with the quotes and the dates checked.
 
+Column tier: "official" or "all_data", from the price line a source feeds (every non-price source is Official).
+Cross-check lines published in apartment_prices.csv count too, as "price cross-check"; the dashboard's Sources
+query keeps Official rows that feed a shown value.
+
 Inputs (data/processed): apartment_prices.csv, gold.csv, fx.csv, salaries_annual.csv, minimum_wage_annual.csv,
 inflation_annual.csv; data/curated/source_publishers.csv
 Output: data/processed/sources.csv
@@ -23,9 +27,10 @@ CAPITALS = ["Skopje", "Belgrade", "Sofia", "Zagreb", "Ljubljana", "Bucharest", "
             "Podgorica", "Pristina"]
 CURRENCY_CITIES = {"MKD": "Skopje", "RSD": "Belgrade", "BGN": "Sofia", "HRK": "Zagreb", "RON": "Bucharest",
                    "ALL": "Tirana", "BAM": "Sarajevo"}
-USE_ORDER = ["gold price", "exchange rates", "price level", "price index", "net wage", "minimum wage", "inflation"]
+USE_ORDER = ["gold price", "exchange rates", "price level", "price index", "price cross-check", "net wage",
+             "minimum wage", "inflation"]
 TERMS = {"attribution required", "open licence"}
-OUTPUT_COLUMNS = ["sort_order", "publisher", "publisher_url", "used_for", "cities", "reuse_terms", "reuse_short",
+OUTPUT_COLUMNS = ["sort_order", "publisher", "tier", "publisher_url", "used_for", "cities", "reuse_terms", "reuse_short",
                   "terms_url", "source_names"]
 
 
@@ -36,14 +41,17 @@ def read(name: str, **kwargs) -> pd.DataFrame:
 
 
 def published_uses() -> pd.DataFrame:
-    """(source_name, used_for, city) for every source behind a published value."""
+    """(source_name, used_for, city, tier) for every source behind a published value."""
     prices = read("apartment_prices.csv")
-    prices = prices[(prices["source_role"] == "primary") & (prices["status"] != "under review")]
+    prices = prices[prices["status"] != "under review"]
+    primary, crosscheck = prices[prices["source_role"] == "primary"], prices[prices["source_role"] == "crosscheck"]
     frames = [
-        prices.loc[prices["eur_per_m2"].notna(), ["level_source", "city"]]
-              .rename(columns={"level_source": "source_name"}).assign(used_for="price level"),
-        prices.loc[prices["index_value"].notna(), ["index_source", "city"]]
-              .rename(columns={"index_source": "source_name"}).assign(used_for="price index"),
+        primary.loc[primary["eur_per_m2"].notna(), ["level_source", "city", "tier"]]
+               .rename(columns={"level_source": "source_name"}).assign(used_for="price level"),
+        primary.loc[primary["index_value"].notna(), ["index_source", "city", "tier"]]
+               .rename(columns={"index_source": "source_name"}).assign(used_for="price index"),
+        crosscheck.loc[crosscheck["eur_per_m2"].notna(), ["level_source", "city", "tier"]]
+                  .rename(columns={"level_source": "source_name"}).assign(used_for="price cross-check"),
     ]
     gold = read("gold.csv")
     frames.append(gold[["source_name"]].assign(used_for="gold price", city="all cities"))
@@ -59,7 +67,9 @@ def published_uses() -> pd.DataFrame:
             # A year averaged over months from two tables (e.g. a trailing 12 months) names both, joined by "; ".
             used = used.assign(source_name=used["source_name"].str.split("; ")).explode("source_name")
         frames.append(used)
-    uses = pd.concat(frames, ignore_index=True).dropna(subset=["source_name"]).drop_duplicates()
+    uses = pd.concat(frames, ignore_index=True).dropna(subset=["source_name"])
+    uses["tier"] = uses["tier"].fillna("official")
+    uses = uses.drop_duplicates()
     check(uses["city"].notna().all(), "sources: a source has no city (unknown currency in fx.csv?)")
     return uses
 
@@ -83,7 +93,7 @@ def build() -> pd.DataFrame:
     check(not unmatched, f"sources: no publisher (and reuse terms) in source_publishers.csv for {unmatched}")
 
     rows = []
-    for publisher, group in uses.groupby("publisher"):
+    for (publisher, tier), group in uses.groupby(["publisher", "tier"]):
         cities = set(group["city"])
         missing = [c for c in CAPITALS if c not in cities]
         if "all cities" in cities or not missing:
@@ -92,7 +102,7 @@ def build() -> pd.DataFrame:
             city_text = "all except " + " and ".join(missing)
         else:
             city_text = ", ".join(c for c in CAPITALS if c in cities)
-        rows.append({"publisher": publisher,
+        rows.append({"publisher": publisher, "tier": tier,
                      "used_for": ", ".join(u for u in USE_ORDER if u in set(group["used_for"])),
                      "cities": city_text,
                      "source_names": " | ".join(sorted(group["source_name"].unique()))})
@@ -100,7 +110,7 @@ def build() -> pd.DataFrame:
     unused = sorted(set(publishers["publisher"]) - set(table["publisher"]))
     if unused:
         log.warning("source_publishers.csv: publishers with no published value, left out: %s", unused)
-    return table[OUTPUT_COLUMNS]
+    return table.sort_values(["sort_order", "tier"])[OUTPUT_COLUMNS]
 
 
 def main() -> int:

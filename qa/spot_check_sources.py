@@ -1,5 +1,8 @@
 """Spot-check one price figure and the latest net wage per city against the source they came from.
 
+Also one figure per new source (2026-12-20): a Deloitte Property Index figure for each city with an All-data line,
+MPGI's Zagreb median (Official cross-check) and INSTAT's gross wage behind Tirana's calculated net.
+
 For each figure: our value (data/processed, in the source's own unit), the value read again from the newest raw
 copy in data/raw, and the value the publisher serves now. The readers here are small and generic (CSV column,
 PxWeb key, JSON-stat index, spreadsheet cell by label) and do not reuse the fetchers' parsing. Requests reuse the
@@ -143,6 +146,41 @@ def gurs_median(content: bytes) -> float:
     raise ValueError("no Ljubljana row")
 
 
+def deloitte_figure(content: bytes, label: str) -> float:
+    """The EUR/sqm printed right of a city label (after its country code) on the same baseline of a chart page."""
+    with pdfplumber.open(io.BytesIO(content)) as pdf:
+        for page in pdf.pages:
+            words = page.extract_words()
+            for word in words:
+                if word["text"].rstrip("*#") != label:
+                    continue
+                after = sorted((w for w in words if abs(w["top"] - word["top"]) < 3 and w["x0"] > word["x1"]),
+                               key=lambda w: w["x0"])[:2]
+                texts = [w["text"] for w in after]
+                if texts and re.fullmatch(r"\(?[A-Z]{2}\)?[*#]*", texts[0]):
+                    texts = texts[1:]
+                if texts and re.fullmatch(r"\d,\d{3}", texts[0]):
+                    return float(texts[0].replace(",", ""))
+    raise ValueError(f"{label} not found")
+
+
+def mpgi_median(content: bytes) -> float:
+    """Grad Zagreb's median for the edition year (second median in the table 3.2 row)."""
+    with pdfplumber.open(io.BytesIO(content)) as pdf:
+        for page in pdf.pages:
+            row = re.search(r"^Grad Zagreb [\d.]+ [\d.]+ -?[\d,]+% [\d.]+ ([\d.]+) -?[\d,]+%$", page.extract_text() or "", re.M)
+            if row:
+                return float(row[1].replace(".", ""))
+    raise ValueError("no Grad Zagreb row")
+
+
+def instat_gross(content: bytes, header: str) -> float:
+    cells = xlsx_cells(content)
+    column = next(col for (col, row), text in cells.items() if text.strip() == header)
+    row = next(row for (col, row), text in cells.items() if text.strip() == "Average monthly wage gross per employee")
+    return float(cells[(column, row)])
+
+
 # ---- checks -----------------------------------------------------------------------------------------------------
 
 def our(name: str, **match) -> tuple[float, str]:
@@ -240,6 +278,28 @@ def checks() -> list[dict]:
     table, live = pxweb_table("kas_tab01")
     add("Pristina", "Net wage, KAS (Kosovo), annual", "2025", "EUR", row["net_wage"], table.url,
         lambda c: pxweb_json(c, kas_year_code(2025)), lambda: raw("kas_tab01.json"), live)
+
+    points = processed("apartment_points_deloitte.csv")
+    for city, label, year, raw_name in (
+            ("Athens", "Athens", 2024, "deloitte_Deloitte_Property_Index_2025.pdf"),
+            ("Tirana", "Tirana", 2024, "deloitte_Deloitte_Property_Index_2025.pdf"),
+            ("Bucharest", "Bucharest", 2024, "deloitte_Deloitte_Property_Index_2025.pdf"),
+            ("Ljubljana", "Ljublana", 2024, "deloitte_Deloitte_Property_Index_2025.pdf"),
+            ("Sarajevo", "Sarajevo", 2024, "deloitte_Deloitte_Property_Index_2025.pdf"),
+            ("Belgrade", "Belgrade", 2025, "deloitte_deloitte-property-index-2026.pdf")):
+        row = points[(points["city"] == city) & (points["period"] == year)].iloc[0]
+        add(city, f"All data: Deloitte Property Index, {row['price_basis']}, {row['dwelling_scope']}", str(year),
+            "€/m²", row["eur_per_m2"], row["source_url"], lambda c, l=label: deloitte_figure(c, l),
+            lambda n=raw_name: raw(n), lambda u=row["source_url"]: fetch(u).content)
+
+    row, url = our("apartment_level_zagreb_mpgi.csv", period="2025")
+    add("Zagreb", "MPGI median €/m², all flats sold, Grad Zagreb (cross-check)", "2025", "€/m²", row["eur_per_m2"], url,
+        mpgi_median, lambda: raw("mpgi_Pregled-trzista-nekretnina-2025.pdf"), lambda u=url: fetch(u).content)
+
+    row, url = our("gross_wage_albania.csv", period="2026Q3")
+    add("Tirana", "Gross wage, INSTAT (Albania), input to the calculated net", "2026-Q3", "ALL", row["gross_wage"], url,
+        lambda c: instat_gross(c, "III/26"), lambda n=url.rsplit("/", 1)[-1]: raw(f"instat_{n}"),
+        lambda u=url: fetch(u).content)
 
     eurostat = processed("net_earnings_eurostat.csv")
     for city, geo in (("Sofia", "BG"), ("Athens", "EL"), ("Bucharest", "RO")):

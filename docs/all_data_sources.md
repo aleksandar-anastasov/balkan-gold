@@ -1,6 +1,6 @@
 # All-data tier: source search
 
-Search done on 2026-12-20. Nothing here is in `data/processed/` or on the dashboard yet. The rules for this tier are in `CLAUDE.md` ("All-data tier"); the Official tier and its sources are in `docs/sources.md`.
+Search done on 2026-12-20. **Brought into the data on 2026-12-20** (no dashboard page yet): Deloitte Property Index as All data (`scripts/fetch_deloitte.py`), MPGI as Zagreb's second Official source (`scripts/fetch_zagreb_mpgi.py`, 2019–2025 reachable, not 2012), and Tirana's net wage and net minimum wage from INSTAT gross with Law 29/2023 rules (`scripts/fetch_wages_albania.py`, `tax_parameters.csv`). Imobiliare.ro and City Expert stay excluded. Details in `docs/methodology.md`. The rules for this tier are in `CLAUDE.md` ("All-data tier"); the Official tier and its sources are in `docs/sources.md`.
 
 **How each candidate was checked.** One scripted request per page with the project's User-Agent (`balkan-gold/0.1 (+https://github.com/aleksandar-anastasov/balkan-gold)`), at least 2 seconds apart. Each check read robots.txt with Python's `urllib.robotparser` (`can_fetch` for our User-Agent), then the terms page and the data page, and parsed one sample value. A bot check, a firewall rejection or a JavaScript-only page counts as "not reachable by script"; nothing was done to get around one.
 
@@ -26,7 +26,7 @@ Where terms expressly forbid reuse by third parties, the source is excluded even
 | Ljubljana | (has an official level) | Deloitte Property Index | Deloitte |
 | Sarajevo | (has an official level) | Deloitte Property Index | Deloitte. BHAS has no city split |
 | Podgorica | (has an official level) | – | Nothing usable: the central bank, Estitor and Realitica block scripts |
-| Tirana wages | INSTAT gross (in use) | – | Still pending: no script-readable legal text for the tax rules yet (see the last section) |
+| Tirana wages | INSTAT gross (in use) | – | **Calculated from 2024** (2026-12-20): Law 29/2023 read once in a headless browser on qbz.gov.al (see the last section) |
 
 **Deloitte Property Index.** Deloitte is the one non-official source that recurs: an annual PDF with one figure per city, mostly new-build "average bid prices". Its terms allow copying and distributing "for informational, noncommercial purposes" with attribution, but "not modify". Its city list changes between editions: the 2025 edition has Tirana, Sarajevo, Zagreb, Athens, Bucharest, Belgrade and Ljubljana, and no Skopje, Sofia, Podgorica or Pristina. The 2026 edition's chart page no longer gives names and values on the same text line, so a parser has to place the values by word position and fail on any change.
 
@@ -132,9 +132,9 @@ Every test fetch was made on 2026-12-20.
 | Realitica | Listings | – | [realitica.com](https://www.realitica.com/) | – | – | excluded: 403 (CloudFront) | 403 |
 | Deloitte Property Index | – | – | – | – | – | Podgorica is not covered | – |
 
-### Tirana: net wage and minimum wage (pending)
+### Tirana: net wage and minimum wage (calculated from 2024, decision 2026-12-20)
 
-Tirana's net wage and net minimum wage stay "pending" because `data/curated/tax_parameters.csv` has no Albanian rows. The figures to convert exist; what is missing is a legal source for the tax rules.
+The headless browser renders qbz.gov.al's app and exposes each act's official PDF (with its SHA-256). Two rows are now in `tax_parameters.csv` (2023-06 to 2024-12, art. 69(2); 2025-01 to 2026-12, arts. 22 and 24), with the quotes and the date read. INSTAT's gross comes from its quarterly workbook rather than the PDF release. No official Albanian net exists to validate against, so the results are labelled `is_calculated`. The table below is the search as done before that.
 
 | Candidate | Measure | Years, frequency | URL | Access | Terms / robots (quoted) | Verdict | Test fetch, sample |
 |---|---|---|---|---|---|---|---|

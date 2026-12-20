@@ -74,6 +74,11 @@ jobs:
         continue-on-error: true
         run: python scripts/fetch_gross_wages.py
 
+      - name: Albania gross wage (INSTAT, for Tirana's calculated net)
+        id: src_wages_albania
+        continue-on-error: true
+        run: python scripts/fetch_wages_albania.py
+
       - name: Gross-to-net validation (tax_parameters.csv against official net)
         run: python scripts/gross_to_net.py
 
@@ -116,6 +121,16 @@ jobs:
         id: src_belgrade_rgz
         continue-on-error: true
         run: python scripts/fetch_belgrade_rgz.py
+
+      - name: Zagreb cross-check (MPGI market review, median of all flats sold)
+        id: src_zagreb_mpgi
+        continue-on-error: true
+        run: python scripts/fetch_zagreb_mpgi.py
+
+      - name: All data, Deloitte Property Index
+        id: src_deloitte
+        continue-on-error: true
+        run: python scripts/fetch_deloitte.py
 
       - name: Build apartment prices
         run: python scripts/build.py

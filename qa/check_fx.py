@@ -174,8 +174,8 @@ def check_indices(rates: dict[str, pd.Series]) -> None:
     prices["quarter"] = pd.PeriodIndex(prices["period_start"], freq="Q")
     # A line can carry its index in segments, each scaled to a different measured level (Belgrade: from 2019-H1
     # for 2017-2018); the ratio is constant within a segment (series and method).
-    for (city, price_type, role, key, method), line in prices.groupby(
-            ["city", "price_type", "source_role", "index_series_key", "method"]):
+    for (city, price_type, role, _tier, key, method), line in prices.groupby(
+            ["city", "price_type", "source_role", "tier", "index_series_key", "method"]):
         currency = INDEX_CURRENCY[key]
         if currency == "EUR":
             continue
@@ -187,7 +187,8 @@ def check_indices(rates: dict[str, pd.Series]) -> None:
         record("3 indices in EUR", f"{city} {price_type} ({role}), {key}, {currency}, {len(line)} quarters",
                f"spread {spread:.1e}", f"≤ {allowed:.0e}", spread <= allowed,
                f"{method}: quarterly mean of monthly rates{euro_note}")
-    for (city, price_type, role), line in prices.groupby(["city", "price_type", "source_role"]):
+    for (city, price_type, role, tier), line in prices.groupby(["city", "price_type", "source_role", "tier"]):
+        role = role if tier == "official" else f"{role}, {tier}"
         base = int(line["index_base_year"].iloc[0])
         in_base = line.loc[line["quarter"].dt.year == base, "index_value"]
         if len(in_base) == 4:

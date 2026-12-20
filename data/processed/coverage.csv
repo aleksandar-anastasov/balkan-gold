@@ -42,9 +42,9 @@ Athens,minimum wage (net),pending,,,pending 2010-2026: gross: average of the hal
 Athens,inflation,available,2010,2026,
 Athens,cumulative inflation since 2010,available,2010,2026,
 Tirana,price,not available,,,no reusable official price source
-Tirana,average net wage,pending,,,pending 2010-2026: net calculated from INSTAT gross (fetchers #6 gross-to-net and #7 INSTAT)
+Tirana,average net wage,partial,2024,2026,not available 2010-2023: not covered by the source
 Tirana,minimum wage (gross),available,2010,2026,
-Tirana,minimum wage (net),pending,,,pending 2010-2026: gross: average of the half-years; net: no tax rows yet for every half-year (data/curated/tax_parameters.csv)
+Tirana,minimum wage (net),partial,2024,2026,pending 2010-2023: gross: average of the half-years; net: no tax rows yet for every half-year (data/curated/tax_parameters.csv)
 Tirana,inflation,partial,2016,2026,pending 2010-2015: national CPI before HICP starts (fetcher #10)
 Tirana,cumulative inflation since 2010,pending,,,pending 2010-2026: national CPI before HICP starts (fetcher #10)
 Sarajevo,price,partial,2015-Q1,2026-Q3,type badge: new-build sales; not available before 2015-Q1: the source starts then

@@ -13,6 +13,7 @@ Inputs (data/processed unless noted):
     data/curated/anchors.csv              one reviewed EUR/m2 figure per city line without a scripted level
     apartment_anchor_<source>.csv         scripted anchors (same columns), one row per published report; the newest
                                           row whose quarters the line's index covers is used (Ljubljana, GURS)
+    apartment_points_deloitte.csv         All-data tier: Deloitte Property Index figures as published (ALL_DATA_*)
 
 Rules (CLAUDE.md, docs/methodology.md):
     - A line with a measured level source uses it; an anchor for the same line is an error.
@@ -31,6 +32,8 @@ Rules (CLAUDE.md, docs/methodology.md):
     - Every line except recorded points gets index_value: value / average of the line's first year x 100.
     - A city with no level source, no anchor and no index-only declaration is skipped, not failed.
     - An unpublished source may only be a cross-check: its rows go to data/unpublished, never to data/processed.
+    - Two tiers, never mixed (column tier): "official" lines follow every rule above; "all_data" lines (CLAUDE.md,
+      All-data tier) come from aggregate non-official sources, are capped Low, never headline a city and fail soft.
 
 Outputs: data/processed/apartment_prices.csv, data/unpublished/apartment_prices_unpublished.csv
 """
@@ -61,7 +64,8 @@ PERIOD_FORMAT = re.compile(r"^(\d{4})(?:-(Q[1-4]|H[12]))?$")
 PLAUSIBLE_EUR_PER_M2 = (200, 15_000)
 # Level files in local currency, by source. A row with no local value (Zagreb from 2023, after the euro) uses
 # the file's eur_per_m2.
-LOCAL_CURRENCY = {"belgrade": "RSD", "sarajevo": "BAM", "zagreb": "HRK"}
+LOCAL_CURRENCY = {"belgrade": "RSD", "sarajevo": "BAM", "zagreb": "HRK", "zagreb_mpgi": "HRK"}
+TIERS = ["official", "all_data"]
 
 
 @dataclass(frozen=True, order=True)
@@ -69,9 +73,11 @@ class Line:
     city: str
     price_type: str
     source_role: str
+    tier: str = "official"
 
     def __str__(self) -> str:
-        return f"{self.city} {self.price_type} {self.source_role}"
+        suffix = "" if self.tier == "official" else f" ({self.tier})"
+        return f"{self.city} {self.price_type} {self.source_role}{suffix}"
 
 
 # Price line fed by each measured level file apartment_level_<source>.csv.
@@ -83,10 +89,13 @@ MEASURED_LINES = {
     "podgorica": Line("Podgorica", "sales", "primary"),       # MONSTAT, prices of new dwellings sold
     "sarajevo": Line("Sarajevo", "sales", "primary"),         # FZS, prices of sold new dwellings (first results)
     "zagreb": Line("Zagreb", "sales", "primary"),             # DZS table 3.1.8, new dwellings sold, half-yearly
+    "zagreb_mpgi": Line("Zagreb", "sales", "crosscheck"),     # MPGI table 3.2, median of all flats sold, annual
 }
 
 # Lines whose source publishes half-years only: the half-year is measured, not an estimate of its quarters.
 HALF_YEARLY_LINES = {Line("Zagreb", "sales", "primary")}
+# Lines whose source publishes years only: the year is measured, spread over its four quarters.
+ANNUAL_LINES = {Line("Zagreb", "sales", "crosscheck")}
 
 # Measured lines whose span is carried back to 2010 and forward to the latest index quarter.
 EXTEND_WITH_INDEX = {Line("Belgrade", "sales", "primary")}
@@ -152,6 +161,7 @@ LINE_BADGES = {
     Line("Belgrade", "sales", "crosscheck"): "sales",          # RGZ, all flats sold, inner urban area
     Line("Sofia", "sales", "primary"): "sales",
     Line("Zagreb", "sales", "primary"): "new-build sales",
+    Line("Zagreb", "sales", "crosscheck"): "sales",            # MPGI, median of all flats sold
     Line("Ljubljana", "sales", "primary"): "sales",
     Line("Bucharest", "sales", "primary"): "sales",
     Line("Athens", "sales", "primary"): "valuation",
@@ -160,6 +170,19 @@ LINE_BADGES = {
     Line("Pristina", "sales", "primary"): "sales",
 }
 assert set(LINE_BADGES.values()) <= PRICE_BADGES
+
+# All-data tier (decision 2026-12-20): Deloitte Property Index figures, as published (no conversion, no rounding).
+ALL_DATA_POINTS_FILE = "apartment_points_deloitte.csv"
+# Cities whose Deloitte figures are published as recorded points (one value per year, not carried by an index),
+# with the years used (None = every edition). Tirana and Bucharest: one 2024 point each (Bucharest's official line
+# stays under review); Belgrade, Ljubljana, Sarajevo: a second source next to the official level.
+ALL_DATA_POINT_YEARS = {"Belgrade": None, "Ljubljana": None, "Sarajevo": None, "Tirana": {"2024"},
+                        "Bucharest": {"2024"}}
+# Cities whose Deloitte figure for one year anchors a series carried by the city's official index (as Ljubljana's
+# GURS anchor): year of the anchor and the price type of the index that carries it.
+ALL_DATA_ANCHORS = {"Athens": ("2024", "sales")}  # bid price of new dwellings, carried by the BoG index
+ALL_DATA_CAP = "Low"  # raised to Medium in build_confidence.py only when an official level agrees
+ALL_DATA_NOTE = "All data: {source}, figures as published"
 
 # Lines the dashboard shows as annual averages (with a 4-quarter moving average for charts), because single
 # quarters rest on small samples (Sarajevo: 50-60 dwellings sold in some quarters).
@@ -210,9 +233,13 @@ class Chain:
     first_index: pd.Period
 
 
+# All-data anchors carried by an index of another price type (a bid-price level moved by a valuation index).
+INDEX_PRICE_TYPE_FOR_LINE = {Line(city, "asking", "primary", "all_data"): index_type
+                             for city, (_, index_type) in ALL_DATA_ANCHORS.items()}
+
 CHAINS = {Line("Sofia", "sales", "primary"): Chain(pd.Period("2014Q4", freq="Q"), pd.Period("2015Q1", freq="Q"))}
 
-OUTPUT_COLUMNS = ["city", "price_type", "source_role", "price_badge", "is_headline", "status", "period",
+OUTPUT_COLUMNS = ["city", "price_type", "source_role", "tier", "price_badge", "is_headline", "status", "period",
                   "period_start", "period_end", "eur_per_m2", "is_estimated", "method", "level_source",
                   "index_series_key", "index_source", "index_value", "index_base_year", "confidence_cap",
                   "crosses_series_break", "eur_per_m2_ma4", "eur_per_m2_year_avg", "year_quarters", "display_basis",
@@ -373,20 +400,23 @@ def measured_quarters(source: str, fx: pd.DataFrame) -> pd.DataFrame:
     folder = UNPUBLISHED_DIR if source in UNPUBLISHED_SOURCES else PROCESSED_DIR
     levels = pd.read_csv(folder / f"apartment_level_{source}.csv", dtype={"period": "string"},
                          parse_dates=["period_start", "period_end"])
-    levels = levels[levels["period_type"].isin(["quarter", "half_year"])].copy()
-    levels["eur"] = to_eur(levels, source, fx)
-    source_name = levels["source_name"].iloc[0]
     half_yearly = MEASURED_LINES[source] in HALF_YEARLY_LINES
+    annual = MEASURED_LINES[source] in ANNUAL_LINES  # other files' annual rows repeat their quarters: not used
+    levels = levels[levels["period_type"].isin(["year"] if annual else ["quarter", "half_year"])].copy()
+    levels["eur"] = to_eur(levels, source, fx)
+    # one source name per line, except annual files whose rows come from different editions (MPGI)
+    levels["line_source"] = levels["source_name"] if annual else levels["source_name"].iloc[0]
 
     rows = []
     for row in levels.itertuples():
         quarters = pd.period_range(row.period_start, row.period_end, freq="Q")
-        estimated = row.period_type != "quarter" and not half_yearly
+        estimated = row.period_type != "quarter" and not (half_yearly or annual)
         for quarter in quarters:
             rows.append({"quarter": quarter, "eur_per_m2": row.eur, "is_estimated": estimated,
                          "method": ("measured" if row.period_type == "quarter" else
+                                    "measured year" if row.period_type == "year" else
                                     "measured half-year" if half_yearly else "half-year average"),
-                         "level_source": source_name, "index_series_key": pd.NA, "source_period": row.period,
+                         "level_source": row.line_source, "index_series_key": pd.NA, "source_period": row.period,
                          "is_quarterly": row.period_type == "quarter"})
     table = pd.DataFrame(rows)
     # Where a quarter is both published itself and covered by a half-year, the quarter wins.
@@ -400,8 +430,10 @@ def line_index(line: Line, indices: pd.DataFrame) -> pd.DataFrame:
     Column trend_method is empty for the city's own index and names the extension where a wider index
     (INDEX_EXTENSIONS) carries it back, rescaled to match the city's index at its first quarter.
     """
+    index_type = INDEX_PRICE_TYPE_FOR_LINE.get(line, line.price_type)
+
     def select(city: str) -> pd.DataFrame:
-        match = (indices["city"] == city) & (indices["price_type"] == line.price_type)
+        match = (indices["city"] == city) & (indices["price_type"] == index_type)
         return indices[match].set_index("quarter")
 
     own = select(line.city).assign(trend_method=pd.NA, crosses_break=False)
@@ -523,18 +555,78 @@ def index_only(line: Line, indices: pd.DataFrame) -> pd.DataFrame:
                          "crosses_series_break": span["crosses_break"].to_numpy()})
 
 
-def validate(line: Line, table: pd.DataFrame) -> None:
+def validate(line: Line, table: pd.DataFrame, *, points: bool = False) -> None:
     low, high = PLAUSIBLE_EUR_PER_M2
     check(table["quarter"].is_unique, f"{line}: duplicate quarters")
     if line in INDEX_ONLY_LINES:
         check((table["source_index"] > 0).all(), f"{line}: index values must be positive")
     else:
         check(table["eur_per_m2"].between(low, high).all(), f"{line}: EUR/m2 outside {low}-{high}")
-    if line in RECORDED_POINT_LINES:
+    if points or line in RECORDED_POINT_LINES:
         return  # points may leave gaps: they are never interpolated
     expected = pd.period_range(table["quarter"].min(), table["quarter"].max(), freq="Q")
     missing = expected.difference(pd.PeriodIndex(table["quarter"]))
     check(missing.empty, f"{line}: gaps at {', '.join(map(str, missing))}")
+
+
+def all_data_badge(price_type: str, scopes: set[str]) -> str:
+    if price_type == "asking":
+        return "asking"
+    return "new-build sales" if scopes == {"new dwellings"} else "sales"
+
+
+def all_data_tables(indices: pd.DataFrame) -> list[pd.DataFrame]:
+    """All-data lines from the Deloitte figures: recorded points and index-carried anchors (ALL_DATA_*).
+
+    A failing line fails soft (QA report), like a cross-check: the Official tier never waits for All data.
+    """
+    path = PROCESSED_DIR / ALL_DATA_POINTS_FILE
+    if not path.exists():
+        log.info("%s not fetched yet: no All-data lines", ALL_DATA_POINTS_FILE)
+        return []
+    points = pd.read_csv(path, dtype={"period": str}, keep_default_na=False)
+    points["eur_per_m2"] = points["eur_per_m2"].astype(float)
+    points["basis"] = points["price_basis"] + ", " + points["dwelling_scope"]
+    jobs = []
+    for city, years in ALL_DATA_POINT_YEARS.items():
+        rows = points[(points["city"] == city) & (points["period"].isin(years) if years else True)]
+        for price_type, group in rows.groupby("price_type"):
+            jobs.append((Line(city, price_type, "primary", "all_data"), "points", group))
+    for city, (year, _) in ALL_DATA_ANCHORS.items():
+        rows = points[(points["city"] == city) & (points["period"] == year)]
+        price_type = rows["price_type"].iloc[0] if len(rows) == 1 else "asking"
+        jobs.append((Line(city, price_type, "primary", "all_data"), "anchor", rows))
+    tables = []
+    for line, kind, rows in jobs:
+        status_id = f"build_{line.city}_{line.price_type}_{line.source_role}_{line.tier}"
+        try:
+            check(not rows.empty, f"{line}: no {ALL_DATA_POINTS_FILE} rows")
+            if kind == "points":
+                table = from_points(line, rows)
+            else:
+                check(len(rows) == 1, f"{line}: {len(rows)} anchor rows")
+                check(line in INDEX_PRICE_TYPE_FOR_LINE, f"{line}: anchor of price type {line.price_type} has no "
+                                                         "declared index (INDEX_PRICE_TYPE_FOR_LINE)")
+                table = from_anchor(line, rows.iloc[0], indices)
+            validate(line, table, points=kind == "points")
+        except CheckFailed as failure:
+            log.warning("%s failed, left out of this run: %s", line, failure)
+            record_soft_failure(status_id, str(failure))
+            continue
+        clear_soft_failure(status_id)
+        table.insert(0, "city", line.city)
+        table.insert(1, "price_type", line.price_type)
+        table.insert(2, "source_role", line.source_role)
+        table.insert(3, "tier", line.tier)
+        table.insert(4, "price_badge", all_data_badge(line.price_type, set(rows["dwelling_scope"])))
+        table["confidence_cap"] = ALL_DATA_CAP
+        table["crosses_series_break"] = table.get("crosses_series_break", pd.Series(False, index=table.index)) \
+            .fillna(False).astype(bool)
+        table["is_published"] = True
+        table["all_data_note"] = ALL_DATA_NOTE.format(source="Deloitte Property Index")
+        tables.append(table)
+        log.info("%s: %d quarters %s to %s (%s)", line, len(table), table["quarter"].min(), table["quarter"].max(), kind)
+    return tables
 
 
 def build() -> pd.DataFrame:
@@ -602,8 +694,9 @@ def build() -> pd.DataFrame:
             table.insert(0, "city", line.city)
             table.insert(1, "price_type", line.price_type)
             table.insert(2, "source_role", line.source_role)
+            table.insert(3, "tier", line.tier)
             check(line in LINE_BADGES, f"{line}: no type badge declared (add to LINE_BADGES)")
-            table.insert(3, "price_badge", LINE_BADGES[line])
+            table.insert(4, "price_badge", LINE_BADGES[line])
             table["confidence_cap"] = CONFIDENCE_CAPS.get((line.city, line.price_type), pd.NA)
             table["crosses_series_break"] = table.get("crosses_series_break", pd.Series(False, index=table.index)) \
                 .fillna(False).astype(bool)
@@ -612,6 +705,7 @@ def build() -> pd.DataFrame:
             log.info("%s: %d quarters %s to %s, %d estimated", line, len(table), table["quarter"].min(),
                      table["quarter"].max(), int(table["is_estimated"].sum()))
 
+    tables += all_data_tables(indices)
     prices = pd.concat(tables, ignore_index=True)
     prices["period"] = prices["quarter"].map(lambda q: f"{q.year}-Q{q.quarter}")
     prices["period_start"] = prices["quarter"].map(lambda q: q.start_time.date())
@@ -625,6 +719,8 @@ def build() -> pd.DataFrame:
     under_review = pd.Series([line in UNDER_REVIEW_LINES for line in line_keys(prices)], index=prices.index)
     prices.loc[under_review, "status"] = "under review"
     prices.loc[under_review, "note"] = [UNDER_REVIEW_LINES[line] for line in line_keys(prices[under_review])]
+    all_data = prices["tier"] == "all_data"
+    prices.loc[all_data, "note"] = prices.loc[all_data, "all_data_note"]
     value_columns = ["eur_per_m2", "eur_per_m2_ma4", "eur_per_m2_year_avg", "year_quarters", "index_value",
                      "index_base_year"]
     prices[value_columns] = prices[value_columns].astype(object).mask(under_review, None)
@@ -632,8 +728,11 @@ def build() -> pd.DataFrame:
     return prices[OUTPUT_COLUMNS + ["is_published"]]
 
 
+LINE_KEY = ["city", "price_type", "source_role", "tier"]
+
+
 def line_keys(prices: pd.DataFrame) -> list[Line]:
-    return [Line(*key) for key in zip(prices["city"], prices["price_type"], prices["source_role"])]
+    return [Line(*key) for key in zip(*(prices[column] for column in LINE_KEY))]
 
 
 def add_index(prices: pd.DataFrame) -> pd.DataFrame:
@@ -646,43 +745,47 @@ def add_index(prices: pd.DataFrame) -> pd.DataFrame:
     value = prices["eur_per_m2"].where(prices["source_index"].isna(), prices["source_index"]) \
         if "source_index" in prices else prices["eur_per_m2"]
     year = prices["quarter"].map(lambda q: q.year)
-    keys = [prices["city"], prices["price_type"], prices["source_role"]]
+    keys = [prices[column] for column in LINE_KEY]
     base_year = year.groupby(keys).transform("min")
     base = value.where(year == base_year).groupby(keys).transform("mean")
-    no_index = pd.Series([line in RECORDED_POINT_LINES for line in line_keys(prices)], index=prices.index)
+    no_index = prices["method"].str.startswith("recorded point")
     prices["index_value"] = (value / base * 100).round(2).mask(no_index)
     prices["index_base_year"] = base_year.astype("Int64").mask(no_index)
     return prices
 
 
 def mark_headline(prices: pd.DataFrame) -> pd.DataFrame:
-    """One primary line per city is the headline; a city with two primary lines names it in HEADLINE_PRICE_TYPE."""
-    primary = prices[prices["source_role"] == "primary"]
+    """One primary Official line per city is the headline; a city with two names it in HEADLINE_PRICE_TYPE.
+    All-data lines never headline."""
+    official = prices["tier"] == "official"
+    primary = prices[(prices["source_role"] == "primary") & official]
     for city, group in primary.groupby("city"):
         types = set(group["price_type"])
         check(len(types) == 1 or city in HEADLINE_PRICE_TYPE,
               f"{city}: {len(types)} primary lines and no HEADLINE_PRICE_TYPE entry")
     headline = {city: HEADLINE_PRICE_TYPE.get(city, group["price_type"].iloc[0])
                 for city, group in primary.groupby("city")}
-    prices["is_headline"] = (prices["source_role"] == "primary") & \
+    prices["is_headline"] = (prices["source_role"] == "primary") & official & \
         (prices["price_type"] == prices["city"].map(headline))
     return prices
 
 
 def add_smoothing(prices: pd.DataFrame) -> pd.DataFrame:
     """Per line: trailing 4-quarter moving average (from the 4th quarter) and the average of each year's quarters."""
-    prices = prices.sort_values(["city", "price_type", "source_role", "quarter"]).reset_index(drop=True)
-    by_line = prices.groupby(["city", "price_type", "source_role"], sort=False)["eur_per_m2"]
+    prices = prices.sort_values(LINE_KEY + ["quarter"]).reset_index(drop=True)
+    by_line = prices.groupby(LINE_KEY, sort=False)["eur_per_m2"]
     prices["eur_per_m2_ma4"] = by_line.transform(lambda s: s.rolling(4, min_periods=4).mean()).round(2)
     year = prices["quarter"].map(lambda q: q.year)
-    by_year = prices.groupby(["city", "price_type", "source_role", year], sort=False)["eur_per_m2"]
+    by_year = prices.groupby([prices[c] for c in LINE_KEY] + [year], sort=False)["eur_per_m2"]
     prices["eur_per_m2_year_avg"] = by_year.transform("mean").round(2)
     prices["year_quarters"] = by_year.transform("size")
-    lines = [Line(*key) for key in zip(prices["city"], prices["price_type"], prices["source_role"])]
+    lines = line_keys(prices)
+    points = prices["method"].str.startswith("recorded point")
     prices["year_quarters"] = prices["year_quarters"].where(prices["eur_per_m2"].notna())  # none on index-only lines
     prices["display_basis"] = ["annual average" if line in ANNUAL_DISPLAY else
                                "half-yearly" if line in HALF_YEARLY_LINES else
-                               "recorded points" if line in RECORDED_POINT_LINES else "quarterly" for line in lines]
+                               "annual" if line in ANNUAL_LINES else
+                               "recorded points" if point else "quarterly" for line, point in zip(lines, points)]
     return prices
 
 

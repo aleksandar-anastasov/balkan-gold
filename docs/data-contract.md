@@ -6,6 +6,8 @@ The Power Query layer reads these nine files and nothing else (`powerbi/m/`, one
 
 **Format, all files:** UTF-8, comma-separated, header row, LF line ends. Dates `yyyy-mm-dd`. Booleans `True` / `False`. A missing value is an empty field: read it as null, never as 0. Money is EUR unless the column name says otherwise.
 
+**Tiers:** `apartment_prices.csv`, `city_confidence.csv` and `sources.csv` carry `tier`: `official` (the rules in CLAUDE.md, Data rules) or `all_data` (aggregate non-official sources, CLAUDE.md, All-data tier; capped Low). The two are never mixed in one line or measure. The Power Query layer keeps `official` rows only until the All-data pages exist.
+
 **Cities (DimCity):** Skopje, Belgrade, Sofia, Zagreb, Ljubljana, Bucharest, Athens, Tirana, Sarajevo, Podgorica, Pristina. The `city` text is the key everywhere.
 
 ## Status values
@@ -22,25 +24,26 @@ The Power Query layer reads these nine files and nothing else (`powerbi/m/`, one
 
 ## Price badges
 
-`price_badge`: `sales`, `new-build sales`, `valuation`, `survey`, `asking`, `sales, recorded points`. One badge per city line; show it next to every € level. Each city has up to two lines: `price_type` is `sales` or `asking` (never mixed), and `source_role` is `primary` or `crosscheck`. The dashboard shows `primary` only, and headlines the line with `is_headline = True` (one per city; every city has a single primary line today).
+`price_badge`: `sales`, `new-build sales`, `valuation`, `survey`, `asking`, `sales, recorded points`. One badge per city line; show it next to every € level. Each city has up to two lines per tier: `price_type` is `sales` or `asking` (never mixed), and `source_role` is `primary` or `crosscheck`. The dashboard shows Official `primary` lines only, and headlines the line with `is_headline = True` (one per city; every city has a single primary line today).
 
 ## 1. apartment_prices.csv: fact, apartment prices
 
-Grain: city × price_type × source_role × quarter, from 2010-Q1 (later where the source starts). Key: `city, price_type, source_role, period`. Cities with a level source, an anchor or an index-only line appear; the others are `pending` or `not available` in `coverage.csv`. A recorded-points line has rows only for the quarters its points cover (no interpolation, gaps allowed).
+Grain: city × price_type × source_role × tier × quarter, from 2010-Q1 (later where the source starts). Key: `city, price_type, source_role, tier, period`. Cities with a level source, an anchor or an index-only line appear; the others are `pending` or `not available` in `coverage.csv`. A recorded-points line has rows only for the quarters its points cover (no interpolation, gaps allowed).
 
 | Column | Type | Meaning |
 |---|---|---|
 | city | text | capital |
 | price_type | text | `sales` / `asking` |
 | source_role | text | `primary` / `crosscheck` |
+| tier | text | `official` / `all_data`. All-data lines (Deloitte Property Index today): figures as published, recorded points (one value per year, spread over its quarters, not interpolated) or an anchor carried by the city's official index (Athens); `confidence_cap` Low; never headline |
 | price_badge | text | type badge (above) |
-| is_headline | bool | the city's headline line (one primary line per city) |
+| is_headline | bool | the city's headline line (one Official primary line per city) |
 | status | text | `available`, `index only` or `under review` |
 | period | text | `yyyy-Qn` |
 | period_start, period_end | date | quarter bounds |
 | eur_per_m2 | decimal | € per m² for the quarter; null on `index only` lines |
 | is_estimated | bool | derived from an index or spread from a half-year, not measured in that quarter |
-| method | text | how the value was made (e.g. `measured`, `anchor + index`) |
+| method | text | how the value was made (e.g. `measured`, `measured year`, `anchor + index`, `recorded point (2024)`) |
 | level_source | text | source of the € level (Sources table) |
 | index_series_key | text | index series that carries the level, if any |
 | index_source | text | attribution of that index (e.g. "BIS, based on Bank of Greece"); show it wherever the line is shown |
@@ -51,8 +54,8 @@ Grain: city × price_type × source_role × quarter, from 2010-Q1 (later where t
 | eur_per_m2_ma4 | decimal | trailing 4-quarter average; null for a line's first 3 quarters |
 | eur_per_m2_year_avg | decimal | average of the year's quarters on this line |
 | year_quarters | integer | quarters in that year average (under 4 = year incomplete) |
-| display_basis | text | `quarterly`, `half-yearly` (Zagreb), `annual average` (Sarajevo) or `recorded points` (unused today): which value to chart |
-| note | text | reason for `index only` or `under review` |
+| display_basis | text | `quarterly`, `half-yearly` (Zagreb), `annual` (Zagreb MPGI cross-check), `annual average` (Sarajevo) or `recorded points` (All-data points): which value to chart |
+| note | text | reason for `index only` or `under review`; on All-data rows, the source and "figures as published" |
 
 70 m² cost = `eur_per_m2 × 70`. Index since 2010 = `index_value` (already rebased).
 
@@ -154,12 +157,13 @@ Grain: city × measure. Key: `city, measure`. Drives "data as of", the pending l
 
 ## 8. city_confidence.csv: dimension, confidence rating
 
-Grain: city × measure. Key: `city, measure`. Built by `scripts/build_confidence.py` after the QA step; rules in `docs/methodology.md` (Confidence rating).
+Grain: city × measure. Key: `city, measure` (`tier` follows from the measure). Built by `scripts/build_confidence.py` after the QA step; rules in `docs/methodology.md` (Confidence rating).
 
 | Column | Type | Meaning |
 |---|---|---|
 | city | text | capital |
-| measure | text | `price level`, `price level (<badge>)` (second primary line), `price index since 2010`, `price in gold, 2010 = 100`, `price in salaries, 2010 = 100`, `average net wage`, `minimum wage (net)`, `cumulative inflation since 2010`, `kg of gold per 70 m2`, `months of average net salary`, `months of minimum net salary` |
+| measure | text | `price level`, `price level (<badge>)` (second primary line), `price level (all data, <badge>)` (All-data line), `price index since 2010`, `price in gold, 2010 = 100`, `price in salaries, 2010 = 100`, `average net wage`, `minimum wage (net)`, `cumulative inflation since 2010`, `kg of gold per 70 m2`, `months of average net salary`, `months of minimum net salary` |
+| tier | text | `official` / `all_data` |
 | status | text | status of the measure (as in coverage.csv) |
 | confidence | text | `High` / `Medium` / `Low`; empty when not rated (status pending, not available, not applicable or index only) |
 | source_tier | text | step 1: tier and its label |
@@ -169,18 +173,19 @@ Grain: city × measure. Key: `city, measure`. Built by `scripts/build_confidence
 | years_covered | text | step 5: complete years since 2010 with data |
 | rule | text | the steps that set the rating, in words, ending `= <rating>` |
 
-€/m² and cost of 70 m² use `price level`. Combined measures (kg of gold, months of salary, price in gold, price in salaries) carry the lower rating of their parts, with steps 1–5 copied from the weaker part (the price part on a tie); the rule says which part.
+€/m² and cost of 70 m² use `price level`. All-data rows: tier 4, Low; Medium only when the city's Official level agrees within 10% in every year compared, then lowered for recency (a point older than the year before the run year). Combined measures (kg of gold, months of salary, price in gold, price in salaries) carry the lower rating of their parts, with steps 1–5 copied from the weaker part (the price part on a tie); the rule says which part.
 
 ## 9. sources.csv: dimension, sources
 
-Grain: publisher. Key: `publisher`. Built by `scripts/build_sources.py` from the source names behind published values (apartment rows under review are left out) and `data/curated/source_publishers.csv`. The run fails if a published source name matches no publisher, so no source is published without its reuse terms. Read by the `Sources` query and page A5.
+Grain: publisher × tier. Key: `publisher, tier`. Built by `scripts/build_sources.py` from the source names behind published values, cross-check lines in `apartment_prices.csv` included (apartment rows under review are left out) and `data/curated/source_publishers.csv`. The run fails if a published source name matches no publisher, so no source is published without its reuse terms. Read by the `Sources` query and page A5.
 
 | Column | Type | Meaning |
 |---|---|---|
 | sort_order | integer | display order (gold, exchange rates, then price and wage sources) |
 | publisher | text | organisation, as shown on page A5 |
+| tier | text | `official` / `all_data`: the tier of the price lines it feeds (every non-price source is Official) |
 | publisher_url | text | publisher's data page |
-| used_for | text | comma list: gold price, exchange rates, price level, price index, net wage, minimum wage, inflation |
+| used_for | text | comma list: gold price, exchange rates, price level, price index, price cross-check, net wage, minimum wage, inflation. Page A5 leaves out All-data rows and publishers used only as a cross-check |
 | cities | text | capitals the publisher's data is used for; `all cities`, or `all except <one or two cities>` |
 | reuse_terms | text | `attribution required` or `open licence` (short form of `docs/sources.md`, Reuse terms) |
 | reuse_short | text | the same in a few words, for page A5 |
@@ -214,4 +219,4 @@ Formulas over the files above, in `powerbi/dax/measures.dax`. All are per city a
 
 ## Not read by Power BI
 
-Every other file in `data/processed/` is a pipeline input or a QA output (source series, gross wages, `net_validation.csv`, `apartment_index*.csv`). The Sources table reads `sources.csv` (section 9).
+Every other file in `data/processed/` is a pipeline input or a QA output (source series, gross wages, `net_validation.csv`, `apartment_index*.csv`, `apartment_level_zagreb_mpgi.csv`, `apartment_points_deloitte.csv`, `gross_wage_albania.csv`). The Sources table reads `sources.csv` (section 9).

@@ -78,6 +78,7 @@ SI,average wage,2023,compared,2254.5,1480.92,1469.84,EUR,0.00754,,,2026-12-20
 SI,average wage,2024,compared,2394.95,1535.98,1526.05,EUR,0.00651,,,2026-12-20
 SI,average wage,2025,compared,2535.86,1615.76,1601.96,EUR,0.00862,,,2026-12-20
 BA,average wage,,not compared,,,,,,,no official Sarajevo wage source yet (fetcher #9),2026-12-20
+AL,average wage,,not compared,,,,,,,no official net wage to compare (INSTAT publishes gross only; Eurostat earn_nt_net has no Albanian data): Tirana's net stays is_calculated,2026-12-20
 BG,model wage (Eurostat),2010,compared,659.75,521.93,521.93,BGN,0.0,,,2026-12-20
 BG,model wage (Eurostat),2011,compared,706.17,553.56,553.56,BGN,0.0,,,2026-12-20
 BG,model wage (Eurostat),2012,compared,748.17,586.49,586.49,BGN,-0.0,,,2026-12-20

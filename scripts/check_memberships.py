@@ -1,7 +1,9 @@
 """Check data/curated/memberships.csv: EU, NATO and euro membership of the 11 capitals' countries.
 
-One row per country and group. A member has a join date; a non-member has none; "unilateral use" (the euro used
-without being in the euro area) exists for the euro only. Every row cites an official page (europa.eu, nato.int,
+One row per country and group. EU and NATO: member or not member. Euro: member (euro area), unilateral (uses the
+euro without being in the euro area: Montenegro, Kosovo) or none. A member has a join date; the others have none.
+Column uses_euro (euro rows only) is the "uses the euro" group: "yes (member)", "yes (unilateral)" or "no", so a
+count of countries using the euro takes both member and unilateral and says which. Every row cites an official page (europa.eu, nato.int,
 ecb.europa.eu) and a review date.
 
 The euro rows are also checked against the exchange rates the pipeline uses (data/processed/fx.csv): a country that
@@ -20,12 +22,13 @@ import pandas as pd
 
 from common import CURATED_DIR, PROCESSED_DIR, CheckFailed, check, log, setup_logging
 
-COLUMNS = ["country", "country_code", "capital", "group", "status", "join_date", "source_name", "source_url",
+COLUMNS = ["country", "country_code", "capital", "group", "status", "uses_euro", "join_date", "source_name", "source_url",
            "reviewed_on", "notes"]
 COUNTRIES = {"MK": "Skopje", "RS": "Belgrade", "BG": "Sofia", "HR": "Zagreb", "SI": "Ljubljana", "RO": "Bucharest",
              "GR": "Athens", "AL": "Tirana", "BA": "Sarajevo", "ME": "Podgorica", "XK": "Pristina"}
 STATUSES = {"EU": {"member", "not member"}, "NATO": {"member", "not member"},
-            "euro": {"member", "not member", "unilateral use"}}
+            "euro": {"member", "unilateral", "none"}}
+USES_EURO = {"member": "yes (member)", "unilateral": "yes (unilateral)", "none": "no"}
 OFFICIAL_DOMAINS = {"EU": ("https://european-union.europa.eu/",),
                     "NATO": ("https://www.nato.int/",),
                     "euro": ("https://european-union.europa.eu/", "https://www.ecb.europa.eu/")}
@@ -46,6 +49,8 @@ def check_rows(table: pd.DataFrame) -> None:
         check(row.group in STATUSES, f"{where}: unknown group")
         check(COUNTRIES[row.country_code] == row.capital, f"{where}: capital {row.capital!r}")
         check(row.status in STATUSES[row.group], f"{where}: status {row.status!r} not allowed for {row.group}")
+        check(row.uses_euro == (USES_EURO[row.status] if row.group == "euro" else ""),
+              f"{where}: uses_euro {row.uses_euro!r} does not match status {row.status!r}")
         if row.status == "member":
             check(bool(row.join_date), f"{where}: a member needs a join date")
             joined = pd.Timestamp(row.join_date)
@@ -75,7 +80,7 @@ def check_against_fx(table: pd.DataFrame, fx: pd.DataFrame) -> None:
         currency = NATIONAL_CURRENCY.get(code)
         if currency is None:
             joined_early = row["status"] == "member" and pd.Timestamp(row["join_date"]).year <= FIRST_YEAR
-            check(row["status"] == "unilateral use" or joined_early,
+            check(row["status"] == "unilateral" or joined_early,
                   f"{code}: priced in euros from {FIRST_YEAR} but euro status is {row['status']!r}")
             continue
         converted = months[months["currency"] == currency]
@@ -86,7 +91,7 @@ def check_against_fx(table: pd.DataFrame, fx: pd.DataFrame) -> None:
             check(last_month == expected, f"{code}: {currency} converted to {last_month:%Y-%m}, but the euro "
                   f"join date {row['join_date']} means the last month should be {expected:%Y-%m}")
         else:
-            check(row["status"] == "not member", f"{code}: {row['status']!r}, but prices are converted from {currency}")
+            check(row["status"] == "none", f"{code}: {row['status']!r}, but prices are converted from {currency}")
             check(last_month.year >= pd.Timestamp(row["reviewed_on"]).year - 1,
                   f"{code}: not a euro member, but {currency} stops in fx.csv at {last_month:%Y-%m}")
 
@@ -102,8 +107,10 @@ def main() -> int:
     except CheckFailed as error:
         log.error("memberships.csv: %s", error)
         return 1
-    counts = table[table["status"] != "not member"].groupby("group").size().to_dict()
-    log.info("memberships.csv: %d rows checked; members or users per group: %s", len(table), counts)
+    members = table[table["status"] == "member"].groupby("group").size().to_dict()
+    users = table.loc[table["uses_euro"].str.startswith("yes"), "uses_euro"].value_counts().to_dict()
+    log.info("memberships.csv: %d rows checked; members per group: %s; uses the euro: %d %s", len(table), members,
+             sum(users.values()), users)
     return 0
 
 

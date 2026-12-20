@@ -63,7 +63,9 @@ GROSS_WAGE_FILES = {"MK": ("gross_wage_north_macedonia.csv", "net_wage_north_mac
                     "ME": ("gross_wage_montenegro.csv", "net_wage_montenegro.csv"),
                     "HR": ("gross_wage_croatia.csv", "net_wage_croatia.csv"),
                     "SI": ("gross_wage_slovenia.csv", "net_wage_slovenia.csv")}
-NOT_COMPARED = {"BA": "no official Sarajevo wage source yet (fetcher #9)"}
+NOT_COMPARED = {"BA": "no official Sarajevo wage source yet (fetcher #9)",
+                "AL": "no official net wage to compare (INSTAT publishes gross only; Eurostat earn_nt_net has no "
+                      "Albanian data): Tirana's net stays is_calculated"}
 MODEL_COUNTRIES = ("BG", "RO", "EL", "HR", "SI")  # validated against Eurostat model net (earn_nt_net)
 # Official average-wage nets that cannot match a single-earner calculation; compared for information only (flag "info",
 # no warning or stop). The Eurostat model check stays binding for these countries.

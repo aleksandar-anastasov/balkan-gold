@@ -2,28 +2,26 @@
 
 Primary vs cross-check source per city, price type and quarter. Gap = crosscheck / primary - 1; flagged when the absolute gap is above 10%. Built from `data/processed/apartment_prices.csv`; for unpublished sources (reuse terms unclear) only flagged / not flagged is shown.
 
-- Quarters compared: 2
-- Flagged: 0
+- Quarters compared: 30
+- Flagged: 24
 - Cross-check sources failed this run: 0
-- Daily spikes: 0 new (0 dropped, 0 flagged); 8 reviewed (1 dropped, 7 flagged, see `qa/reviewed_spikes.csv`)
+- Daily spikes: not checked
 - Wage cross-checks: croatia: 60 months compared, 0 flagged
 - Index cross-checks: Zagreb: 13 3-year windows compared, 3 flagged (0 new, 3 reviewed in `qa/reviewed_index_windows.csv`)
 - Gross-to-net validation: 115 compared, 3 above 2%, 129 pending
-- Period jumps: 1 new; 23 reviewed (see `qa/reviewed_jumps.csv`)
+- Period jumps: 0 new; 0 reviewed (see `qa/reviewed_jumps.csv`)
 
 ## New daily spikes in gold and exchange rates (not yet reviewed)
 
 A day more than 3% away from both neighbouring days: dropped before averaging for exchange rates (treated as a publication error), flagged only for gold (real moves can be that large). Once checked, add each day to `qa/reviewed_spikes.csv`.
 
-None.
+Not checked: the gold and exchange-rate fetch did not run today.
 
 ## New period-on-period jumps (not yet reviewed)
 
 A change from one period to the next above the source's review threshold (20% for wages and minimum wages, 3% a month for inflation). Values are kept as published. Once checked, add each jump to `qa/reviewed_jumps.csv`.
 
-| dataset | series | from | to | change |
-|---|---|---|---|---|
-| earn_mw_cur | AL | 2023-H1: 298.00 | 2023-H2: 376.00 | +26.2% |
+None.
 
 ## Wage cross-checks
 
@@ -78,6 +76,7 @@ Net calculated from official gross with `data/curated/tax_parameters.csv`, again
 | RS | average wage | 2010 to 2017 | 0 | pending (8): Serbia 2010-2017 rules deferred until after launch | 0 |
 | RS | legal net minimum wage | 2010-H1 to 2019-H2 | 0 | pending (20): Serbia 2010-2019 rules deferred until after launch | 0 |
 | BA | average wage |  | 0 | not compared: no official Sarajevo wage source yet (fetcher #9) | 0 |
+| AL | average wage |  | 0 | not compared: no official net wage to compare (INSTAT publishes gross only; Eurostat earn_nt_net has no Albanian data): Tirana's net stays is_calculated | 0 |
 
 | country | check | period | calculated | official | currency | gap |
 |---|---|---|---|---|---|---|
@@ -104,8 +103,57 @@ None.
 | Sarajevo | sales | yes | no | 0 | 0 | - |
 | Skopje | asking | yes | no | 0 | 0 | - |
 | Sofia | sales | yes | no | 0 | 0 | - |
-| Zagreb | sales | yes | no | 0 | 0 | - |
+| Zagreb | sales | yes | yes | 28 | 24 | 29.5% |
 
 ## Flagged quarters
 
-None.
+| city | price_type | period | primary EUR/m2 | crosscheck EUR/m2 | gap | estimated (primary / crosscheck) |
+|---|---|---|---|---|---|---|
+| Zagreb | sales | 2019-Q1 | 1,671 | 1,431 | -14.4% | False / False |
+| Zagreb | sales | 2019-Q2 | 1,671 | 1,431 | -14.4% | False / False |
+| Zagreb | sales | 2019-Q3 | 1,785 | 1,431 | -19.8% | False / False |
+| Zagreb | sales | 2019-Q4 | 1,785 | 1,431 | -19.8% | False / False |
+| Zagreb | sales | 2020-Q1 | 1,898 | 1,466 | -22.8% | False / False |
+| Zagreb | sales | 2020-Q2 | 1,898 | 1,466 | -22.8% | False / False |
+| Zagreb | sales | 2020-Q3 | 1,830 | 1,466 | -19.9% | False / False |
+| Zagreb | sales | 2020-Q4 | 1,830 | 1,466 | -19.9% | False / False |
+| Zagreb | sales | 2021-Q1 | 1,871 | 1,598 | -14.6% | False / False |
+| Zagreb | sales | 2021-Q2 | 1,871 | 1,598 | -14.6% | False / False |
+| Zagreb | sales | 2021-Q3 | 2,038 | 1,598 | -21.6% | False / False |
+| Zagreb | sales | 2021-Q4 | 2,038 | 1,598 | -21.6% | False / False |
+| Zagreb | sales | 2022-Q1 | 2,452 | 1,929 | -21.3% | False / False |
+| Zagreb | sales | 2022-Q2 | 2,452 | 1,929 | -21.3% | False / False |
+| Zagreb | sales | 2022-Q3 | 2,735 | 1,929 | -29.5% | False / False |
+| Zagreb | sales | 2022-Q4 | 2,735 | 1,929 | -29.5% | False / False |
+| Zagreb | sales | 2023-Q1 | 2,623 | 2,332 | -11.1% | False / False |
+| Zagreb | sales | 2023-Q2 | 2,623 | 2,332 | -11.1% | False / False |
+| Zagreb | sales | 2023-Q3 | 2,762 | 2,332 | -15.6% | False / False |
+| Zagreb | sales | 2023-Q4 | 2,762 | 2,332 | -15.6% | False / False |
+| Zagreb | sales | 2024-Q3 | 2,992 | 2,682 | -10.4% | False / False |
+| Zagreb | sales | 2024-Q4 | 2,992 | 2,682 | -10.4% | False / False |
+| Zagreb | sales | 2025-Q3 | 3,428 | 2,917 | -14.9% | False / False |
+| Zagreb | sales | 2025-Q4 | 3,428 | 2,917 | -14.9% | False / False |
+
+## All data vs Official
+
+Deloitte Property Index figures (as published) against the city's Official headline level, annual average of its quarters (or the anchored All-data series). Gap = all data / other - 1; agrees within 10%. Published = shown in the All-data tier of apartment_prices.csv.
+
+| city | year | all data (EUR/m2) | basis | compared with | other (EUR/m2) | gap | agrees | published |
+|---|---|---|---|---|---|---|---|---|
+| Athens | 2022 | 2,972 | transaction price, new dwellings | anchored series: All-data anchor carried by the official index | 3,314 | -10.3% | no | yes |
+| Athens | 2023 | 3,329 | transaction price, new dwellings | anchored series: All-data anchor carried by the official index | 3,773 | -11.8% | no | yes |
+| Athens | 2024 | 4,098 | bid price, new dwellings | anchored series: All-data anchor carried by the official index | 4,098 | +0.0% | yes | yes |
+| Athens | 2025 | 4,364 | bid price, new dwellings | anchored series: All-data anchor carried by the official index | 4,367 | -0.1% | yes | yes |
+| Belgrade | 2022 | 2,587 | bid price, new dwellings | official level: new-build sales (estimated) | 2,586 | +0.0% | yes | yes |
+| Belgrade | 2023 | 2,413 | bid price, new dwellings | official level: new-build sales (estimated) | 2,654 | -9.1% | yes | yes |
+| Belgrade | 2024 | 2,436 | bid price, new dwellings | official level: new-build sales (estimated) | 2,660 | -8.4% | yes | yes |
+| Belgrade | 2025 | 2,923 | bid price, new dwellings | official level: new-build sales (estimated) | 2,823 | +3.6% | yes | yes |
+| Ljubljana | 2022 | 3,359 | transaction price, new dwellings | official level: sales (estimated) | 4,785 | -29.8% | no | yes |
+| Ljubljana | 2023 | 3,990 | median transaction price, apartments, secondary market | official level: sales (estimated) | 4,890 | -18.4% | no | yes |
+| Ljubljana | 2024 | 5,500 | bid price, new dwellings | official level: sales (estimated) | 5,246 | +4.8% | yes | yes |
+| Sarajevo | 2022 | 1,631 | transaction price, new dwellings | official level: new-build sales | 1,489 | +9.5% | yes | yes |
+| Sarajevo | 2024 | 1,823 | bid price, new dwellings | official level: new-build sales | 1,809 | +0.7% | yes | yes |
+| Zagreb | 2022 | 2,579 | transaction price, new dwellings | official level: new-build sales | 2,593 | -0.6% | yes | no |
+| Zagreb | 2023 | 2,684 | transaction price, new dwellings | official level: new-build sales | 2,692 | -0.3% | yes | no |
+| Zagreb | 2024 | 2,917 | bid price, new dwellings | official level: new-build sales | 2,911 | +0.2% | yes | no |
+| Zagreb | 2025 | 3,172 | bid price, new dwellings | official level: new-build sales | 3,193 | -0.7% | yes | no |
