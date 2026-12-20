@@ -17,15 +17,14 @@ Output: data/processed/apartment_level_sarajevo.csv (bam_per_m2; converted to EU
 
 from __future__ import annotations
 
-import hashlib
 import re
 import sys
 
 import pandas as pd
 import xlrd
 
-from common import (RAW_DIR, CheckFailed, check, fetch, find_period_jumps, log, record_period_jumps, run_date,
-                    save_raw, setup_logging, write_processed)
+from common import (CheckFailed, check, fetch, find_period_jumps, log, record_period_jumps, run_date,
+                    setup_logging, store_raw, write_processed)
 
 POSTS_API = "https://fzs.ba/?rest_route=/wp/v2/posts&search=NOVIH%20STANOVA&per_page=100&page={page}&_fields=date,title,content"
 TITLE = re.compile(r"CIJENE PRODATIH( / PRODANIH)? NOVIH STANOVA,\s*(?:(I|II|III|IV) TROMJESE[ČC]JE|(PRVO|DRUGO) POLUGODI[ŠS]TE)\s+(\d{4})")
@@ -71,16 +70,6 @@ def releases() -> list[dict]:
 
 def raw_name(url: str) -> str:
     return "fzs_" + url.split("/uploads/")[-1].replace("/", "_")
-
-
-def store_raw(name: str, content: bytes) -> None:
-    """Keep a raw copy only if no earlier copy of this file has the same bytes."""
-    digest = hashlib.sha256(content).hexdigest()
-    stem = name.rsplit(".", 1)[0]
-    for earlier in sorted(RAW_DIR.glob(f"*/{stem}*")):
-        if hashlib.sha256(earlier.read_bytes()).hexdigest() == digest:
-            return
-    save_raw(name, content)
 
 
 def parse(content: bytes, period: str) -> tuple[float, float]:

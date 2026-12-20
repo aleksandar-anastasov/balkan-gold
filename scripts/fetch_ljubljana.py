@@ -8,7 +8,8 @@ Ljubljana by local area). GURS publishes the median, not the average, so the anc
 "median, used flats".
 
 The two newest reports are parsed on every run (they use different table layouts, so both parsers are exercised);
-build.py anchors on the newest one whose quarters the Ljubljana index already covers. Strict checks: the run stops
+build.py anchors on the newest one whose quarters the Ljubljana index already covers. A report is downloaded
+only when its ETag, Last-Modified or size differs from the last saved copy. Strict checks: the run stops
 if the caption, the unit, the period or the Ljubljana row cannot be identified, or if the period in the table does
 not match the report.
 
@@ -28,8 +29,7 @@ from urllib.parse import urljoin
 import pandas as pd
 import pdfplumber
 
-from common import CheckFailed, check, fetch, log, run_date, setup_logging, write_processed
-from fetch_sarajevo import store_raw
+from common import CheckFailed, check, fetch, fetch_unless_unchanged, log, run_date, setup_logging, write_processed
 
 MARKET_PAGE = "https://www.e-prostor.gov.si/podrocja/trg-in-vrednosti-nepremicnin/trg-nepremicnin/"
 REPORT_LINK = re.compile(r'href="([^"]*/Porocila_o_trgu_nepremicnin/(\d{4})/(Letno|Polletno)_porocilo_za_leto_(\d{4})\.pdf)"')
@@ -104,10 +104,9 @@ def main() -> int:
     try:
         rows = []
         for report in latest_reports():
-            response = fetch(report["url"])
-            store_raw(f"gurs_{report['url'].rsplit('/', 1)[-1]}", response.content)  # only new or changed bytes
-            values = parse(response.content, report)
-            modified = response.headers.get("Last-Modified")
+            # the reports are 7-12 MB and rarely change: skipped when HEAD says the saved copy is current
+            content, modified = fetch_unless_unchanged(report["url"], f"gurs_{report['url'].rsplit('/', 1)[-1]}")
+            values = parse(content, report)
             published = parsedate_to_datetime(modified).date().isoformat() if modified else run_date()
             rows.append({"city": "Ljubljana", "price_type": "sales", "source_role": "primary",
                          "eur_per_m2": values["median"], "period": report["period"], "basis": "median, used flats",

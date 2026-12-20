@@ -32,8 +32,8 @@ from urllib.parse import quote
 import pandas as pd
 
 from common import (CheckFailed, check, fetch, find_period_jumps, log, record_period_jumps, run_date,
-                    setup_logging, write_processed)
-from fetch_sarajevo import raw_name, store_raw
+                    setup_logging, store_raw, write_processed)
+from fetch_sarajevo import raw_name
 from fetch_wages_croatia import read_sheet
 
 POSTS_API = ("https://fzs.ba/?rest_route=/wp/v2/posts&search=" + quote("ISPLAĆENA NETO")

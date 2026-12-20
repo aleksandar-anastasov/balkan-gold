@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import json
 import logging
 import os
 import re
+import sys
 import time
+import traceback
 from pathlib import Path
 from typing import Callable
 
@@ -32,8 +35,13 @@ PERIOD_JUMPS_DIR = RUN_STATUS_DIR / "period_jumps"  # one JSON file per source
 
 USER_AGENT = "balkan-gold/0.1 (+https://github.com/aleksandar-anastasov/balkan-gold)"
 TIMEOUT_SECONDS = 60
-RETRY_DELAYS_SECONDS = (5, 15, 45, 120)  # some statistics servers drop connections from cloud runners
+RETRY_DELAYS_SECONDS = (5, 15)  # waits between the 3 attempts; statistics servers sometimes drop connections
 RETRY_STATUS = {429, 500, 502, 503, 504}
+# Temporary network errors: a dropped or refused connection, a broken or incomplete download, a timeout.
+# SSLError is a ConnectionError too, but a certificate problem does not fix itself, so it is never retried.
+TRANSIENT_ERRORS = (requests.ConnectionError, requests.Timeout, requests.exceptions.ChunkedEncodingError,
+                    requests.exceptions.ContentDecodingError)
+_last_url: str | None = None  # the URL being fetched, for the one-line failure message
 
 log = logging.getLogger("balkan-gold")
 
@@ -42,8 +50,48 @@ class CheckFailed(RuntimeError):
     """A sanity check failed: the run must stop before anything is written to data/processed."""
 
 
+class FetchFailed(RuntimeError):
+    """A request still failed after every retry."""
+
+
+class IncompleteDownload(RuntimeError):
+    """The body is shorter or longer than the Content-Length the server announced."""
+
+
 def setup_logging() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    sys.excepthook = _log_unexpected_error
+
+
+def short_error(error: BaseException, limit: int = 200) -> str:
+    """An error's message on one line. requests and urllib3 wrap the cause (sometimes twice) and repeat it in a
+    tuple, so the innermost first argument is kept."""
+    while error.args and isinstance(error.args[0], BaseException):
+        error = error.args[0]
+    first = error.args[0] if error.args and isinstance(error.args[0], str) else str(error)
+    return " ".join(first.split())[:limit]
+
+
+def _log_unexpected_error(kind, error, trace) -> None:
+    """End a fetcher that hit an unexpected error with one line instead of a traceback.
+
+    Nothing has been written to data/processed at that point (write_processed is each script's last step),
+    so the last good data stays. The line names the source, the URL being fetched, the error type, a short
+    message and where in our code it happened.
+    """
+    if issubclass(kind, KeyboardInterrupt):
+        sys.__excepthook__(kind, error, trace)
+        return
+    ours = [frame for frame in traceback.extract_tb(trace) if Path(frame.filename).parent == ROOT / "scripts"]
+    callers = [frame for frame in ours if Path(frame.filename).name != "common.py"] or ours  # the fetcher's line
+    where = f"{Path(callers[-1].filename).name}:{callers[-1].lineno}" if callers else "unknown location"
+    message = short_error(error, 300)
+    url = "" if _last_url and _last_url in message else f"URL {_last_url or 'none'}, "
+    source = Path(sys.argv[0]).stem
+    line = f"{source} failed, last good data kept: {kind.__name__}: {message} ({url}at {where})"
+    log.error(line)
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        print(f"::error title={source} failed::{line}", flush=True)
 
 
 def run_date() -> str:
@@ -51,8 +99,22 @@ def run_date() -> str:
     return os.environ.get("BALKAN_GOLD_RUN_DATE") or dt.datetime.now(dt.timezone.utc).date().isoformat()
 
 
+def _check_complete(response: requests.Response) -> None:
+    announced = response.headers.get("Content-Length")
+    if response.request.method == "HEAD" or not announced or "Content-Encoding" in response.headers:
+        return  # a compressed body is decoded, so its length cannot be compared
+    if len(response.content) != int(announced):
+        raise IncompleteDownload(f"received {len(response.content)} of {announced} bytes")
+
+
 def fetch(url: str, *, method: str = "GET", json_body: dict | None = None) -> requests.Response:
-    """Request a URL, retrying with backoff on network errors and temporary HTTP errors."""
+    """Request a URL; temporary failures are retried (3 attempts, waiting 5 s then 15 s), each retry logged.
+
+    Retried: network errors (TRANSIENT_ERRORS), incomplete bodies, HTTP 429 and 5xx. Not retried: other
+    4xx (raised at once as HTTPError) and TLS errors. Certificates are always verified.
+    """
+    global _last_url
+    _last_url = url
     attempts = len(RETRY_DELAYS_SECONDS) + 1
     for attempt in range(1, attempts + 1):
         try:
@@ -60,14 +122,17 @@ def fetch(url: str, *, method: str = "GET", json_body: dict | None = None) -> re
                                         headers={"User-Agent": USER_AGENT})
             if response.status_code not in RETRY_STATUS:
                 response.raise_for_status()
+                _check_complete(response)
                 return response
             problem = f"HTTP {response.status_code}"
-        except (requests.ConnectionError, requests.Timeout) as exc:
-            problem = f"{type(exc).__name__}: {exc}"
+        except requests.exceptions.SSLError:
+            raise
+        except (*TRANSIENT_ERRORS, IncompleteDownload) as exc:
+            problem = f"{type(exc).__name__}: {short_error(exc)}"
         if attempt == attempts:
-            raise RuntimeError(f"{url} failed after {attempts} attempts: {problem}")
+            raise FetchFailed(f"{method} {url} failed after {attempts} attempts: {problem}")
         delay = RETRY_DELAYS_SECONDS[attempt - 1]
-        log.warning("Attempt %d/%d for %s failed (%s); retrying in %ds", attempt, attempts, url, problem, delay)
+        log.warning("Attempt %d/%d for %s failed (%s); retrying in %gs", attempt, attempts, url, problem, delay)
         time.sleep(delay)
     raise AssertionError("unreachable")
 
@@ -112,6 +177,51 @@ def save_raw(name: str, content: bytes, *, unpublished: bool = False) -> Path:
     path.write_bytes(content)
     log.info("Saved raw %s (%d bytes)", path.relative_to(ROOT), len(content))
     return path
+
+
+def store_raw(name: str, content: bytes) -> Path:
+    """Keep a raw copy only if no earlier copy of this file has the same bytes; return the copy kept."""
+    digest = hashlib.sha256(content).hexdigest()
+    stem = name.rsplit(".", 1)[0]
+    for earlier in sorted(RAW_DIR.glob(f"*/{stem}*")):
+        if hashlib.sha256(earlier.read_bytes()).hexdigest() == digest:
+            return earlier
+    return save_raw(name, content)
+
+
+def fetch_unless_unchanged(url: str, raw_name: str) -> tuple[bytes, str | None]:
+    """A large file's bytes and Last-Modified, downloaded only when the server says it changed.
+
+    A HEAD request is compared with the validators saved after the last download (data/raw/<date>/
+    <raw_name>.headers.json: ETag, Last-Modified, size and SHA-256 of the raw copy). The saved copy is reused
+    only if the size matches Content-Length and every validator the server sends matches; otherwise (no
+    record yet, a validator differs, or HEAD is refused) the file is downloaded and stored as usual.
+    """
+    try:
+        head = fetch(url, method="HEAD")
+    except requests.HTTPError as error:
+        log.info("HEAD refused for %s (%s); downloading", url, error.response.status_code)
+        head = None
+    if head is not None:
+        validators = {"etag": head.headers.get("ETag"), "last_modified": head.headers.get("Last-Modified")}
+        records = sorted(RAW_DIR.glob(f"*/{raw_name}.headers*.json"))
+        record = json.loads(records[-1].read_text(encoding="utf-8")) if records else None
+        copy = ROOT / record["copy"] if record else None
+        if (record and copy.exists() and any(validators.values())
+                and all(value == record[key] for key, value in validators.items() if value)
+                and head.headers.get("Content-Length") == str(record["bytes"]) == str(copy.stat().st_size)):
+            content = copy.read_bytes()
+            check(hashlib.sha256(content).hexdigest() == record["sha256"], f"{copy.name}: saved copy is corrupt")
+            log.info("Unchanged since the last download (%s, %d bytes): reusing %s",
+                     validators["etag"] or validators["last_modified"], len(content), record["copy"])
+            return content, validators["last_modified"]
+    response = fetch(url)
+    copy = store_raw(raw_name, response.content)
+    record = {"url": url, "copy": copy.relative_to(ROOT).as_posix(), "bytes": len(response.content),
+              "sha256": hashlib.sha256(response.content).hexdigest(),
+              "etag": response.headers.get("ETag"), "last_modified": response.headers.get("Last-Modified")}
+    save_raw(f"{raw_name}.headers.json", (json.dumps(record, indent=1) + "\n").encode("utf-8"))
+    return response.content, record["last_modified"]
 
 
 def check(condition: bool, message: str) -> None:
