@@ -6,6 +6,7 @@ import datetime as dt
 import json
 import logging
 import os
+import re
 import time
 from pathlib import Path
 from typing import Callable
@@ -69,6 +70,30 @@ def fetch(url: str, *, method: str = "GET", json_body: dict | None = None) -> re
         log.warning("Attempt %d/%d for %s failed (%s); retrying in %ds", attempt, attempts, url, problem, delay)
         time.sleep(delay)
     raise AssertionError("unreachable")
+
+
+CHALLENGE_MARKERS = ("cf-chl", "challenge-platform", "Just a moment", "Attention Required", "cf-turnstile",
+                     "Enable JavaScript and cookies")
+
+
+def describe_response(response: requests.Response) -> str:
+    """What a server actually returned, for the error message when a page fails its layout check.
+
+    Names the status, final URL (after redirects), size, content type, page title and any bot-challenge markers,
+    so a log tells a layout change from a moved URL, an error page or a block without the raw file at hand.
+    """
+    text = response.content[:200_000].decode("utf-8", errors="replace")
+    title = re.search(r"<title[^>]*>(.*?)</title>", text, re.IGNORECASE | re.DOTALL)
+    markers = [marker for marker in CHALLENGE_MARKERS if marker in text]
+    parts = [f"HTTP {response.status_code}"]
+    if response.history:
+        parts.append("after redirects " + " -> ".join(str(r.status_code) for r in response.history))
+    parts += [response.url, f"{len(response.content)} bytes", response.headers.get("Content-Type", "no content type"),
+              f"title {title[1].strip()[:80]!r}" if title else "no title",
+              f"bot-challenge markers {markers}" if markers else "no bot-challenge markers"]
+    if "cf-mitigated" in response.headers:
+        parts.append(f"cf-mitigated: {response.headers['cf-mitigated']}")
+    return ", ".join(parts)
 
 
 def save_raw(name: str, content: bytes, *, unpublished: bool = False) -> Path:

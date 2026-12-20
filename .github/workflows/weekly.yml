@@ -1,6 +1,8 @@
 # Weekly data refresh. Started by hand for now; the cron trigger is added after a few clean runs.
-# Each fetch script stops with a non-zero exit when a sanity check fails, which ends the job
-# before the commit step: nothing half-built reaches main.
+# Source steps (id src_*) run with continue-on-error: a source that fails its sanity check writes nothing, so its
+# last good file in data/processed stays, and the build steps still run on it. Build steps stop the job on a failed
+# check, before the commit: nothing half-built reaches main. The last step lists the failed sources and turns the
+# run red, so a failure is never silent; the raw snapshot of the failed response is committed for diagnosis.
 name: Weekly data refresh
 
 on:
@@ -29,54 +31,86 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Gold and exchange rates
+        id: src_gold_fx
+        continue-on-error: true
         run: python scripts/fetch_gold_fx.py
 
       - name: Inflation, minimum wages, net earnings (Eurostat)
+        id: src_eurostat
+        continue-on-error: true
         run: python scripts/fetch_eurostat.py
 
       - name: Serbia net wage (SORS)
+        id: src_wages_serbia
+        continue-on-error: true
         run: python scripts/fetch_wages_serbia.py
 
       - name: Montenegro net wage (MONSTAT)
+        id: src_wages_montenegro
+        continue-on-error: true
         run: python scripts/fetch_wages_montenegro.py
 
       - name: FBiH net wage (FZS, for Sarajevo)
+        id: src_wages_fbih
+        continue-on-error: true
         run: python scripts/fetch_wages_fbih.py
 
       - name: Net wages, PxWeb (MakStat, SiStat, DZS, KAS)
+        id: src_wages_pxweb
+        continue-on-error: true
         run: python scripts/fetch_wages_pxweb.py
 
       - name: Croatia net wage (DZS workbook, PxWeb cross-check)
+        id: src_wages_croatia
+        continue-on-error: true
         run: python scripts/fetch_wages_croatia.py
 
       - name: Gross wages (MakStat, SORS, MONSTAT, DZS, SiStat)
+        id: src_gross_wages
+        continue-on-error: true
         run: python scripts/fetch_gross_wages.py
 
       - name: Gross-to-net validation (tax_parameters.csv against official net)
         run: python scripts/gross_to_net.py
 
       - name: BIS capital-city indices
+        id: src_bis_capitals
+        continue-on-error: true
         run: python scripts/fetch_bis_capitals.py
 
       - name: Podgorica price level
+        id: src_podgorica
+        continue-on-error: true
         run: python scripts/fetch_podgorica.py
 
       - name: Pristina index
+        id: src_kosovo
+        continue-on-error: true
         run: python scripts/fetch_kosovo.py
 
       - name: Sarajevo price level (FZS)
+        id: src_sarajevo
+        continue-on-error: true
         run: python scripts/fetch_sarajevo.py
 
       - name: Zagreb price level (DZS, new dwellings sold)
+        id: src_zagreb
+        continue-on-error: true
         run: python scripts/fetch_zagreb.py
 
       - name: Ljubljana price anchor (GURS market report)
+        id: src_ljubljana
+        continue-on-error: true
         run: python scripts/fetch_ljubljana.py
 
       - name: Belgrade price level
+        id: src_belgrade
+        continue-on-error: true
         run: python scripts/fetch_belgrade.py
 
       - name: Belgrade cross-check (RGZ, unpublished)
+        id: src_belgrade_rgz
+        continue-on-error: true
         run: python scripts/fetch_belgrade_rgz.py
 
       - name: Build apartment prices
@@ -106,3 +140,9 @@ jobs:
           git commit -m "Weekly data refresh $(date -u +%Y-%m-%d)"
           git pull --rebase origin main
           git push origin HEAD:main
+
+      - name: Report failed sources
+        if: always()
+        env:
+          STEPS_JSON: ${{ toJSON(steps) }}
+        run: python scripts/report_failed_sources.py

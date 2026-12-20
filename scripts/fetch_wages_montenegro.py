@@ -17,8 +17,8 @@ import sys
 
 import pandas as pd
 
-from common import (CheckFailed, check, fetch, find_period_jumps, log, record_period_jumps, run_date, save_raw,
-                    setup_logging, write_processed)
+from common import (CheckFailed, check, describe_response, fetch, find_period_jumps, log, record_period_jumps,
+                    run_date, save_raw, setup_logging, write_processed)
 
 PAGE_URL = "https://monstat.org/DS/ZARADE/Zarade_podaci.html?lang=en"
 SECTORS = re.compile(r"^const SEC=(\[.*\]);$", re.MULTILINE)
@@ -59,7 +59,10 @@ def main() -> int:
     try:
         response = fetch(PAGE_URL)
         save_raw("monstat_zarade_podaci.html", response.content)
-        data = parse(response.content)
+        try:
+            data = parse(response.content)
+        except CheckFailed as failure:  # same check, plus what the server sent instead of the data page
+            raise CheckFailed(f"{failure}; received: {describe_response(response)}") from failure
         jumps = validate(data, as_of)
     except CheckFailed as failure:
         log.error("Sanity check failed, nothing written: %s", failure)
