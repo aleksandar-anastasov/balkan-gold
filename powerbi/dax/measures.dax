@@ -2122,6 +2122,241 @@ DEFINE
                 )
             ) + 0
 
+    // ---- v1.1 page 1: chart, conclusion and side panel ---------------------------------------------------
+    // The chart shows the group's median by default and the highlighted capital when one is chosen in the
+    // HighlightCity slicer (page 1 leaves it empty by default; the other pages fall back to Skopje).
+
+    // format: | folder: v1.1 Page 1
+    MEASURE _Measures[Page 1 city] =
+        // The highlighted capital, or blank when none is chosen.
+        SELECTEDVALUE ( HighlightCity[city] )
+
+    // format: dd mmm yyyy | folder: v1.1 Page 1
+    MEASURE _Measures[Page 1 median last quarter] =
+        // The median line ends at the last quarter every indexed capital of the group has reached, so its last
+        // point is a median of all of them, not of the few that published first.
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR LastQuarters =
+            FILTER (
+                ADDCOLUMNS (
+                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                    "@Last", [Latest index quarter]
+                ),
+                NOT ISBLANK ( [@Last] )
+            )
+        RETURN
+            MINX ( LastQuarters, [@Last] )
+
+    // format: 0.0 | folder: v1.1 Page 1
+    MEASURE _Measures[P1 chart: apartment] =
+        // Apartment € index (base-year average = 100): the highlighted capital's, or the group median.
+        VAR CityName = [Page 1 city]
+        VAR QuarterStart = MAX ( DimDate[QuarterStart] )
+        RETURN
+            IF (
+                NOT ISBLANK ( CityName ),
+                CALCULATE ( [Index since 2010], DimCity[city] = CityName ),
+                IF ( QuarterStart <= [Page 1 median last quarter], [Apartment € index, group median] )
+            )
+
+    // format: 0.0 | folder: v1.1 Page 1
+    MEASURE _Measures[P1 chart: gold] =
+        // Gold € index over the same quarters: on the capital's base year, or 2010 for the median.
+        VAR CityName = [Page 1 city]
+        VAR Apartment = [P1 chart: apartment]
+        RETURN
+            IF (
+                NOT ISBLANK ( Apartment ),
+                IF (
+                    NOT ISBLANK ( CityName ),
+                    CALCULATE ( [Gold € index, base = 100], DimCity[city] = CityName ),
+                    [Gold € index, base = 100]
+                )
+            )
+
+    // format: 0 | folder: v1.1 Page 1
+    MEASURE _Measures[P1: base year] =
+        // The capital's base year (blank if it has no index value, e.g. under review), or 2010 for the median.
+        VAR CityName = [Page 1 city]
+        VAR HasIndex = NOT ISBLANK ( CALCULATE ( [Latest index quarter], DimCity[city] = CityName ) )
+        RETURN
+            IF (
+                NOT ISBLANK ( CityName ),
+                IF ( HasIndex, CALCULATE ( [Price in gold base year], DimCity[city] = CityName ) ),
+                2010
+            )
+
+    // format: | folder: v1.1 Page 1
+    MEASURE _Measures[P1 chart: series] =
+        // Names the apartment line: "Skopje", or "Median of 9 capitals".
+        VAR CityName = [Page 1 city]
+        RETURN
+            IF ( NOT ISBLANK ( CityName ), CityName, "Median of " & [Cities with price in gold] & " capitals" )
+
+    // format: | folder: v1.1 Page 1
+    MEASURE _Measures[P1 chart: title] =
+        "Apartment € index vs gold € index · " & [P1 chart: series] & " · " & [P1: base year] & " average = 100"
+
+    // format: | folder: v1.1 Page 1
+    MEASURE _Measures[P1 chart: source] =
+        VAR CityName = [Page 1 city]
+        RETURN
+            IF (
+                NOT ISBLANK ( CityName ),
+                CALCULATE ( [Source label], DimCity[city] = CityName ),
+                "Median of the capitals' official price indices; gold: National Bank of Romania"
+            )
+
+    // format: | folder: v1.1 Page 1
+    MEASURE _Measures[P1 chart: confidence] =
+        VAR CityName = [Page 1 city]
+        RETURN
+            IF ( NOT ISBLANK ( CityName ), CALCULATE ( [Confidence], DimCity[city] = CityName ), "Per capital: see page 7" )
+
+    // format: dd mmm yyyy | folder: v1.1 Page 1
+    MEASURE _Measures[P1: last quarter] =
+        VAR CityName = [Page 1 city]
+        RETURN
+            IF ( NOT ISBLANK ( CityName ), CALCULATE ( [Latest index quarter], DimCity[city] = CityName ), [Page 1 median last quarter] )
+
+    // format: | folder: v1.1 Page 1
+    MEASURE _Measures[P1: last quarter label] =
+        VAR LastStart = [P1: last quarter]
+        RETURN
+            IF ( NOT ISBLANK ( LastStart ), "Q" & QUARTER ( LastStart ) & " " & YEAR ( LastStart ) )
+
+    // format: 0.0 | folder: v1.1 Page 1
+    MEASURE _Measures[P1: apartment latest] =
+        VAR LastStart = [P1: last quarter]
+        RETURN
+            IF ( NOT ISBLANK ( LastStart ), CALCULATE ( [P1 chart: apartment], REMOVEFILTERS ( DimDate ), DimDate[QuarterStart] = LastStart ) )
+
+    // format: 0.0 | folder: v1.1 Page 1
+    MEASURE _Measures[P1: gold latest] =
+        VAR LastStart = [P1: last quarter]
+        RETURN
+            IF ( NOT ISBLANK ( LastStart ), CALCULATE ( [P1 chart: gold], REMOVEFILTERS ( DimDate ), DimDate[QuarterStart] = LastStart ) )
+
+    // format: | folder: v1.1 Page 1
+    MEASURE _Measures[P1: later base cities] =
+        // Capitals of the group in the median whose index starts after 2010, in city order: "Sarajevo and Pristina".
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR LaterCities =
+            FILTER (
+                ADDCOLUMNS (
+                    FILTER ( ALL ( DimCity[city], DimCity[city_sort] ), DimCity[city] IN GroupCities ),
+                    "@BaseYear", IF ( NOT ISBLANK ( [Price in gold (latest)] ), [Price in gold base year] )
+                ),
+                [@BaseYear] > 2010
+            )
+        VAR LastSort = MAXX ( LaterCities, DimCity[city_sort] )
+        VAR LastName = MAXX ( FILTER ( LaterCities, DimCity[city_sort] = LastSort ), DimCity[city] )
+        VAR HeadNames =
+            CONCATENATEX ( FILTER ( LaterCities, DimCity[city_sort] < LastSort ), DimCity[city], ", ", DimCity[city_sort], ASC )
+        RETURN
+            IF ( HeadNames = "", LastName, HeadNames & " and " & LastName )
+
+    // format: | folder: v1.1 Page 1
+    MEASURE _Measures[P1: group words] =
+        // "capitals" or "capitals in “EU”", for the page 1 sentences.
+        VAR SelectedGroup = [Selected group]
+        RETURN
+            IF ( SelectedGroup = "All capitals", "capitals", "capitals in " & UNICHAR ( 8220 ) & SelectedGroup & UNICHAR ( 8221 ) )
+
+    // format: | folder: v1.1 Page 1
+    MEASURE _Measures[P1: conclusion] =
+        // The live sentence under the chart. Changes are the rounded index minus 100, as everywhere.
+        VAR CityName = [Page 1 city]
+        VAR Apartment = [P1: apartment latest]
+        VAR Gold = [P1: gold latest]
+        VAR ApartmentChange = ROUND ( Apartment, 0 ) - 100
+        VAR GoldChange = ROUND ( Gold, 0 ) - 100
+        VAR PriceGold = ROUND ( DIVIDE ( Apartment, Gold ) * 100, 0 ) - 100
+        VAR Span = "From " & [P1: base year] & " to " & [P1: last quarter label] & ", "
+        VAR ApartmentMove =
+            SWITCH ( TRUE (), ApartmentChange > 0, "rose " & ApartmentChange & "%", ApartmentChange < 0,
+                "fell " & -ApartmentChange & "%", "stayed level" )
+        VAR GoldMove =
+            SWITCH ( TRUE (), GoldChange > 0, "rose " & GoldChange & "%", GoldChange < 0, "fell " & -GoldChange & "%",
+                "stayed level" )
+        RETURN
+            SWITCH (
+                TRUE (),
+                NOT ISBLANK ( CityName ) && ISBLANK ( Apartment ),
+                    CityName & " has no apartment price index, so there is nothing to set against gold. Clear the highlight to see the median.",
+                ISBLANK ( Apartment ),
+                    "No " & [P1: group words] & " with a price index yet.",
+                NOT ISBLANK ( CityName ),
+                    Span & "apartment prices in " & CityName & " " & ApartmentMove & " in euros and gold " & GoldMove
+                        & ": a 70 m² apartment now costs "
+                        & SWITCH ( TRUE (), PriceGold < 0, -PriceGold & "% less gold.", PriceGold > 0, PriceGold & "% more gold.",
+                            "as much gold as then." ),
+                Span & "the median apartment price of the " & [Cities with price in gold] & " " & [P1: group words]
+                    & " with a price index " & ApartmentMove & " in euros, and gold " & GoldMove & "."
+                    & IF ( GoldChange > ApartmentChange, " Gold rose faster: the gap between the lines is how much.",
+                        IF ( GoldChange < ApartmentChange, " Apartments rose faster than gold.", "" ) )
+            )
+
+    // format: | folder: v1.1 Page 1
+    MEASURE _Measures[HTML page 1 conclusion] =
+        // Under the chart: the live conclusion, then the how-to-read line. Transparent, on the page ground.
+        [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
+            & "<div style='height:46px;overflow:hidden;font-size:16px;line-height:1.45;font-weight:600;color:#1E2B24;'>" & [P1: conclusion] & "</div>"
+            & "<div style='height:35px;overflow:hidden;margin-top:6px;font-size:12px;line-height:1.45;color:#5E6B62;'>" & [How to read: gold or apartment] & "</div>"
+            & "</div>"
+
+    // format: | folder: v1.1 Page 1
+    MEASURE _Measures[HTML page 1 panel] =
+        // Right of the chart: for the selected group, how many capitals cost less gold and the median price in gold
+        // now; the highlighted capital, if any; a one-line how-to-read. No boxes: thin rules between the parts.
+        VAR Ranked = [Cities with price in gold]
+        VAR Cheaper = [Cities cheaper in gold]
+        VAR MedianValue = ROUND ( [Price in gold (latest), group median], 0 )
+        VAR CityName = [Page 1 city]
+        VAR CityValue = IF ( NOT ISBLANK ( CityName ), CALCULATE ( ROUND ( [Price in gold (latest)], 0 ), DimCity[city] = CityName ) )
+        VAR CityBase = IF ( NOT ISBLANK ( CityName ), CALCULATE ( [Price in gold base label], DimCity[city] = CityName ) )
+        VAR CityConfidence = IF ( NOT ISBLANK ( CityName ), CALCULATE ( [Confidence], DimCity[city] = CityName ) )
+        VAR EyebrowStyle = "height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;white-space:nowrap;overflow:hidden;"
+        VAR NumberStyle = "height:66px;font-size:52px;font-weight:600;line-height:1.1;letter-spacing:-0.5px;white-space:nowrap;"
+        VAR TextStyle = "height:62px;overflow:hidden;margin-top:6px;font-size:14px;line-height:1.45;color:#3E4B43;"
+        VAR RuleStyle = "height:0;border-top:1px solid #D9CFBC;margin:18px 0;"
+        VAR MedianText =
+            SWITCH (
+                TRUE (),
+                ISBLANK ( MedianValue ), "No median yet: no capital of the group has a price index.",
+                MedianValue < 100, "median price in gold now, base year = 100: the typical apartment costs " & 100 - MedianValue & "% less gold than then.",
+                MedianValue > 100, "median price in gold now, base year = 100: the typical apartment costs " & MedianValue - 100 & "% more gold than then.",
+                "median price in gold now, base year = 100: as much gold as then."
+            )
+        VAR CityBlock =
+            IF (
+                NOT ISBLANK ( CityName ),
+                "<div style='" & RuleStyle & "'></div>"
+                    & "<div style='" & EyebrowStyle & "'>HIGHLIGHTED · " & UPPER ( CityName ) & "</div>"
+                    & "<div style='height:36px;margin-top:6px;font-size:14px;line-height:36px;color:#3E4B43;white-space:nowrap;overflow:hidden;'>"
+                    & IF ( ISBLANK ( CityValue ), "No price index",
+                        "<span style='font-size:26px;font-weight:600;line-height:1;color:#1F3A2E;'>" & CityValue & "</span>&nbsp; price in gold now" )
+                    & "</div>"
+                    & "<div style='height:18px;font-size:12px;line-height:18px;color:#5E6B62;white-space:nowrap;overflow:hidden;'>"
+                    & IF ( NOT ISBLANK ( CityValue ), CityBase & " · " & CityConfidence & " confidence" ) & "</div>"
+            )
+        RETURN
+            [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;padding-top:8px;background:transparent;'>"
+                & "<div style='" & EyebrowStyle & "'>" & UPPER ( [Selected group] ) & " · " & UPPER ( [Data tier phrase] ) & "</div>"
+                & "<div style='" & NumberStyle & "margin-top:10px;color:#1F3A2E;'>" & IF ( Ranked = 0, "–", Cheaper & " of " & Ranked ) & "</div>"
+                & "<div style='" & TextStyle & "'>" & [P1: group words] & " with a price index, where a 70 m² apartment now costs less gold than in its base year.</div>"
+                & "<div style='" & RuleStyle & "'></div>"
+                & "<div style='" & NumberStyle & "color:#B08D57;'>" & IF ( ISBLANK ( MedianValue ), "–", MedianValue ) & "</div>"
+                & "<div style='" & TextStyle & "'>" & MedianText & "</div>"
+                & CityBlock
+                & "<div style='" & RuleStyle & "'></div>"
+                & "<div style='height:62px;overflow:hidden;font-size:12px;line-height:1.45;color:#5E6B62;'>"
+                & "<b style='color:#1E2B24;font-weight:600;'>How to read.</b> Price in gold = the apartment" & UNICHAR ( 8217 ) & "s € index ÷ gold" & UNICHAR ( 8217 ) & "s € index. "
+                & "Below 100, the apartment costs less gold than in its base year.</div>"
+                & "</div>"
+
     // ---- v1.1 page 4: prices since 2010 vs wages and inflation -------------------------------------------
     // Three lines per city, all = 100 in the first year with both a price index and a net wage ([Price in salaries
     // base year]: 2010; Podgorica 2012, Sarajevo 2016, Pristina 2018): apartment € index, average net wage, HICP.
@@ -2819,12 +3054,9 @@ DEFINE
         RETURN
             IF (
                 Ranked = 0,
-                "No capital" & [Group phrase] & " has a price index yet.",
-                CountText & " capitals with a price index" & [Group phrase] & ", a 70 m² apartment costs less gold than in "
-                    & "its base year"
-                    & IF ( Cheaper * 2 > Ranked, ": gold rose faster than apartment prices",
-                        IF ( Cheaper * 2 < Ranked, ": in most, apartment prices rose faster than gold", "" ) )
-                    & " (median " & FORMAT ( ROUND ( MedianValue, 0 ), "0", "en-US" ) & ", base year = 100)."
+                "No " & [P1: group words] & " with a price index yet.",
+                CountText & " " & [P1: group words] & " with a price index, a 70 m² apartment now costs less gold than in "
+                    & "its base year (median " & FORMAT ( ROUND ( MedianValue, 0 ), "0", "en-US" ) & ", base year = 100)."
             )
 
     // format: | folder: v1.1 Answers
@@ -2985,9 +3217,21 @@ DEFINE
 
     // format: | folder: v1.1 How to read
     MEASURE _Measures[How to read: gold or apartment] =
-        "Both lines = 100 in " & [Highlight city] & UNICHAR ( 8217 ) & "s base year. Gold above the apartment line: the apartment "
-            & "costs less gold than then. The dashed line is the median apartment index" & [Group phrase]
-            & "; cities whose data start later use their own base year."
+        // Under the page 1 chart: the median of the group by default, the highlighted capital when one is chosen.
+        VAR CityName = [Page 1 city]
+        VAR LaterNames = [P1: later base cities]
+        RETURN
+            SWITCH (
+                TRUE (),
+                NOT ISBLANK ( CityName ) && ISBLANK ( [P1: base year] ),
+                "No lines for " & CityName & ": it has no apartment price index. Clear the highlight to see the median.",
+                NOT ISBLANK ( CityName ),
+                "Both lines = 100 in " & CityName & UNICHAR ( 8217 ) & "s " & [P1: base year] & " average. "
+                    & "Gold above the apartment line: the apartment costs less gold than then. Clear the highlight to see the median.",
+                "Both lines = 100 in the 2010 average. The apartment line is the median of the capitals" & UNICHAR ( 8217 ) & " € indices"
+                    & IF ( NOT ISBLANK ( LaterNames ), " (" & LaterNames & " from their own later base year)" )
+                    & ". Gold above the apartment line: the apartment costs less gold than then. Pick a capital to see its own lines."
+            )
 
     // format: | folder: v1.1 How to read
     MEASURE _Measures[How to read: kilograms of gold] =
@@ -3289,6 +3533,28 @@ DEFINE
             & "</div></div></div>"
 
     // format: | folder: v1.1 Home
+    MEASURE _Measures[Home: updated label] =
+        // "Updated 18 Dec 2026": the latest gold week, the newest data on the page.
+        VAR DataAsOf = [Gold data as of]
+        RETURN
+            "Updated " & IF ( ISBLANK ( DataAsOf ), "pending", FORMAT ( DataAsOf, "d mmm yyyy", "en-US" ) )
+
+    // format: | folder: v1.1 Home
+    MEASURE _Measures[HTML home brand] =
+        // Top left: the 2DATAiL mark (powerbi/assets/2datail_mark.svg, its three shapes as drawn), the wordmark, and a
+        // pill with the latest gold week. Centred on y 40, the line of the top-right links.
+        [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;align-items:center;background:transparent;'>"
+            & "<svg xmlns='http://www.w3.org/2000/svg' viewBox='218 112 322 376' width='24' height='28' style='display:block;flex:none;'>"
+            & "<path d='M228,122 H468 Q530,122 530,184 V270 H300 V318 H228 V262 Q228,222 268,222 H470 V170 H228 Z' fill='#1E3A2F'/>"
+            & "<path d='M228,318 H470 Q530,318 530,378 V418 Q530,478 470,478 H320 V430 H470 V366 H300 V478 H228 Z' fill='#A8864A'/>"
+            & "<rect x='372' y='222' width='12' height='48' fill='#F6F1E8'/></svg>"
+            & "<div style='flex:none;margin-left:10px;font-size:18px;font-weight:700;line-height:24px;letter-spacing:0.3px;white-space:nowrap;'>"
+            & "<span style='color:#1E3A2F;'>2DATA</span><span style='color:#A8864A;'>iL</span></div>"
+            & "<div style='flex:none;box-sizing:border-box;height:26px;margin-left:18px;padding:0 12px 0 10px;display:flex;align-items:center;border:1px solid #D9CCB2;border-radius:13px;font-size:12px;line-height:16px;color:#3E4B43;white-space:nowrap;'>"
+            & "<span style='width:7px;height:7px;border-radius:50%;background:#2E8B57;margin-right:7px;flex:none;'></span>" & [Home: updated label] & "</div>"
+            & "</div>"
+
+    // format: | folder: v1.1 Home
     MEASURE _Measures[HTML home top links] =
         VAR LinkStyle = "display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#1F3A2E;"
         VAR DotStyle = "width:20px;display:flex;align-items:center;justify-content:center;color:#B9A57E;"
@@ -3505,4 +3771,18 @@ ROW (
     "Home: line 2", [Home: line 2],
     "Home: number 3", [Home: number 3],
     "Home: line 3", [Home: line 3]
+)
+
+// v1.1 page 1: four views (tier, group, highlighted capital). Compare with smoke-test-v1.1.md, table "v1.1 page 1",
+// or paste into qa/dax_result.tsv and run python qa/check_headlines.py --dax qa/dax_result.tsv.
+EVALUATE
+UNION (
+    CALCULATETABLE ( ROW ( "Page 1 view", "Official · All capitals", "Cities with price in gold", [Cities with price in gold], "Cities cheaper in gold", [Cities cheaper in gold], "Price in gold (latest), group median", [Price in gold (latest), group median], "P1: last quarter label", [P1: last quarter label], "P1: apartment latest", [P1: apartment latest], "P1: gold latest", [P1: gold latest], "P1 chart: series", [P1 chart: series], "P1: later base cities", [P1: later base cities], "Answer: gold or apartment", [Answer: gold or apartment], "P1: conclusion", [P1: conclusion], "How to read: gold or apartment", [How to read: gold or apartment] ),
+        TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "All capitals" }, 'Group'[Group] ) ),
+    CALCULATETABLE ( ROW ( "Page 1 view", "All data · EU", "Cities with price in gold", [Cities with price in gold], "Cities cheaper in gold", [Cities cheaper in gold], "Price in gold (latest), group median", [Price in gold (latest), group median], "P1: last quarter label", [P1: last quarter label], "P1: apartment latest", [P1: apartment latest], "P1: gold latest", [P1: gold latest], "P1 chart: series", [P1 chart: series], "P1: later base cities", [P1: later base cities], "Answer: gold or apartment", [Answer: gold or apartment], "P1: conclusion", [P1: conclusion], "How to read: gold or apartment", [How to read: gold or apartment] ),
+        TREATAS ( { "All data" }, 'Data tier'[Data tier] ), TREATAS ( { "EU" }, 'Group'[Group] ) ),
+    CALCULATETABLE ( ROW ( "Page 1 view", "Official · All capitals · Skopje", "Cities with price in gold", [Cities with price in gold], "Cities cheaper in gold", [Cities cheaper in gold], "Price in gold (latest), group median", [Price in gold (latest), group median], "P1: last quarter label", [P1: last quarter label], "P1: apartment latest", [P1: apartment latest], "P1: gold latest", [P1: gold latest], "P1 chart: series", [P1 chart: series], "P1: later base cities", [P1: later base cities], "Answer: gold or apartment", [Answer: gold or apartment], "P1: conclusion", [P1: conclusion], "How to read: gold or apartment", [How to read: gold or apartment] ),
+        TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "All capitals" }, 'Group'[Group] ), TREATAS ( { "Skopje" }, HighlightCity[city] ) ),
+    CALCULATETABLE ( ROW ( "Page 1 view", "Official · All capitals · Tirana", "Cities with price in gold", [Cities with price in gold], "Cities cheaper in gold", [Cities cheaper in gold], "Price in gold (latest), group median", [Price in gold (latest), group median], "P1: last quarter label", [P1: last quarter label], "P1: apartment latest", [P1: apartment latest], "P1: gold latest", [P1: gold latest], "P1 chart: series", [P1 chart: series], "P1: later base cities", [P1: later base cities], "Answer: gold or apartment", [Answer: gold or apartment], "P1: conclusion", [P1: conclusion], "How to read: gold or apartment", [How to read: gold or apartment] ),
+        TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "All capitals" }, 'Group'[Group] ), TREATAS ( { "Tirana" }, HighlightCity[city] ) )
 )

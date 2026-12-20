@@ -1,28 +1,56 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Page 1. Rows: DimDate[QuarterStart]. Values: P1 chart: apartment, P1 chart: gold, P1 chart: series, P1 chart: title, P1 chart: source, P1 chart: confidence, Data tier label. Apartment € index and gold € index, both = 100 in the base-year average: the group median by default, the highlighted capital when one is chosen. The shaded band is the gap; both line ends carry their value.",
   "data": {
     "name": "dataset"
   },
-  "description": "Page 1. Rows: DimDate[QuarterStart]. Apartment € index and gold € index of the highlight city, both = 100 in its base year, with the group's median apartment index.",
   "width": "container",
   "height": "container",
-  "transform": [
-    {
-      "fold": [
-        "Chart: city apartment index",
-        "Chart: city gold index",
-        "Apartment € index, group median"
-      ]
-    },
-    {
-      "filter": "isValid(datum.value)"
-    },
-    {
-      "calculate": "datum.key === 'Chart: city apartment index' ? 'Apartment (city)' : datum.key === 'Chart: city gold index' ? 'Gold' : datum.key === 'Apartment € index, group median' ? 'Median apartment (group)' : datum.key",
-      "as": "Series"
-    }
-  ],
+  "padding": {
+    "left": 4,
+    "top": 34,
+    "right": 112,
+    "bottom": 4
+  },
   "layer": [
+    {
+      "mark": {
+        "type": "area",
+        "color": "#B08D57",
+        "opacity": 0.1,
+        "interpolate": "monotone"
+      },
+      "transform": [
+        {
+          "filter": "isValid(datum['P1 chart: apartment']) && isValid(datum['P1 chart: gold'])"
+        }
+      ],
+      "encoding": {
+        "x": {
+          "field": "QuarterStart",
+          "type": "temporal",
+          "title": null,
+          "axis": {
+            "format": "%Y",
+            "tickCount": "year",
+            "labelOverlap": true,
+            "grid": false
+          }
+        },
+        "y": {
+          "field": "P1 chart: apartment",
+          "type": "quantitative",
+          "scale": {
+            "zero": false,
+            "nice": true
+          },
+          "title": "Base-year average = 100"
+        },
+        "y2": {
+          "field": "P1 chart: gold"
+        }
+      }
+    },
     {
       "mark": {
         "type": "rule",
@@ -31,7 +59,7 @@
           3
         ],
         "color": "#5E6B62",
-        "opacity": 0.35
+        "opacity": 0.5
       },
       "encoding": {
         "y": {
@@ -40,9 +68,24 @@
       }
     },
     {
+      "transform": [
+        {
+          "fold": [
+            "P1 chart: apartment",
+            "P1 chart: gold"
+          ]
+        },
+        {
+          "filter": "isValid(datum.value)"
+        },
+        {
+          "calculate": "datum.key === 'P1 chart: apartment' ? 'Apartment' : 'Gold'",
+          "as": "Series"
+        }
+      ],
       "mark": {
         "type": "line",
-        "strokeWidth": 2,
+        "strokeWidth": 2.5,
         "interpolate": "monotone"
       },
       "encoding": {
@@ -52,66 +95,38 @@
           "title": null,
           "axis": {
             "format": "%Y",
-            "tickCount": "year"
+            "tickCount": "year",
+            "labelOverlap": true,
+            "grid": false
           }
         },
         "y": {
           "field": "value",
           "type": "quantitative",
-          "title": "Base year = 100",
           "scale": {
-            "zero": false
+            "zero": false,
+            "nice": true
           }
         },
         "color": {
-          "field": "key",
+          "field": "Series",
           "type": "nominal",
+          "legend": null,
           "scale": {
             "domain": [
-              "Chart: city apartment index",
-              "Chart: city gold index",
-              "Apartment € index, group median"
+              "Apartment",
+              "Gold"
             ],
             "range": [
               "#1F3A2E",
-              "#B08D57",
-              "#5E6B62"
+              "#B08D57"
             ]
-          },
-          "legend": {
-            "labelExpr": "datum.label === 'Chart: city apartment index' ? 'Apartment (city)' : datum.label === 'Chart: city gold index' ? 'Gold' : datum.label === 'Apartment € index, group median' ? 'Median apartment (group)' : datum.label"
           }
-        },
-        "strokeDash": {
-          "field": "key",
-          "type": "nominal",
-          "scale": {
-            "domain": [
-              "Chart: city apartment index",
-              "Chart: city gold index",
-              "Apartment € index, group median"
-            ],
-            "range": [
-              [
-                1,
-                0
-              ],
-              [
-                1,
-                0
-              ],
-              [
-                4,
-                3
-              ]
-            ]
-          },
-          "legend": null
         },
         "tooltip": [
           {
             "field": "Series",
-            "title": "Series"
+            "title": "Line"
           },
           {
             "field": "QuarterStart",
@@ -122,15 +137,15 @@
           {
             "field": "value",
             "type": "quantitative",
-            "title": "Value",
+            "title": "Index (base year = 100)",
             "format": ".1f"
           },
           {
-            "field": "Chart: city name",
-            "title": "City"
+            "field": "P1 chart: series",
+            "title": "Apartments"
           },
           {
-            "field": "Chart: city source",
+            "field": "P1 chart: source",
             "title": "Source"
           },
           {
@@ -138,40 +153,224 @@
             "title": "Tier"
           },
           {
-            "field": "Chart: city confidence",
+            "field": "P1 chart: confidence",
             "title": "Confidence"
           }
         ]
+      }
+    },
+    {
+      "transform": [
+        {
+          "fold": [
+            "P1 chart: apartment",
+            "P1 chart: gold"
+          ]
+        },
+        {
+          "filter": "isValid(datum.value)"
+        },
+        {
+          "calculate": "datum.key === 'P1 chart: apartment' ? 'Apartment' : 'Gold'",
+          "as": "Series"
+        },
+        {
+          "joinaggregate": [
+            {
+              "op": "max",
+              "field": "QuarterStart",
+              "as": "LastQuarter"
+            }
+          ],
+          "groupby": [
+            "Series"
+          ]
+        },
+        {
+          "filter": "time(datum.QuarterStart) === time(datum.LastQuarter)"
+        }
+      ],
+      "layer": [
+        {
+          "mark": {
+            "type": "point",
+            "filled": true,
+            "size": 46
+          },
+          "encoding": {
+            "x": {
+              "field": "QuarterStart",
+              "type": "temporal",
+              "title": null,
+              "axis": {
+                "format": "%Y",
+                "tickCount": "year",
+                "labelOverlap": true,
+                "grid": false
+              }
+            },
+            "y": {
+              "field": "value",
+              "type": "quantitative"
+            },
+            "color": {
+              "field": "Series",
+              "type": "nominal",
+              "legend": null,
+              "scale": {
+                "domain": [
+                  "Apartment",
+                  "Gold"
+                ],
+                "range": [
+                  "#1F3A2E",
+                  "#B08D57"
+                ]
+              }
+            },
+            "tooltip": [
+              {
+                "field": "Series",
+                "title": "Line"
+              },
+              {
+                "field": "QuarterStart",
+                "type": "temporal",
+                "title": "Quarter",
+                "format": "%Y Q%q"
+              },
+              {
+                "field": "value",
+                "type": "quantitative",
+                "title": "Index (base year = 100)",
+                "format": ".1f"
+              },
+              {
+                "field": "P1 chart: series",
+                "title": "Apartments"
+              },
+              {
+                "field": "P1 chart: source",
+                "title": "Source"
+              },
+              {
+                "field": "Data tier label",
+                "title": "Tier"
+              },
+              {
+                "field": "P1 chart: confidence",
+                "title": "Confidence"
+              }
+            ]
+          }
+        },
+        {
+          "mark": {
+            "type": "text",
+            "align": "left",
+            "dx": 10,
+            "fontSize": 13,
+            "fontWeight": 600
+          },
+          "encoding": {
+            "x": {
+              "field": "QuarterStart",
+              "type": "temporal",
+              "title": null,
+              "axis": {
+                "format": "%Y",
+                "tickCount": "year",
+                "labelOverlap": true,
+                "grid": false
+              }
+            },
+            "y": {
+              "field": "value",
+              "type": "quantitative"
+            },
+            "color": {
+              "field": "Series",
+              "type": "nominal",
+              "legend": null,
+              "scale": {
+                "domain": [
+                  "Apartment",
+                  "Gold"
+                ],
+                "range": [
+                  "#1F3A2E",
+                  "#B08D57"
+                ]
+              }
+            },
+            "text": {
+              "field": "EndLabel"
+            }
+          },
+          "transform": [
+            {
+              "calculate": "datum.Series + ' ' + format(datum.value, '.0f')",
+              "as": "EndLabel"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "transform": [
+        {
+          "window": [
+            {
+              "op": "row_number",
+              "as": "Row"
+            }
+          ]
+        },
+        {
+          "filter": "datum.Row === 1"
+        }
+      ],
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "bottom",
+        "fontSize": 13,
+        "color": "#5E6B62",
+        "x": 0,
+        "y": -16
+      },
+      "encoding": {
+        "text": {
+          "field": "P1 chart: title"
+        }
       }
     }
   ],
   "config": {
     "font": "Segoe UI",
-    "background": "#FFFDF8",
+    "background": "transparent",
     "view": {
       "stroke": null
     },
     "axis": {
       "labelColor": "#5E6B62",
       "titleColor": "#5E6B62",
-      "labelFontSize": 11,
-      "titleFontSize": 11,
+      "labelFontSize": 12,
+      "titleFontSize": 12,
       "titleFontWeight": "normal",
-      "gridColor": "#EFE9DC",
-      "domainColor": "#E3DCCB",
-      "tickColor": "#E3DCCB"
+      "gridColor": "#E8E1D2",
+      "domain": false,
+      "ticks": false,
+      "labelPadding": 8
     },
-    "legend": {
-      "labelColor": "#1E2B24",
-      "titleColor": "#5E6B62",
-      "labelFontSize": 11,
-      "orient": "top",
-      "title": null
+    "axisY": {
+      "gridDash": [
+        2,
+        3
+      ]
     },
     "text": {
-      "font": "Segoe UI",
-      "fontSize": 11,
-      "color": "#1E2B24"
+      "font": "Segoe UI"
     }
   }
 }

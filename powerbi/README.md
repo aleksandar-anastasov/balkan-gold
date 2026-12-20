@@ -57,7 +57,7 @@ Vega-Lite specs for the Deneb visual (free, from AppSource). In each Deneb visua
 
 | Spec | Page | Rows | Draws |
 |---|---|---|---|
-| `lines-gold-or-apartment.json` | 1 | `DimDate[QuarterStart]` | highlight city's apartment € index (forest) vs gold € index (gold), group median (dashed) |
+| `lines-gold-or-apartment.json` | 1 | `DimDate[QuarterStart]` | apartment € index (forest) vs gold € index (gold), shaded gap, values at both line ends: the group median, or the highlighted capital |
 | `dumbbell.json` | 2, 3 | `DimCity[city]` | base year vs latest, unit from the `Dumbbell measure` slicer; hollow dots = All data, diamonds = second source |
 | `lines-prices-since-2010.json` | 4 | `DimDate[QuarterStart]` | apartments (forest), net wages (steel blue), consumer prices (dashed) |
 | `diverging-bars.json` | 5 | `DimCity[city]` | 12-month change in euros, gold and salaries; hollow bars = All data |
@@ -74,6 +74,7 @@ Each guide gives positions on the 1440 × 810 canvas, visual by visual.
 - `page-a4.md`: page A4 (gold vs salaries): the SVG scatter and the "one apartment, four prices" panel.
 - `page-a5.md`: page A5 (sources & methodology): the sources table and "How to read this dashboard".
 - `page-0.md`: version 1.1 page 0 (Home: headline, map background from `assets/`, three live numbers, invisible navigation buttons, phone layout), and the frame pages 1–8 share: header, Data tier toggle, Group filter, footer, slicer sync. Previews in `preview/` (`python powerbi/preview/render_page0.py`).
+- `page-1.md`: version 1.1 page 1 (Gold or apartment?): the frame, the Deneb chart, the city highlight, the side panel and the live conclusion. Previews in `preview/` (`python powerbi/preview/render_page1.py`).
 
 ## 6. Theme (`theme/`)
 

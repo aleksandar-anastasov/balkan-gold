@@ -679,6 +679,7 @@ def v11_inputs(ref: str | None) -> dict:
         "minimums": minimum[minimum["net_status"] == "available"].set_index(["city", "year"])["net_eur"],
         "hicp": inflation[inflation["status"] == "available"].set_index(["city", "year"])["hicp_avg_2025_100"],
         "groups": groups,
+        "confidence": read("city_confidence.csv", ref),
     }
 
 
@@ -774,7 +775,7 @@ def v11_city(data: dict, city: str, tier: str) -> dict:
 def v11_recompute(ref: str | None) -> dict:
     data = v11_inputs(ref)
     result = {"cities": {tier: {city: v11_city(data, city, tier) for city in CITIES} for tier in V11_TIERS},
-              "groups": {}, "joins": []}
+              "groups": {}, "joins": [], "inputs": data}
     groups = data["groups"]
     members = {g: list(frame["city"]) for g, frame in groups.groupby("group", sort=False)}
     opposite = groups.drop_duplicates("group").set_index("group")["opposite_group"].fillna("").to_dict()
@@ -878,6 +879,100 @@ def v11_home(result: dict) -> dict:
     return home
 
 
+# Page 1 views checked by the "v1.1 page 1" EVALUATE: (label, tier, group, highlighted city or None).
+V11_PAGE1_VIEWS = [("Official · All capitals", "Official", "All capitals", None),
+                   ("All data · EU", "All data", "EU", None),
+                   ("Official · All capitals · Skopje", "Official", "All capitals", "Skopje"),
+                   ("Official · All capitals · Tirana", "Official", "All capitals", "Tirana")]
+
+
+def v11_page1(data: dict, result: dict, tier: str, group: str, city: str | None) -> dict:
+    """Page 1 (gold or apartment), written independently of the DAX ([P1 …], [Answer: gold or apartment],
+    [How to read: gold or apartment]): the chart series, the side panel and the sentences for one view."""
+    prices, gold_quarter, gold_year = data["prices"], data["gold_quarter"], data["gold_year"]
+    members = list(data["groups"].loc[data["groups"]["group"] == group, "city"])
+    headline = prices[(prices["source_role"] == "primary") & (prices["line_use"] == "headline")
+                      & prices["index_value"].notna()]
+    index = {c: frame.set_index("period_start")["index_value"] for c, frame in headline.groupby("city")}
+    base_of = {c: int(frame["index_base_year"].dropna().iloc[0]) for c, frame in headline.groupby("city")}
+    g = result["groups"][(tier, group)]
+    cities = result["cities"][tier]
+    ranked, cheaper, median = g["price_in_gold_n"], g["cheaper_in_gold"], g["price_in_gold"]
+    words = "capitals" if group == "All capitals" else f"capitals in \u201c{group}\u201d"
+    in_median = [c for c in members if c in index]
+
+    if city is not None:
+        base = base_of.get(city)
+        apartment = index.get(city, pd.Series(dtype=float))
+        gold = pd.Series({q: gold_quarter[q] / gold_year[base] * 100 for q in apartment.index}, dtype=float)
+        series_name = city
+    else:
+        base = 2010
+        last_common = min(index[c].index.max() for c in in_median) if in_median else None
+        quarters = sorted({q for c in in_median for q in index[c].index if q <= last_common}) if in_median else []
+        apartment = pd.Series({q: float(pd.Series([index[c][q] for c in in_median if q in index[c].index]).median())
+                               for q in quarters}, dtype=float)
+        gold = pd.Series({q: gold_quarter[q] / gold_year[2010] * 100 for q in quarters}, dtype=float)
+        series_name = f"Median of {ranked} capitals"
+
+    page: dict = {"ranked": ranked, "cheaper": cheaper, "median": median, "series": series_name,
+                  "apartment": apartment, "gold": gold, "base_year": base}
+    later = [c for c in CITIES if c in members and cities[c].get("price_in_gold") is not None
+             and cities[c]["gold_base_year"] > 2010]
+    page["later"] = (" and ".join([", ".join(later[:-1]), later[-1]]) if len(later) > 1 else later[0]) if later else None
+    count = (f"In all {ranked}" if cheaper == ranked else f"In none of the {ranked}" if cheaper == 0
+             else f"In {cheaper} of {ranked}")
+    page["answer"] = (f"No {words} with a price index yet." if not ranked else
+                      f"{count} {words} with a price index, a 70 m² apartment now costs less gold than in its base year "
+                      f"(median {dax_round(median):.0f}, base year = 100).")
+    if city is not None and base is None:
+        page["how_to_read"] = f"No lines for {city}: it has no apartment price index. Clear the highlight to see the median."
+    elif city is not None:
+        page["how_to_read"] = (f"Both lines = 100 in {city}\u2019s {base} average. Gold above the apartment line: the "
+                               "apartment costs less gold than then. Clear the highlight to see the median.")
+    else:
+        page["how_to_read"] = ("Both lines = 100 in the 2010 average. The apartment line is the median of the capitals\u2019 "
+                               "€ indices" + (f" ({page['later']} from their own later base year)" if later else "")
+                               + ". Gold above the apartment line: the apartment costs less gold than then. Pick a capital "
+                               "to see its own lines.")
+
+    def move(change: float) -> str:
+        return f"rose {change:.0f}%" if change > 0 else f"fell {-change:.0f}%" if change < 0 else "stayed level"
+
+    if len(apartment):
+        last = apartment.index.max()
+        a, gl = apartment[last], gold[last]
+        page.update(last_quarter=f"Q{(last.month - 1) // 3 + 1} {last.year}", apartment_latest=a, gold_latest=gl)
+        a_change, g_change = dax_round(a) - 100, dax_round(gl) - 100
+        price_gold = dax_round(a / gl * 100) - 100
+        span = f"From {base} to {page['last_quarter']}, "
+        if city is not None:
+            tail = (f"{-price_gold:.0f}% less gold." if price_gold < 0 else f"{price_gold:.0f}% more gold."
+                    if price_gold > 0 else "as much gold as then.")
+            page["conclusion"] = (f"{span}apartment prices in {city} {move(a_change)} in euros and gold {move(g_change)}: "
+                                  f"a 70 m² apartment now costs {tail}")
+        else:
+            page["conclusion"] = (f"{span}the median apartment price of the {ranked} {words} with a price index "
+                                  f"{move(a_change)} in euros, and gold {move(g_change)}."
+                                  + (" Gold rose faster: the gap between the lines is how much." if g_change > a_change
+                                     else " Apartments rose faster than gold." if g_change < a_change else ""))
+    elif city is not None:
+        page["conclusion"] = (f"{city} has no apartment price index, so there is nothing to set against gold. Clear the "
+                              "highlight to see the median.")
+    else:
+        page["conclusion"] = f"No {words} with a price index yet."
+    if city is not None:
+        c = cities[city]
+        page["city_value"] = dax_round(c["price_in_gold"]) if c.get("price_in_gold") is not None else None
+        page["city_base"] = f"{c['gold_base_year']} average = 100" if c.get("price_in_gold") is not None else None
+        ratings = data["confidence"]
+        rows = ratings[(ratings["city"] == city) & (ratings["measure"] == "price in gold, 2010 = 100")]
+        pick = rows[rows["tier"] == "all_data"] if tier == "All data" else rows.iloc[0:0]
+        pick = pick if len(pick) and pick["confidence"].notna().any() else rows[rows["tier"] == "official"]
+        page["city_confidence"] = pick["confidence"].iloc[0] if len(pick) else None
+    return page
+
+
 V11_CITY_COLUMNS = [  # (EVALUATE column, key, decimals or "pct"/"text")
     ("Level base year", "level_base_year", "year"), ("Kg of gold per 70 m² (base year)", "kg_base", 2),
     ("Kg of gold per 70 m² (latest)", "kg_latest", 2),
@@ -903,6 +998,14 @@ V11_HOME_COLUMNS = [
     ("Home: price rise base year", "rise_base_year", "year"),
     ("Home: later base cities", "later", "text"), ("Home: number 1", "number_1", "text"), ("Home: line 1", "line_1", "text"), ("Home: number 2", "number_2", "text"),
     ("Home: line 2", "line_2", "text"), ("Home: number 3", "number_3", "text"), ("Home: line 3", "line_3", "text"),
+]
+V11_PAGE1_COLUMNS = [
+    ("Cities with price in gold", "ranked", 0), ("Cities cheaper in gold", "cheaper", 0),
+    ("Price in gold (latest), group median", "median", 1), ("P1: last quarter label", "last_quarter", "text"),
+    ("P1: apartment latest", "apartment_latest", 1), ("P1: gold latest", "gold_latest", 1),
+    ("P1 chart: series", "series", "text"), ("P1: later base cities", "later", "text"),
+    ("Answer: gold or apartment", "answer", "text"), ("P1: conclusion", "conclusion", "text"),
+    ("How to read: gold or apartment", "how_to_read", "text"),
 ]
 V11_JOIN_COLUMNS = [
     ("Join growth before", "before", "pct1"), ("Join growth after", "after", "pct1"),
@@ -936,6 +1039,9 @@ def v11_tables(result: dict) -> dict[str, list[tuple[str, str, str]]]:
                                           for column, key, kind in V11_GROUP_COLUMNS]
     home = v11_home(result)
     tables["v1.1 home"] = [("Home", column, v11_text(home.get(key), kind)) for column, key, kind in V11_HOME_COLUMNS]
+    data = result["inputs"]
+    tables["v1.1 page 1"] = [(label, column, v11_text(v11_page1(data, result, tier, group, city).get(key), kind))
+                             for label, tier, group, city in V11_PAGE1_VIEWS for column, key, kind in V11_PAGE1_COLUMNS]
     tables["v1.1 joins"] = [(j["join"], column, v11_text(j.get(key), kind))
                             for j in result["joins"] for column, key, kind in V11_JOIN_COLUMNS]
     return tables
@@ -949,6 +1055,8 @@ def v11_compare_dax(export: pd.DataFrame, path: Path, ref: str | None) -> list[d
         kind, key_column, spec = "cities", "city", V11_CITY_COLUMNS
     elif "Page" in columns and "Home: number 1" in columns:
         kind, key_column, spec = "home", "Page", V11_HOME_COLUMNS
+    elif "Page 1 view" in columns:
+        kind, key_column, spec = "page 1", "Page 1 view", V11_PAGE1_COLUMNS
     elif "Data tier" in columns and "Group" in columns:
         kind, key_column, spec = "groups", "Group", V11_GROUP_COLUMNS
     elif "Join" in columns:
@@ -959,7 +1067,7 @@ def v11_compare_dax(export: pd.DataFrame, path: Path, ref: str | None) -> list[d
     compared = [(column, key) for column, key, _ in spec if column in columns]
     if not compared:
         raise ExportError(f"v1.1 {kind} result without any column to compare ({sorted(columns)})")
-    if kind not in ("joins", "home"):
+    if kind not in ("joins", "home", "page 1"):
         unknown = sorted(set(export["Data tier"]) - set(V11_TIERS))
         if unknown:
             raise ExportError(f"unknown Data tier {unknown}; expected {list(V11_TIERS)}")
@@ -970,6 +1078,11 @@ def v11_compare_dax(export: pd.DataFrame, path: Path, ref: str | None) -> list[d
             ours_row = result["cities"][line["Data tier"]].get(line["city"], {})
         elif kind == "home":
             ours_row = v11_home(result)
+        elif kind == "page 1":
+            view = next((v for v in V11_PAGE1_VIEWS if v[0] == line["Page 1 view"]), None)
+            if view is None:
+                raise ExportError(f"unknown Page 1 view {line['Page 1 view']!r}; expected {[v[0] for v in V11_PAGE1_VIEWS]}")
+            ours_row = v11_page1(result["inputs"], result, *view[1:])
         elif kind == "groups":
             ours_row = result["groups"].get((line["Data tier"], line["Group"]), {})
         else:
@@ -1024,7 +1137,7 @@ def v11_expected_markdown(ref: str | None) -> str:
         columns = list(dict.fromkeys(column for _, column, _ in values))
         cell = {(key, column): value for key, column, value in values}
         first = ("join" if "joins" in table else "group" if "groups" in table else "page" if "home" in table
-                 else "city")
+                 else "view" if "page 1" in table else "city")
         out += [f"## {table}", "", "| " + " | ".join([first, *columns]) + " |",
                 "|" + "---|" * (len(columns) + 1)]
         out += ["| " + " | ".join([key, *(cell[(key, c)] for c in columns)]) + " |" for key in keys]

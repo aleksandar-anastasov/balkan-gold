@@ -1,6 +1,6 @@
 # Version 1.1 smoke test: expected values
 
-Expected results of the six v1.1 `EVALUATE`s at the end of `dax/measures.dax`, for data of 2026-12-20. They are recomputed from `data/processed` with pandas, independently of the DAX (`qa/check_headlines.py`), and checked on every run of that script. Regenerate this file after a data change with `python qa/check_headlines.py --print-v11` (keep this introduction).
+Expected results of the seven v1.1 `EVALUATE`s at the end of `dax/measures.dax`, for data of 2026-12-20. They are recomputed from `data/processed` with pandas, independently of the DAX (`qa/check_headlines.py`), and checked on every run of that script. Regenerate this file after a data change with `python qa/check_headlines.py --print-v11` (keep this introduction).
 
 **How to check in Desktop.** Paste `dax/measures.dax` into DAX query view and run it. For each v1.1 result, either compare it by eye with the table below, or copy the results with their header rows into `qa/dax_result.tsv`, one after another (a blank line between them is optional), and run `python qa/check_headlines.py --dax qa/dax_result.tsv`. Each result is detected and compared on its own at full precision (the `Data tier`, `Group`, `Join` or `Page` column says which table it is; Home texts are compared character by character); a result that can't be compared is named and makes the run exit 2.
 
@@ -9,6 +9,7 @@ Expected results of the six v1.1 `EVALUATE`s at the end of `dax/measures.dax`, f
 - Percentages: the change rounded to a whole percent (joins: one decimal). 12-month changes compare each city's latest index quarter with the same quarter a year earlier; for Bucharest and Tirana with All data, the last two annual points (2024 to 2025).
 - Group medians: each city on its own base year. Groups follow membership today (`city_groups.csv`). The gap is the group's median minus its opposite's (non-EU for EU, ...), in index points.
 - Home (page 0): always Official data for all capitals. Number 1 counts the capitals with a price index that are cheaper in gold; number 2 is the capital with the biggest drop in kg of gold for 70 m² (base year to latest); number 3 is the capital with the biggest rise of its apartment € index since its price-in-salaries base year, against its net wage over the same years.
+- Page 1: four views (tier · group · highlighted capital). Without a highlight the chart shows the group median: the apartment line is the median of the capitals' € indices, each on its own base year, up to the last quarter every one of them has reached; gold is on 2010. With a capital highlighted, both lines are on its base year and end at its latest quarter. The texts are compared character by character.
 - Joins: average yearly growth of the apartment € index, from up to 3 years before the join year to the join year, and from the join year to up to 3 complete years after; non-joiners = capitals outside the group today with data in all three years. Bulgaria's euro entry (2026) is too recent: no complete year after it.
 
 ## v1.1 cities, Official
@@ -73,6 +74,15 @@ Expected results of the six v1.1 `EVALUATE`s at the end of `dax/measures.dax`, f
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Home | 9 | 9 | Ljubljana | 7.36 | 3.16 | 2010 | Sofia | 310.3 | 451.2 | 2010 | Sarajevo and Pristina | 9 of 9 | capitals: a 70 m² apartment now costs less gold than in 2010 (later for Sarajevo and Pristina). | 7.4 → 3.2 kg | Ljubljana: the biggest drop in kg of gold for 70 m², 2010 to now (−57%). | +210% | Sofia: the biggest € price rise since 2010. Wages there rose faster (+351%). |
 
+## v1.1 page 1
+
+| view | Cities with price in gold | Cities cheaper in gold | Price in gold (latest), group median | P1: last quarter label | P1: apartment latest | P1: gold latest | P1 chart: series | P1: later base cities | Answer: gold or apartment | P1: conclusion | How to read: gold or apartment |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Official · All capitals | 9 | 9 | 49.7 | Q2 2026 | 208.4 | 419.5 | Median of 9 capitals | Sarajevo and Pristina | In all 9 capitals with a price index, a 70 m² apartment now costs less gold than in its base year (median 50, base year = 100). | From 2010 to Q2 2026, the median apartment price of the 9 capitals with a price index rose 108% in euros, and gold rose 319%. Gold rose faster: the gap between the lines is how much. | Both lines = 100 in the 2010 average. The apartment line is the median of the capitals’ € indices (Sarajevo and Pristina from their own later base year). Gold above the apartment line: the apartment costs less gold than then. Pick a capital to see its own lines. |
+| All data · EU | 4 | 4 | 46.3 | Q2 2026 | 194.3 | 419.5 | Median of 4 capitals | - | In all 4 capitals in “EU” with a price index, a 70 m² apartment now costs less gold than in its base year (median 46, base year = 100). | From 2010 to Q2 2026, the median apartment price of the 4 capitals in “EU” with a price index rose 94% in euros, and gold rose 319%. Gold rose faster: the gap between the lines is how much. | Both lines = 100 in the 2010 average. The apartment line is the median of the capitals’ € indices. Gold above the apartment line: the apartment costs less gold than then. Pick a capital to see its own lines. |
+| Official · All capitals · Skopje | 9 | 9 | 49.7 | Q3 2026 | 212.7 | 400.5 | Skopje | Sarajevo and Pristina | In all 9 capitals with a price index, a 70 m² apartment now costs less gold than in its base year (median 50, base year = 100). | From 2010 to Q3 2026, apartment prices in Skopje rose 113% in euros and gold rose 301%: a 70 m² apartment now costs 47% less gold. | Both lines = 100 in Skopje’s 2010 average. Gold above the apartment line: the apartment costs less gold than then. Clear the highlight to see the median. |
+| Official · All capitals · Tirana | 9 | 9 | 49.7 | - | - | - | Tirana | Sarajevo and Pristina | In all 9 capitals with a price index, a 70 m² apartment now costs less gold than in its base year (median 50, base year = 100). | Tirana has no apartment price index, so there is nothing to set against gold. Clear the highlight to see the median. | No lines for Tirana: it has no apartment price index. Clear the highlight to see the median. |
+
 ## v1.1 joins
 
 | join | Join growth before | Join growth after | Non-joiners growth before | Non-joiners growth after | Non-joiners compared |
@@ -82,4 +92,3 @@ Expected results of the six v1.1 `EVALUATE`s at the end of `dax/measures.dax`, f
 | North Macedonia joins NATO (2020) | +2.7% | +12.0% | +7.1% | +14.6% | 2 |
 | Croatia joins the euro area (2023) | +13.0% | +8.9% | +12.0% | +6.1% | 3 |
 | Bulgaria joins the euro area (2026) | - | - | - | - | - |
-

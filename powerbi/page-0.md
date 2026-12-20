@@ -1,15 +1,15 @@
 # Page 0: Home
 
-The landing page of version 1.1. A headline on the left, the map as the canvas background on the right, and a strip of three live numbers at the bottom. Home always shows **Official data for all capitals**: it has no Data tier toggle and no Group filter, and its measures ignore both. Those start on page 1 (section 6).
+The landing page of version 1.1. The 2DATAiL mark and an "Updated" pill at the top left, a headline on the left, the map as the canvas background on the right, and a strip of three live numbers at the bottom. Home always shows **Official data for all capitals**: it has no Data tier toggle and no Group filter, and its measures ignore both. Those start on page 1 (section 6).
 
-Before you start, the model must be set up as in `README.md`, with this version's `dax/measures.tmdl` applied (219 measures) and refreshed.
+Before you start, the model must be set up as in `README.md`, with this version's `dax/measures.tmdl` applied (239 measures) and refreshed.
 
 Positions are in pixels on a 1440 × 810 canvas, given as x, y, width, height (**Format > General > Properties**).
 
 ```
  0                                                                                       1440
  ┌────────────────────────────────────────────────────────────────────────────────────────┐ 0
- │                                                           Questions · Cities · Sources  │ 28
+ │ [2D] 2DATAiL  (● Updated 18 Dec 2026)                       Questions · Cities · Sources  │ 28
  │                                                                                         │
  │ 11 BALKAN CAPITALS · 2010 TO TODAY                         ·  ·  map (background)  ·  · │ 196
  │ What does a Balkan                                          ·  ·  ·  ·  ·  ·  ·  ·  ·   │
@@ -42,7 +42,7 @@ The background images come from `scripts/make_map.py` (Natural Earth 1:110m, pub
 
 ## 2. HTML blocks
 
-Four HTML Content visuals, settings as in `page-a.md`, section 3 (title, background, border and shadow **off**, padding **0**). All four measures draw on a transparent background, so the canvas image shows through. Each fixes the size of every block it draws (heights, widths), so the buttons in section 3 sit exactly over the text.
+Five HTML Content visuals, settings as in `page-a.md`, section 3 (title, background, border and shadow **off**, padding **0**). All five measures draw on a transparent background, so the canvas image shows through. Each fixes the size of every block it draws (heights, widths), so the buttons in section 3 sit exactly over the text.
 
 **No scrollbars.** Every HTML block, here and on pages A to A5 and 1 to 8, follows one rule, checked by `build_tmdl.py` (it refuses to write the TMDL otherwise):
 - It starts with `[HTML reset]`, which removes the frame page's margin and the visual's own scroll (`#htmlViewer`, `overflow:auto`).
@@ -50,15 +50,17 @@ Four HTML Content visuals, settings as in `page-a.md`, section 3 (title, backgro
 - No animation on the root: the motion runs on an inner element.
 - Every text box is sized for Segoe UI, whose glyphs are 1.33 em tall. A box with a tighter line-height gets the extra room at the bottom (the 64 px headline: line-height 1.06, box 144 px for two lines).
 
-`preview/render_page0.py` draws each block inside the visual's own wrapper (`#htmlViewer > #htmlContent > .htmlViewerEntry`, the browser's default body margin left in, the worst case). It fails without writing an image if any element is taller than its box, during the motion or after it. It checks the Home blocks, desktop and phone, and the frame header with all nine page questions, plus the frame footer.
+`preview/render_page0.py` draws each block inside the visual's own wrapper (`#htmlViewer > #htmlContent > .htmlViewerEntry`, the browser's default body margin left in, the worst case). It fails without writing an image if any element is taller than its box, during the motion or after it. It checks the Home blocks, desktop and phone, the frame header with all nine page questions, plus the frame footer.
 
 | Visual | Measure | x | y | w | h |
 |---|---|---|---|---|---|
+| Brand | `HTML home brand` | 56 | 24 | 360 | 32 |
 | Top links | `HTML home top links` | 1136 | 28 | 248 | 24 |
 | Intro | `HTML home intro` | 56 | 188 | 760 | 330 |
 | Number strip | `HTML home strip` | 56 | 626 | 1328 | 148 |
 | Footnote | `HTML home footnote` | 56 | 784 | 1328 | 18 |
 
+- **Brand:** the 2DATAiL mark (`assets/2datail_mark.svg`, its three shapes as drawn, 28 px tall), the wordmark "2DATA" (#1E3A2F) + "iL" (#A8864A), Segoe UI 18 px bold, and a pill "● Updated 18 Dec 2026" (green dot; the date is the latest gold week, `Home: updated label`; border #D9CCB2, 26 px tall). Everything is centred on y 40, the line of the top-right links. It has no button.
 - **Intro:** the eyebrow "11 BALKAN CAPITALS · 2010 TO TODAY" (gold, letter-spaced, centred on y 196), the headline "What does a Balkan / apartment really cost?" (64 px, forest, two lines), the subline, then the pill "Explore the answers →" and the underlined link "or pick a city". The pill and the link are drawn here; the buttons over them do the navigation.
 - **Number strip:** a thin line on top and three columns divided by thin vertical lines, with no cards or boxes. Each column has a big number (40 px), one plain line and "See the answer →". The numbers, always Official data for all capitals:
   1. `Home: number 1`: capitals with a price index whose apartment now costs less gold than in their base year, as "9 of 9" (price in gold below 100 after rounding). The line reads "…less gold than in 2010", plus "(later for Sarajevo and Pristina)" naming, from the data, the counted capitals whose series start after 2010 (`Home: later base cities`).
@@ -89,23 +91,24 @@ Insert > Buttons > **Blank**, one per hotspot. For each:
 
 In Publish to Web a button opens its page with one click; in Desktop, hold **Ctrl** and click. Check the outlines against `preview/page-0_desktop_buttons.png`.
 
-**Tab order** (View > Selection > Tab order): Questions, Cities, Sources, Explore the answers, Pick a city, Answer 1–3. Put the four HTML visuals after them, or hide them from tab order: they carry no actions.
+**Tab order** (View > Selection > Tab order): Questions, Cities, Sources, Explore the answers, Pick a city, Answer 1–3. Put the five HTML visuals after them, or hide them from tab order: they carry no actions.
 
 ## 4. Phone layout
 
 **View > Mobile layout.**
 
-1. **Canvas background:** Image `powerbi/assets/bg_home_phone.png` (1240 × 1120), **Image fit: Fit**, at the top of the page, so the map fills the top of the phone (about 325 px of a 360 px wide canvas). If your Desktop version has no background settings in Mobile layout, place an Image visual with the same file at 0, 0, 360 × 325 and send it to the back.
+1. **Canvas background:** Image `powerbi/assets/bg_home_phone_v2.png` (1240 × 1313), **Image fit: Fit**, at the top of the page. It is the phone map with a 56 px ivory band above it, for the brand row (`scripts/make_phone_bg.py`; Power BI can't offset a mobile background). The map then fills y 56 to 381 of the 360 px wide canvas. If your Desktop version has no background settings in Mobile layout, place an Image visual with the same file at 0, 0, 360 × 381 and send it to the back.
 2. Place the visuals in this order. Positions are those of the phone preview (360 px wide canvas, 12 px margins); snap them to the nearest grid line.
 
 | # | Visual | x | y | w | h |
 |---|---|---|---|---|---|
-| 1 | Intro (eyebrow, headline, subline, pill and link) | 12 | 312 | 336 | 206 |
-| 2 | Number strip (the three numbers, stacked) | 12 | 542 | 336 | 432 |
-| 3 | Footnote | 12 | 986 | 336 | 40 |
-| – | Explore the answers (button) | 12 | 474 | 212 | 44 |
-| – | Pick a city (button) | 236 | 474 | 112 | 44 |
-| – | Answer 1, 2, 3 (buttons) | 12 | 650 / 794 / 938 | 140 | 24 |
+| 1 | Brand (mark, wordmark, Updated pill) | 12 | 12 | 336 | 32 |
+| 2 | Intro (eyebrow, headline, subline, pill and link) | 12 | 368 | 336 | 206 |
+| 3 | Number strip (the three numbers, stacked) | 12 | 598 | 336 | 432 |
+| 4 | Footnote | 12 | 1042 | 336 | 40 |
+| – | Explore the answers (button) | 12 | 530 | 212 | 44 |
+| – | Pick a city (button) | 236 | 530 | 112 | 44 |
+| – | Answer 1, 2, 3 (buttons) | 12 | 706 / 850 / 994 | 140 | 24 |
 
 The top links are left off the phone. Below 720 px the measures switch by themselves: the headline drops to 28 px, the pill to 212 × 44, the strip stacks its three numbers (32 px) with a line above each, and every block keeps a fixed height so the buttons stay on their text.
 

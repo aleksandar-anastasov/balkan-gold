@@ -37,15 +37,17 @@ CHROME_PATHS = [Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe"),
                 Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")]
 
 # Positions (x, y, width, height), as in powerbi/page-0.md.
-DESKTOP = {"top links": (1136, 28, 248, 24), "intro": (56, 188, 760, 330), "strip": (56, 626, 1328, 148),
+DESKTOP = {"brand": (56, 24, 360, 32), "top links": (1136, 28, 248, 24), "intro": (56, 188, 760, 330), "strip": (56, 626, 1328, 148),
            "footnote": (56, 784, 1328, 18)}
 DESKTOP_BUTTONS = {"Questions": (1136, 28, 92, 24), "Cities": (1248, 28, 60, 24), "Sources": (1328, 28, 56, 24),
                    "Explore the answers": (56, 466, 248, 48), "or pick a city": (328, 466, 132, 48),
                    "Answer 1": (56, 750, 140, 24), "Answer 2": (530, 750, 140, 24), "Answer 3": (973, 750, 140, 24)}
-PHONE_WIDTH, PHONE_HEIGHT, PHONE_MAP_HEIGHT = 360, 1040, 325
-PHONE = {"intro": (12, 312, 336, 206), "strip": (12, 542, 336, 432), "footnote": (12, 986, 336, 40)}
-PHONE_BUTTONS = {"Explore the answers": (12, 474, 212, 44), "or pick a city": (236, 474, 112, 44),
-                 "Answer 1": (12, 650, 140, 24), "Answer 2": (12, 794, 140, 24), "Answer 3": (12, 938, 140, 24)}
+# Phone: the brand row on top, the map below it (bg_home_phone_v2.png, the map with a 56 px ivory band above it).
+PHONE_WIDTH, PHONE_HEIGHT, PHONE_MAP_HEIGHT = 360, 1096, 381
+PHONE = {"brand": (12, 12, 336, 32), "intro": (12, 368, 336, 206), "strip": (12, 598, 336, 432),
+         "footnote": (12, 1042, 336, 40)}
+PHONE_BUTTONS = {"Explore the answers": (12, 530, 212, 44), "or pick a city": (236, 530, 112, 44),
+                 "Answer 1": (12, 706, 140, 24), "Answer 2": (12, 850, 140, 24), "Answer 3": (12, 994, 140, 24)}
 
 STYLE = ("<style>.bh-up{transform-origin:0 0;animation:bhUp .7s cubic-bezier(.2,.7,.2,1) both}"
          "@keyframes bhUp{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}"
@@ -80,6 +82,22 @@ def intro() -> str:
             "<div class='bh-link' style='box-sizing:border-box;width:132px;margin-left:24px;display:flex;align-items:center;"
             "font-size:15px;line-height:1.25;color:#1F3A2E;text-decoration:underline;text-underline-offset:4px;'>"
             "or pick a city</div></div></div></div>")
+
+
+def brand(gold_date) -> str:
+    """The 2DATAiL mark (powerbi/assets/2datail_mark.svg, its three shapes as drawn), wordmark and updated pill."""
+    return (RESET + f"<div style='{ROOT}display:flex;align-items:center;background:transparent;'>"
+            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='218 112 322 376' width='24' height='28' "
+            "style='display:block;flex:none;'>"
+            "<path d='M228,122 H468 Q530,122 530,184 V270 H300 V318 H228 V262 Q228,222 268,222 H470 V170 H228 Z' fill='#1E3A2F'/>"
+            "<path d='M228,318 H470 Q530,318 530,378 V418 Q530,478 470,478 H320 V430 H470 V366 H300 V478 H228 Z' fill='#A8864A'/>"
+            "<rect x='372' y='222' width='12' height='48' fill='#F6F1E8'/></svg>"
+            "<div style='flex:none;margin-left:10px;font-size:18px;font-weight:700;line-height:24px;letter-spacing:0.3px;"
+            "white-space:nowrap;'><span style='color:#1E3A2F;'>2DATA</span><span style='color:#A8864A;'>iL</span></div>"
+            "<div style='flex:none;box-sizing:border-box;height:26px;margin-left:18px;padding:0 12px 0 10px;display:flex;"
+            "align-items:center;border:1px solid #D9CCB2;border-radius:13px;font-size:12px;line-height:16px;color:#3E4B43;"
+            "white-space:nowrap;'><span style='width:7px;height:7px;border-radius:50%;background:#2E8B57;margin-right:7px;"
+            f"flex:none;'></span>Updated {gold_date.day} {gold_date:%b %Y}</div></div>")
 
 
 def top_links() -> str:
@@ -132,7 +150,7 @@ def frame_questions() -> list[tuple[str, str]]:
     return re.findall(r'\{ \d, "([^"]+)", "([^"]+)" \}', tables)
 
 
-def frame_header(eyebrow: str, question: str) -> str:
+def frame_header(eyebrow: str, question: str, answer: str = LONG_ANSWER) -> str:
     return ("<style>.bg-in{animation:bgIn .5s ease-out both}@keyframes bgIn{from{opacity:0}to{opacity:1}}"
             "@media (prefers-reduced-motion:reduce){.bg-in{animation:none}}</style>"
             + RESET + f"<div style='{ROOT}display:flex;flex-direction:column;justify-content:center;'><div class='bg-in'>"
@@ -141,17 +159,17 @@ def frame_header(eyebrow: str, question: str) -> str:
             "<div style='height:34px;font-size:26px;font-weight:600;color:#1F3A2E;line-height:1.25;margin-top:2px;"
             f"margin-left:-1px;white-space:nowrap;overflow:hidden;'>{question}</div>"
             "<div style='max-height:21px;font-size:14px;color:#5E6B62;line-height:1.45;margin-top:4px;white-space:nowrap;"
-            f"overflow:hidden;text-overflow:ellipsis;'>{LONG_ANSWER}</div></div></div>")
+            f"overflow:hidden;text-overflow:ellipsis;'>{answer}</div></div></div>")
 
 
-def frame_footer(gold_date) -> str:
+def frame_footer(gold_date, tier_phrase: str = "Official data") -> str:
     link = "color:#1F3A2E;font-weight:600;text-decoration:none;"
     return ("<style>@media (max-width:720px){.bg-foot{flex-direction:column!important;align-items:flex-start!important;"
             "justify-content:center!important;white-space:normal!important;gap:4px!important}"
             ".bg-foot a{word-break:break-all}}</style>"
             + RESET + f"<div class='bg-foot' style='{ROOT}line-height:1.45;display:flex;justify-content:space-between;"
             "align-items:center;gap:16px;font-size:12px;color:#5E6B62;white-space:nowrap;border-top:1px solid #E3DCCB;'>"
-            f"<div>Updated weekly · gold to {gold_date.day} {gold_date:%b %Y} · Official data</div>"
+            f"<div>Updated weekly · gold to {gold_date.day} {gold_date:%b %Y} · {tier_phrase}</div>"
             "<div>All values in EUR · Gold: National Bank of Romania, converted to € per kg · Non-commercial project</div>"
             "<div>Sources &amp; methodology: <a href='https://github.com/aleksandar-anastasov/balkan-gold' target='_blank' "
             f"style='{link}'>github.com/aleksandar-anastasov/balkan-gold</a></div></div>")
@@ -269,7 +287,7 @@ def screenshot(doc: str, target: Path, size: tuple[int, int]) -> None:
 def main() -> int:
     home = ch.v11_home(ch.v11_recompute(None))
     gold_date = ch.recompute(None)["gold"]["week_date"]
-    blocks = {"top links": top_links(), "intro": intro(), "strip": strip(home), "footnote": footnote(gold_date)}
+    blocks = {"brand": brand(gold_date), "top links": top_links(), "intro": intro(), "strip": strip(home), "footnote": footnote(gold_date)}
     headers = {f"frame header, page {n}": frame_header(*q) for n, q in enumerate(frame_questions())}
     check_styles([*blocks.values(), *headers.values(), frame_footer(gold_date)])
 
@@ -285,7 +303,7 @@ def main() -> int:
     layouts = [("desktop", (1440, 810), DESKTOP, DESKTOP_BUTTONS,
                 f"url({data_uri(ASSETS / 'bg_home.png')}) 0 0 / 1440px 810px no-repeat"),
                ("phone", (PHONE_WIDTH, PHONE_HEIGHT), PHONE, PHONE_BUTTONS,
-                f"url({data_uri(ASSETS / 'bg_home_phone.png')}) 0 0 / {PHONE_WIDTH}px {PHONE_MAP_HEIGHT}px no-repeat")]
+                f"url({data_uri(ASSETS / 'bg_home_phone_v2.png')}) 0 0 / {PHONE_WIDTH}px {PHONE_MAP_HEIGHT}px no-repeat")]
     for name, size, rects, buttons, background in layouts:
         parts = "".join(frame(block, rects[block], blocks[block]) for block in rects)
         found = overflows(page(*size, background, parts, OVERFLOW_CHECK), size)
