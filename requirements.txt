@@ -3,3 +3,5 @@ requests==2.34.2
 pandas==3.1.2
 xlrd==2.0.2  # MONSTAT publishes legacy .xls
 pdfplumber==0.11.11  # NSI Sofia releases 2010-2014 are PDF only
+shapely==2.2.0  # scripts/make_map.py only (Home background, run by hand)
+cairosvg==2.9.1  # scripts/make_map.py only; needs the Cairo library at run time

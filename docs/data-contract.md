@@ -247,8 +247,9 @@ Formulas over the files above, in `powerbi/dax/measures.dax`. All are per city a
 | Group gap in gold / in salaries | group median − opposite group median (latest values, index points) | All capitals |
 | Join growth before / after | (index of the join year / index of the start year)^(1/years) − 1, annual averages; start = up to 3 years before (not before the line's first year), end = up to 3 complete years after | join year not complete (too recent) |
 | Non-joiners growth before / after | median of the same over the capitals outside the group today with data in the start, join and end years | as above |
-| Home: hero headline and subline | capitals with a price index, cheaper in gold (price in gold < 100 after rounding), group median price in gold | no capital with a price index in the group |
-| Home: median kg of gold / years of average pay, then → now | median of each city's base-year value, median of the latest values (selected group and tier) | no city with a value |
+| Home: number 1 | capitals with a price index cheaper in gold (price in gold < 100 after rounding) of all with a price index; Official, all capitals | no capital with a price index |
+| Home: number 2 | the city with the largest kg of gold (base year) − kg of gold (latest), shown then → now | no city with a € level |
+| Home: number 3 | the city with the largest Since base: apartments (latest), with Since base: net wages (latest) | no city with a price index and a wage |
 
 **Base year = the first year where both series exist**, shown in the label (`Price in gold base label`, `Price in salaries base label`, e.g. "2012 average = 100"). The base is the whole base year's average, so a single quarter of the base year can be above or below 100. Gold starts in 2010, so price in gold uses the price line's first year (2010; Sarajevo 2015, Pristina 2018). Price in salaries uses the later of that and the first year with an available net wage (Podgorica 2012, Sarajevo 2016, Pristina 2018). Both sides are in EUR: `index_value` is in EUR terms, gold and wages are EUR. Below 100 means the apartment costs less gold, or fewer salaries, than in the base year.
 

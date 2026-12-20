@@ -1,42 +1,121 @@
 # Page 0: Home
 
-The landing page of version 1.1 (`docs/storyboard-v1.1.md`). One focal point, the hero, answers question 1. Three cards answer questions 2, 3 and 5 in one number each, and six buttons lead to the question pages. All text comes from HTML measures. The only motion is CSS (fade-up, a bar that grows), switched off for readers who ask for reduced motion.
+The landing page of version 1.1. A headline on the left, the map as the canvas background on the right, and a strip of three live numbers at the bottom. Home always shows **Official data for all capitals**: it has no Data tier toggle and no Group filter, and its measures ignore both. Those start on page 1 (section 6).
 
-Before you start, the model must be set up as in `README.md`, with this version's `dax/measures.tmdl` applied (213 measures plus the `Page question` table) and refreshed.
+Before you start, the model must be set up as in `README.md`, with this version's `dax/measures.tmdl` applied (217 measures) and refreshed.
 
 Positions are in pixels on a 1440 × 810 canvas, given as x, y, width, height (**Format > General > Properties**).
 
 ```
  0                                                                                       1440
  ┌────────────────────────────────────────────────────────────────────────────────────────┐ 0
- │ Frame header: eyebrow · title · one line                     [Official|All data] [Group▾]│
- ├────────────────────────────────────────────────────────────────────────────────────────┤ 112
- │ HERO (forest): question 1 · big live sentence · subline           70 m² in gold: 100 → 50 │
- ├────────────────────────────┬────────────────────────────┬──────────────────────────────┤ 380
- │ Gold: 3.1 → 1.6 kg          │ Salaries: 15.5 → 14.1 years │ Last 12 months: +10% · −16%   │
- ├────────────────────────────┴────────────────────────────┴──────────────────────────────┤ 624
- │ EXPLORE THE QUESTIONS                                    City profile → · Sources →     │
- │ [1 question] [2 question] [3 question] [4 question] [5 question] [6 question]            │
- ├────────────────────────────────────────────────────────────────────────────────────────┤ 772
- │ Frame footer: updated weekly · tier · EUR, BNR credit, non-commercial · repo link        │
+ │                                                           Questions · Cities · Sources  │ 28
+ │                                                                                         │
+ │ 11 BALKAN CAPITALS · 2010 TO TODAY                         ·  ·  map (background)  ·  · │ 196
+ │ What does a Balkan                                          ·  ·  ·  ·  ·  ·  ·  ·  ·   │
+ │ apartment really cost?                                      ·  ·  ·  ·  ·  ·  ·  ·  ·   │
+ │ One 70 m² apartment, priced in gold, …                      ·  ·  ·  ·  ·  ·  ·  ·      │
+ │ (Explore the answers →)  or pick a city                     ·  ·  ·  ·  ·               │ 466
+ ├─────────────────────────────┬──────────────────────────────┬────────────────────────────┤ 626
+ │ 9 of 9                      │ 7.4 → 3.2 kg                  │ +210%                       │
+ │ one plain line              │ one plain line                │ one plain line              │
+ │ See the answer →            │ See the answer →              │ See the answer →            │ 750
+ │ footnote: Official data · gold to … · BNR credit · non-commercial                        │ 784
  └────────────────────────────────────────────────────────────────────────────────────────┘ 810
 ```
 
-Preview, rendered headless from the measures' real output (native visuals drawn as dashed placeholders):
+Previews, rendered headless from the measures' real output over the background images:
 
-- `preview/page-0_official_all-capitals.png`: Official, All capitals (the default view).
-- `preview/page-0_all-data_eu.png`: All data, EU.
-- `preview/page-0_phone_official_all-capitals.png`: the phone layout (section 6).
+- `preview/page-0_desktop.png` and `preview/page-0_phone.png`;
+- `preview/page-0_desktop_buttons.png` and `preview/page-0_phone_buttons.png`: the same, with the invisible buttons outlined in red dashes.
 
 Run `python powerbi/preview/render_page0.py` to redraw them after a data or measure change. It stops if a style in its mirror is missing from `measures.dax`.
 
-## 1. Pages
+## 1. Page and background
 
-Create the nine version 1.1 pages first, so the buttons have destinations. All are 1440 × 810 (**Canvas settings:** Custom, vertical alignment Top), canvas background #F5F1E8 at 0% transparency, wallpaper the same.
+1. **New page** `Home`, first in the page order. Create pages 1–8 too (names in section 6), so the buttons have destinations.
+2. **Canvas settings:** Custom, 1440 × 810, vertical alignment Top.
+3. **Canvas background:** Image `powerbi/assets/bg_home.png` (2880 × 1620, drawn at 2× for sharpness), **Image fit: Fit**, transparency 0%. **Wallpaper:** #F5F1E8.
+4. The map is the background image only: nothing is placed over its right-hand part. The image fades out above the number strip.
+
+The background images come from `scripts/make_map.py` (Natural Earth 1:110m, public domain; no internal borders). It is run by hand when the artwork changes, not in the weekly run, and needs `shapely` and `cairosvg` (in `requirements.txt`; cairosvg also needs the Cairo library on the machine).
+
+## 2. HTML blocks
+
+Four HTML Content visuals, settings as in `page-a.md`, section 3 (title, background, border and shadow **off**, padding **0**). All four measures draw on a transparent background, so the canvas image shows through. Each fixes the size of every block it draws (heights, widths), so the buttons in section 3 sit exactly over the text.
+
+| Visual | Measure | x | y | w | h |
+|---|---|---|---|---|---|
+| Top links | `HTML home top links` | 1136 | 28 | 248 | 24 |
+| Intro | `HTML home intro` | 56 | 188 | 760 | 330 |
+| Number strip | `HTML home strip` | 56 | 626 | 1328 | 148 |
+| Footnote | `HTML home footnote` | 56 | 784 | 1328 | 18 |
+
+- **Intro:** the eyebrow "11 BALKAN CAPITALS · 2010 TO TODAY" (gold, letter-spaced, centred on y 196), the headline "What does a Balkan / apartment really cost?" (64 px, forest, two lines), the subline, then the pill "Explore the answers →" and the underlined link "or pick a city". The pill and the link are drawn here; the buttons over them do the navigation.
+- **Number strip:** a thin line on top and three columns divided by thin vertical lines, with no cards or boxes. Each column has a big number (40 px), one plain line and "See the answer →". The numbers, always Official data for all capitals:
+  1. `Home: number 1`: capitals with a price index whose apartment now costs less gold than in their base year, as "9 of 9" (price in gold below 100 after rounding).
+  2. `Home: number 2`: the capital with the biggest drop in kg of gold for 70 m², from its first year with a € level to the latest quarter, as "then → now kg". Ties go to the city first in alphabetical order.
+  3. `Home: number 3`: the capital with the biggest rise of its apartment € index since its base year, and whether its net wages rose faster or slower over the same years. It uses page 4's base year, the first with both a price index and a wage, so the two changes are comparable.
+- **Footnote:** "Official data, updated weekly", the gold week, the BNR credit ("converted to € per kg") and the non-commercial note. It is there because Home shows numbers derived from BNR's gold price, and BNR's terms ask for the source and any modification to be stated.
+- **Motion:** a gentle fade-up of the intro and then the strip on load, in CSS only, off for readers who ask for reduced motion.
+
+## 3. Invisible buttons
+
+Insert > Buttons > **Blank**, one per hotspot. For each:
+
+- **Style:** fill **off**, border **off**, text **off**, icon **off**, shadow **off** in every state (Default, On hover, On press). It is fully transparent; the HTML below it shows the text.
+- **Action:** on, type **Page navigation**, destination as in the table.
+- **Tooltip** and **alt text** (Format > General > Alt text): the visible text, e.g. "Explore the answers".
+- Keep the buttons **above** the HTML visuals in **View > Selection** (layer order), or the HTML visual takes the click.
+
+| Button | Over | Destination | x | y | w | h |
+|---|---|---|---|---|---|---|
+| Questions | top link | Gold or apartment (page 1) | 1136 | 28 | 92 | 24 |
+| Cities | top link | City profile (page 7) | 1248 | 28 | 60 | 24 |
+| Sources | top link | Sources & how to read (page 8) | 1328 | 28 | 56 | 24 |
+| Explore the answers | pill | Gold or apartment (page 1) | 56 | 466 | 248 | 48 |
+| Pick a city | "or pick a city" | City profile (page 7) | 328 | 466 | 132 | 48 |
+| Answer 1 | "See the answer →", column 1 | Gold or apartment (page 1) | 56 | 750 | 140 | 24 |
+| Answer 2 | "See the answer →", column 2 | Kilograms of gold (page 2) | 530 | 750 | 140 | 24 |
+| Answer 3 | "See the answer →", column 3 | Prices since 2010 (page 4) | 973 | 750 | 140 | 24 |
+
+In Publish to Web a button opens its page with one click; in Desktop, hold **Ctrl** and click. Check the outlines against `preview/page-0_desktop_buttons.png`.
+
+**Tab order** (View > Selection > Tab order): Questions, Cities, Sources, Explore the answers, Pick a city, Answer 1–3. Put the four HTML visuals after them, or hide them from tab order: they carry no actions.
+
+## 4. Phone layout
+
+**View > Mobile layout.**
+
+1. **Canvas background:** Image `powerbi/assets/bg_home_phone.png` (1240 × 1120), **Image fit: Fit**, at the top of the page, so the map fills the top of the phone (about 325 px of a 360 px wide canvas). If your Desktop version has no background settings in Mobile layout, place an Image visual with the same file at 0, 0, 360 × 325 and send it to the back.
+2. Place the visuals in this order. Positions are those of the phone preview (360 px wide canvas, 12 px margins); snap them to the nearest grid line.
+
+| # | Visual | x | y | w | h |
+|---|---|---|---|---|---|
+| 1 | Intro (eyebrow, headline, subline, pill and link) | 12 | 312 | 336 | 206 |
+| 2 | Number strip (the three numbers, stacked) | 12 | 542 | 336 | 432 |
+| 3 | Footnote | 12 | 986 | 336 | 40 |
+| – | Explore the answers (button) | 12 | 474 | 212 | 44 |
+| – | Pick a city (button) | 236 | 474 | 112 | 44 |
+| – | Answer 1, 2, 3 (buttons) | 12 | 650 / 794 / 938 | 140 | 24 |
+
+The top links are left off the phone. Below 720 px the measures switch by themselves: the headline drops to 28 px, the pill to 212 × 44, the strip stacks its three numbers (32 px) with a line above each, and every block keeps a fixed height so the buttons stay on their text.
+
+## 5. Check
+
+- In DAX query view, run `measures.dax`. The "v1.1 Home" `EVALUATE` returns one row: the counts, the two chosen cities with their values, and the six texts. Compare it with `smoke-test-v1.1.md` (table "v1.1 home"), or paste it into `qa/dax_result.tsv` and run `python qa/check_headlines.py --dax qa/dax_result.tsv`: the texts are compared character by character.
+- **Expected (data of 2026-12-20):**
+  1. "9 of 9": capitals with a price index whose apartment now costs less gold than in its base year (2010 for most).
+  2. "7.4 → 3.2 kg": Ljubljana, the biggest drop in kg of gold for 70 m², 2010 to now (−57%).
+  3. "+210%": Sofia, the biggest € price rise since 2010; wages there rose faster (+351%).
+- Switch the Data tier toggle to All data on page 1, then go back to Home: the numbers must not change.
+
+## 6. The frame (pages 1–8)
+
+Pages 1–8 share a header, the Data tier toggle, the Group filter and a footer. Home doesn't use them.
 
 | # | Page name |
 |---|---|
-| 0 | `Home` |
 | 1 | `Gold or apartment` |
 | 2 | `Kilograms of gold` |
 | 3 | `Years of salary` |
@@ -46,11 +125,7 @@ Create the nine version 1.1 pages first, so the buttons have destinations. All a
 | 7 | `City profile` |
 | 8 | `Sources & how to read` |
 
-Pages 1–8 can stay empty until their own guides; they need the frame (section 2) only.
-
-## 2. The frame (every version 1.1 page)
-
-Defined once here, and identical on pages 0–8. Build it on Home, then copy the five visuals to the other pages (**Ctrl+C / Ctrl+V** keeps positions). Pasting the slicers asks whether to sync them: choose **Sync**.
+Each is 1440 × 810, canvas background #F5F1E8. Build the frame on page 1, then copy its four visuals to pages 2–8 (**Ctrl+C / Ctrl+V** keeps positions; choose **Sync** when asked about the slicers).
 
 | Visual | Type | Content | x | y | w | h |
 |---|---|---|---|---|---|---|
@@ -63,125 +138,38 @@ Content area between them: y 112 to 760.
 
 ### Header
 
-- One measure for every page. It reads the page's eyebrow and question from the `Page question` table, and the live answer from that page's `Answer: …` measure (page 0: a one-line tagline).
-- On each page, add a **visual-level filter** on the header: `'Page question'[Page]` is the page number (Basic filtering, tick one value). Without the filter it shows the Home text.
-- HTML Content settings as in `page-a.md`, section 3 (title, background, border and shadow off, padding 0).
+- One measure for every page. It reads the page's eyebrow and question from the `Page question` table, and the live answer from that page's `Answer: …` measure.
+- On each page, add a **visual-level filter** on the header: `'Page question'[Page]` is the page number (Basic filtering, tick one value).
+- HTML Content settings as in `page-a.md`, section 3.
 
 ### Data tier toggle
 
 The **Button slicer** visual (Visualizations pane; in older Desktop versions turn it on under **Options > Preview features**).
 
 - **Field:** `'Data tier'[Data tier]`, sorted by its order column (Official, All data).
-- **Selection:** Single select **on**, Force selection **on**: one tier is always selected.
-- **Layout:** 1 row, 2 columns, padding 0, spacing 0.
-- **Shape:** pill, rounded corners 18 px. **Border:** #1F3A2E, 1 px.
-- **Values:** Segoe UI 13, centred.
-- **States** (callout values / button fill):
-  - Default: text #1E2B24, fill #FFFDF8.
-  - Selected: text #F5F1E8 semibold, fill #1F3A2E.
-  - Hover: fill #F5F1E8.
-- Header **off**, title **off**, background **off**, shadow **off**.
-- **Official by default:** select Official before you save and publish. Publish to Web opens on the saved selection. The measures also read Official when nothing is selected.
+- **Selection:** Single select **on**, Force selection **on**.
+- **Layout:** 1 row, 2 columns, padding 0, spacing 0. **Shape:** pill, rounded corners 18 px. **Border:** #1F3A2E, 1 px. **Values:** Segoe UI 13, centred.
+- **States:** default text #1E2B24 on #FFFDF8; selected text #F5F1E8 semibold on #1F3A2E; hover fill #F5F1E8.
+- Header, title, background and shadow **off**.
+- **Official by default:** select Official before you save and publish. The measures also read Official when nothing is selected.
 - No Button slicer in your Desktop: use the classic slicer, **Style: Tile**, single select on, the same colours.
 
 ### Group filter
 
-The classic **Slicer** visual.
-
-- **Field:** `Group[Group]`, sorted by `Group order` (All capitals, EU, non-EU, NATO, non-NATO, uses the euro, non-euro).
-- **Slicer settings:** Style **Dropdown**, Single select **on**, Show "Select all" **off**.
-- **Slicer header** off. **Values:** Segoe UI 13, #1E2B24, background #FFFDF8. **Border:** #E3DCCB, rounded corners 18 px (Format > General > Effects > Visual border).
-- **All capitals by default:** select it before you save. With nothing selected the measures read All capitals too.
+The classic **Slicer** visual: field `Group[Group]` (sorted by `Group order`), Style **Dropdown**, Single select **on**, "Select all" **off**, header off, values Segoe UI 13 #1E2B24 on #FFFDF8, border #E3DCCB with 18 px corners. Select **All capitals** before you save.
 
 ### Footer
 
-`HTML frame footer`, HTML Content settings as in `page-a.md`, section 3, with **Allow opening URLs** on (repo link). It shows the gold week, the selected tier, the EUR and BNR credit, the non-commercial note and the repo link, on one line at 1392 px.
+`HTML frame footer`, with **Allow opening URLs** on (repo link): gold week, selected tier, EUR and BNR credit, non-commercial note, repo link, on one line.
 
 ### Sync
 
-**View > Sync slicers.** Select each slicer and tick both **Sync** and **Visible** for pages 0–8 only. Leave pages A to A5 unticked: they show Official data and all capitals, as published.
+**View > Sync slicers.** Tick **Sync** and **Visible** on pages 1–8 only. Home and pages A to A5 stay unticked.
 
-| Slicer | Pages 0–8 | Advanced options: group name |
+| Slicer | Pages 1–8 | Advanced options: group name |
 |---|---|---|
 | Data tier toggle | Sync ✓ · Visible ✓ | `tier` |
 | Group filter | Sync ✓ · Visible ✓ | `group` |
-| City highlight (`HighlightCity[city]`, built on pages 1–7) | Sync ✓ · Visible on 1–7 only | `city` |
+| City highlight (`HighlightCity[city]`, built on pages 1–7) | Sync ✓ · Visible on 1–7 | `city` |
 
-In **Advanced options**, tick **Sync field changes to other slicers** and **Sync filter changes to other slicers** for each group. The city highlight is listed here so that one pick carries across pages 1–7; Home doesn't show it.
-
-## 3. Home: HTML blocks
-
-HTML Content settings as in `page-a.md`, section 3. The measures carry their own `<style>` block (the animation and the phone sizes); the HTML Content visual keeps `@keyframes` and `@media` rules.
-
-| Visual | Measure | x | y | w | h |
-|---|---|---|---|---|---|
-| Hero | `HTML home hero` | 24 | 112 | 1392 | 248 |
-| Card: gold | `HTML home card gold` | 24 | 380 | 448 | 224 |
-| Card: salaries | `HTML home card salaries` | 496 | 380 | 448 | 224 |
-| Card: last 12 months | `HTML home card 12 months` | 968 | 380 | 448 | 224 |
-| Menu label | `HTML home menu label` | 24 | 624 | 900 | 20 |
-
-**What each block shows** (every number follows the Data tier and Group slicers; the measures ignore the city highlight):
-
-- **Hero**, question 1: `Hero headline` ("Gold beat the apartment in all 9 capitals with a price index."), the counting rule being price in gold below 100 after rounding. Then `Hero subline` with the group's median price in gold as a % change and how many of the group's capitals have a price index; under 5 cities it adds "few cities, so read it as a pattern, not a rule". On the right, two bars: base year (100) and the median now.
-- **Gold card**, question 2: median kg of gold for 70 m² in each city's first year with a € level, then the latest. The sentence names the first years that aren't 2010.
-- **Salaries card**, question 3: median years of average net pay for 70 m², first year with a € level and a wage, then now.
-- **Last 12 months card**, question 5: median change of the apartment price over each city's latest 12 months, in € and in gold (the price measured in gold). With All data, cities with only annual points (Bucharest, Tirana) are counted and named as such.
-- Each card ends with the count behind its median ("Behind the median: 6 of 11 capitals · Official data"), plus "few cities" under 5.
-
-## 4. Home: buttons
-
-Eight native buttons. Insert > Buttons > **Blank**, then:
-
-| Button | Text | Destination | x | y | w | h |
-|---|---|---|---|---|---|---|
-| Q1 | `1 · Gold or apartment: which kept its value?` | Gold or apartment | 24 | 656 | 212 | 92 |
-| Q2 | `2 · How many kilograms of gold buy 70 m²?` | Kilograms of gold | 260 | 656 | 212 | 92 |
-| Q3 | `3 · How many years of salary buy 70 m²?` | Years of salary | 496 | 656 | 212 | 92 |
-| Q4 | `4 · Prices since 2010: faster than wages and inflation?` | Prices since 2010 | 732 | 656 | 212 | 92 |
-| Q5 | `5 · What changed in the last 12 months?` | Last 12 months | 968 | 656 | 212 | 92 |
-| Q6 | `6 · Do EU, NATO and euro capitals differ?` | Groups | 1204 | 656 | 212 | 92 |
-| Link | `City profile →` | City profile | 1124 | 622 | 128 | 24 |
-| Link | `Sources & how to read →` | Sources & how to read | 1264 | 622 | 152 | 24 |
-
-**Question buttons, styled as cards** (Format > Button > Style, state by state):
-
-- **Text:** on, Segoe UI Semibold 15, #1F3A2E, horizontal alignment left, vertical alignment top, text wrap on, padding 16 top and bottom, 18 left and right.
-- **Fill:** #FFFDF8, 0% transparency. **Border:** #E3DCCB, 1 px, rounded corners 12 px. Icon **off**, shadow **off**, glow **off**.
-- **On hover:** fill #FFFFFF, border #B08D57 2 px. **On press:** fill #F5F1E8. **Disabled:** not used.
-- **Action:** on, type **Page navigation**, destination as in the table. **Tooltip:** "Go to question N".
-- **Accessibility:** alt text = the question (Format > General > Alt text), so screen readers read the destination.
-
-**Links:** the same, but no fill and no border in every state, text Segoe UI Semibold 13 #1F3A2E aligned right, hover text #B08D57.
-
-In Publish to Web, a button opens its page with one click. In Desktop, hold **Ctrl** and click.
-
-## 5. Tab order
-
-**View > Selection > Tab order**, top to bottom: header, Data tier toggle, Group filter, hero, the three cards, menu label, Q1–Q6, the two links, footer.
-
-## 6. Phone layout
-
-**View > Mobile layout.** Drag the visuals onto the phone canvas in this order, each across the full width unless noted. Heights are those of the phone preview (360 px wide canvas, 12 px margins and gaps); snap them to the nearest grid line.
-
-| # | Visual | Width | Height |
-|---|---|---|---|
-| 1 | Header | full | 132 |
-| 2 | Data tier toggle, Group filter | side by side (196 + 128) | 36 |
-| 3 | Hero | full | 440 |
-| 4 | Card: gold | full | 236 |
-| 5 | Card: salaries | full | 236 |
-| 6 | Card: last 12 months | full | 236 |
-| 7 | Menu label | full | 20 |
-| 8 | Q1 to Q6, one per row | full | 60 each |
-| 9 | City profile, Sources links | side by side (160 + 176) | 24 |
-| 10 | Footer | full | 96 |
-
-Below 720 px the measures switch by themselves: the hero stacks its bars under the text and its headline drops to 26 px, the big card numbers to 30 px, and the footer wraps into three lines. On the phone, set the button text to 14 px if a question wraps to three lines.
-
-## 7. Check
-
-- In DAX query view, run `measures.dax`. The two "v1.1 Home" `EVALUATE`s (one row per group, Official and All data) list every number and sentence of the hero and the cards. Compare them with `smoke-test-v1.1.md` (tables "v1.1 home, …"), or paste them into `qa/dax_result.tsv` and run `python qa/check_headlines.py --dax qa/dax_result.tsv`: the sentences are compared character by character.
-- In the report, switch the tier and the group on Home, then open page 1: both slicers should show the same selection.
-- **Expected (Official, All capitals):** hero "Gold beat the apartment in all 9 capitals with a price index.", median 50; gold card 3.1 → 1.6 kg (6 of 11 capitals); salaries card 15.5 → 14.1 years (6 of 11); last 12 months +10% in €, −16% in gold (9 of 11).
-- **Expected (All data, EU):** hero "Gold beat the apartment in all 4 EU capitals with a price index.", median 46; gold card 4.0 → 2.0 kg (5 of 5); salaries 13.5 → 13.4 years (5 of 5); last 12 months +13% in €, −16% in gold (5 of 5, Bucharest on annual points).
+In **Advanced options**, tick **Sync field changes to other slicers** and **Sync filter changes to other slicers** for each group.

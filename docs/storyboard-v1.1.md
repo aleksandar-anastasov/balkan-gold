@@ -16,7 +16,7 @@ Agreed 2026-12-20. The model and measures come first; page layouts follow.
 
 | # | Page | Answers |
 |---|---|---|
-| 0 | Home: hero, three answer cards, question buttons | 1–3 |
+| 0 | Home: headline, map, three live numbers, links to the questions | 1, 2, 4 |
 | 1 | Gold or apartment | 1 |
 | 2 | Kilograms of gold | 2 |
 | 3 | Years of salary | 3 |
@@ -48,7 +48,7 @@ Free visuals only: HTML Content for text and cards, Deneb for charts, native sli
   - `dumbbell.json` (pages 2–3);
   - `lines-gold-or-apartment.json` (page 1), `lines-prices-since-2010.json` (page 4), `lines-groups.json` (page 6);
   - `diverging-bars.json` (page 5).
-- **Frame** (every page): `HTML frame header` (question and live answer, from the `Page question` table), `HTML frame footer`, the Data tier toggle and the Group filter, synced across pages 0–8 (`powerbi/page-0.md`, section 2).
-- **Page 0, Home:** built as a kit in `powerbi/page-0.md` (hero for question 1, three answer cards, question buttons, phone layout), previews in `powerbi/preview/`.
+- **Frame** (pages 1–8): `HTML frame header` (question and live answer, from the `Page question` table), `HTML frame footer`, the Data tier toggle and the Group filter, synced across pages 1–8 (`powerbi/page-0.md`, section 6).
+- **Page 0, Home** (final design, 2026-12-20): headline and subline on the left, the map as the canvas background (`powerbi/assets/`, from `scripts/make_map.py`), three live numbers in a strip, invisible native buttons for navigation. Always Official data for all capitals; no toggle or group filter. Kit in `powerbi/page-0.md`, previews in `powerbi/preview/`.
 - **Expected values:** `powerbi/smoke-test-v1.1.md`.
 - **Definitions:** `docs/methodology.md`, "Version 1.1 measures".

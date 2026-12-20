@@ -3087,305 +3087,220 @@ createOrReplace
 				        & "</div>"
 			displayFolder: v1.1 Frame
 
-		measure 'Group noun' =
-				SWITCH (
-				    [Selected group],
-				    "EU", "EU capitals",
-				    "non-EU", "non-EU capitals",
-				    "NATO", "NATO capitals",
-				    "non-NATO", "non-NATO capitals",
-				    "uses the euro", "euro-using capitals",
-				    "non-euro", "non-euro capitals",
-				    "capitals"
-				)
-			displayFolder: v1.1 Home
-
-		measure 'Cities with years of salary' =
-				VAR SelectedGroup = [Selected group]
-				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
-				RETURN
-				    COUNTROWS (
-				        FILTER (
-				            ADDCOLUMNS (
-				                FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
-				                "@Years", [Years of average net salary per 70 m² (latest)]
-				            ),
-				            NOT ISBLANK ( [@Years] )
-				        )
-				    ) + 0
+		measure 'Home: cities cheaper in gold' =
+				CALCULATE ( [Cities cheaper in gold], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "All capitals" )
 			formatString: 0
 			displayFolder: v1.1 Home
 
-		measure 'Years of average salary (base year), group median' =
-				VAR SelectedGroup = [Selected group]
-				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
-				VAR CityValues =
+		measure 'Home: cities with price in gold' =
+				CALCULATE ( [Cities with price in gold], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "All capitals" )
+			formatString: 0
+			displayFolder: v1.1 Home
+
+		measure 'Home: kg drop city' =
+				// The capital whose 70 m² lost the most kilograms of gold between its first year with a € level and now.
+				VAR CityDrops =
 				    FILTER (
-				        ADDCOLUMNS (
-				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
-				            "@Years", [Years of average net salary per 70 m² (base year)]
+				        CALCULATETABLE (
+				            ADDCOLUMNS (
+				                ALL ( DimCity[city] ),
+				                "@KgBase", [Kg of gold per 70 m² (base year)],
+				                "@KgLatest", [Kg of gold per 70 m² (latest)]
+				            ),
+				            'Data tier'[Data tier] = "Official"
 				        ),
-				        NOT ISBLANK ( [@Years] )
+				        NOT ISBLANK ( [@KgBase] ) && NOT ISBLANK ( [@KgLatest] )
 				    )
 				RETURN
-				    MEDIANX ( CityValues, [@Years] )
+				    MAXX ( TOPN ( 1, CityDrops, [@KgBase] - [@KgLatest], DESC, DimCity[city], ASC ), DimCity[city] )
+			displayFolder: v1.1 Home
+
+		measure 'Home: kg drop base' =
+				VAR CityName = [Home: kg drop city]
+				RETURN
+				    CALCULATE ( [Kg of gold per 70 m² (base year)], DimCity[city] = CityName, 'Data tier'[Data tier] = "Official" )
+			formatString: 0.00
+			displayFolder: v1.1 Home
+
+		measure 'Home: kg drop latest' =
+				VAR CityName = [Home: kg drop city]
+				RETURN
+				    CALCULATE ( [Kg of gold per 70 m² (latest)], DimCity[city] = CityName, 'Data tier'[Data tier] = "Official" )
+			formatString: 0.00
+			displayFolder: v1.1 Home
+
+		measure 'Home: kg drop base year' =
+				VAR CityName = [Home: kg drop city]
+				RETURN
+				    CALCULATE ( [Level base year], DimCity[city] = CityName, 'Data tier'[Data tier] = "Official" )
+			formatString: 0
+			displayFolder: v1.1 Home
+
+		measure 'Home: price rise city' =
+				// The capital with the biggest rise of its apartment € index since its base year, on page 4's base (the first
+				// year with both a price index and a net wage), so the wage comparison uses the same years.
+				VAR CityRises =
+				    FILTER (
+				        CALCULATETABLE (
+				            ADDCOLUMNS ( ALL ( DimCity[city] ), "@Apartments", [Since base: apartments (latest)] ),
+				            'Data tier'[Data tier] = "Official"
+				        ),
+				        NOT ISBLANK ( [@Apartments] )
+				    )
+				RETURN
+				    MAXX ( TOPN ( 1, CityRises, [@Apartments], DESC, DimCity[city], ASC ), DimCity[city] )
+			displayFolder: v1.1 Home
+
+		measure 'Home: price rise apartments' =
+				VAR CityName = [Home: price rise city]
+				RETURN
+				    CALCULATE ( [Since base: apartments (latest)], DimCity[city] = CityName, 'Data tier'[Data tier] = "Official" )
 			formatString: 0.0
 			displayFolder: v1.1 Home
 
-		measure 'First years: € level' =
-				// "(2010)", "(2010; Sarajevo 2015)" or "(2010; Bucharest 2022, Tirana 2024)": the base years behind "then".
-				VAR SelectedGroup = [Selected group]
-				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
-				VAR CityYears =
-				    FILTER (
-				        ADDCOLUMNS ( FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ), "@FirstYear", [Level base year] ),
-				        NOT ISBLANK ( [@FirstYear] )
-				    )
-				VAR Has2010 = NOT ISEMPTY ( FILTER ( CityYears, [@FirstYear] = 2010 ) )
-				VAR LaterYears =
-				    CONCATENATEX (
-				        FILTER ( CityYears, [@FirstYear] > 2010 ),
-				        DimCity[city] & " " & [@FirstYear],
-				        ", ",
-				        [@FirstYear], ASC,
-				        DimCity[city], ASC
-				    )
+		measure 'Home: price rise wages' =
+				VAR CityName = [Home: price rise city]
 				RETURN
-				    "(" & IF ( Has2010, "2010" & IF ( LaterYears <> "", "; " ) ) & LaterYears & ")"
+				    CALCULATE ( [Since base: net wages (latest)], DimCity[city] = CityName, 'Data tier'[Data tier] = "Official" )
+			formatString: 0.0
 			displayFolder: v1.1 Home
 
-		measure 'First years: average salary' =
-				VAR SelectedGroup = [Selected group]
-				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
-				VAR CityYears =
-				    FILTER (
-				        ADDCOLUMNS (
-				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
-				            "@FirstYear", IF ( NOT ISBLANK ( [Years of average net salary per 70 m² (latest)] ), [Average salary base year] )
-				        ),
-				        NOT ISBLANK ( [@FirstYear] )
-				    )
-				VAR Has2010 = NOT ISEMPTY ( FILTER ( CityYears, [@FirstYear] = 2010 ) )
-				VAR LaterYears =
-				    CONCATENATEX (
-				        FILTER ( CityYears, [@FirstYear] > 2010 ),
-				        DimCity[city] & " " & [@FirstYear],
-				        ", ",
-				        [@FirstYear], ASC,
-				        DimCity[city], ASC
-				    )
+		measure 'Home: price rise base year' =
+				VAR CityName = [Home: price rise city]
 				RETURN
-				    "(" & IF ( Has2010, "2010" & IF ( LaterYears <> "", "; " ) ) & LaterYears & ")"
-			displayFolder: v1.1 Home
-
-		measure 'Cities on annual points' =
-				// All-data cities whose 12-month change is the change between their last two annual points.
-				VAR SelectedGroup = [Selected group]
-				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
-				RETURN
-				    COUNTROWS (
-				        FILTER (
-				            ADDCOLUMNS (
-				                FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
-				                "@ChangeTier", [12-month change tier]
-				            ),
-				            [@ChangeTier] = "All data"
-				        )
-				    ) + 0
+				    CALCULATE ( [Price in salaries base year], DimCity[city] = CityName, 'Data tier'[Data tier] = "Official" )
 			formatString: 0
 			displayFolder: v1.1 Home
 
-		measure 'Hero headline' =
-				// Question 1 in one line: did gold or the apartment keep its value better, counted over capitals with an index.
-				VAR Ranked = [Cities with price in gold]
-				VAR Cheaper = [Cities cheaper in gold]
-				VAR NounText = [Group noun]
+		measure 'Home: number 1' =
+				VAR Ranked = [Home: cities with price in gold]
 				RETURN
-				    SWITCH (
-				        TRUE (),
-				        Ranked = 0, "No " & NounText & " with a price index yet.",
-				        Cheaper = Ranked && Ranked > 1, "Gold beat the apartment in all " & Ranked & " " & NounText & " with a price index.",
-				        Cheaper = 0 && Ranked > 1, "The apartment beat gold in all " & Ranked & " " & NounText & " with a price index.",
-				        Cheaper * 2 >= Ranked, "Gold beat the apartment in " & Cheaper & " of " & Ranked & " " & NounText & " with a price index.",
-				        "The apartment beat gold in " & ( Ranked - Cheaper ) & " of " & Ranked & " " & NounText & " with a price index."
-				    )
+				    IF ( Ranked = 0, "–", [Home: cities cheaper in gold] & " of " & Ranked )
 			displayFolder: v1.1 Home
 
-		measure 'Hero subline' =
-				VAR Ranked = [Cities with price in gold]
-				VAR MedianChange = ( ROUND ( [Price in gold (latest), group median], 0 ) - 100 ) / 100
-				VAR ChangeText =
-				    SWITCH (
-				        TRUE (),
-				        MedianChange < 0, FORMAT ( ABS ( MedianChange ), "0%", "en-US" ) & " less gold than in its base year (2010 for most), because gold rose faster.",
-				        MedianChange > 0, FORMAT ( MedianChange, "0%", "en-US" ) & " more gold than in its base year (2010 for most), because apartment prices rose faster.",
-				        "as much gold as in its base year (2010 for most)."
-				    )
+		measure 'Home: line 1' =
+				IF (
+				    [Home: cities with price in gold] = 0,
+				    "No capital has a price index yet.",
+				    "capitals with a price index: a 70 m² apartment now costs less gold than in its base year (2010 for most)."
+				)
+			displayFolder: v1.1 Home
+
+		measure 'Home: number 2' =
+				VAR KgBase = [Home: kg drop base]
 				RETURN
 				    IF (
-				        Ranked > 0,
-				        "Priced in gold, the median apartment now costs " & ChangeText & " "
-				            & Ranked & " of " & [Cities in group] & " " & [Group noun] & " have a price index"
-				            & IF ( Ranked < 5, ": few cities, so read it as a pattern, not a rule.", "." )
-				    )
-			displayFolder: v1.1 Home
-
-		measure 'Card gold sentence' =
-				VAR CityCount = [Cities with kg of gold]
-				RETURN
-				    IF (
-				        CityCount = 0,
-				        "No " & [Group noun] & " with a € level in the " & [Data tier phrase] & ".",
-				        "Median for 70 m²: " & FORMAT ( [Kg of gold (base year), group median], "0.0", "en-US" ) & " kg of gold then, "
-				            & FORMAT ( [Kg of gold (latest), group median], "0.0", "en-US" ) & " kg now. Then = each city"
-				            & UNICHAR ( 8217 ) & "s first year with data " & [First years: € level] & "."
-				    )
-			displayFolder: v1.1 Home
-
-		measure 'Card salaries sentence' =
-				VAR CityCount = [Cities with years of salary]
-				RETURN
-				    IF (
-				        CityCount = 0,
-				        "No " & [Group noun] & " with both a € level and a net wage in the " & [Data tier phrase] & ".",
-				        "Median for 70 m²: " & FORMAT ( [Years of average salary (base year), group median], "0.0", "en-US" )
-				            & " years of average net pay then, " & FORMAT ( [Years of average salary (latest), group median], "0.0", "en-US" )
-				            & " years now. Then = each city" & UNICHAR ( 8217 ) & "s first year with data "
-				            & [First years: average salary] & "."
-				    )
-			displayFolder: v1.1 Home
-
-		measure 'Card 12 months sentence' =
-				VAR CityCount = [Cities with 12-month change]
-				VAR EuroChange = ROUND ( [12-month change in €, group median], 2 )
-				VAR GoldChange = ROUND ( [12-month change in gold, group median], 2 )
-				VAR AnnualCount = [Cities on annual points]
-				VAR PercentFormat = "+0%;" & UNICHAR ( 8722 ) & "0%;0%"
-				RETURN
-				    IF (
-				        CityCount = 0,
-				        "No " & [Group noun] & " with a price change in the " & [Data tier phrase] & ".",
-				        "Median over each capital" & UNICHAR ( 8217 ) & "s latest 12 months: " & FORMAT ( EuroChange, PercentFormat, "en-US" )
-				            & " in euros, " & FORMAT ( GoldChange, PercentFormat, "en-US" ) & " in gold"
-				            & SWITCH (
-				                TRUE (),
-				                GoldChange < 0, ": gold rose faster than apartment prices.",
-				                GoldChange > 0, ": apartment prices rose faster than gold.",
-				                "."
-				            )
-				            & IF ( AnnualCount > 0, " " & AnnualCount & " All-data " & IF ( AnnualCount = 1, "city uses", "cities use" ) & " annual points." )
-				    )
-			displayFolder: v1.1 Home
-
-		measure 'Home motion style' =
-				// CSS only (no JavaScript): a short fade-up per block, a bar that grows; switched off for reduced motion.
-				// Below 720 px (the phone layout: the visual is its own frame) the hero stacks and the big type shrinks.
-				"<style>.bg-up{animation:bgUp .6s cubic-bezier(.2,.7,.2,1) both}.bg-grow{transform-origin:left center;animation:bgGrow .9s cubic-bezier(.2,.7,.2,1) .25s both}"
-				    & "@keyframes bgUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}"
-				    & "@keyframes bgGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}"
-				    & "@media (prefers-reduced-motion:reduce){.bg-up,.bg-grow{animation:none}}"
-				    & "@media (max-width:720px){.bg-hero{flex-direction:column!important;gap:20px!important;padding:22px 24px!important}"
-				    & ".bg-bars{flex:1 1 auto!important;align-self:stretch!important}.bg-h1{font-size:26px!important}.bg-sub{font-size:14px!important}.bg-big{font-size:30px!important}}</style>"
-			displayFolder: v1.1 Home
-
-		measure 'HTML home hero' =
-				VAR Headline = [Hero headline]
-				VAR MedianValue = [Price in gold (latest), group median]
-				VAR MedianShown = ROUND ( MedianValue, 0 )
-				VAR ScaleMax = MAX ( 100, MedianShown )
-				VAR BaseWidth = FORMAT ( 100 / ScaleMax * 100, "0.0", "en-US" )
-				VAR NowWidth = FORMAT ( MedianShown / ScaleMax * 100, "0.0", "en-US" )
-				VAR HeadlineHtml =
-				    SUBSTITUTE (
-				        SUBSTITUTE ( Headline, "Gold beat", "<span style='color:#C9A96E;'>Gold</span> beat" ),
-				        "beat gold", "beat <span style='color:#C9A96E;'>gold</span>"
-				    )
-				VAR BarsHtml =
-				    IF (
-				        NOT ISBLANK ( MedianValue ),
-				        "<div class='bg-bars' style='flex:0 0 340px;align-self:center;'>"
-				            & "<div style='font-size:12px;font-weight:600;letter-spacing:1.5px;color:#9FB3A6;'>70 m² IN GOLD, MEDIAN</div>"
-				            & "<div style='display:flex;align-items:center;gap:12px;margin-top:16px;'><div style='flex:1;'><div style='height:14px;border-radius:7px;border:1px solid #C9A96E;box-sizing:border-box;width:" & BaseWidth & "%;'></div></div><div style='width:96px;font-size:13px;color:#C9D3CC;'>base year <b style='color:#F5F1E8;'>100</b></div></div>"
-				            & "<div style='display:flex;align-items:center;gap:12px;margin-top:12px;'><div style='flex:1;'><div class='bg-grow' style='height:14px;border-radius:7px;background:#C9A96E;width:" & NowWidth & "%;'></div></div><div style='width:96px;font-size:13px;color:#C9D3CC;'>now <b style='color:#F5F1E8;font-size:22px;'>" & FORMAT ( MedianShown, "0", "en-US" ) & "</b></div></div>"
-				            & "</div>"
-				    )
-				RETURN
-				    [Home motion style]
-				        & "<div class='bg-hero' style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;display:flex;gap:56px;align-items:stretch;padding:30px 44px;background:#1F3A2E;border-radius:16px;'>"
-				        & "<div class='bg-up' style='flex:1;display:flex;flex-direction:column;justify-content:center;'>"
-				        & "<div style='font-size:12px;font-weight:600;letter-spacing:2px;color:#C9A96E;'>QUESTION 1 · GOLD OR APARTMENT: WHICH KEPT ITS VALUE?</div>"
-				        & "<div class='bg-h1' style='font-size:42px;font-weight:600;line-height:1.12;color:#F5F1E8;margin-top:14px;letter-spacing:-0.5px;'>" & HeadlineHtml & "</div>"
-				        & "<div class='bg-sub' style='font-size:16px;line-height:1.5;color:#C9D3CC;margin-top:14px;max-width:760px;'>" & [Hero subline] & "</div>"
-				        & "</div>"
-				        & BarsHtml
-				        & "</div>"
-			displayFolder: v1.1 Home
-
-		measure 'HTML home card gold' =
-				VAR CityCount = [Cities with kg of gold]
-				VAR BigText =
-				    IF (
-				        CityCount = 0,
+				        ISBLANK ( KgBase ),
 				        "–",
-				        FORMAT ( [Kg of gold (base year), group median], "0.0", "en-US" ) & "<span style='color:#B9BFB8;font-weight:400;'> → </span>"
-				            & "<span style='color:#B08D57;'>" & FORMAT ( [Kg of gold (latest), group median], "0.0", "en-US" ) & "</span>"
-				            & "<span style='font-size:16px;font-weight:400;color:#5E6B62;'> kg</span>"
+				        FORMAT ( KgBase, "0.0", "en-US" ) & " → " & FORMAT ( [Home: kg drop latest], "0.0", "en-US" ) & " kg"
 				    )
-				RETURN
-				    [Home motion style]
-				        & "<div class='bg-up' style='animation-delay:.10s;font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:22px 26px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:14px;display:flex;flex-direction:column;'>"
-				        & "<div style='font-size:12px;font-weight:600;letter-spacing:1.5px;color:#5E6B62;'><span style='display:inline-block;width:8px;height:8px;border-radius:4px;background:#B08D57;margin-right:8px;'></span>GOLD · KG FOR 70 M², THEN → NOW</div>"
-				        & "<div class='bg-big' style='font-size:40px;font-weight:600;color:#1E2B24;line-height:1.1;margin-top:12px;'>" & BigText & "</div>"
-				        & "<div style='font-size:14px;line-height:1.45;color:#1E2B24;margin-top:10px;flex:1;'>" & [Card gold sentence] & "</div>"
-				        & "<div style='font-size:12px;color:#5E6B62;margin-top:10px;'>Behind the median: " & CityCount & " of " & [Cities in group] & " " & [Group noun] & " · " & [Data tier phrase] & IF ( CityCount > 0 && CityCount < 5, " · few cities" ) & "</div>"
-				        & "</div>"
 			displayFolder: v1.1 Home
 
-		measure 'HTML home card salaries' =
-				VAR CityCount = [Cities with years of salary]
-				VAR BigText =
+		measure 'Home: line 2' =
+				VAR KgBase = [Home: kg drop base]
+				VAR ChangeRounded = ROUND ( DIVIDE ( [Home: kg drop latest], KgBase ) - 1, 2 )
+				RETURN
 				    IF (
-				        CityCount = 0,
-				        "–",
-				        FORMAT ( [Years of average salary (base year), group median], "0.0", "en-US" ) & "<span style='color:#B9BFB8;font-weight:400;'> → </span>"
-				            & "<span style='color:#3D6A8A;'>" & FORMAT ( [Years of average salary (latest), group median], "0.0", "en-US" ) & "</span>"
-				            & "<span style='font-size:16px;font-weight:400;color:#5E6B62;'> years</span>"
+				        ISBLANK ( KgBase ),
+				        "No capital has a € level yet.",
+				        [Home: kg drop city] & ": the biggest drop in kg of gold for 70 m², " & [Home: kg drop base year] & " to now ("
+				            & IF ( ChangeRounded < 0, UNICHAR ( 8722 ), IF ( ChangeRounded > 0, "+" ) )
+				            & FORMAT ( ABS ( ChangeRounded ), "0%", "en-US" ) & ")."
 				    )
-				RETURN
-				    [Home motion style]
-				        & "<div class='bg-up' style='animation-delay:.20s;font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:22px 26px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:14px;display:flex;flex-direction:column;'>"
-				        & "<div style='font-size:12px;font-weight:600;letter-spacing:1.5px;color:#5E6B62;'><span style='display:inline-block;width:8px;height:8px;border-radius:4px;background:#3D6A8A;margin-right:8px;'></span>SALARIES · YEARS OF AVERAGE PAY, THEN → NOW</div>"
-				        & "<div class='bg-big' style='font-size:40px;font-weight:600;color:#1E2B24;line-height:1.1;margin-top:12px;'>" & BigText & "</div>"
-				        & "<div style='font-size:14px;line-height:1.45;color:#1E2B24;margin-top:10px;flex:1;'>" & [Card salaries sentence] & "</div>"
-				        & "<div style='font-size:12px;color:#5E6B62;margin-top:10px;'>Behind the median: " & CityCount & " of " & [Cities in group] & " " & [Group noun] & " · " & [Data tier phrase] & IF ( CityCount > 0 && CityCount < 5, " · few cities" ) & "</div>"
-				        & "</div>"
 			displayFolder: v1.1 Home
 
-		measure 'HTML home card 12 months' =
-				VAR CityCount = [Cities with 12-month change]
-				VAR PercentFormat = "+0%;" & UNICHAR ( 8722 ) & "0%;0%"
-				VAR BigText =
+		measure 'Home: number 3' =
+				VAR ApartmentsIndex = [Home: price rise apartments]
+				VAR RiseRounded = ( ROUND ( ApartmentsIndex, 0 ) - 100 ) / 100
+				RETURN
 				    IF (
-				        CityCount = 0,
+				        ISBLANK ( ApartmentsIndex ),
 				        "–",
-				        FORMAT ( ROUND ( [12-month change in €, group median], 2 ), PercentFormat, "en-US" )
-				            & "<span style='font-size:16px;font-weight:400;color:#5E6B62;'> in €</span>"
-				            & "<span style='color:#B9BFB8;font-weight:400;'> · </span>"
-				            & "<span style='color:#B08D57;'>" & FORMAT ( ROUND ( [12-month change in gold, group median], 2 ), PercentFormat, "en-US" ) & "</span>"
-				            & "<span style='font-size:16px;font-weight:400;color:#5E6B62;'> in gold</span>"
+				        IF ( RiseRounded < 0, UNICHAR ( 8722 ), IF ( RiseRounded > 0, "+" ) ) & FORMAT ( ABS ( RiseRounded ), "0%", "en-US" )
 				    )
+			displayFolder: v1.1 Home
+
+		measure 'Home: line 3' =
+				VAR ApartmentsIndex = [Home: price rise apartments]
+				VAR WagesIndex = [Home: price rise wages]
+				VAR RiseShown = ROUND ( ApartmentsIndex, 0 )
+				VAR WagesShown = ROUND ( WagesIndex, 0 )
+				VAR WagesChange = ( WagesShown - 100 ) / 100
+				VAR WagesText =
+				    IF ( WagesChange < 0, UNICHAR ( 8722 ), IF ( WagesChange > 0, "+" ) ) & FORMAT ( ABS ( WagesChange ), "0%", "en-US" )
 				RETURN
-				    [Home motion style]
-				        & "<div class='bg-up' style='animation-delay:.30s;font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:22px 26px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:14px;display:flex;flex-direction:column;'>"
-				        & "<div style='font-size:12px;font-weight:600;letter-spacing:1.5px;color:#5E6B62;'><span style='display:inline-block;width:8px;height:8px;border-radius:4px;background:#1F3A2E;margin-right:8px;'></span>LAST 12 MONTHS · APARTMENTS IN € AND IN GOLD</div>"
-				        & "<div class='bg-big' style='font-size:40px;font-weight:600;color:#1E2B24;line-height:1.1;margin-top:12px;'>" & BigText & "</div>"
-				        & "<div style='font-size:14px;line-height:1.45;color:#1E2B24;margin-top:10px;flex:1;'>" & [Card 12 months sentence] & "</div>"
-				        & "<div style='font-size:12px;color:#5E6B62;margin-top:10px;'>Behind the median: " & CityCount & " of " & [Cities in group] & " " & [Group noun] & " · " & [Data tier phrase] & IF ( CityCount > 0 && CityCount < 5, " · few cities" ) & "</div>"
+				    IF (
+				        ISBLANK ( ApartmentsIndex ),
+				        "No capital has a price index and a net wage yet.",
+				        [Home: price rise city] & ": the biggest € price rise since " & [Home: price rise base year] & ". Wages there rose "
+				            & SWITCH ( TRUE (), WagesShown > RiseShown, "faster", WagesShown < RiseShown, "slower", "about as fast" )
+				            & " (" & WagesText & ")."
+				    )
+			displayFolder: v1.1 Home
+
+		measure 'Home style' =
+				// CSS only (no JavaScript): a gentle fade-up on load, off for reduced motion. Below 720 px (the phone layout;
+				// each visual is its own frame) the type shrinks and the strip stacks, with fixed heights for the buttons.
+				"<style>.bh-up{animation:bhUp .7s cubic-bezier(.2,.7,.2,1) both}"
+				    & "@keyframes bhUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}"
+				    & "@media (prefers-reduced-motion:reduce){.bh-up{animation:none}}"
+				    & "@media (max-width:720px){.bh-h1{font-size:28px!important;height:62px!important;margin-top:12px!important;letter-spacing:-0.3px!important}"
+				    & ".bh-sub{font-size:14px!important;height:44px!important;max-width:none!important;margin-top:12px!important}"
+				    & ".bh-act{margin-top:16px!important;height:44px!important}.bh-pill{width:212px!important;height:44px!important;font-size:15px!important}"
+				    & ".bh-link{width:112px!important;margin-left:12px!important}"
+				    & ".bh-strip{display:block!important;border-top:0!important}"
+				    & ".bh-col{height:132px!important;padding:16px 0 0 0!important;border-left:0!important;border-top:1px solid #D9CFBC!important;margin-bottom:12px!important}"
+				    & ".bh-num{font-size:32px!important}.bh-arrow{left:0!important}}</style>"
+			displayFolder: v1.1 Home
+
+		measure 'HTML home intro' =
+				[Home style]
+				    & "<div class='bh-up' style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;background:transparent;'>"
+				    & "<div style='height:16px;line-height:16px;font-size:13px;font-weight:600;letter-spacing:2.5px;color:#B08D57;'>11 BALKAN CAPITALS · 2010 TO TODAY</div>"
+				    & "<div class='bh-h1' style='height:136px;margin-top:20px;font-size:64px;font-weight:600;line-height:1.06;letter-spacing:-1px;color:#1F3A2E;'>What does a Balkan<br>apartment really cost?</div>"
+				    & "<div class='bh-sub' style='height:54px;margin-top:20px;max-width:560px;font-size:18px;line-height:1.5;color:#3E4B43;'>One 70 m² apartment, priced in gold, in euros and in years of salary, in 11 capitals. Updated every week.</div>"
+				    & "<div class='bh-act' style='display:flex;height:48px;margin-top:32px;'>"
+				    & "<div class='bh-pill' style='box-sizing:border-box;width:248px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:24px;background:#1F3A2E;color:#F5F1E8;font-size:16px;font-weight:600;'>Explore the answers →</div>"
+				    & "<div class='bh-link' style='box-sizing:border-box;width:132px;margin-left:24px;display:flex;align-items:center;font-size:15px;color:#1F3A2E;text-decoration:underline;text-underline-offset:4px;'>or pick a city</div>"
+				    & "</div></div>"
+			displayFolder: v1.1 Home
+
+		measure 'HTML home top links' =
+				VAR LinkStyle = "display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#1F3A2E;"
+				VAR DotStyle = "width:20px;display:flex;align-items:center;justify-content:center;color:#B9A57E;"
+				RETURN
+				    "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;display:flex;background:transparent;'>"
+				        & "<div style='width:92px;" & LinkStyle & "'>Questions</div><div style='" & DotStyle & "'>·</div>"
+				        & "<div style='width:60px;" & LinkStyle & "'>Cities</div><div style='" & DotStyle & "'>·</div>"
+				        & "<div style='width:56px;" & LinkStyle & "'>Sources</div>"
 				        & "</div>"
 			displayFolder: v1.1 Home
 
-		measure 'HTML home menu label' =
-				"<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;display:flex;align-items:center;font-size:12px;font-weight:600;letter-spacing:2px;color:#5E6B62;'>EXPLORE THE QUESTIONS</div>"
+		measure 'HTML home strip' =
+				VAR ColumnStyle = "position:relative;box-sizing:border-box;height:148px;padding:22px 0 0 32px;border-left:1px solid #D9CFBC;"
+				VAR NumberStyle = "font-size:40px;font-weight:600;line-height:1.1;color:#1F3A2E;letter-spacing:-0.5px;"
+				VAR LineStyle = "font-size:14px;line-height:1.45;color:#3E4B43;margin-top:8px;max-width:380px;"
+				VAR ArrowStyle = "position:absolute;left:32px;bottom:0;width:140px;height:24px;display:flex;align-items:center;font-size:13px;font-weight:600;color:#B08D57;"
+				RETURN
+				    [Home style]
+				        & "<div class='bh-strip bh-up' style='animation-delay:.25s;font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;display:grid;grid-template-columns:442px 443px 443px;border-top:1px solid #D9CFBC;background:transparent;'>"
+				        & "<div class='bh-col' style='" & ColumnStyle & "padding-left:0;border-left:0;'><div class='bh-num' style='" & NumberStyle & "'>" & [Home: number 1] & "</div>"
+				        & "<div style='" & LineStyle & "'>" & [Home: line 1] & "</div><div class='bh-arrow' style='" & ArrowStyle & "left:0;'>See the answer →</div></div>"
+				        & "<div class='bh-col' style='" & ColumnStyle & "'><div class='bh-num' style='" & NumberStyle & "'>" & [Home: number 2] & "</div>"
+				        & "<div style='" & LineStyle & "'>" & [Home: line 2] & "</div><div class='bh-arrow' style='" & ArrowStyle & "'>See the answer →</div></div>"
+				        & "<div class='bh-col' style='" & ColumnStyle & "'><div class='bh-num' style='" & NumberStyle & "'>" & [Home: number 3] & "</div>"
+				        & "<div style='" & LineStyle & "'>" & [Home: line 3] & "</div><div class='bh-arrow' style='" & ArrowStyle & "'>See the answer →</div></div>"
+				        & "</div>"
+			displayFolder: v1.1 Home
+
+		measure 'HTML home footnote' =
+				VAR DataAsOf = [Gold data as of]
+				RETURN
+				    "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;display:flex;align-items:center;font-size:11px;color:#7A857D;background:transparent;'>"
+				        & "Official data, updated weekly · gold to "
+				        & IF ( ISBLANK ( DataAsOf ), "pending", FORMAT ( DataAsOf, "d mmm yyyy", "en-US" ) )
+				        & " · Gold: National Bank of Romania, converted to € per kg · Non-commercial project"
+				        & "</div>"
 			displayFolder: v1.1 Home
 
 		column Value
