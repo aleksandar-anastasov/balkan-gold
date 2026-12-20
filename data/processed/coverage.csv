@@ -59,7 +59,7 @@ Podgorica,minimum wage (gross),partial,2014,2026,not available 2010-2013: not co
 Podgorica,minimum wage (net),pending,,,not available 2010-2013: not covered by Eurostat; pending 2014-2026: gross: average of the half-years; net: no tax rows yet for every half-year (data/curated/tax_parameters.csv)
 Podgorica,inflation,partial,2015,2026,pending 2010-2014: national CPI before HICP starts (fetcher #10)
 Podgorica,cumulative inflation since 2010,pending,,,pending 2010-2026: national CPI before HICP starts (fetcher #10)
-Pristina,price,index only,2018-Q1,2026-Q2,no official level with a matching basis; type badge: sales; not available before 2018-Q1: the source starts then
+Pristina,price,index only,2018-Q1,2026-Q3,no official level with a matching basis; type badge: sales; not available before 2018-Q1: the source starts then
 Pristina,average net wage,partial,2012,2025,not available 2010-2011: not covered by the source; pending 2026: not yet published by the source
 Pristina,minimum wage (gross),not applicable,,,not applicable 2010-2026: no national minimum wage (Eurostat)
 Pristina,minimum wage (net),not applicable,,,not applicable 2010-2026: no national minimum wage (Eurostat)

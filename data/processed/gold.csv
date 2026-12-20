@@ -202,6 +202,7 @@ month,2026-08-01,2026-08-31,2026-08-31,3797.82,122102.76,21,True,"National Bank 
 month,2026-09-01,2026-09-30,2026-09-30,3755.31,120735.94,22,True,"National Bank of Romania gold price, via Frankfurter",https://api.frankfurter.dev/v2/rates.csv?base=EUR&quotes=XAU&providers=bnr&from=2010-01-01
 month,2026-10-01,2026-10-31,2026-10-30,3671.98,118056.85,22,True,"National Bank of Romania gold price, via Frankfurter",https://api.frankfurter.dev/v2/rates.csv?base=EUR&quotes=XAU&providers=bnr&from=2010-01-01
 month,2026-11-01,2026-11-30,2026-11-27,3472.91,111656.51,20,True,"National Bank of Romania gold price, via Frankfurter",https://api.frankfurter.dev/v2/rates.csv?base=EUR&quotes=XAU&providers=bnr&from=2010-01-01
-month,2026-12-01,2026-12-31,2026-12-11,3438.38,110546.5,8,False,"National Bank of Romania gold price, via Frankfurter",https://api.frankfurter.dev/v2/rates.csv?base=EUR&quotes=XAU&providers=bnr&from=2010-01-01
+month,2026-12-01,2026-12-31,2026-12-18,3432.76,110365.84,13,False,"National Bank of Romania gold price, via Frankfurter",https://api.frankfurter.dev/v2/rates.csv?base=EUR&quotes=XAU&providers=bnr&from=2010-01-01
 week,2026-11-30,2026-12-06,2026-12-04,3377.24,108580.7,3,True,"National Bank of Romania gold price, via Frankfurter",https://api.frankfurter.dev/v2/rates.csv?base=EUR&quotes=XAU&providers=bnr&from=2010-01-01
-week,2026-12-07,2026-12-13,2026-12-11,3444.0,110727.19,5,False,"National Bank of Romania gold price, via Frankfurter",https://api.frankfurter.dev/v2/rates.csv?base=EUR&quotes=XAU&providers=bnr&from=2010-01-01
+week,2026-12-07,2026-12-13,2026-12-11,3444.0,110727.19,5,True,"National Bank of Romania gold price, via Frankfurter",https://api.frankfurter.dev/v2/rates.csv?base=EUR&quotes=XAU&providers=bnr&from=2010-01-01
+week,2026-12-14,2026-12-20,2026-12-18,3404.26,109449.35,5,False,"National Bank of Romania gold price, via Frankfurter",https://api.frankfurter.dev/v2/rates.csv?base=EUR&quotes=XAU&providers=bnr&from=2010-01-01

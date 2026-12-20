@@ -15,7 +15,7 @@ Skopje,2022,available,84.373,0.3593,available,12,True,"Eurostat, HICP, all items
 Skopje,2023,available,91.959,0.4816,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
 Skopje,2024,available,95.853,0.5443,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
 Skopje,2025,available,100.0,0.6111,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
-Skopje,2026,available,103.393,0.6658,available,10,False,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
+Skopje,2026,available,103.584,0.6688,available,11,False,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
 Belgrade,2010,available,47.633,0.0,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
 Belgrade,2011,available,52.931,0.1112,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
 Belgrade,2012,available,56.852,0.1935,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
@@ -32,7 +32,7 @@ Belgrade,2022,available,81.802,0.7173,available,12,True,"Eurostat, HICP, all ite
 Belgrade,2023,available,91.723,0.9256,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
 Belgrade,2024,available,96.092,1.0173,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
 Belgrade,2025,available,100.0,1.0994,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
-Belgrade,2026,available,103.075,1.1639,available,10,False,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
+Belgrade,2026,available,103.289,1.1684,available,11,False,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
 Sofia,2010,available,67.834,0.0,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
 Sofia,2011,available,70.132,0.0339,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
 Sofia,2012,available,71.809,0.0586,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
@@ -49,7 +49,7 @@ Sofia,2022,available,86.684,0.2779,available,12,True,"Eurostat, HICP, all items,
 Sofia,2023,available,94.139,0.3878,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
 Sofia,2024,available,96.583,0.4238,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
 Sofia,2025,available,99.999,0.4742,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
-Sofia,2026,available,104.605,0.5421,available,11,False,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
+Sofia,2026,available,104.608,0.5421,available,11,False,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
 Zagreb,2010,available,67.152,0.0,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
 Zagreb,2011,available,68.634,0.0221,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
 Zagreb,2012,available,70.936,0.0564,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
@@ -100,7 +100,7 @@ Bucharest,2022,available,80.632,0.4711,available,12,True,"Eurostat, HICP, all it
 Bucharest,2023,available,88.49,0.6145,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
 Bucharest,2024,available,93.662,0.7089,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
 Bucharest,2025,available,100.002,0.8245,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
-Bucharest,2026,available,107.413,0.9597,available,10,False,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
+Bucharest,2026,available,107.692,0.9648,available,11,False,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
 Athens,2010,available,80.868,0.0,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
 Athens,2011,available,83.389,0.0312,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
 Athens,2012,available,84.252,0.0418,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
@@ -117,7 +117,7 @@ Athens,2022,available,90.6,0.1204,available,12,True,"Eurostat, HICP, all items, 
 Athens,2023,available,94.365,0.1669,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
 Athens,2024,available,97.193,0.2019,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
 Athens,2025,available,100.002,0.2366,available,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
-Athens,2026,available,103.948,0.2854,available,11,False,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
+Athens,2026,available,103.944,0.2854,available,11,False,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",
 Tirana,2010,pending,,,pending,,,,national CPI before HICP starts (fetcher #10)
 Tirana,2011,pending,,,pending,,,,national CPI before HICP starts (fetcher #10)
 Tirana,2012,pending,,,pending,,,,national CPI before HICP starts (fetcher #10)
@@ -134,7 +134,7 @@ Tirana,2022,available,90.458,,pending,12,True,"Eurostat, HICP, all items, monthl
 Tirana,2023,available,95.28,,pending,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",HICP starts after 2010; base year from national CPI before HICP starts (fetcher #10)
 Tirana,2024,available,97.714,,pending,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",HICP starts after 2010; base year from national CPI before HICP starts (fetcher #10)
 Tirana,2025,available,99.999,,pending,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",HICP starts after 2010; base year from national CPI before HICP starts (fetcher #10)
-Tirana,2026,available,102.822,,pending,10,False,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",HICP starts after 2010; base year from national CPI before HICP starts (fetcher #10)
+Tirana,2026,available,102.905,,pending,11,False,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",HICP starts after 2010; base year from national CPI before HICP starts (fetcher #10)
 Sarajevo,2010,pending,,,pending,,,,BHAS CPI (fetcher #9)
 Sarajevo,2011,pending,,,pending,,,,BHAS CPI (fetcher #9)
 Sarajevo,2012,pending,,,pending,,,,BHAS CPI (fetcher #9)
@@ -168,7 +168,7 @@ Podgorica,2022,available,85.275,,pending,12,True,"Eurostat, HICP, all items, mon
 Podgorica,2023,available,92.729,,pending,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",HICP starts after 2010; base year from national CPI before HICP starts (fetcher #10)
 Podgorica,2024,available,96.075,,pending,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",HICP starts after 2010; base year from national CPI before HICP starts (fetcher #10)
 Podgorica,2025,available,99.998,,pending,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",HICP starts after 2010; base year from national CPI before HICP starts (fetcher #10)
-Podgorica,2026,available,103.838,,pending,10,False,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",HICP starts after 2010; base year from national CPI before HICP starts (fetcher #10)
+Podgorica,2026,available,104.141,,pending,11,False,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",HICP starts after 2010; base year from national CPI before HICP starts (fetcher #10)
 Pristina,2010,pending,,,pending,,,,national CPI before HICP starts (fetcher #10)
 Pristina,2011,pending,,,pending,,,,national CPI before HICP starts (fetcher #10)
 Pristina,2012,pending,,,pending,,,,national CPI before HICP starts (fetcher #10)
@@ -185,4 +185,4 @@ Pristina,2022,available,90.285,,pending,12,True,"Eurostat, HICP, all items, mont
 Pristina,2023,available,94.752,,pending,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",HICP starts after 2010; base year from national CPI before HICP starts (fetcher #10)
 Pristina,2024,available,96.284,,pending,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",HICP starts after 2010; base year from national CPI before HICP starts (fetcher #10)
 Pristina,2025,available,100.002,,pending,12,True,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",HICP starts after 2010; base year from national CPI before HICP starts (fetcher #10)
-Pristina,2026,available,106.313,,pending,10,False,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",HICP starts after 2010; base year from national CPI before HICP starts (fetcher #10)
+Pristina,2026,available,106.425,,pending,11,False,"Eurostat, HICP, all items, monthly index (2025 = 100) (prc_hicp_minr)",HICP starts after 2010; base year from national CPI before HICP starts (fetcher #10)
