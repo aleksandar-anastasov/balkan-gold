@@ -31,3 +31,6 @@ data/unpublished/
 
 # Per-run notes for the QA report (scripts/common.py SOFT_FAILURE_DIR)
 data/run_status/
+
+# DAX query view results pasted for qa/check_headlines.py --dax (local only)
+qa/dax_result*.tsv

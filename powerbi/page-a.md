@@ -181,7 +181,7 @@ Insert a native **Line chart** at x 616, y 312, w 784, h 418.
 2. Click each city in the slicer:
    - Bucharest and Tirana must show an empty chart with the reason in the subtitle.
    - Sarajevo and Pristina must show their own base year in the title.
-3. Run `python qa/check_headlines.py`: it recomputes every number on pages A, A3, A4 and A5 from `data/processed` and compares with the expected values in the guides (or, with `--dax <file>`, with the third `EVALUATE` pasted from DAX query view). `python qa/spot_check_sources.py` compares one price figure and the latest net wage per city with the raw files and the live sources. `python qa/check_fx.py` recomputes every conversion to EUR from the raw exchange rates and compares one rate per currency and year with the central bank.
+3. Run `python qa/check_headlines.py`: it recomputes every number on pages A, A3, A4 and A5 from `data/processed` and compares with the expected values in the guides (or, with `--dax <file>`, with the first or third `EVALUATE` pasted from DAX query view, header row included: the first is compared for its year, 2025, the third for the latest quarter). `python qa/spot_check_sources.py` compares one price figure and the latest net wage per city with the raw files and the live sources. `python qa/check_fx.py` recomputes every conversion to EUR from the raw exchange rates and compares one rate per currency and year with the central bank.
 4. Switch the theme to dark only if you also change the HTML measures: their colors are hard-coded to the light palette.
 
 ## 6. Expected values

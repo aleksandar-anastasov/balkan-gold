@@ -16,9 +16,10 @@ Usage:
   python qa/check_headlines.py                 recompute on the working tree's data/processed
   python qa/check_headlines.py --ref 8a2eac0   recompute on data/processed as committed at that ref
   python qa/check_headlines.py --all           also list every value that matches
-  python qa/check_headlines.py --dax qa/dax_export.tsv
-      compare with the third smoke-test EVALUATE in powerbi/dax/measures.dax, copied from DAX query view and
-      pasted as a tab-separated file (header row included)
+  python qa/check_headlines.py --dax qa/dax_result.tsv
+      compare with an EVALUATE of powerbi/dax/measures.dax, copied from DAX query view and pasted as a
+      tab-separated file (header row included). The header says which one it is: the first (one row per city
+      for the smoke-test year, DimDate[Year] = 2025) or the third (latest values per city).
 Exit code 1 when any value differs.
 """
 
@@ -310,42 +311,180 @@ def normalise(text: str) -> str:
                   else str(text)).strip()
 
 
-def compare_dax(result: dict, path: Path) -> list[dict]:
-    """Compare with the third smoke-test EVALUATE, pasted from DAX query view as TSV."""
-    export = pd.read_csv(path, sep="\t")
-    export.columns = [re.sub(r"^.*\[(.*)\]$", r"\1", c) for c in export.columns]
-    columns = {"Price in gold (latest)": ("price_in_gold", 0.05), "Price in salaries (latest)": ("price_in_salaries", 0.05),
-               "Index (latest)": ("index_latest", 0.05), "€ per m² (latest)": ("eur_per_m2", 0.5),
-               "Kg of gold (latest)": ("kg_gold", 0.005), "Months avg (latest)": ("months_avg", 0.05),
-               "Months min (latest)": ("months_min", 0.05), "Rank in gold": ("rank_price_in_gold", 0),
-               "Rank in salaries": ("rank_price_in_salaries", 0)}
+def smoke_test_year() -> int:
+    """The year the first smoke-test EVALUATE filters on (TREATAS ( { 2025 }, DimDate[Year] ))."""
+    dax = (ROOT / "powerbi" / "dax" / "measures.dax").read_text(encoding="utf-8")
+    match = re.search(r"TREATAS \( \{ (\d{4}) \}, DimDate\[Year\] \)", dax)
+    if match is None:
+        raise SystemExit("measures.dax: the smoke-test EVALUATE with TREATAS ( { <year> }, DimDate[Year] ) not found")
+    return int(match[1])
+
+
+def recompute_year(year: int, ref: str | None) -> dict[str, dict]:
+    """Every city's values for one calendar year, as the first smoke-test EVALUATE shows them (DimDate[Year] = year).
+
+    Year measures average the year's quarters: EUR levels over the headline line's available quarters (Sarajevo: its
+    annual average), gold over the months of those quarters, price in gold and in salaries per quarter then averaged
+    (salaries: quarters whose year has a wage). Wages, minimum wages and inflation are the year's own row.
+    Labels, status, data-as-of and confidence ignore the year.
+    """
+    prices = read("apartment_prices.csv", ref)
+    gold = read("gold.csv", ref)
+    salaries, minimum = read("salaries_annual.csv", ref), read("minimum_wage_annual.csv", ref)
+    inflation, coverage = read("inflation_annual.csv", ref), read("coverage.csv", ref)
+    confidence = read("city_confidence.csv", ref)
+    for column in ("period_start", "period_end"):
+        prices[column] = pd.to_datetime(prices[column])
+    monthly = gold[gold["period_type"] == "month"].copy()
+    monthly["period_start"] = pd.to_datetime(monthly["period_start"])
+    gold_quarter = monthly.groupby(monthly["period_start"].dt.to_period("Q").dt.start_time)["eur_per_kg"].mean()
+    gold_year = monthly.groupby(monthly["period_start"].dt.year)["eur_per_kg"].mean()
+
+    def value(table: pd.DataFrame, city: str, column: str, status_column: str, y: int):
+        row = table[(table["city"] == city) & (table["year"] == y) & (table[status_column] == "available")]
+        return float(row[column].iloc[0]) if len(row) else None
+
+    out = {}
+    for city in CITIES:
+        line = prices[(prices["city"] == city) & (prices["is_headline"].astype(str).str.lower() == "true")]
+        in_year = line[line["period_start"].dt.year == year]
+        indexed = in_year[in_year["index_value"].notna()]
+        row: dict = {}
+        available = in_year[in_year["status"] == "available"]
+        if len(available):
+            annual = set(available["display_basis"]) == {"annual average"}
+            per_m2 = available["eur_per_m2_year_avg" if annual else "eur_per_m2"].mean()
+            cost = per_m2 * 70
+            row["€ per m²"] = per_m2
+            row["Kg of gold per 70 m²"] = cost / gold_quarter[available["period_start"].unique()].mean()
+            wage = value(salaries, city, "net_wage_eur", "status", year)
+            low = value(minimum, city, "net_eur", "net_status", year)
+            row["Months of average net salary"] = cost / wage if wage else None
+            row["Months of minimum net salary"] = cost / low if low else None
+        if len(indexed):
+            row["Index since 2010"] = indexed["index_value"].mean()
+        if len(line) and line["index_base_year"].notna().any():
+            base = int(line["index_base_year"].dropna().iloc[0])
+            index_base = line.loc[line["period_start"].dt.year == base, "index_value"].mean()
+            row["Gold base"] = f"{base} average = 100"
+            if len(indexed):
+                row["Price in gold"] = ((indexed["index_value"] / index_base)
+                                        / (indexed["period_start"].map(gold_quarter) / gold_year[base]) * 100).mean()
+            wage_years = salaries.loc[(salaries["city"] == city) & (salaries["status"] == "available"), "year"]
+            if len(wage_years):
+                salary_base = max(base, int(wage_years.min()))
+                row["Salary base"] = f"{salary_base} average = 100"
+                base_wage = value(salaries, city, "net_wage_eur", "status", salary_base)
+                salary_index_base = line.loc[line["period_start"].dt.year == salary_base, "index_value"].mean()
+                ratios = []
+                for q in indexed.itertuples():
+                    wage = value(salaries, city, "net_wage_eur", "status", q.period_start.year)
+                    if wage and q.period_start.year >= salary_base:
+                        ratios.append((q.index_value / salary_index_base) / (wage / base_wage) * 100)
+                if ratios and base_wage:
+                    row["Price in salaries"] = sum(ratios) / len(ratios)
+        row["Cumulative inflation since 2010"] = value(inflation, city, "cumulative_since_2010", "cumulative_status", year)
+        price = coverage[(coverage["city"] == city) & (coverage["measure"] == "price")]
+        status, note = (price["status"].iloc[0], price["note"].iloc[0]) if len(price) else (None, None)
+        line_note = line["note"].dropna().iloc[0] if line["note"].notna().any() else ""
+        row["Price status"] = {"index only": f"Index only: {line_note}", "under review": "Under review",
+                               "pending": "Pending", "not available": f"Not available: {note}"}.get(status)
+        row["Data as of"] = line["period_end"].max().date() if len(line) else None
+        ratings = confidence[confidence["city"] == city].set_index("measure")["confidence"].dropna()
+        measure = ("price index since 2010" if "price in gold, 2010 = 100" not in ratings
+                   and "price index since 2010" in ratings else "price in gold, 2010 = 100")
+        row["Confidence"] = ratings.get(measure)
+        out[city] = row
+    return out
+
+
+# DAX export columns of the third EVALUATE (latest values) -> recompute() key and tolerance
+LATEST_COLUMNS = {"Price in gold (latest)": ("price_in_gold", 0.05), "Price in salaries (latest)": ("price_in_salaries", 0.05),
+                  "Index (latest)": ("index_latest", 0.05), "€ per m² (latest)": ("eur_per_m2", 0.5),
+                  "Kg of gold (latest)": ("kg_gold", 0.005), "Months avg (latest)": ("months_avg", 0.05),
+                  "Months min (latest)": ("months_min", 0.05), "Rank in gold": ("rank_price_in_gold", 0),
+                  "Rank in salaries": ("rank_price_in_salaries", 0)}
+YEAR_COLUMNS = ["€ per m²", "Kg of gold per 70 m²", "Months of average net salary", "Months of minimum net salary",
+                "Index since 2010", "Price in gold", "Price in salaries", "Gold base", "Salary base",
+                "Cumulative inflation since 2010", "Price status", "Data as of", "Confidence"]
+
+
+def read_dax_export(path: Path) -> pd.DataFrame:
+    """A result copied from DAX query view: tab-separated, header row, names like DimCity[city] or [€ per m²],
+    blanks as empty cells, dates as 'Tue, 30 Jun 2026 00:00:00'. Everything is kept as text."""
+    export = pd.read_csv(path, sep="\t", dtype=str, keep_default_na=False, encoding="utf-8-sig")
+    export.columns = [re.sub(r"^[^\[]*\[(.*)\]$", r"\1", c.strip()) for c in export.columns]
+    return export
+
+
+def same(dax_text: str, ours) -> bool:
+    """Blank equals None; dates compare as dates, numbers within 1e-9 relative (the export has full precision)."""
+    dax_text = dax_text.strip()
+    if dax_text == "" or ours is None or (isinstance(ours, float) and pd.isna(ours)):
+        return dax_text == "" and (ours is None or (isinstance(ours, float) and pd.isna(ours)))
+    if hasattr(ours, "year"):
+        return pd.to_datetime(dax_text, format="%a, %d %b %Y %H:%M:%S").date() == ours
+    if isinstance(ours, str):
+        return dax_text == ours
+    try:
+        number = float(dax_text)
+    except ValueError:
+        return False
+    return abs(number - float(ours)) <= 1e-9 * max(1.0, abs(float(ours)))
+
+
+def compare_dax(path: Path, ref: str | None) -> list[dict]:
+    """Compare a pasted EVALUATE result; the header tells which EVALUATE it is (and so its filter context)."""
+    export = read_dax_export(path)
+    if "city" not in export.columns:
+        raise SystemExit(f"{path}: no DimCity[city] column in the header ({list(export.columns)}). "
+                         "Copy the whole result table from DAX query view, header row included.")
+    year_columns = [c for c in YEAR_COLUMNS if c in export.columns]
+    latest_columns = [c for c in LATEST_COLUMNS if c in export.columns]
+    if year_columns:
+        year = smoke_test_year()
+        print(f"{path.name}: first smoke-test EVALUATE (filter DimDate[Year] = {year}); "
+              f"{len(year_columns)} columns compared with pandas values for {year}.\n")
+        values = recompute_year(year, ref)
+        get = lambda city, column: values.get(city, {}).get(column)  # noqa: E731
+        compared = year_columns
+    elif latest_columns:
+        print(f"{path.name}: third smoke-test EVALUATE (latest quarter per city, no date filter); "
+              f"{len(latest_columns)} columns compared.\n")
+        result = recompute(ref)
+        get = lambda city, column: result["cities"].get(city, {}).get(LATEST_COLUMNS[column][0])  # noqa: E731
+        compared = latest_columns
+    else:
+        raise SystemExit(f"{path}: none of the columns can be compared ({list(export.columns)[1:]}). "
+                         "Paste the first or third EVALUATE of powerbi/dax/measures.dax.")
     rows = []
     for _, line in export.iterrows():
-        r = result["cities"].get(line["city"], {})
-        for column, (key, tolerance) in columns.items():
-            if column not in export.columns:
-                continue
-            dax_value = line[column]
-            ours = r.get(key)
-            same = (pd.isna(dax_value) and ours is None) or (
-                ours is not None and not pd.isna(dax_value) and abs(float(dax_value) - ours) <= tolerance)
+        for column in compared:
+            ours = get(line["city"], column)
+            if column in LATEST_COLUMNS:  # latest values: rounded tolerance, as before
+                tolerance = LATEST_COLUMNS[column][1]
+                dax_text = line[column].strip()
+                match = (dax_text == "" and ours is None) or (
+                    ours is not None and dax_text != "" and abs(float(dax_text) - ours) <= tolerance)
+            else:
+                match = same(line[column], ours)
             rows.append({"source": path.name, "city": line["city"], "metric": column,
-                         "expected": "blank" if pd.isna(dax_value) else dax_value,
-                         "recomputed": "blank" if ours is None else round(ours, 3), "match": same})
+                         "expected": line[column] or "blank",
+                         "recomputed": "blank" if ours is None else (round(ours, 6) if isinstance(ours, float) else ours),
+                         "match": match})
     return rows
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--ref", help="read data/processed as committed at this git ref")
-    parser.add_argument("--dax", type=Path, help="TSV pasted from the third smoke-test EVALUATE")
+    parser.add_argument("--dax", type=Path, help="TSV pasted from the first or third smoke-test EVALUATE (header row included)")
     parser.add_argument("--all", action="store_true", help="list every value, not only the mismatches")
     args = parser.parse_args()
-    result = recompute(args.ref)
-
     if args.dax:
-        rows = compare_dax(result, args.dax)
+        rows = compare_dax(args.dax, args.ref)
     else:
+        result = recompute(args.ref)
         rows = []
         for item in guide_tables():
             source, city, metric = item["source"], item["city"], item["metric"]
@@ -357,6 +496,8 @@ def main() -> int:
                 ours = shown(result, city, metric)
             rows.append({**item, "recomputed": ours, "match": normalise(ours) == normalise(item["expected"])})
 
+    if not rows:
+        raise SystemExit("Nothing to compare: no values were read.")
     table = pd.DataFrame(rows)
     mismatches = table[~table["match"]]
     print(f"Data: data/processed at {args.ref or 'working tree'}; {len(table)} values checked, "
