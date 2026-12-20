@@ -556,7 +556,7 @@ createOrReplace
 
 		measure 'HTML KPI Skopje in gold' =
 				VAR CityName = "Skopje"
-				VAR Value =
+				VAR PriceGold =
 				    CALCULATE ( [Price in gold (latest)], REMOVEFILTERS ( DimCity ), DimCity[city] = CityName )
 				VAR BaseYear =
 				    CALCULATE ( [Price in gold base year], REMOVEFILTERS ( DimCity ), DimCity[city] = CityName )
@@ -569,16 +569,16 @@ createOrReplace
 				        DimCity[city] = CityName,
 				        CityConfidence[measure] = "price in gold, 2010 = 100"
 				    )
-				VAR Change = Value / 100 - 1
+				VAR Change = PriceGold / 100 - 1
 				VAR ValueText =
 				    IF (
-				        ISBLANK ( Value ),
+				        ISBLANK ( PriceGold ),
 				        "–",
 				        IF ( ROUND ( Change, 2 ) < 0, UNICHAR ( 8722 ), "+" ) & FORMAT ( ABS ( Change ), "0%", "en-US" )
 				    )
 				VAR SubText =
 				    IF (
-				        ISBLANK ( Value ),
+				        ISBLANK ( PriceGold ),
 				        "Pending",
 				        "In gold, " & YEAR ( LatestStart ) & " Q" & QUARTER ( LatestStart ) & " vs " & BaseYear & " " & Badge
 				    )
@@ -592,7 +592,7 @@ createOrReplace
 
 		measure 'HTML KPI Skopje in salaries' =
 				VAR CityName = "Skopje"
-				VAR Value =
+				VAR PriceSalaries =
 				    CALCULATE ( [Price in salaries (latest)], REMOVEFILTERS ( DimCity ), DimCity[city] = CityName )
 				VAR BaseYear =
 				    CALCULATE ( [Price in salaries base year], REMOVEFILTERS ( DimCity ), DimCity[city] = CityName )
@@ -605,16 +605,16 @@ createOrReplace
 				        DimCity[city] = CityName,
 				        CityConfidence[measure] = "price in salaries, 2010 = 100"
 				    )
-				VAR Change = Value / 100 - 1
+				VAR Change = PriceSalaries / 100 - 1
 				VAR ValueText =
 				    IF (
-				        ISBLANK ( Value ),
+				        ISBLANK ( PriceSalaries ),
 				        "–",
 				        IF ( ROUND ( Change, 2 ) < 0, UNICHAR ( 8722 ), "+" ) & FORMAT ( ABS ( Change ), "0%", "en-US" )
 				    )
 				VAR SubText =
 				    IF (
-				        ISBLANK ( Value ),
+				        ISBLANK ( PriceSalaries ),
 				        "Pending",
 				        "In average net salaries, " & YEAR ( LatestStart ) & " Q" & QUARTER ( LatestStart ) & " vs " & BaseYear & " " & Badge
 				    )
@@ -691,7 +691,7 @@ createOrReplace
 				VAR Rows =
 				    CONCATENATEX (
 				        Cities,
-				        VAR Value = [@Value]
+				        VAR CityValue = [@Value]
 				        VAR BaseNote =
 				            IF (
 				                NOT ISBLANK ( [@BaseYear] ) && [@BaseYear] <> 2010,
@@ -713,10 +713,10 @@ createOrReplace
 				            )
 				        VAR BarCell =
 				            IF (
-				                ISBLANK ( Value ),
+				                ISBLANK ( CityValue ),
 				                "<div style='flex:1;font-size:12px;font-style:italic;color:#5E6B62;'>" & Reason & "</div>",
 				                "<div style='flex:1;position:relative;height:14px;background:#EFE9DC;border-radius:3px;'>"
-				                    & "<div style='width:" & FORMAT ( Value / ScaleMax * 100, "0.0", "en-US" )
+				                    & "<div style='width:" & FORMAT ( CityValue / ScaleMax * 100, "0.0", "en-US" )
 				                    & "%;height:100%;background:#1F3A2E;border-radius:3px;'></div>"
 				                    & BaseMarker
 				                    & "</div>"
@@ -726,7 +726,7 @@ createOrReplace
 				                & "<div style='width:92px;font-size:13px;color:#1E2B24;line-height:1.2;'>" & DimCity[city] & BaseNote & "</div>"
 				                & BarCell
 				                & "<div style='width:36px;text-align:right;font-size:13px;font-weight:600;color:#1E2B24;'>"
-				                & IF ( NOT ISBLANK ( Value ), FORMAT ( Value, "0", "en-US" ) )
+				                & IF ( NOT ISBLANK ( CityValue ), FORMAT ( CityValue, "0", "en-US" ) )
 				                & "</div>"
 				                & "<div style='width:18px;'>" & [@Badge] & "</div>"
 				                & "</div>",
