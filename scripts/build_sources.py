@@ -54,7 +54,11 @@ def published_uses() -> pd.DataFrame:
                               ("minimum_wage_annual.csv", "status", "minimum wage"),
                               ("inflation_annual.csv", "status", "inflation")]:
         table = read(name)
-        frames.append(table.loc[table[status] == "available", ["source_name", "city"]].assign(used_for=use))
+        used = table.loc[table[status] == "available", ["source_name", "city"]].assign(used_for=use)
+        if name == "salaries_annual.csv":
+            # A year averaged over months from two tables (e.g. a trailing 12 months) names both, joined by "; ".
+            used = used.assign(source_name=used["source_name"].str.split("; ")).explode("source_name")
+        frames.append(used)
     uses = pd.concat(frames, ignore_index=True).dropna(subset=["source_name"]).drop_duplicates()
     check(uses["city"].notna().all(), "sources: a source has no city (unknown currency in fx.csv?)")
     return uses

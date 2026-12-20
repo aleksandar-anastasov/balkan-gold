@@ -107,20 +107,20 @@ No interactions need editing: the measures read the two slicer tables themselves
 
 ## 6. Expected values
 
-With Skopje highlighted (latest quarter per city):
+With Skopje highlighted (latest quarter per city; data of 2026-12-20, 2026 wages = average of the last 12 published months):
 
 | City | In gold | In salaries | In EUR | Base year (gold / salaries / EUR) |
 |---|---|---|---|---|
 | Athens | −70% | +7% (2025 Q4) | +27% | 2010 |
-| Pristina | −64% | −17% (2025 Q4) | +31% | 2018 |
+| Pristina | −60% | −17% (2025 Q4) | +37% | 2018 |
 | Ljubljana | −57% | +4% | +80% | 2010 |
-| Belgrade | −52% | −34% | +103% | 2010 |
-| Zagreb | −50% | −1% | +108% | 2010 |
-| Skopje | −47% | −9% | +113% | 2010 |
+| Belgrade | −52% | −33% | +103% | 2010 |
+| Zagreb | −50% | 0% | +108% | 2010 |
+| Skopje | −47% | −8% | +113% | 2010 |
 | Podgorica | −44% | −8% (2025 Q4) | +122% | 2010 / 2012 / 2010 |
-| Sarajevo | −27% | +16% | +159% | 2015 / 2016 / 2015 |
+| Sarajevo | −27% | +17% | +159% | 2015 / 2016 / 2015 |
 | Sofia | −26% | −37% (2025 Q4) | +210% | 2010 |
 | Bucharest | under review | under review | under review | |
 | Tirana | no source | no source | no source | |
 
-The chart's gold line for Skopje ends at **53** (2026 Q3) in the gold view, 91 in salaries and 213 in EUR. The last `EVALUATE` in `dax/measures.dax` returns the same values as index numbers.
+The chart's gold line for Skopje ends at **53** (2026 Q3) in the gold view, 92 in salaries and 213 in EUR. The last `EVALUATE` in `dax/measures.dax` returns the same values as index numbers.

@@ -14,6 +14,9 @@ Outputs (data/processed): salaries_annual.csv, minimum_wage_annual.csv, inflatio
 
 Rules (docs/methodology.md):
     - Monthly wages in local currency are converted at the same month's average rate, then averaged per year.
+    - A year still in progress (fewer than 12 months published) uses the last 12 published months instead
+      (basis = trailing_12m, basis_start to basis_end), also after the calendar year ends; complete years and
+      annual sources are basis = annual.
     - Eurostat model net earnings (Athens, Bucharest) are annual: divided by 12 for a monthly figure.
     - Breaks are kept as published; a year containing a flagged period is is_break.
     - Minimum wage: Eurostat gross; the annual figure is the average of the two half-years. Net is calculated
@@ -90,7 +93,8 @@ def frame_for(city: str, rows: list[dict], columns: list[str], missing_status: s
     current = years()[-1]
     by_year = {}
     for row in rows:
-        if row["status"] == "available" and not row["is_complete"] and row["year"] < current:
+        if (row["status"] == "available" and not row["is_complete"] and row["year"] < current
+                and row.get("basis") != "trailing_12m"):
             row = {"year": row["year"], "status": missing_status,
                    "note": f"only {row['periods']} period(s) of the year in the source; {missing_note}"}
         by_year[row["year"]] = row
@@ -115,16 +119,27 @@ def monthly_wage_years(city: str, data: pd.DataFrame, fx: pd.DataFrame) -> list[
           f"{city}: no average rate for {sorted(set(local.loc[local['units_per_eur'].isna(), 'period']))[:6]}")
     data = data.merge(fx, on=["month", "currency"], how="left")
     data["eur"] = data["net_wage"].where(data["currency"].isin(EUR_CURRENCIES), data["net_wage"] / data["units_per_eur"])
+    data = data.sort_values("month")
+    last_year = int(data["month"].dt.year.max())
     rows = []
     for year, group in data.groupby(data["month"].dt.year):
-        flags = group.get("is_reconstructed", pd.Series(False, index=group.index)).astype(str).eq("True")
+        span = group
+        if year == last_year and len(group) < 12 and len(data) >= 12:
+            # A year still in progress: the last 12 published months, not the months of this year so far,
+            # so a seasonal first half doesn't stand for the whole year.
+            span = data.tail(12)
+            check(span["month"].iloc[-1] - span["month"].iloc[0] == 11 * span["month"].iloc[0].freq,
+                  f"{city}: the last 12 months are not consecutive ({span['period'].iloc[0]} to {span['period'].iloc[-1]})")
+        flags = span.get("is_reconstructed", pd.Series(False, index=span.index)).astype(str).eq("True")
         rows.append({
-            "year": int(year), "status": "available", "net_wage_eur": round(group["eur"].mean(), 2),
+            "year": int(year), "status": "available", "net_wage_eur": round(span["eur"].mean(), 2),
             "periods": len(group), "is_complete": len(group) == 12,
-            "is_break": group["is_break"].astype(str).eq("True").any(), "is_calculated": False, "is_model": False,
+            "basis": "annual" if span is group else "trailing_12m",
+            "basis_start": str(span["month"].iloc[0]), "basis_end": str(span["month"].iloc[-1]),
+            "is_break": span["is_break"].astype(str).eq("True").any(), "is_calculated": False, "is_model": False,
             "is_reconstructed": bool(flags.any()),
-            "source_name": "; ".join(dict.fromkeys(group["source_name"])),
-            "note": "; ".join(n for n in dict.fromkeys(group.get("note", pd.Series([], dtype=str))) if n),
+            "source_name": "; ".join(dict.fromkeys(span["source_name"])),
+            "note": "; ".join(n for n in dict.fromkeys(span.get("note", pd.Series([], dtype=str))) if n),
         })
     return rows
 
@@ -137,7 +152,8 @@ def annual_wage_years(data: pd.DataFrame, value: str, divisor: int, model: bool)
             continue
         rows.append({
             "year": year, "status": "available", "net_wage_eur": round(float(row[value]) / divisor, 2),
-            "periods": 1, "is_complete": True, "is_break": str(row["is_break"]) == "True",
+            "periods": 1, "is_complete": True, "basis": "annual", "basis_start": f"{year}-01", "basis_end": f"{year}-12",
+            "is_break": str(row["is_break"]) == "True",
             "is_calculated": False, "is_model": model, "is_reconstructed": False,
             "source_name": row["source_name"],
             "note": "annual net earnings / 12 (Eurostat tax-benefit model)" if model else "",
@@ -145,7 +161,8 @@ def annual_wage_years(data: pd.DataFrame, value: str, divisor: int, model: bool)
     return rows
 
 
-SALARY_COLUMNS = ["year", "status", "net_wage_eur", "periods", "is_complete", "is_break", "is_calculated",
+SALARY_COLUMNS = ["year", "status", "net_wage_eur", "periods", "is_complete", "basis", "basis_start", "basis_end",
+                  "is_break", "is_calculated",
                   "is_model", "is_reconstructed", "source_name", "note"]
 
 

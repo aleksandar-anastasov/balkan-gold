@@ -227,6 +227,23 @@ DEFINE
     MEASURE _Measures[Months of average net salary] =
         DIVIDE ( [Cost of 70 m²], [Average net wage] )
 
+    // format: 0 | folder: Salaries
+    MEASURE _Measures[Wage basis year] =
+        // Latest year whose wage is the average of the last 12 published months (a year still in progress), any city.
+        CALCULATE (
+            MAX ( Salaries[year] ),
+            REMOVEFILTERS ( DimCity ),
+            REMOVEFILTERS ( Salaries ),
+            Salaries[basis] = "trailing_12m",
+            Salaries[status] = "available"
+        )
+
+    // format: | folder: Salaries
+    MEASURE _Measures[Wage basis note] =
+        VAR TrailingYear = [Wage basis year]
+        RETURN
+            IF ( NOT ISBLANK ( TrailingYear ), TrailingYear & " wages: average of the latest 12 published months" )
+
     // format: € #,0 | folder: Salaries
     MEASURE _Measures[Minimum net wage] =
         VAR IsOneCity = HASONEVALUE ( DimCity[city] )
@@ -767,7 +784,9 @@ DEFINE
             IF (
                 ISBLANK ( PriceSalaries ),
                 "Pending",
-                "In average net salaries, " & YEAR ( LatestStart ) & " Q" & QUARTER ( LatestStart ) & " vs " & BaseYear & " average " & Badge
+                "In average net salaries, " & YEAR ( LatestStart ) & " Q" & QUARTER ( LatestStart )
+                    & IF ( YEAR ( LatestStart ) = [Wage basis year], "*" )
+                    & " vs " & BaseYear & " average " & Badge
             )
         RETURN
             "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:14px 18px 12px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
@@ -902,7 +921,8 @@ DEFINE
         RETURN
             "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:12px;color:#5E6B62;'>"
                 & "<div>" & LegendHtml & "</div>"
-                & "<div>All values in EUR · Gold: National Bank of Romania, converted to € per kg</div>"
+                & "<div>All values in EUR · Gold: National Bank of Romania, converted to € per kg"
+                & IF ( NOT ISBLANK ( [Wage basis note] ), " · * " & [Wage basis note] ) & "</div>"
                 & "<div>Sources &amp; methodology: <a href='https://github.com/aleksandar-anastasov/balkan-gold' target='_blank' style='color:#1F3A2E;font-weight:600;text-decoration:none;'>github.com/aleksandar-anastasov/balkan-gold</a></div>"
                 & "</div>"
 
@@ -1172,7 +1192,8 @@ DEFINE
         VAR NoteText =
             SWITCH (
                 ViewOrder,
-                1, "Price index ÷ average net wage index. Latest quarter whose year has a published wage.",
+                1, "Price index ÷ average net wage index. Latest quarter whose year has a published wage."
+                    & IF ( NOT ISBLANK ( [Wage basis note] ), " " & [Wage basis note] & "." ),
                 2, "Price index in EUR. Latest quarter per city.",
                 "Price index ÷ gold price, both in EUR. Latest quarter per city."
             )
@@ -1349,6 +1370,7 @@ DEFINE
                 & "</svg>"
                 & "<div style='font-size:11px;color:#5E6B62;margin-top:4px;'>"
                 & IF ( NOT ISBLANK ( BaseNote ), "* Base year not 2010 (that year's average = 100): " & BaseNote & ". " )
+                & IF ( NOT ISBLANK ( [Wage basis note] ), [Wage basis note] & ". " )
                 & IF ( NOT ISBLANK ( NotShownNote ), "Not shown: " & NotShownNote & "." )
                 & "</div>"
                 & "</div>"
@@ -1449,6 +1471,8 @@ DEFINE
                 & RankRows
                 & "<div style='font-size:12px;color:#5E6B62;margin-top:12px;'>Confidence (price in gold): " & BadgeHtml & " "
                 & IF ( ISBLANK ( RatingText ), "not rated", RatingText ) & "</div>"
+                & IF ( NOT ISBLANK ( [Wage basis note] ),
+                    "<div style='font-size:11px;color:#5E6B62;margin-top:8px;'>" & [Wage basis note] & ".</div>" )
                 & "</div>"
 
     // format: | folder: Page A4
@@ -1562,7 +1586,7 @@ SUMMARIZECOLUMNS (
     "Confidence", [Confidence]
 )
 
-// Page A: latest values per city (expect Skopje gold 53.1 at 2026 Q3, salaries 90.7; Bucharest and Tirana blank).
+// Page A: latest values per city (expect Skopje gold 53.1 at 2026 Q3, salaries 91.7; Bucharest and Tirana blank).
 EVALUATE
 SUMMARIZECOLUMNS (
     DimCity[city],
@@ -1575,17 +1599,17 @@ SUMMARIZECOLUMNS (
     "Gold latest week", [Gold € per kg (latest week)]
 )
 
-// Pages A3 and A4: latest values per city. Expected (2026-12 data):
+// Pages A3 and A4: latest values per city. Expected (data of 2026-12-20, 2026 wages = trailing 12 months):
 //   city       gold  salaries  EUR index  €/m²   kg    months avg  months min  rank gold/salaries
-//   Skopje     53.1  90.7      212.7      -      -     -           -           6 / 4
-//   Belgrade   48.3  66.1      202.8      2,956  1.66  203         376         4 / 2
+//   Skopje     53.1  91.7      212.7      -      -     -           -           6 / 4
+//   Belgrade   48.3  66.6      202.8      2,956  1.66  205         376         4 / 2
 //   Sofia      74.0  63.4      310.3      2,489  1.40  133         376         9 / 1
-//   Zagreb     49.7  99.0      208.4      3,518  1.97  160         308         5 / 6
-//   Ljubljana  43.0  103.5     180.3      5,633  3.16  234         395         3 / 7
+//   Zagreb     49.7  99.9      208.4      3,518  1.97  161         308         5 / 6
+//   Ljubljana  43.0  103.7     180.3      5,633  3.16  235         395         3 / 7
 //   Athens     30.3  107.2     127.0      -      -     -           -           1 / 8
-//   Sarajevo   73.1  116.0     259.1      2,213  1.30  177         -           8 / 9
+//   Sarajevo   73.1  116.8     259.1      2,213  1.30  178         -           8 / 9
 //   Podgorica  55.5  91.8      222.3      2,530  1.49  148         -           7 / 5
-//   Pristina   36.4  83.2      131.3      -      -     -           -           2 / 3
+//   Pristina   39.7  83.2      137.0      -      -     -           -           2 / 3
 //   Bucharest and Tirana: all blank.
 EVALUATE
 SUMMARIZECOLUMNS (

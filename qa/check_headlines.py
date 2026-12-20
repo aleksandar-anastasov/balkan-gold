@@ -82,6 +82,9 @@ def recompute(ref: str | None) -> dict:
                        "times_2010": week["eur_per_kg"] / gold_year[2010]}, "cities": {}}
 
     wages = salaries[salaries["status"] == "available"].set_index(["city", "year"])["net_wage_eur"]
+    # Latest year averaged over the last 12 published months: page A marks its salary figure with "*".
+    trailing = salaries.loc[salaries["basis"].eq("trailing_12m"), "year"] if "basis" in salaries else []
+    result["gold"]["trailing_wage_year"] = int(trailing.max()) if len(trailing) else None
     minimums = minimum[minimum["net_status"] == "available"].set_index(["city", "year"])["net_eur"]
     headline = prices[prices["is_headline"].astype(str).str.lower() == "true"]
 
@@ -287,7 +290,8 @@ def page_a(result: dict, metric: str) -> str:
         return f"{pct(c['Skopje']['price_in_gold'])} · {c['Skopje']['index_quarter']} vs {c['Skopje']['gold_base']} average"
     if metric == "KPI in salaries":
         s = c["Skopje"]
-        return f"{pct(s['price_in_salaries'])} · {s['salary_quarter']} vs {s['salary_base']} average"
+        mark = "*" if s["salary_quarter"][:4] == str(g["trailing_wage_year"]) else ""
+        return f"{pct(s['price_in_salaries'])} · {s['salary_quarter']}{mark} vs {s['salary_base']} average"
     if metric == "largest change":
         L = result["largest"]
         return f"{L['change']} {L['city']} · {L['quarter']} vs 2010 average, {L['cities']} cities"

@@ -28,7 +28,8 @@ createOrReplace
 				        [Price status],
 				        IF (
 				            ViewOrder = 1,
-				            "Price index ÷ average net wage index, both in EUR, base-year average = 100. Below 100: fewer months of pay than in the base year.",
+				            "Price index ÷ average net wage index, both in EUR, base-year average = 100. Below 100: fewer months of pay than in the base year."
+				                & IF ( NOT ISBLANK ( [Wage basis note] ), " " & [Wage basis note] & "." ),
 				            "Price index ÷ gold price, both in EUR, base-year average = 100. Below 100: less gold than in the base year."
 				        )
 				    )

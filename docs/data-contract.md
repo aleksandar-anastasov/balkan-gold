@@ -98,6 +98,8 @@ Grain: city × year, 2010 to the current year (every pair present). Key: `city, 
 | net_wage_eur | decimal | average monthly net wage, € (null unless `available`) |
 | periods | integer | months or other periods averaged |
 | is_complete | bool | all the year's periods are in |
+| basis | text | `annual` (calendar-year average, or an annual source) or `trailing_12m` (a year still in progress: the last 12 published months) |
+| basis_start, basis_end | text | first and last month averaged, `yyyy-mm` (`yyyy-01` to `yyyy-12` for `annual`) |
 | is_break | bool | the year contains a series break |
 | is_calculated | bool | net calculated from gross |
 | is_model | bool | Eurostat model net (Athens, Bucharest, Sofia) |

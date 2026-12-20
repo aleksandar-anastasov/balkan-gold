@@ -86,18 +86,20 @@ The minimum-wage row reads "no national minimum wage" for Sarajevo and Pristina,
 
 ## 5. Expected values
 
+Data of 2026-12-20; 2026 wages are the average of the last 12 published months.
+
 **Scatter** (price in gold · price in salaries, latest quarter):
 
 | City | Gold | Salaries | Quadrant |
 |---|---|---|---|
 | Athens | 30 | 107 | cheaper in gold, dearer for locals |
-| Pristina* | 36 | 83 | cheaper in both |
+| Pristina* | 40 | 83 | cheaper in both |
 | Ljubljana | 43 | 104 | cheaper in gold, dearer for locals |
-| Belgrade | 48 | 66 | cheaper in both |
-| Zagreb | 50 | 99 | cheaper in both, just |
-| Skopje | 53 | 91 | cheaper in both |
+| Belgrade | 48 | 67 | cheaper in both |
+| Zagreb | 50 | 100 | cheaper in both, just (99.9, drawn just below the line) |
+| Skopje | 53 | 92 | cheaper in both |
 | Podgorica* | 56 | 92 | cheaper in both |
-| Sarajevo* | 73 | 116 | cheaper in gold, dearer for locals |
+| Sarajevo* | 73 | 117 | cheaper in gold, dearer for locals |
 | Sofia | 74 | 63 | cheaper in both |
 
 **Four prices**, for each city as the highlight:
@@ -105,12 +107,12 @@ The minimum-wage row reads "no national minimum wage" for Sarajevo and Pristina,
 | City | € per m² | 70 m² | Kg of gold | Months avg | Months min | Rank gold / salaries (of 9) |
 |---|---|---|---|---|---|---|
 | Skopje | index only | | | | | 6 / 4 |
-| Belgrade | €2,956 (2026 Q2) | €206,886 | 1.66 | 203 | 376 | 4 / 2 |
+| Belgrade | €2,956 (2026 Q2) | €206,886 | 1.66 | 205 | 376 | 4 / 2 |
 | Sofia | €2,489 (2026 Q2) | €174,239 | 1.40 | 133 (2025 Q4) | 376 (2025 Q4) | 9 / 1 |
-| Zagreb | €3,518 (2026 Q2) | €246,260 | 1.97 | 160 | 308 | 5 / 6 |
-| Ljubljana | €5,633 (2026 Q2) | €394,290 | 3.16 | 234 | 395 | 3 / 7 |
+| Zagreb | €3,518 (2026 Q2) | €246,260 | 1.97 | 161 | 308 | 5 / 6 |
+| Ljubljana | €5,633 (2026 Q2) | €394,290 | 3.16 | 235 | 395 | 3 / 7 |
 | Athens | index only | | | | | 1 / 8 |
-| Sarajevo | €2,213 (2026, annual average) | €154,913 | 1.30 | 177 | no national minimum wage | 8 / 9 |
+| Sarajevo | €2,213 (2026, annual average) | €154,913 | 1.30 | 178 | no national minimum wage | 8 / 9 |
 | Podgorica | €2,530 (2026 Q3) | €177,100 | 1.49 | 148 (2025 Q4) | pending | 7 / 5 |
 | Pristina | index only | | | | | 2 / 3 |
 | Bucharest | under review | | | | | – |

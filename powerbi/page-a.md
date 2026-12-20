@@ -82,7 +82,7 @@ Install **HTML Content** (Daniel Marsh-Patrick) from AppSource: **Visualizations
 
 - **Header:** eyebrow, title, and two pills. "Gold, latest week" is the last weekly close in `gold.csv`. "Updated weekly" shows `[Gold data as of]`.
 - **KPI 1:** the latest weekly close in €/kg, its date, and how many times the 2010 monthly average it is.
-- **KPI 2 and 3:** Skopje's latest price in gold and price in salaries against the base year, as a %, with the quarter and a confidence badge.
+- **KPI 2 and 3:** Skopje's latest price in gold and price in salaries against the base year, as a %, with the quarter and a confidence badge. When the salary year is still in progress, KPI 3's quarter carries a `*`, and the footer adds "* 2026 wages: average of the latest 12 published months" (measure `Wage basis note`).
   - Price in salaries uses the latest quarter whose year has a net wage, because annual wages lag prices.
 - **KPI 4:** the largest change in the EUR price index, latest quarter vs 2010, among cities whose index starts in 2010.
   - Sarajevo (2015) and Pristina (2018) are left out because their periods are shorter.
@@ -176,23 +176,23 @@ Insert a native **Line chart** at x 616, y 312, w 784, h 418.
 ## 5. Check before publishing
 
 1. In DAX query view, run `dax/measures.dax`. The second `EVALUATE` lists the latest values per city.
-   - Skopje: price in gold 53.1 (2026 Q3) and price in salaries 90.7.
+   - Skopje: price in gold 53.1 (2026 Q3) and price in salaries 91.7.
    - Bucharest and Tirana: blank.
 2. Click each city in the slicer:
    - Bucharest and Tirana must show an empty chart with the reason in the subtitle.
    - Sarajevo and Pristina must show their own base year in the title.
-3. Run `python qa/check_headlines.py`: it recomputes every number on pages A, A3, A4 and A5 from `data/processed` and compares with the expected values in the guides (or, with `--dax <file>`, with the third `EVALUATE` pasted from DAX query view). `python qa/spot_check_sources.py` compares one price figure and the latest net wage per city with the raw files and the live sources.
+3. Run `python qa/check_headlines.py`: it recomputes every number on pages A, A3, A4 and A5 from `data/processed` and compares with the expected values in the guides (or, with `--dax <file>`, with the third `EVALUATE` pasted from DAX query view). `python qa/spot_check_sources.py` compares one price figure and the latest net wage per city with the raw files and the live sources. `python qa/check_fx.py` recomputes every conversion to EUR from the raw exchange rates and compares one rate per currency and year with the central bank.
 4. Switch the theme to dark only if you also change the HTML measures: their colors are hard-coded to the light palette.
 
 ## 6. Expected values
 
-Checked in Desktop on 2026-12-20 against the data of commit 8a2eac0. `qa/check_headlines.py` recomputes them from `data/processed`.
+Data of 2026-12-20 (weekly run of that day; 2026 wages = average of the last 12 published months). `qa/check_headlines.py` recomputes them from `data/processed`.
 
 | KPI | Value | Detail |
 |---|---|---|
-| Gold, latest week | €110,727 / kg | 11 Dec 2026 close, ×3.7 the 2010 average |
+| Gold, latest week | €109,449 / kg | 18 Dec 2026 close, ×3.7 the 2010 average |
 | Skopje, price in gold | −47% | 2026 Q3 vs 2010 average |
-| Skopje, price in salaries | −9% | 2026 Q3 vs 2010 average |
+| Skopje, price in salaries | −8% | 2026 Q3* vs 2010 average |
 | Largest price change since 2010 | +210% Sofia | 2026 Q2 vs 2010 average, 7 cities |
 
-Ranking (price in gold, latest quarter): Athens 30, Pristina 36 (2018 average = 100), Ljubljana 43, Belgrade 48, Zagreb 50, Skopje 53, Podgorica 56, Sarajevo 73 (2015 average = 100), Sofia 74, Bucharest under review, Tirana no source.
+Ranking (price in gold, latest quarter): Athens 30, Pristina 40 (2018 average = 100), Ljubljana 43, Belgrade 48, Zagreb 50, Skopje 53, Podgorica 56, Sarajevo 73 (2015 average = 100), Sofia 74, Bucharest under review, Tirana no source.
