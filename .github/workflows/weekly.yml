@@ -132,6 +132,9 @@ jobs:
       - name: Sources table (publishers, uses, cities, reuse terms)
         run: python scripts/build_sources.py
 
+      - name: Memberships check (memberships.csv against fx.csv)
+        run: python scripts/check_memberships.py
+
       - name: Commit changed data
         run: |
           git config user.name "github-actions[bot]"

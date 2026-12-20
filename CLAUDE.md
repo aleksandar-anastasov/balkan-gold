@@ -40,6 +40,16 @@ Design mockups (direction A): https://claude.ai/artifact/Rjr9ejaNv3TmRyC3P4EF7A
 - **No outreach to data owners** (no emails or permission requests). A source is used only if its published terms already allow automated access and reuse; otherwise it is either an unpublished cross-check or excluded.
 - **Reuse terms** per source live in `docs/sources.md` (open licence / attribution required / unclear / not allowed). A source with unclear terms may run only as an unpublished cross-check: listed in `UNPUBLISHED_SOURCES` (`scripts/common.py`), kept in the gitignored `data/unpublished/`, never in `data/processed/`.
 
+**All-data tier (decided 2026-12-20; search phase, nothing in `data/processed/` or the dashboard yet):** a second tier next to the Official data, kept apart from it. The rules above stay as they are for the Official tier. Candidates and verdicts are in `docs/all_data_sources.md`.
+- Script-only sources: no manual downloads or copy-paste.
+- A source qualifies if its terms allow reuse, or if automated access is not expressly forbidden. Check the terms and robots.txt and quote the relevant line. Terms that expressly forbid automated access or reuse by third parties exclude the source.
+- No logins, paywalls or CAPTCHAs, and no getting around bot protection: a bot check or a firewall rejection means excluded.
+- Aggregate figures only (published averages, medians, indices), never individual listings or personal data.
+- Polite rate limits, the project's honest User-Agent, attribution.
+- No paid sources, no outreach.
+
+**Memberships:** `data/curated/memberships.csv` holds EU, NATO and euro membership for the 11 countries: one row per country and group, status, join date and an official page (europa.eu, nato.int, ecb.europa.eu). `scripts/check_memberships.py` checks it in every run, and checks the euro rows against the currencies converted in `fx.csv`.
+
 **Source decisions (final, 2026-12-13; matrix in `docs/sources.md`):**
 - Prices: one line per city, with a type badge (sales / new-build sales / valuation / survey / asking). The index since 2010 is the main comparison; € levels carry a "bases differ" note.
 - Salaries: annual net averages, nationwide. Tirana net calculated from gross (`is_calculated`). Sofia, Athens, Bucharest: Eurostat model net (capped Medium). Sarajevo: FZS net wage of the Federation of BiH, from 2016.
