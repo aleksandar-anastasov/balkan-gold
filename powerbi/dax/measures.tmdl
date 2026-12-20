@@ -738,6 +738,13 @@ createOrReplace
 				    )
 			displayFolder: Page A
 
+		measure 'HTML reset' =
+				// Put first in every HTML block: the HTML Content visual draws in a frame whose page has no margin reset and a
+				// scroll container (#htmlViewer, 100vw x 100vh, overflow:auto). Each block's root is exactly 100vh, so any body
+				// margin or overflow would show a scrollbar; this removes both. Not a visual on its own.
+				"<style>html,body{margin:0;padding:0;overflow:hidden}#htmlViewer{overflow:hidden}</style>"
+			displayFolder: Page A
+
 		measure 'HTML header' =
 				VAR GoldWeek = [Gold € per kg (latest week)]
 				VAR DataAsOf = [Gold data as of]
@@ -751,7 +758,7 @@ createOrReplace
 				        & IF ( ISBLANK ( DataAsOf ), "pending", FORMAT ( DataAsOf, "d mmm yyyy", "en-US" ) )
 				        & "</span>"
 				RETURN
-				    "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:1px solid #E3DCCB;'>"
+				    [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:1px solid #E3DCCB;'>"
 				        & "<div>"
 				        & "<div style='font-size:12px;font-weight:600;letter-spacing:2px;color:#B08D57;'>BALKAN CAPITALS · 2010 TO TODAY</div>"
 				        & "<div style='font-size:28px;font-weight:600;color:#1F3A2E;margin-top:4px;margin-left:-2px;'>Balkan apartments, priced in gold and salaries, since 2010</div>"
@@ -779,7 +786,7 @@ createOrReplace
 				            & FORMAT ( DIVIDE ( GoldWeek, Gold2010 ), "0.0", "en-US" ) & " the 2010 average"
 				    )
 				RETURN
-				    "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:14px 18px 12px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+				    [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;padding:14px 18px 12px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
 				        & "<div style='font-size:11px;font-weight:600;letter-spacing:1.5px;color:#5E6B62;'>GOLD, LATEST WEEK</div>"
 				        & "<div style='font-size:34px;font-weight:600;color:#1E2B24;line-height:1.15;margin-top:6px;'>" & ValueText & "</div>"
 				        & "<div style='font-size:12px;color:#5E6B62;margin-top:4px;'>" & SubText & "</div>"
@@ -815,7 +822,7 @@ createOrReplace
 				        "In gold, " & YEAR ( LatestStart ) & " Q" & QUARTER ( LatestStart ) & " vs " & BaseYear & " average " & Badge
 				    )
 				RETURN
-				    "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:14px 18px 12px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+				    [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;padding:14px 18px 12px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
 				        & "<div style='font-size:11px;font-weight:600;letter-spacing:1.5px;color:#5E6B62;'>SKOPJE, PRICE IN GOLD</div>"
 				        & "<div style='font-size:34px;font-weight:600;color:#1E2B24;line-height:1.15;margin-top:6px;'>" & ValueText & "</div>"
 				        & "<div style='font-size:12px;color:#5E6B62;margin-top:4px;'>" & SubText & "</div>"
@@ -853,7 +860,7 @@ createOrReplace
 				            & " vs " & BaseYear & " average " & Badge
 				    )
 				RETURN
-				    "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:14px 18px 12px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+				    [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;padding:14px 18px 12px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
 				        & "<div style='font-size:11px;font-weight:600;letter-spacing:1.5px;color:#5E6B62;'>SKOPJE, PRICE IN SALARIES</div>"
 				        & "<div style='font-size:34px;font-weight:600;color:#1E2B24;line-height:1.15;margin-top:6px;'>" & ValueText & "</div>"
 				        & "<div style='font-size:12px;color:#5E6B62;margin-top:4px;'>" & SubText & "</div>"
@@ -902,7 +909,7 @@ createOrReplace
 				            & CityCount & " cities " & Badge
 				    )
 				RETURN
-				    "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:14px 18px 12px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+				    [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;padding:14px 18px 12px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
 				        & "<div style='font-size:11px;font-weight:600;letter-spacing:1.5px;color:#5E6B62;'>LARGEST PRICE CHANGE SINCE 2010</div>"
 				        & "<div style='font-size:34px;font-weight:600;color:#1E2B24;line-height:1.15;margin-top:6px;'>" & ValueText & "</div>"
 				        & "<div style='font-size:12px;color:#5E6B62;margin-top:4px;'>" & SubText & "</div>"
@@ -968,7 +975,7 @@ createOrReplace
 				        IF ( ISBLANK ( [@Value] ), 1000 + DimCity[city_sort], [@Value] ), ASC
 				    )
 				RETURN
-				    "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+				    [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
 				        & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>Apartment prices in gold, base-year average = 100</div>"
 				        & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 10px;'>Latest quarter per city, 2010 average = 100 unless shown. Lower = cheaper in gold than in the base year.</div>"
 				        & RankingRows
@@ -983,7 +990,7 @@ createOrReplace
 				        & "<span style='" & BaseStyle & "background:#B08D57;color:#1E2B24;'>M</span> Medium · "
 				        & "<span style='" & BaseStyle & "line-height:16px;border:1px solid #5E6B62;color:#5E6B62;'>L</span> Low"
 				RETURN
-				    "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:12px;color:#5E6B62;'>"
+				    [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:12px;color:#5E6B62;'>"
 				        & "<div>" & LegendHtml & "</div>"
 				        & "<div>All values in EUR · Gold: National Bank of Romania, converted to € per kg"
 				        & IF ( NOT ISBLANK ( [Wage basis note] ), " · * " & [Wage basis note] ) & "</div>"
@@ -1056,7 +1063,7 @@ createOrReplace
 			displayFolder: Pages A3 A4
 
 		measure 'HTML header A3' =
-				"<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:1px solid #E3DCCB;'>"
+				[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:1px solid #E3DCCB;'>"
 				    & "<div>"
 				    & "<div style='font-size:12px;font-weight:600;letter-spacing:2px;color:#B08D57;'>BALKAN CAPITALS · INDEXED, BASE-YEAR AVERAGE = 100</div>"
 				    & "<div style='font-size:28px;font-weight:600;color:#1F3A2E;margin-top:4px;margin-left:-2px;'>Which capital got cheaper in gold, and which in salaries?</div>"
@@ -1192,8 +1199,8 @@ createOrReplace
 				RETURN
 				    IF (
 				        ISEMPTY ( CityPoints ),
-				        "<div style='font-family:Segoe UI,sans-serif;color:#5E6B62;'>No index data</div>",
-				        "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+				        [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;color:#5E6B62;'>No index data</div>",
+				        [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
 				            & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>Apartment price " & ViewName & ", base-year average = 100</div>"
 				            & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 8px;'>" & SubtitleText & "</div>"
 				            & "<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='" & SvgHeight & "' viewBox='0 0 " & SvgWidth & " " & SvgHeight
@@ -1259,7 +1266,7 @@ createOrReplace
 				        "Price index ÷ gold price, both in EUR. Latest quarter per city."
 				    )
 				RETURN
-				    "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+				    [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
 				        & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>Change since base year</div>"
 				        & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 10px;'>" & NoteText & "</div>"
 				        & RankingRows
@@ -1267,7 +1274,7 @@ createOrReplace
 			displayFolder: Page A3
 
 		measure 'HTML footer A3' =
-				"<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:12px;color:#5E6B62;'>"
+				[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:12px;color:#5E6B62;'>"
 				    & "<div><span style='display:inline-block;width:18px;height:3px;background:#B08D57;vertical-align:middle;'></span> highlighted city · "
 				    & "<span style='display:inline-block;width:18px;height:1px;background:#B9BFB8;vertical-align:middle;'></span> other capitals · "
 				    & "<span style='display:inline-block;width:18px;border-top:1px dashed #5E6B62;vertical-align:middle;'></span> base-year average = 100</div>"
@@ -1276,7 +1283,7 @@ createOrReplace
 			displayFolder: Page A3
 
 		measure 'HTML header A4' =
-				"<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:1px solid #E3DCCB;'>"
+				[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:1px solid #E3DCCB;'>"
 				    & "<div>"
 				    & "<div style='font-size:12px;font-weight:600;letter-spacing:2px;color:#B08D57;'>BALKAN CAPITALS · TWO YARDSTICKS</div>"
 				    & "<div style='font-size:28px;font-weight:600;color:#1F3A2E;margin-top:4px;margin-left:-2px;'>Every capital got cheaper in gold. For locals, only some did.</div>"
@@ -1420,7 +1427,7 @@ createOrReplace
 				        DimCity[city_sort], ASC
 				    )
 				RETURN
-				    "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+				    [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
 				        & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>Price in gold vs price in salaries, latest quarter</div>"
 				        & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 8px;'>Both: base-year average = 100. Left of the vertical line: less gold than then. Below the horizontal line: fewer months of average net pay.</div>"
 				        & "<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='" & SvgHeight & "' viewBox='0 0 " & SvgWidth & " " & SvgHeight
@@ -1523,7 +1530,7 @@ createOrReplace
 				        & IF ( ISBLANK ( SalaryRank ), "–", SalaryRank & SmallStart & " of " & SalaryCount & " · index " & FORMAT ( SalaryIndex, "0", "en-US" ) & "</span>" )
 				        & RowEnd
 				RETURN
-				    "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+				    [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
 				        & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>One apartment, four prices</div>"
 				        & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 6px;'>" & HighlightName & ", 70 m², latest data</div>"
 				        & LevelRows
@@ -1543,14 +1550,14 @@ createOrReplace
 				        & "<span style='" & BaseStyle & "background:#B08D57;color:#1E2B24;'>M</span> "
 				        & "<span style='" & BaseStyle & "line-height:16px;border:1px solid #5E6B62;color:#5E6B62;'>L</span>"
 				RETURN
-				    "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:12px;color:#5E6B62;'>"
+				    [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:12px;color:#5E6B62;'>"
 				        & "<div>" & LegendHtml & "</div>"
 				        & [HTML footer sources]
 				        & "</div>"
 			displayFolder: Page A4
 
 		measure 'HTML header A5' =
-				"<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:1px solid #E3DCCB;'>"
+				[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:1px solid #E3DCCB;'>"
 				    & "<div>"
 				    & "<div style='font-size:12px;font-weight:600;letter-spacing:2px;color:#B08D57;'>BALKAN CAPITALS · WHERE THE NUMBERS COME FROM</div>"
 				    & "<div style='font-size:28px;font-weight:600;color:#1F3A2E;margin-top:4px;margin-left:-2px;'>Sources &amp; methodology</div>"
@@ -1578,7 +1585,7 @@ createOrReplace
 				        Sources[sort_order], ASC
 				    )
 				RETURN
-				    "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+				    [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
 				        & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>Sources</div>"
 				        & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 10px;'>Official statistics only, each used under its published terms. Click a name for the data, or the terms for the licence.</div>"
 				        & "<table style='width:100%;border-collapse:collapse;font-size:12px;color:#1E2B24;'>"
@@ -1593,7 +1600,7 @@ createOrReplace
 				VAR PointStyle = "margin:0 0 12px 0;font-size:13px;line-height:1.45;color:#1E2B24;"
 				VAR LeadStyle = "font-weight:600;color:#1F3A2E;"
 				RETURN
-				    "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
+				    [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
 				        & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;margin-bottom:12px;'>How to read this dashboard</div>"
 				        & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Two yardsticks.</span> "
 				        & "“Price in gold” compares how apartment prices moved with how the gold price moved. “Price in salaries” does the same with average take-home pay. "
@@ -1617,7 +1624,7 @@ createOrReplace
 			displayFolder: Page A5
 
 		measure 'HTML footer A5' =
-				"<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:12px;color:#5E6B62;'>"
+				[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:12px;color:#5E6B62;'>"
 				    & "<div>Non-commercial project · no ads, paywall or sponsorship</div>"
 				    & [HTML footer sources]
 				    & "</div>"
@@ -3066,11 +3073,12 @@ createOrReplace
 				RETURN
 				    "<style>.bg-in{animation:bgIn .5s ease-out both}@keyframes bgIn{from{opacity:0}to{opacity:1}}"
 				        & "@media (prefers-reduced-motion:reduce){.bg-in{animation:none}}</style>"
-				        & "<div class='bg-in' style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;display:flex;flex-direction:column;justify-content:center;'>"
-				        & "<div style='font-size:12px;font-weight:600;letter-spacing:2px;color:#B08D57;'>" & EyebrowText & "</div>"
-				        & "<div style='font-size:26px;font-weight:600;color:#1F3A2E;line-height:1.2;margin-top:4px;margin-left:-1px;'>" & QuestionText & "</div>"
-				        & "<div style='font-size:14px;color:#5E6B62;line-height:1.4;margin-top:4px;'>" & [Page answer] & "</div>"
-				        & "</div>"
+				        & [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;flex-direction:column;justify-content:center;'>"
+				        & "<div class='bg-in'>"
+				        & "<div style='height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;white-space:nowrap;overflow:hidden;'>" & EyebrowText & "</div>"
+				        & "<div style='height:34px;font-size:26px;font-weight:600;color:#1F3A2E;line-height:1.25;margin-top:2px;margin-left:-1px;white-space:nowrap;overflow:hidden;'>" & QuestionText & "</div>"
+				        & "<div style='max-height:21px;font-size:14px;color:#5E6B62;line-height:1.45;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" & [Page answer] & "</div>"
+				        & "</div></div>"
 			displayFolder: v1.1 Frame
 
 		measure 'HTML frame footer' =
@@ -3078,7 +3086,7 @@ createOrReplace
 				VAR LinkStyle = "color:#1F3A2E;font-weight:600;text-decoration:none;"
 				RETURN
 				    "<style>@media (max-width:720px){.bg-foot{flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;white-space:normal!important;gap:4px!important}.bg-foot a{word-break:break-all}}</style>"
-				        & "<div class='bg-foot' style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:12px;color:#5E6B62;white-space:nowrap;border-top:1px solid #E3DCCB;'>"
+				        & [HTML reset] & "<div class='bg-foot' style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;line-height:1.45;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:12px;color:#5E6B62;white-space:nowrap;border-top:1px solid #E3DCCB;'>"
 				        & "<div>Updated weekly · gold to "
 				        & IF ( ISBLANK ( DataAsOf ), "pending", FORMAT ( DataAsOf, "d mmm yyyy", "en-US" ) )
 				        & " · " & [Data tier phrase] & "</div>"
@@ -3262,35 +3270,35 @@ createOrReplace
 		measure 'Home style' =
 				// CSS only (no JavaScript): a gentle fade-up on load, off for reduced motion. Below 720 px (the phone layout;
 				// each visual is its own frame) the type shrinks and the strip stacks, with fixed heights for the buttons.
-				"<style>.bh-up{animation:bhUp .7s cubic-bezier(.2,.7,.2,1) both}"
-				    & "@keyframes bhUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}"
+				"<style>.bh-up{transform-origin:0 0;animation:bhUp .7s cubic-bezier(.2,.7,.2,1) both}"
+				    & "@keyframes bhUp{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}"
 				    & "@media (prefers-reduced-motion:reduce){.bh-up{animation:none}}"
-				    & "@media (max-width:720px){.bh-h1{font-size:28px!important;height:62px!important;margin-top:12px!important;letter-spacing:-0.3px!important}"
+				    & "@media (max-width:720px){.bh-h1{font-size:28px!important;height:64px!important;margin-top:10px!important;letter-spacing:-0.3px!important}"
 				    & ".bh-sub{font-size:14px!important;height:44px!important;max-width:none!important;margin-top:12px!important}"
 				    & ".bh-act{margin-top:16px!important;height:44px!important}.bh-pill{width:212px!important;height:44px!important;font-size:15px!important}"
 				    & ".bh-link{width:112px!important;margin-left:12px!important}"
-				    & ".bh-strip{display:block!important;border-top:0!important}"
+				    & ".bh-strip{border-top:0!important}.bh-grid{display:block!important}"
 				    & ".bh-col{height:132px!important;padding:16px 0 0 0!important;border-left:0!important;border-top:1px solid #D9CFBC!important;margin-bottom:12px!important}"
-				    & ".bh-num{font-size:32px!important}.bh-arrow{left:0!important}}</style>"
+				    & ".bh-num{font-size:32px!important;height:39px!important}.bh-arrow{left:0!important}}</style>"
 			displayFolder: v1.1 Home
 
 		measure 'HTML home intro' =
 				[Home style]
-				    & "<div class='bh-up' style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;background:transparent;'>"
+				    & [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'><div class='bh-up'>"
 				    & "<div style='height:16px;line-height:16px;font-size:13px;font-weight:600;letter-spacing:2.5px;color:#B08D57;'>11 BALKAN CAPITALS · 2010 TO TODAY</div>"
-				    & "<div class='bh-h1' style='height:136px;margin-top:20px;font-size:64px;font-weight:600;line-height:1.06;letter-spacing:-1px;color:#1F3A2E;'>What does a Balkan<br>apartment really cost?</div>"
-				    & "<div class='bh-sub' style='height:54px;margin-top:20px;max-width:560px;font-size:18px;line-height:1.5;color:#3E4B43;'>One 70 m² apartment, priced in gold, in euros and in years of salary, in 11 capitals. Updated every week.</div>"
-				    & "<div class='bh-act' style='display:flex;height:48px;margin-top:32px;'>"
-				    & "<div class='bh-pill' style='box-sizing:border-box;width:248px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:24px;background:#1F3A2E;color:#F5F1E8;font-size:16px;font-weight:600;'>Explore the answers →</div>"
-				    & "<div class='bh-link' style='box-sizing:border-box;width:132px;margin-left:24px;display:flex;align-items:center;font-size:15px;color:#1F3A2E;text-decoration:underline;text-underline-offset:4px;'>or pick a city</div>"
-				    & "</div></div>"
+				    & "<div class='bh-h1' style='height:144px;margin-top:20px;font-size:64px;font-weight:600;line-height:1.06;letter-spacing:-1px;color:#1F3A2E;'>What does a Balkan<br>apartment really cost?</div>"
+				    & "<div class='bh-sub' style='height:54px;margin-top:16px;max-width:560px;font-size:18px;line-height:1.5;color:#3E4B43;overflow:hidden;'>One 70 m² apartment, priced in gold, in euros and in years of salary, in 11 capitals. Updated every week.</div>"
+				    & "<div class='bh-act' style='display:flex;height:48px;margin-top:28px;'>"
+				    & "<div class='bh-pill' style='box-sizing:border-box;width:248px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:24px;background:#1F3A2E;color:#F5F1E8;font-size:16px;font-weight:600;line-height:1.25;'>Explore the answers →</div>"
+				    & "<div class='bh-link' style='box-sizing:border-box;width:132px;margin-left:24px;display:flex;align-items:center;font-size:15px;line-height:1.25;color:#1F3A2E;text-decoration:underline;text-underline-offset:4px;'>or pick a city</div>"
+				    & "</div></div></div>"
 			displayFolder: v1.1 Home
 
 		measure 'HTML home top links' =
 				VAR LinkStyle = "display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#1F3A2E;"
 				VAR DotStyle = "width:20px;display:flex;align-items:center;justify-content:center;color:#B9A57E;"
 				RETURN
-				    "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;display:flex;background:transparent;'>"
+				    [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;line-height:1.25;display:flex;background:transparent;'>"
 				        & "<div style='width:92px;" & LinkStyle & "'>Questions</div><div style='" & DotStyle & "'>·</div>"
 				        & "<div style='width:60px;" & LinkStyle & "'>Cities</div><div style='" & DotStyle & "'>·</div>"
 				        & "<div style='width:56px;" & LinkStyle & "'>Sources</div>"
@@ -3298,26 +3306,27 @@ createOrReplace
 			displayFolder: v1.1 Home
 
 		measure 'HTML home strip' =
-				VAR ColumnStyle = "position:relative;box-sizing:border-box;height:148px;padding:22px 0 0 32px;border-left:1px solid #D9CFBC;"
-				VAR NumberStyle = "font-size:40px;font-weight:600;line-height:1.1;color:#1F3A2E;letter-spacing:-0.5px;"
-				VAR LineStyle = "font-size:14px;line-height:1.45;color:#3E4B43;margin-top:8px;max-width:380px;"
-				VAR ArrowStyle = "position:absolute;left:32px;bottom:0;width:140px;height:24px;display:flex;align-items:center;font-size:13px;font-weight:600;color:#B08D57;"
+				VAR ColumnStyle = "position:relative;box-sizing:border-box;height:147px;padding:22px 0 0 32px;border-left:1px solid #D9CFBC;"
+				VAR NumberStyle = "height:49px;font-size:40px;font-weight:600;line-height:1.1;white-space:nowrap;color:#1F3A2E;letter-spacing:-0.5px;"
+				VAR LineStyle = "height:41px;overflow:hidden;font-size:14px;line-height:1.45;color:#3E4B43;margin-top:8px;max-width:380px;"
+				VAR ArrowStyle = "position:absolute;left:32px;bottom:0;width:140px;height:24px;display:flex;align-items:center;font-size:13px;font-weight:600;line-height:1.25;color:#B08D57;"
 				RETURN
 				    [Home style]
-				        & "<div class='bh-strip bh-up' style='animation-delay:.25s;font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;display:grid;grid-template-columns:442px 443px 443px;border-top:1px solid #D9CFBC;background:transparent;'>"
+				        & [HTML reset] & "<div class='bh-strip' style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;border-top:1px solid #D9CFBC;background:transparent;'>"
+				        & "<div class='bh-grid bh-up' style='animation-delay:.25s;display:grid;grid-template-columns:442px 443px 443px;'>"
 				        & "<div class='bh-col' style='" & ColumnStyle & "padding-left:0;border-left:0;'><div class='bh-num' style='" & NumberStyle & "'>" & [Home: number 1] & "</div>"
 				        & "<div style='" & LineStyle & "'>" & [Home: line 1] & "</div><div class='bh-arrow' style='" & ArrowStyle & "left:0;'>See the answer →</div></div>"
 				        & "<div class='bh-col' style='" & ColumnStyle & "'><div class='bh-num' style='" & NumberStyle & "'>" & [Home: number 2] & "</div>"
 				        & "<div style='" & LineStyle & "'>" & [Home: line 2] & "</div><div class='bh-arrow' style='" & ArrowStyle & "'>See the answer →</div></div>"
 				        & "<div class='bh-col' style='" & ColumnStyle & "'><div class='bh-num' style='" & NumberStyle & "'>" & [Home: number 3] & "</div>"
 				        & "<div style='" & LineStyle & "'>" & [Home: line 3] & "</div><div class='bh-arrow' style='" & ArrowStyle & "'>See the answer →</div></div>"
-				        & "</div>"
+				        & "</div></div>"
 			displayFolder: v1.1 Home
 
 		measure 'HTML home footnote' =
 				VAR DataAsOf = [Gold data as of]
 				RETURN
-				    "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;display:flex;align-items:center;font-size:11px;color:#7A857D;background:transparent;'>"
+				    [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;line-height:1.45;display:flex;align-items:center;font-size:11px;color:#7A857D;background:transparent;'>"
 				        & "Official data, updated weekly · gold to "
 				        & IF ( ISBLANK ( DataAsOf ), "pending", FORMAT ( DataAsOf, "d mmm yyyy", "en-US" ) )
 				        & " · Gold: National Bank of Romania, converted to € per kg · Non-commercial project"

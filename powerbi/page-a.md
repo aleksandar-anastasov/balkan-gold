@@ -63,7 +63,7 @@ Install **HTML Content** (Daniel Marsh-Patrick) from AppSource: **Visualizations
    - Visual border **off**, shadow **off**, padding **0**.
 3. **Format > Visual > Content formatting:** font family **Segoe UI**, **Show raw HTML** off.
 4. **Footer only:** turn on **Allow opening URLs** under Hyperlinks, so the repo link opens. Older versions don't have this setting; the text still shows.
-5. **Card height:** each panel card has `min-height:100vh`, so it fills its visual on every page. The visual draws inside its own frame, and its scroll container is `100vw × 100vh` of that frame. The wrappers around the measure have no height, so a `%` height does nothing, and a fixed px height would break if the visual is resized. Keep padding at **0** and the title off: either one shrinks the frame, and the card shrinks with it.
+5. **Card height:** each block's root is `height:100vh` with `box-sizing:border-box`, `overflow:hidden` and no margin, and every measure starts with `[HTML reset]` (no page margin, no scroll in the visual). So the card fills its visual exactly and never shows a scrollbar. The visual draws inside its own frame, whose scroll container is `100vw × 100vh`; the wrappers around the measure have no height, so a `%` height does nothing. Keep padding at **0** and the title off: either one shrinks the frame, and the card shrinks with it. The rule is checked by `build_tmdl.py`; see `page-0.md`, section 2.
 6. **Edit interactions:** none needed. The measures set their own city context (Skopje, or all 11 cities), so the city slicer doesn't move them.
 
 ### Positions

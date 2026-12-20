@@ -3,7 +3,8 @@
 measures.dax is the reviewed source; the TMDL script is derived from it so the two cannot drift apart.
 Every "MEASURE _Measures[Name] =" block becomes a measure on the _Measures table, with the format string and
 display folder from the "// format: ... | folder: ..." line above it. It stops, writing nothing, if a variable
-in measures.dax or price-view.tmdl is named like a DAX function or keyword (VAR Value, VAR Year, ...). The script is a createOrReplace of the
+in measures.dax or price-view.tmdl is named like a DAX function or keyword (VAR Value, VAR Year, ...), or if an HTML
+block's root element could grow past its visual (see check_html_roots). The script is a createOrReplace of the
 _Measures table: pasted into Power BI Desktop's TMDL view and applied, it creates the table and every measure.
 dax/model-tables.tmdl (HighlightCity, the 'Index view' field parameter) is appended to the same script.
 
@@ -114,6 +115,36 @@ def check_variables(path: Path) -> None:
         sys.exit(f"{path.name}: variable named like a DAX function or keyword ({listed}). Rename it.")
 
 
+# HTML measures that are pieces of other HTML measures, not visuals of their own.
+HTML_FRAGMENTS = {"HTML reset", "HTML header pills", "HTML footer sources"}
+ROOT_STYLE = "box-sizing:border-box;height:100vh;overflow:hidden;margin:0;"
+ROOT = re.compile(r"""\[HTML reset\] & "<div(?P<attrs>[^>]*)>""")
+
+
+def check_html_roots(measures: list[dict]) -> None:
+    """Every HTML block (a measure named "HTML ..." that is not a fragment) must start each of its roots with
+    [HTML reset], and each root must be exactly the visual's height: border-box, 100vh, overflow hidden, no margin,
+    and no animation class (a transform on the root overflows the visual's scroll container)."""
+    problems = []
+    for measure in measures:
+        if not measure["name"].startswith("HTML ") or measure["name"] in HTML_FRAGMENTS:
+            continue
+        code = re.sub(r'"\s*&\s*"', "", "\n".join(line.split("//", 1)[0] if '"' not in line else line
+                                                     for line in measure["body"]))
+        roots = ROOT.findall(code)
+        if not roots:
+            problems.append(f"{measure['name']}: no root after [HTML reset]")
+        for attrs in roots:
+            if ROOT_STYLE not in attrs:
+                problems.append(f"{measure['name']}: root style lacks {ROOT_STYLE}")
+            if re.search(r"class='[^']*\b(bh-up|bg-in)\b", attrs):
+                problems.append(f"{measure['name']}: animation class on the root")
+        if "min-height:100vh" in code or code.count("100vh") != len(roots):
+            problems.append(f"{measure['name']}: 100vh used outside a root")
+    if problems:
+        sys.exit("measures.dax: HTML block roots:\n  " + "\n  ".join(problems))
+
+
 def quoted(name: str) -> str:
     return "'" + name.replace("'", "''") + "'"
 
@@ -143,8 +174,10 @@ def main() -> int:
     for path in [SOURCE, *HAND_WRITTEN]:
         check_variables(path)
     measures = parse(SOURCE.read_text(encoding="utf-8"))
+    check_html_roots(measures)
     TARGET.write_text(render(measures), encoding="utf-8", newline="\n")
-    print(f"Wrote {TARGET.relative_to(HERE.parent)}: {len(measures)} measures")
+    blocks = sum(m["name"].startswith("HTML ") and m["name"] not in HTML_FRAGMENTS for m in measures)
+    print(f"Wrote {TARGET.relative_to(HERE.parent)}: {len(measures)} measures; {blocks} HTML block roots checked")
     return 0
 
 

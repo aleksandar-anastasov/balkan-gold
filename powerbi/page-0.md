@@ -2,7 +2,7 @@
 
 The landing page of version 1.1. A headline on the left, the map as the canvas background on the right, and a strip of three live numbers at the bottom. Home always shows **Official data for all capitals**: it has no Data tier toggle and no Group filter, and its measures ignore both. Those start on page 1 (section 6).
 
-Before you start, the model must be set up as in `README.md`, with this version's `dax/measures.tmdl` applied (217 measures) and refreshed.
+Before you start, the model must be set up as in `README.md`, with this version's `dax/measures.tmdl` applied (219 measures) and refreshed.
 
 Positions are in pixels on a 1440 × 810 canvas, given as x, y, width, height (**Format > General > Properties**).
 
@@ -44,6 +44,14 @@ The background images come from `scripts/make_map.py` (Natural Earth 1:110m, pub
 
 Four HTML Content visuals, settings as in `page-a.md`, section 3 (title, background, border and shadow **off**, padding **0**). All four measures draw on a transparent background, so the canvas image shows through. Each fixes the size of every block it draws (heights, widths), so the buttons in section 3 sit exactly over the text.
 
+**No scrollbars.** Every HTML block, here and on pages A to A5 and 1 to 8, follows one rule, checked by `build_tmdl.py` (it refuses to write the TMDL otherwise):
+- It starts with `[HTML reset]`, which removes the frame page's margin and the visual's own scroll (`#htmlViewer`, `overflow:auto`).
+- Its root is exactly the visual: `box-sizing:border-box; height:100vh; overflow:hidden; margin:0`. Padding and borders sit inside that height.
+- No animation on the root: the motion runs on an inner element.
+- Every text box is sized for Segoe UI, whose glyphs are 1.33 em tall. A box with a tighter line-height gets the extra room at the bottom (the 64 px headline: line-height 1.06, box 144 px for two lines).
+
+`preview/render_page0.py` draws each block inside the visual's own wrapper (`#htmlViewer > #htmlContent > .htmlViewerEntry`, the browser's default body margin left in, the worst case). It fails without writing an image if any element is taller than its box, during the motion or after it. It checks the Home blocks, desktop and phone, and the frame header with all nine page questions, plus the frame footer.
+
 | Visual | Measure | x | y | w | h |
 |---|---|---|---|---|---|
 | Top links | `HTML home top links` | 1136 | 28 | 248 | 24 |
@@ -57,7 +65,7 @@ Four HTML Content visuals, settings as in `page-a.md`, section 3 (title, backgro
   2. `Home: number 2`: the capital with the biggest drop in kg of gold for 70 m², from its first year with a € level to the latest quarter, as "then → now kg". Ties go to the city first in alphabetical order.
   3. `Home: number 3`: the capital with the biggest rise of its apartment € index since its base year, and whether its net wages rose faster or slower over the same years. It uses page 4's base year, the first with both a price index and a wage, so the two changes are comparable.
 - **Footnote:** "Official data, updated weekly", the gold week, the BNR credit ("converted to € per kg") and the non-commercial note. It is there because Home shows numbers derived from BNR's gold price, and BNR's terms ask for the source and any modification to be stated.
-- **Motion:** a gentle fade-up of the intro and then the strip on load, in CSS only, off for readers who ask for reduced motion.
+- **Motion:** the intro and then the strip fade in on load while growing very slightly (from 98.5% size, anchored top left), in CSS only, off for readers who ask for reduced motion. It doesn't rise from below: content that starts lower than its final place reaches past the bottom of the visual, and the visual shows a scrollbar.
 
 ## 3. Invisible buttons
 
