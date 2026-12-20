@@ -29,9 +29,11 @@ Usage:
   python qa/check_headlines.py --ref 8a2eac0   recompute on data/processed as committed at that ref
   python qa/check_headlines.py --all           also list every value that matches
   python qa/check_headlines.py --dax qa/dax_result.tsv
-      compare with an EVALUATE of powerbi/dax/measures.dax, copied from DAX query view and pasted as a
-      tab-separated file (header row included). The header says which one it is: the first (one row per city
-      for the smoke-test year, DimDate[Year] = 2025) or the third (latest values per city).
+      compare with EVALUATE results of powerbi/dax/measures.dax, copied from DAX query view and pasted as a
+      tab-separated file, each with its header row. Several results may follow one another (a blank line or the
+      next header row separates them); each is detected from its header and compared on its own: the first
+      (one row per city for the smoke-test year, DimDate[Year] = 2025), the third (latest values per city), or
+      a v1.1 result (cities or groups with a Data tier column, joins).
 Exit code 1 when any value differs.
 """
 
@@ -328,7 +330,7 @@ def smoke_test_year() -> int:
     dax = (ROOT / "powerbi" / "dax" / "measures.dax").read_text(encoding="utf-8")
     match = re.search(r"TREATAS \( \{ (\d{4}) \}, DimDate\[Year\] \)", dax)
     if match is None:
-        raise SystemExit("measures.dax: the smoke-test EVALUATE with TREATAS ( { <year> }, DimDate[Year] ) not found")
+        raise ExportError("measures.dax: the smoke-test EVALUATE with TREATAS ( { <year> }, DimDate[Year] ) not found")
     return int(match[1])
 
 
@@ -421,12 +423,59 @@ YEAR_COLUMNS = ["€ per m²", "Kg of gold per 70 m²", "Months of average net s
                 "Cumulative inflation since 2010", "Price status", "Data as of", "Confidence"]
 
 
-def read_dax_export(path: Path) -> pd.DataFrame:
-    """A result copied from DAX query view: tab-separated, header row, names like DimCity[city] or [€ per m²],
-    blanks as empty cells, dates as 'Tue, 30 Jun 2026 00:00:00'. Everything is kept as text."""
-    export = pd.read_csv(path, sep="\t", dtype=str, keep_default_na=False, encoding="utf-8-sig")
-    export.columns = [re.sub(r"^[^\[]*\[(.*)\]$", r"\1", c.strip()) for c in export.columns]
-    return export
+class ExportError(Exception):
+    """A pasted DAX result that cannot be compared; the message says why."""
+
+
+HEADER_CELL = re.compile(r"^(?:'[^']*'|[^\[\]']*)?\[([^\[\]]+)\]$")  # DimCity[city], 'Group'[Group], [Measure]
+
+
+def header_name(cell: str) -> str:
+    """Desktop's column header without its table and brackets: DimCity[city] -> city, [€ per m²] -> € per m²."""
+    cell = cell.strip().lstrip("\ufeff").strip()
+    match = HEADER_CELL.match(cell)
+    return match.group(1).strip() if match else cell
+
+
+def is_header_row(cells: list[str]) -> bool:
+    filled = [c.strip().lstrip("\ufeff") for c in cells if c.strip()]
+    return len(filled) >= 2 and all(HEADER_CELL.match(c) for c in filled)
+
+
+def read_dax_blocks(path: Path) -> list[pd.DataFrame]:
+    """Results copied from DAX query view, one or several pasted one after another: tab-separated, each with its
+    own header row (Table[Column] or [Measure] names), separated by a blank line or simply by the next header row.
+    Blanks are empty cells, dates 'Tue, 30 Jun 2026 00:00:00'. Everything is kept as text."""
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError) as error:
+        raise ExportError(f"cannot read {path}: {error}") from None
+    blocks, header, rows = [], None, []
+
+    def close() -> None:
+        if header is not None:
+            blocks.append(pd.DataFrame(rows, columns=header, dtype=str) if rows else pd.DataFrame(columns=header))
+
+    for number, line in enumerate(text.splitlines(), start=1):
+        cells = line.rstrip("\r").split("\t")
+        if not line.strip():
+            close()
+            header, rows = None, []
+        elif is_header_row(cells):
+            close()
+            header, rows = [header_name(c) for c in cells], []
+            if len(set(header)) != len(header):
+                raise ExportError(f"line {number}: the header row repeats a column name")
+        elif header is None:
+            raise ExportError(f"line {number}: data before any header row. Copy each result with its header row.")
+        else:
+            if len(cells) > len(header):
+                raise ExportError(f"line {number}: {len(cells)} cells but the header above has {len(header)}")
+            rows.append([c.strip() for c in cells] + [""] * (len(header) - len(cells)))
+    close()
+    if not blocks:
+        raise ExportError(f"{path}: no result found (no header row such as DimCity[city]).")
+    return blocks
 
 
 def same(dax_text: str, ours) -> bool:
@@ -445,14 +494,30 @@ def same(dax_text: str, ours) -> bool:
     return abs(number - float(ours)) <= 1e-9 * max(1.0, abs(float(ours)))
 
 
-def compare_dax(path: Path, ref: str | None) -> list[dict]:
-    """Compare a pasted EVALUATE result; the header tells which EVALUATE it is (and so its filter context)."""
-    export = read_dax_export(path)
+def compare_dax(path: Path, ref: str | None) -> tuple[list[dict], list[str]]:
+    """Compare every result pasted in the file, block by block; the header tells which EVALUATE each one is (and so
+    its filter context). A block that cannot be compared is reported, skipped and returned in the second list, so the
+    run cannot pass with part of the file unchecked."""
+    rows, skipped = [], []
+    for number, export in enumerate(read_dax_blocks(path), start=1):
+        label = f"{path.name} block {number}"
+        try:
+            rows += compare_block(export, label, ref)
+        except ExportError as error:
+            print(f"{label}: not compared: {error}\n")
+            skipped.append(label)
+    if not rows:
+        raise ExportError(f"{path}: nothing could be compared (see the messages above).")
+    return rows, skipped
+
+
+def compare_block(export: pd.DataFrame, path_label: str, ref: str | None) -> list[dict]:
+    path = Path(path_label)  # its .name is the label in the messages below
     v11 = v11_compare_dax(export, path, ref)
     if v11 is not None:
         return v11
     if "city" not in export.columns:
-        raise SystemExit(f"{path}: no DimCity[city] column in the header ({list(export.columns)}). "
+        raise ExportError(f"no DimCity[city] column in the header ({list(export.columns)}). "
                          "Copy the whole result table from DAX query view, header row included.")
     year_columns = [c for c in YEAR_COLUMNS if c in export.columns]
     latest_columns = [c for c in LATEST_COLUMNS if c in export.columns]
@@ -470,7 +535,7 @@ def compare_dax(path: Path, ref: str | None) -> list[dict]:
         get = lambda city, column: result["cities"].get(city, {}).get(LATEST_COLUMNS[column][0])  # noqa: E731
         compared = latest_columns
     else:
-        raise SystemExit(f"{path}: none of the columns can be compared ({list(export.columns)[1:]}). "
+        raise ExportError(f"none of the columns can be compared ({list(export.columns)[1:]}). "
                          "Paste the first or third EVALUATE of powerbi/dax/measures.dax.")
     rows = []
     for _, line in export.iterrows():
@@ -479,8 +544,11 @@ def compare_dax(path: Path, ref: str | None) -> list[dict]:
             if column in LATEST_COLUMNS:  # latest values: rounded tolerance, as before
                 tolerance = LATEST_COLUMNS[column][1]
                 dax_text = line[column].strip()
-                match = (dax_text == "" and ours is None) or (
-                    ours is not None and dax_text != "" and abs(float(dax_text) - ours) <= tolerance)
+                try:
+                    match = (dax_text == "" and ours is None) or (
+                        ours is not None and dax_text != "" and abs(float(dax_text) - ours) <= tolerance)
+                except ValueError:
+                    match = False  # not a number where one is expected
             else:
                 match = same(line[column], ours)
             rows.append({"source": path.name, "city": line["city"], "metric": column,
@@ -831,6 +899,12 @@ def v11_compare_dax(export: pd.DataFrame, path: Path, ref: str | None) -> list[d
         return None
     result = v11_recompute(ref)
     compared = [(column, key) for column, key, _ in spec if column in columns]
+    if not compared:
+        raise ExportError(f"v1.1 {kind} result without any column to compare ({sorted(columns)})")
+    if kind != "joins":
+        unknown = sorted(set(export["Data tier"]) - set(V11_TIERS))
+        if unknown:
+            raise ExportError(f"unknown Data tier {unknown}; expected {list(V11_TIERS)}")
     print(f"{path.name}: v1.1 {kind} EVALUATE; {len(compared)} columns compared at full precision.\n")
     rows = []
     for _, line in export.iterrows():
@@ -899,7 +973,7 @@ def v11_expected_markdown(ref: str | None) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--ref", help="read data/processed as committed at this git ref")
-    parser.add_argument("--dax", type=Path, help="TSV pasted from the first or third smoke-test EVALUATE (header row included)")
+    parser.add_argument("--dax", type=Path, help="TSV with one or more EVALUATE results pasted from DAX query view, each with its header row")
     parser.add_argument("--all", action="store_true", help="list every value, not only the mismatches")
     parser.add_argument("--print-v11", action="store_true",
                         help="print the v1.1 expected tables (for powerbi/smoke-test-v1.1.md) and stop")
@@ -908,8 +982,13 @@ def main() -> int:
         print(v11_expected_markdown(args.ref))
         return 0
     if args.dax:
-        rows = compare_dax(args.dax, args.ref)
+        try:
+            rows, skipped = compare_dax(args.dax, args.ref)
+        except ExportError as error:
+            print(f"Not compared: {error}")
+            return 2
     else:
+        skipped = []
         result = recompute(args.ref)
         rows = []
         for item in guide_tables():
@@ -927,7 +1006,8 @@ def main() -> int:
             rows += v11_rows(args.ref)
 
     if not rows:
-        raise SystemExit("Nothing to compare: no values were read.")
+        print("Nothing to compare: no values were read.")
+        return 2
     table = pd.DataFrame(rows)
     mismatches = table[~table["match"]]
     print(f"Data: data/processed at {args.ref or 'working tree'}; {len(table)} values checked, "
@@ -944,6 +1024,9 @@ def main() -> int:
         for _, row in table.iterrows():
             print(f"  {'ok ' if row['match'] else 'DIFF'} {row['source']} | {row['city']} | {row['metric']}: "
                   f"{row['expected']} | {row['recomputed']}")
+    if skipped:
+        print(f"\nNot compared: {', '.join(skipped)} (see the messages above).")
+        return 2
     return 1 if len(mismatches) else 0
 
 

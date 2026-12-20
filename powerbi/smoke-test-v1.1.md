@@ -2,7 +2,7 @@
 
 Expected results of the five v1.1 `EVALUATE`s at the end of `dax/measures.dax`, for data of 2026-12-20. They are recomputed from `data/processed` with pandas, independently of the DAX (`qa/check_headlines.py`), and checked on every run of that script. Regenerate this file after a data change with `python qa/check_headlines.py --print-v11` (keep this introduction).
 
-**How to check in Desktop.** Paste `dax/measures.dax` into DAX query view and run it. For each v1.1 result, either compare it by eye with the table below, or copy it with its header row into `qa/dax_result_v11.tsv` and run `python qa/check_headlines.py --dax qa/dax_result_v11.tsv` (full precision; the `Data tier`, `Group` or `Join` column says which table it is).
+**How to check in Desktop.** Paste `dax/measures.dax` into DAX query view and run it. For each v1.1 result, either compare it by eye with the table below, or copy the results with their header rows into `qa/dax_result.tsv`, one after another (a blank line between them is optional), and run `python qa/check_headlines.py --dax qa/dax_result.tsv`. Each result is detected and compared on its own at full precision (the `Data tier`, `Group` or `Join` column says which table it is); a result that can't be compared is named and makes the run exit 2.
 
 **Reading the tables.**
 - `-` = blank in DAX: no value, never a guess. Skopje, Athens and Pristina have no Official € level (index only); Bucharest is under review and Tirana has no Official price source. With All data, Athens (Deloitte 2025 level carried by the Bank of Greece index), Bucharest and Tirana (Deloitte points, 2022–2025 and 2024–2025) gain € values; their index measures stay blank or Official.
