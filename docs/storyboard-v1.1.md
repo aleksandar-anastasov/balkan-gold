@@ -48,5 +48,7 @@ Free visuals only: HTML Content for text and cards, Deneb for charts, native sli
   - `dumbbell.json` (pages 2–3);
   - `lines-gold-or-apartment.json` (page 1), `lines-prices-since-2010.json` (page 4), `lines-groups.json` (page 6);
   - `diverging-bars.json` (page 5).
+- **Frame** (every page): `HTML frame header` (question and live answer, from the `Page question` table), `HTML frame footer`, the Data tier toggle and the Group filter, synced across pages 0–8 (`powerbi/page-0.md`, section 2).
+- **Page 0, Home:** built as a kit in `powerbi/page-0.md` (hero for question 1, three answer cards, question buttons, phone layout), previews in `powerbi/preview/`.
 - **Expected values:** `powerbi/smoke-test-v1.1.md`.
 - **Definitions:** `docs/methodology.md`, "Version 1.1 measures".

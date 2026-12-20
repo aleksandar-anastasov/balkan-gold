@@ -38,7 +38,7 @@ To skip loading a query, right-click it and clear **Enable load**. If Desktop as
 - **Create them:** open TMDL view, paste `dax/measures.tmdl` and click **Apply**. This creates (or replaces):
   - the `_Measures` table, with every measure, its format string and display folder;
   - the two tables pages A3 and A4 read: `HighlightCity` (a disconnected city list for the highlight slicer) and the `Index view` field parameter (In gold / In salaries / In EUR);
-  - the version 1.1 tables, all disconnected: `Data tier` (Official / All data toggle), `Group` (from `CityGroups`), `Joins` (EU, NATO and euro-area joins from 2010, for before vs after) and `Dumbbell measure` (kg of gold / years of average or minimum net salary, pages 2–3).
+  - the version 1.1 tables, all disconnected: `Data tier` (Official / All data toggle), `Group` (from `CityGroups`), `Joins` (EU, NATO and euro-area joins from 2010, for before vs after) `Dumbbell measure` (kg of gold / years of average or minimum net salary, pages 2–3) and `Page question` (each version 1.1 page's eyebrow and question, read by the frame header).
 
   Click **Refresh** afterwards so the calculated tables fill.
 - **Field parameter:** then paste `dax/price-view.tmdl` and apply it. It adds the `Price view` table (In gold / In salaries) and the two line-chart title measures. This file is hand-written, not generated.
@@ -46,7 +46,7 @@ To skip loading a query, right-click it and clear **Enable load**. If Desktop as
   - The first `EVALUATE` returns one row per city for 2025. Index-only cities (Skopje, Athens, Pristina) should show an index but no € values; Bucharest (under review) and Tirana show none.
   - The second `EVALUATE` lists the latest values that page A uses.
   - The third lists the latest values, levels and ranks that pages A3 and A4 use, with the expected numbers in the comment above it.
-  - The five version 1.1 `EVALUATE`s (cities and groups in each tier, joins) have their expected values in `smoke-test-v1.1.md`.
+  - The seven version 1.1 `EVALUATE`s (cities and groups in each tier, joins, Home in each tier) have their expected values in `smoke-test-v1.1.md`.
 - **Change a measure:** edit `dax/measures.dax`, the source of truth, then run `python powerbi/build_tmdl.py` to regenerate `measures.tmdl`. Never edit the generated `.tmdl` by hand.
   - To change the A3/A4 tables, edit `dax/model-tables.tmdl`. It is a fragment that the generator appends, not a script to paste on its own.
   - The generator stops if a variable is named like a DAX function or keyword.
@@ -73,6 +73,7 @@ Each guide gives positions on the 1440 × 810 canvas, visual by visual.
 - `page-a3.md`: page A3 (index since 2010): the highlight and view slicers, the SVG line chart and the change panel.
 - `page-a4.md`: page A4 (gold vs salaries): the SVG scatter and the "one apartment, four prices" panel.
 - `page-a5.md`: page A5 (sources & methodology): the sources table and "How to read this dashboard".
+- `page-0.md`: version 1.1 page 0 (Home), and the frame every version 1.1 page shares: header, Data tier toggle, Group filter, footer, slicer sync. Previews in `preview/` (`python powerbi/preview/render_page0.py`).
 
 ## 6. Theme (`theme/`)
 

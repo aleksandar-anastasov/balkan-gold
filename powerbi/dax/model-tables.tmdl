@@ -195,3 +195,44 @@
 					    "Dumbbell measure order", INTEGER,
 					    { { "Kg of gold", 0 }, { "Years of average net salary", 1 }, { "Years of minimum net salary", 2 } }
 					)
+
+	table 'Page question'
+
+		column Page
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Page]
+
+		column Eyebrow
+			dataType: string
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Eyebrow]
+
+		column Question
+			dataType: string
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Question]
+
+		partition 'Page question' = calculated
+			mode: import
+			source =
+					DATATABLE (
+					    "Page", INTEGER,
+					    "Eyebrow", STRING,
+					    "Question", STRING,
+					    {
+						    { 0, "BALKAN CAPITALS · 2010 TO TODAY", "Balkan apartments, priced in gold and salaries" },
+						    { 1, "QUESTION 1 · GOLD OR APARTMENT", "Gold or apartment: which kept its value better since 2010?" },
+						    { 2, "QUESTION 2 · KILOGRAMS OF GOLD", "How many kilograms of gold buy 70 m², then and now?" },
+						    { 3, "QUESTION 3 · YEARS OF SALARY", "How many years of salary buy 70 m², then and now?" },
+						    { 4, "QUESTION 4 · PRICES SINCE 2010", "Did apartment prices outrun wages and inflation?" },
+						    { 5, "QUESTION 5 · THE LAST 12 MONTHS", "What changed in the last 12 months?" },
+						    { 6, "QUESTION 6 · GROUPS", "Do EU, NATO and euro capitals differ, and did joining change anything?" },
+						    { 7, "CITY PROFILE", "One capital, every measure" },
+						    { 8, "QUESTION 7 · TRUST AND SOURCES", "Where do the numbers come from, and how far can you trust them?" }
+					    }
+					)

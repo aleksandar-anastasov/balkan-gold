@@ -1661,6 +1661,11 @@ DEFINE
         IF ( [All data selected], "All data", "Official" )
 
     // format: | folder: v1.1 Tier and group
+    MEASURE _Measures[Data tier phrase] =
+        // For sentences: "Official data" or "All data" (never "All data data").
+        IF ( [All data selected], "All data", "Official data" )
+
+    // format: | folder: v1.1 Tier and group
     MEASURE _Measures[Selected group] =
         SELECTEDVALUE ( 'Group'[Group], "All capitals" )
 
@@ -2830,7 +2835,7 @@ DEFINE
         RETURN
             IF (
                 ISBLANK ( KgLatest ),
-                CityName & " has no € level in the " & [Data tier label] & " data, so no kilograms"
+                CityName & " has no € level in the " & [Data tier phrase] & ", so no kilograms"
                     & IF ( HasGapFill && NOT [All data selected], "; All data has one (Low confidence).", "." ),
                 CityName & ": 70 m² cost " & FORMAT ( KgBase, "0.00", "en-US" ) & " kg of gold in " & BaseYear
                     & " and " & FORMAT ( KgLatest, "0.00", "en-US" ) & " kg in Q" & QUARTER ( LatestStart ) & " " & YEAR ( LatestStart )
@@ -2854,7 +2859,7 @@ DEFINE
         RETURN
             IF (
                 ISBLANK ( AverageLatest ),
-                CityName & " has no € level or no net wage in the " & [Data tier label] & " data, so no years of salary.",
+                CityName & " has no € level or no net wage in the " & [Data tier phrase] & ", so no years of salary.",
                 CityName & ": 70 m² took " & FORMAT ( AverageBase, "0.0", "en-US" ) & " years of average net pay in "
                     & AverageBaseYear & " and " & FORMAT ( AverageLatest, "0.0", "en-US" ) & " now"
                     & IF (
@@ -2899,7 +2904,7 @@ DEFINE
         RETURN
             IF (
                 ISBLANK ( EuroChange ),
-                CityName & " has no price change to show in the " & [Data tier label] & " data.",
+                CityName & " has no price change to show in the " & [Data tier phrase] & ".",
                 CityName & ", " & WindowText & ": apartments " & FORMAT ( EuroChange, PercentFormat, "en-US" ) & " in euros, "
                     & FORMAT ( GoldChange, PercentFormat, "en-US" ) & " in gold"
                     & IF ( NOT ISBLANK ( SalariesChange ), ", " & FORMAT ( SalariesChange, PercentFormat, "en-US" ) & " in salaries" )
@@ -3027,6 +3032,359 @@ DEFINE
     MEASURE _Measures[How to read: city profile] =
         "Latest values for " & [Highlight city] & ". Hover a value for its source, data tier and confidence."
             & IF ( [All data selected], " All-data values are marked and rated Low unless an official level agrees.", "" )
+
+    // ---- v1.1 frame: header and footer shared by pages 0-8 -----------------------------------------------
+    // 'Page question' (disconnected, dax/model-tables.tmdl) holds each page's eyebrow and question. Every page's
+    // header visual has a visual-level filter 'Page question'[Page] = <page number>; the answer comes from that page's
+    // live sentence, so one header measure serves every page.
+
+    // format: 0 | folder: v1.1 Frame
+    MEASURE _Measures[Page number] =
+        SELECTEDVALUE ( 'Page question'[Page], 0 )
+
+    // format: | folder: v1.1 Frame
+    MEASURE _Measures[Page answer] =
+        SWITCH (
+            [Page number],
+            1, [Answer: gold or apartment],
+            2, [Answer: kilograms of gold],
+            3, [Answer: years of salary],
+            4, [Answer: prices since 2010],
+            5, [Answer: last 12 months],
+            6, [Answer: groups],
+            7, [Answer: city profile],
+            8, [Answer: sources],
+            "What one 70 m² apartment costs in 11 Balkan capitals, measured in gold, euros and years of net pay."
+        )
+
+    // format: | folder: v1.1 Frame
+    MEASURE _Measures[HTML frame header] =
+        VAR EyebrowText = SELECTEDVALUE ( 'Page question'[Eyebrow], "BALKAN CAPITALS · 2010 TO TODAY" )
+        VAR QuestionText = SELECTEDVALUE ( 'Page question'[Question], "Balkan apartments, priced in gold and salaries" )
+        RETURN
+            "<style>.bg-in{animation:bgIn .5s ease-out both}@keyframes bgIn{from{opacity:0}to{opacity:1}}"
+                & "@media (prefers-reduced-motion:reduce){.bg-in{animation:none}}</style>"
+                & "<div class='bg-in' style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;display:flex;flex-direction:column;justify-content:center;'>"
+                & "<div style='font-size:12px;font-weight:600;letter-spacing:2px;color:#B08D57;'>" & EyebrowText & "</div>"
+                & "<div style='font-size:26px;font-weight:600;color:#1F3A2E;line-height:1.2;margin-top:4px;margin-left:-1px;'>" & QuestionText & "</div>"
+                & "<div style='font-size:14px;color:#5E6B62;line-height:1.4;margin-top:4px;'>" & [Page answer] & "</div>"
+                & "</div>"
+
+    // format: | folder: v1.1 Frame
+    MEASURE _Measures[HTML frame footer] =
+        VAR DataAsOf = [Gold data as of]
+        VAR LinkStyle = "color:#1F3A2E;font-weight:600;text-decoration:none;"
+        RETURN
+            "<style>@media (max-width:720px){.bg-foot{flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;white-space:normal!important;gap:4px!important}.bg-foot a{word-break:break-all}}</style>"
+                & "<div class='bg-foot' style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:12px;color:#5E6B62;white-space:nowrap;border-top:1px solid #E3DCCB;'>"
+                & "<div>Updated weekly · gold to "
+                & IF ( ISBLANK ( DataAsOf ), "pending", FORMAT ( DataAsOf, "d mmm yyyy", "en-US" ) )
+                & " · " & [Data tier phrase] & "</div>"
+                & "<div>All values in EUR · Gold: National Bank of Romania, converted to € per kg · Non-commercial project</div>"
+                & "<div>Sources &amp; methodology: <a href='https://github.com/aleksandar-anastasov/balkan-gold' target='_blank' style='" & LinkStyle & "'>github.com/aleksandar-anastasov/balkan-gold</a></div>"
+                & "</div>"
+
+    // ---- v1.1 page 0: Home -------------------------------------------------------------------------------
+    // Hero (question 1) and three answer cards. Each text is a plain measure first (tested in the smoke test), then
+    // wrapped in HTML. All respect the Data tier and Group slicers.
+
+    // format: | folder: v1.1 Home
+    MEASURE _Measures[Group noun] =
+        SWITCH (
+            [Selected group],
+            "EU", "EU capitals",
+            "non-EU", "non-EU capitals",
+            "NATO", "NATO capitals",
+            "non-NATO", "non-NATO capitals",
+            "uses the euro", "euro-using capitals",
+            "non-euro", "non-euro capitals",
+            "capitals"
+        )
+
+    // format: 0 | folder: v1.1 Home
+    MEASURE _Measures[Cities with years of salary] =
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        RETURN
+            COUNTROWS (
+                FILTER (
+                    ADDCOLUMNS (
+                        FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                        "@Years", [Years of average net salary per 70 m² (latest)]
+                    ),
+                    NOT ISBLANK ( [@Years] )
+                )
+            ) + 0
+
+    // format: 0.0 | folder: v1.1 Home
+    MEASURE _Measures[Years of average salary (base year), group median] =
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR CityValues =
+            FILTER (
+                ADDCOLUMNS (
+                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                    "@Years", [Years of average net salary per 70 m² (base year)]
+                ),
+                NOT ISBLANK ( [@Years] )
+            )
+        RETURN
+            MEDIANX ( CityValues, [@Years] )
+
+    // format: | folder: v1.1 Home
+    MEASURE _Measures[First years: € level] =
+        // "(2010)", "(2010; Sarajevo 2015)" or "(2010; Bucharest 2022, Tirana 2024)": the base years behind "then".
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR CityYears =
+            FILTER (
+                ADDCOLUMNS ( FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ), "@FirstYear", [Level base year] ),
+                NOT ISBLANK ( [@FirstYear] )
+            )
+        VAR Has2010 = NOT ISEMPTY ( FILTER ( CityYears, [@FirstYear] = 2010 ) )
+        VAR LaterYears =
+            CONCATENATEX (
+                FILTER ( CityYears, [@FirstYear] > 2010 ),
+                DimCity[city] & " " & [@FirstYear],
+                ", ",
+                [@FirstYear], ASC,
+                DimCity[city], ASC
+            )
+        RETURN
+            "(" & IF ( Has2010, "2010" & IF ( LaterYears <> "", "; " ) ) & LaterYears & ")"
+
+    // format: | folder: v1.1 Home
+    MEASURE _Measures[First years: average salary] =
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR CityYears =
+            FILTER (
+                ADDCOLUMNS (
+                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                    "@FirstYear", IF ( NOT ISBLANK ( [Years of average net salary per 70 m² (latest)] ), [Average salary base year] )
+                ),
+                NOT ISBLANK ( [@FirstYear] )
+            )
+        VAR Has2010 = NOT ISEMPTY ( FILTER ( CityYears, [@FirstYear] = 2010 ) )
+        VAR LaterYears =
+            CONCATENATEX (
+                FILTER ( CityYears, [@FirstYear] > 2010 ),
+                DimCity[city] & " " & [@FirstYear],
+                ", ",
+                [@FirstYear], ASC,
+                DimCity[city], ASC
+            )
+        RETURN
+            "(" & IF ( Has2010, "2010" & IF ( LaterYears <> "", "; " ) ) & LaterYears & ")"
+
+    // format: 0 | folder: v1.1 Home
+    MEASURE _Measures[Cities on annual points] =
+        // All-data cities whose 12-month change is the change between their last two annual points.
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        RETURN
+            COUNTROWS (
+                FILTER (
+                    ADDCOLUMNS (
+                        FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                        "@ChangeTier", [12-month change tier]
+                    ),
+                    [@ChangeTier] = "All data"
+                )
+            ) + 0
+
+    // format: | folder: v1.1 Home
+    MEASURE _Measures[Hero headline] =
+        // Question 1 in one line: did gold or the apartment keep its value better, counted over capitals with an index.
+        VAR Ranked = [Cities with price in gold]
+        VAR Cheaper = [Cities cheaper in gold]
+        VAR NounText = [Group noun]
+        RETURN
+            SWITCH (
+                TRUE (),
+                Ranked = 0, "No " & NounText & " with a price index yet.",
+                Cheaper = Ranked && Ranked > 1, "Gold beat the apartment in all " & Ranked & " " & NounText & " with a price index.",
+                Cheaper = 0 && Ranked > 1, "The apartment beat gold in all " & Ranked & " " & NounText & " with a price index.",
+                Cheaper * 2 >= Ranked, "Gold beat the apartment in " & Cheaper & " of " & Ranked & " " & NounText & " with a price index.",
+                "The apartment beat gold in " & ( Ranked - Cheaper ) & " of " & Ranked & " " & NounText & " with a price index."
+            )
+
+    // format: | folder: v1.1 Home
+    MEASURE _Measures[Hero subline] =
+        VAR Ranked = [Cities with price in gold]
+        VAR MedianChange = ( ROUND ( [Price in gold (latest), group median], 0 ) - 100 ) / 100
+        VAR ChangeText =
+            SWITCH (
+                TRUE (),
+                MedianChange < 0, FORMAT ( ABS ( MedianChange ), "0%", "en-US" ) & " less gold than in its base year (2010 for most), because gold rose faster.",
+                MedianChange > 0, FORMAT ( MedianChange, "0%", "en-US" ) & " more gold than in its base year (2010 for most), because apartment prices rose faster.",
+                "as much gold as in its base year (2010 for most)."
+            )
+        RETURN
+            IF (
+                Ranked > 0,
+                "Priced in gold, the median apartment now costs " & ChangeText & " "
+                    & Ranked & " of " & [Cities in group] & " " & [Group noun] & " have a price index"
+                    & IF ( Ranked < 5, ": few cities, so read it as a pattern, not a rule.", "." )
+            )
+
+    // format: | folder: v1.1 Home
+    MEASURE _Measures[Card gold sentence] =
+        VAR CityCount = [Cities with kg of gold]
+        RETURN
+            IF (
+                CityCount = 0,
+                "No " & [Group noun] & " with a € level in the " & [Data tier phrase] & ".",
+                "Median for 70 m²: " & FORMAT ( [Kg of gold (base year), group median], "0.0", "en-US" ) & " kg of gold then, "
+                    & FORMAT ( [Kg of gold (latest), group median], "0.0", "en-US" ) & " kg now. Then = each city"
+                    & UNICHAR ( 8217 ) & "s first year with data " & [First years: € level] & "."
+            )
+
+    // format: | folder: v1.1 Home
+    MEASURE _Measures[Card salaries sentence] =
+        VAR CityCount = [Cities with years of salary]
+        RETURN
+            IF (
+                CityCount = 0,
+                "No " & [Group noun] & " with both a € level and a net wage in the " & [Data tier phrase] & ".",
+                "Median for 70 m²: " & FORMAT ( [Years of average salary (base year), group median], "0.0", "en-US" )
+                    & " years of average net pay then, " & FORMAT ( [Years of average salary (latest), group median], "0.0", "en-US" )
+                    & " years now. Then = each city" & UNICHAR ( 8217 ) & "s first year with data "
+                    & [First years: average salary] & "."
+            )
+
+    // format: | folder: v1.1 Home
+    MEASURE _Measures[Card 12 months sentence] =
+        VAR CityCount = [Cities with 12-month change]
+        VAR EuroChange = ROUND ( [12-month change in €, group median], 2 )
+        VAR GoldChange = ROUND ( [12-month change in gold, group median], 2 )
+        VAR AnnualCount = [Cities on annual points]
+        VAR PercentFormat = "+0%;" & UNICHAR ( 8722 ) & "0%;0%"
+        RETURN
+            IF (
+                CityCount = 0,
+                "No " & [Group noun] & " with a price change in the " & [Data tier phrase] & ".",
+                "Median over each capital" & UNICHAR ( 8217 ) & "s latest 12 months: " & FORMAT ( EuroChange, PercentFormat, "en-US" )
+                    & " in euros, " & FORMAT ( GoldChange, PercentFormat, "en-US" ) & " in gold"
+                    & SWITCH (
+                        TRUE (),
+                        GoldChange < 0, ": gold rose faster than apartment prices.",
+                        GoldChange > 0, ": apartment prices rose faster than gold.",
+                        "."
+                    )
+                    & IF ( AnnualCount > 0, " " & AnnualCount & " All-data " & IF ( AnnualCount = 1, "city uses", "cities use" ) & " annual points." )
+            )
+
+    // format: | folder: v1.1 Home
+    MEASURE _Measures[Home motion style] =
+        // CSS only (no JavaScript): a short fade-up per block, a bar that grows; switched off for reduced motion.
+        // Below 720 px (the phone layout: the visual is its own frame) the hero stacks and the big type shrinks.
+        "<style>.bg-up{animation:bgUp .6s cubic-bezier(.2,.7,.2,1) both}.bg-grow{transform-origin:left center;animation:bgGrow .9s cubic-bezier(.2,.7,.2,1) .25s both}"
+            & "@keyframes bgUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}"
+            & "@keyframes bgGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}"
+            & "@media (prefers-reduced-motion:reduce){.bg-up,.bg-grow{animation:none}}"
+            & "@media (max-width:720px){.bg-hero{flex-direction:column!important;gap:20px!important;padding:22px 24px!important}"
+            & ".bg-bars{flex:1 1 auto!important;align-self:stretch!important}.bg-h1{font-size:26px!important}.bg-sub{font-size:14px!important}.bg-big{font-size:30px!important}}</style>"
+
+    // format: | folder: v1.1 Home
+    MEASURE _Measures[HTML home hero] =
+        VAR Headline = [Hero headline]
+        VAR MedianValue = [Price in gold (latest), group median]
+        VAR MedianShown = ROUND ( MedianValue, 0 )
+        VAR ScaleMax = MAX ( 100, MedianShown )
+        VAR BaseWidth = FORMAT ( 100 / ScaleMax * 100, "0.0", "en-US" )
+        VAR NowWidth = FORMAT ( MedianShown / ScaleMax * 100, "0.0", "en-US" )
+        VAR HeadlineHtml =
+            SUBSTITUTE (
+                SUBSTITUTE ( Headline, "Gold beat", "<span style='color:#C9A96E;'>Gold</span> beat" ),
+                "beat gold", "beat <span style='color:#C9A96E;'>gold</span>"
+            )
+        VAR BarsHtml =
+            IF (
+                NOT ISBLANK ( MedianValue ),
+                "<div class='bg-bars' style='flex:0 0 340px;align-self:center;'>"
+                    & "<div style='font-size:12px;font-weight:600;letter-spacing:1.5px;color:#9FB3A6;'>70 m² IN GOLD, MEDIAN</div>"
+                    & "<div style='display:flex;align-items:center;gap:12px;margin-top:16px;'><div style='flex:1;'><div style='height:14px;border-radius:7px;border:1px solid #C9A96E;box-sizing:border-box;width:" & BaseWidth & "%;'></div></div><div style='width:96px;font-size:13px;color:#C9D3CC;'>base year <b style='color:#F5F1E8;'>100</b></div></div>"
+                    & "<div style='display:flex;align-items:center;gap:12px;margin-top:12px;'><div style='flex:1;'><div class='bg-grow' style='height:14px;border-radius:7px;background:#C9A96E;width:" & NowWidth & "%;'></div></div><div style='width:96px;font-size:13px;color:#C9D3CC;'>now <b style='color:#F5F1E8;font-size:22px;'>" & FORMAT ( MedianShown, "0", "en-US" ) & "</b></div></div>"
+                    & "</div>"
+            )
+        RETURN
+            [Home motion style]
+                & "<div class='bg-hero' style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;display:flex;gap:56px;align-items:stretch;padding:30px 44px;background:#1F3A2E;border-radius:16px;'>"
+                & "<div class='bg-up' style='flex:1;display:flex;flex-direction:column;justify-content:center;'>"
+                & "<div style='font-size:12px;font-weight:600;letter-spacing:2px;color:#C9A96E;'>QUESTION 1 · GOLD OR APARTMENT: WHICH KEPT ITS VALUE?</div>"
+                & "<div class='bg-h1' style='font-size:42px;font-weight:600;line-height:1.12;color:#F5F1E8;margin-top:14px;letter-spacing:-0.5px;'>" & HeadlineHtml & "</div>"
+                & "<div class='bg-sub' style='font-size:16px;line-height:1.5;color:#C9D3CC;margin-top:14px;max-width:760px;'>" & [Hero subline] & "</div>"
+                & "</div>"
+                & BarsHtml
+                & "</div>"
+
+    // format: | folder: v1.1 Home
+    MEASURE _Measures[HTML home card gold] =
+        VAR CityCount = [Cities with kg of gold]
+        VAR BigText =
+            IF (
+                CityCount = 0,
+                "–",
+                FORMAT ( [Kg of gold (base year), group median], "0.0", "en-US" ) & "<span style='color:#B9BFB8;font-weight:400;'> → </span>"
+                    & "<span style='color:#B08D57;'>" & FORMAT ( [Kg of gold (latest), group median], "0.0", "en-US" ) & "</span>"
+                    & "<span style='font-size:16px;font-weight:400;color:#5E6B62;'> kg</span>"
+            )
+        RETURN
+            [Home motion style]
+                & "<div class='bg-up' style='animation-delay:.10s;font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:22px 26px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:14px;display:flex;flex-direction:column;'>"
+                & "<div style='font-size:12px;font-weight:600;letter-spacing:1.5px;color:#5E6B62;'><span style='display:inline-block;width:8px;height:8px;border-radius:4px;background:#B08D57;margin-right:8px;'></span>GOLD · KG FOR 70 M², THEN → NOW</div>"
+                & "<div class='bg-big' style='font-size:40px;font-weight:600;color:#1E2B24;line-height:1.1;margin-top:12px;'>" & BigText & "</div>"
+                & "<div style='font-size:14px;line-height:1.45;color:#1E2B24;margin-top:10px;flex:1;'>" & [Card gold sentence] & "</div>"
+                & "<div style='font-size:12px;color:#5E6B62;margin-top:10px;'>Behind the median: " & CityCount & " of " & [Cities in group] & " " & [Group noun] & " · " & [Data tier phrase] & IF ( CityCount > 0 && CityCount < 5, " · few cities" ) & "</div>"
+                & "</div>"
+
+    // format: | folder: v1.1 Home
+    MEASURE _Measures[HTML home card salaries] =
+        VAR CityCount = [Cities with years of salary]
+        VAR BigText =
+            IF (
+                CityCount = 0,
+                "–",
+                FORMAT ( [Years of average salary (base year), group median], "0.0", "en-US" ) & "<span style='color:#B9BFB8;font-weight:400;'> → </span>"
+                    & "<span style='color:#3D6A8A;'>" & FORMAT ( [Years of average salary (latest), group median], "0.0", "en-US" ) & "</span>"
+                    & "<span style='font-size:16px;font-weight:400;color:#5E6B62;'> years</span>"
+            )
+        RETURN
+            [Home motion style]
+                & "<div class='bg-up' style='animation-delay:.20s;font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:22px 26px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:14px;display:flex;flex-direction:column;'>"
+                & "<div style='font-size:12px;font-weight:600;letter-spacing:1.5px;color:#5E6B62;'><span style='display:inline-block;width:8px;height:8px;border-radius:4px;background:#3D6A8A;margin-right:8px;'></span>SALARIES · YEARS OF AVERAGE PAY, THEN → NOW</div>"
+                & "<div class='bg-big' style='font-size:40px;font-weight:600;color:#1E2B24;line-height:1.1;margin-top:12px;'>" & BigText & "</div>"
+                & "<div style='font-size:14px;line-height:1.45;color:#1E2B24;margin-top:10px;flex:1;'>" & [Card salaries sentence] & "</div>"
+                & "<div style='font-size:12px;color:#5E6B62;margin-top:10px;'>Behind the median: " & CityCount & " of " & [Cities in group] & " " & [Group noun] & " · " & [Data tier phrase] & IF ( CityCount > 0 && CityCount < 5, " · few cities" ) & "</div>"
+                & "</div>"
+
+    // format: | folder: v1.1 Home
+    MEASURE _Measures[HTML home card 12 months] =
+        VAR CityCount = [Cities with 12-month change]
+        VAR PercentFormat = "+0%;" & UNICHAR ( 8722 ) & "0%;0%"
+        VAR BigText =
+            IF (
+                CityCount = 0,
+                "–",
+                FORMAT ( ROUND ( [12-month change in €, group median], 2 ), PercentFormat, "en-US" )
+                    & "<span style='font-size:16px;font-weight:400;color:#5E6B62;'> in €</span>"
+                    & "<span style='color:#B9BFB8;font-weight:400;'> · </span>"
+                    & "<span style='color:#B08D57;'>" & FORMAT ( ROUND ( [12-month change in gold, group median], 2 ), PercentFormat, "en-US" ) & "</span>"
+                    & "<span style='font-size:16px;font-weight:400;color:#5E6B62;'> in gold</span>"
+            )
+        RETURN
+            [Home motion style]
+                & "<div class='bg-up' style='animation-delay:.30s;font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;padding:22px 26px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:14px;display:flex;flex-direction:column;'>"
+                & "<div style='font-size:12px;font-weight:600;letter-spacing:1.5px;color:#5E6B62;'><span style='display:inline-block;width:8px;height:8px;border-radius:4px;background:#1F3A2E;margin-right:8px;'></span>LAST 12 MONTHS · APARTMENTS IN € AND IN GOLD</div>"
+                & "<div class='bg-big' style='font-size:40px;font-weight:600;color:#1E2B24;line-height:1.1;margin-top:12px;'>" & BigText & "</div>"
+                & "<div style='font-size:14px;line-height:1.45;color:#1E2B24;margin-top:10px;flex:1;'>" & [Card 12 months sentence] & "</div>"
+                & "<div style='font-size:12px;color:#5E6B62;margin-top:10px;'>Behind the median: " & CityCount & " of " & [Cities in group] & " " & [Group noun] & " · " & [Data tier phrase] & IF ( CityCount > 0 && CityCount < 5, " · few cities" ) & "</div>"
+                & "</div>"
+
+    // format: | folder: v1.1 Home
+    MEASURE _Measures[HTML home menu label] =
+        "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;min-height:100vh;display:flex;align-items:center;font-size:12px;font-weight:600;letter-spacing:2px;color:#5E6B62;'>EXPLORE THE QUESTIONS</div>"
 
 // Smoke test: one row per city for 2025. Expect blanks in the EUR columns for index-only and pending cities,
 // and both "price in" measures wherever a price index exists (salary base: Podgorica 2012, Sarajevo 2016).
@@ -3183,4 +3541,56 @@ ADDCOLUMNS (
         "Non-joiners growth before", [Non-joiners growth before],
         "Non-joiners growth after", [Non-joiners growth after],
         "Non-joiners compared", [Non-joiners compared]
+)
+
+// v1.1 Home, Official: the hero and the three answer cards, one row per group.
+EVALUATE
+CALCULATETABLE (
+    ADDCOLUMNS (
+        VALUES ( 'Group'[Group] ),
+            "Data tier", [Data tier label],
+            "Kg of gold (base year), group median", [Kg of gold (base year), group median],
+            "Kg of gold (latest), group median", [Kg of gold (latest), group median],
+            "Years of average salary (base year), group median", [Years of average salary (base year), group median],
+            "Years of average salary (latest), group median", [Years of average salary (latest), group median],
+            "12-month change in €, group median", [12-month change in €, group median],
+            "12-month change in gold, group median", [12-month change in gold, group median],
+            "Cities with price in gold", [Cities with price in gold],
+            "Cities with kg of gold", [Cities with kg of gold],
+            "Cities with years of salary", [Cities with years of salary],
+            "Cities with 12-month change", [Cities with 12-month change],
+            "Cities on annual points", [Cities on annual points],
+            "Hero headline", [Hero headline],
+            "Hero subline", [Hero subline],
+            "Card gold sentence", [Card gold sentence],
+            "Card salaries sentence", [Card salaries sentence],
+            "Card 12 months sentence", [Card 12 months sentence]
+    ),
+    TREATAS ( { "Official" }, 'Data tier'[Data tier] )
+)
+
+// v1.1 Home, All data.
+EVALUATE
+CALCULATETABLE (
+    ADDCOLUMNS (
+        VALUES ( 'Group'[Group] ),
+            "Data tier", [Data tier label],
+            "Kg of gold (base year), group median", [Kg of gold (base year), group median],
+            "Kg of gold (latest), group median", [Kg of gold (latest), group median],
+            "Years of average salary (base year), group median", [Years of average salary (base year), group median],
+            "Years of average salary (latest), group median", [Years of average salary (latest), group median],
+            "12-month change in €, group median", [12-month change in €, group median],
+            "12-month change in gold, group median", [12-month change in gold, group median],
+            "Cities with price in gold", [Cities with price in gold],
+            "Cities with kg of gold", [Cities with kg of gold],
+            "Cities with years of salary", [Cities with years of salary],
+            "Cities with 12-month change", [Cities with 12-month change],
+            "Cities on annual points", [Cities on annual points],
+            "Hero headline", [Hero headline],
+            "Hero subline", [Hero subline],
+            "Card gold sentence", [Card gold sentence],
+            "Card salaries sentence", [Card salaries sentence],
+            "Card 12 months sentence", [Card 12 months sentence]
+    ),
+    TREATAS ( { "All data" }, 'Data tier'[Data tier] )
 )
