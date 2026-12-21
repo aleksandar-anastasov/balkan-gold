@@ -2761,8 +2761,12 @@ createOrReplace
 		measure '12-month common quarter' =
 				// One 12-month window per group: it ends at the latest quarter that every capital with a quarterly 12-month
 				// change has (the earliest of their latest index quarters). All-data annual points don't set it.
+				// REMOVEFILTERS ( DimCity ): this measure is also read per capital ([12-month change in €, common window]);
+				// there a city filter that reaches CityGroups would shrink the group to that one capital, and every capital
+				// would get its own window instead of the group's.
 				VAR SelectedGroup = [Selected group]
-				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+				VAR GroupCities =
+				    CALCULATETABLE ( VALUES ( CityGroups[city] ), REMOVEFILTERS ( DimCity ), CityGroups[group] = SelectedGroup )
 				VAR QuarterlyCities =
 				    FILTER (
 				        ADDCOLUMNS (

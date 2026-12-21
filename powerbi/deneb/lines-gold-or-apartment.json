@@ -9,8 +9,12 @@
   "padding": {
     "left": 4,
     "top": 34,
-    "right": 176,
+    "right": 12,
     "bottom": 4
+  },
+  "autosize": {
+    "type": "fit",
+    "contains": "padding"
   },
   "layer": [
     {
@@ -362,6 +366,9 @@
       "domain": false,
       "ticks": false,
       "labelPadding": 8
+    },
+    "axisX": {
+      "labelFlush": false
     },
     "axisY": {
       "gridDash": [
