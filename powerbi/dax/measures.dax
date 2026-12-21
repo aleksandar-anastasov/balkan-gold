@@ -3802,8 +3802,8 @@ DEFINE
             IF (
                 ISBLANK ( Apartment ),
                 "No capital has a price index yet.",
-                "Gold " & UNICHAR ( 215 ) & FORMAT ( Gold / 100, "0.0", "en-US" ) & " since 2010, the median apartment "
-                    & UNICHAR ( 215 ) & FORMAT ( Apartment / 100, "0.0", "en-US" ) & ", both in euros."
+                "Gold " & UNICHAR ( 215 ) & FORMAT ( Gold / 100, "0.0", "en-US" ) & ", apartments "
+                    & UNICHAR ( 215 ) & FORMAT ( Apartment / 100, "0.0", "en-US" ) & " since 2010 (median)."
             )
 
     // format: | folder: v1.1 Home
@@ -3843,20 +3843,23 @@ DEFINE
             IF (
                 ISEMPTY ( CityYears ),
                 "No capital has a € level and a net wage yet.",
-                "From " & FORMAT ( MAXX ( Lowest, [@Years] ), "0.0", "en-US" ) & " years of average pay in " & MAXX ( Lowest, DimCity[city] )
+                "From " & FORMAT ( MAXX ( Lowest, [@Years] ), "0.0", "en-US" ) & " years in " & MAXX ( Lowest, DimCity[city] )
                     & " to " & FORMAT ( MAXX ( Highest, [@Years] ), "0.0", "en-US" ) & " in " & MAXX ( Highest, DimCity[city] ) & "."
             )
 
     // format: | folder: v1.1 Home
     MEASURE _Measures[Home: question 4] =
+        // "but" when wages rose more than apartment prices; the base year is named only when it isn't 2010.
         VAR ApartmentsChange = ROUND ( [Home: price rise apartments], 0 ) - 100
         VAR WagesChange = ROUND ( [Home: price rise wages], 0 ) - 100
+        VAR BaseYear = [Home: price rise base year]
         RETURN
             IF (
                 ISBLANK ( [Home: price rise apartments] ),
                 "No capital has a price index and a net wage yet.",
-                [Home: price rise city] & ": apartments " & IF ( ApartmentsChange < 0, UNICHAR ( 8722 ), IF ( ApartmentsChange > 0, "+" ) )
-                    & ABS ( ApartmentsChange ) & "% since " & [Home: price rise base year] & ", wages "
+                [Home: price rise city] & " " & IF ( ApartmentsChange < 0, UNICHAR ( 8722 ), IF ( ApartmentsChange > 0, "+" ) )
+                    & ABS ( ApartmentsChange ) & "% in euros" & IF ( BaseYear <> 2010, " since " & BaseYear )
+                    & IF ( WagesChange >= ApartmentsChange, ", but wages there ", ", while wages there " )
                     & IF ( WagesChange < 0, UNICHAR ( 8722 ), IF ( WagesChange > 0, "+" ) ) & ABS ( WagesChange ) & "%."
             )
 
@@ -3870,7 +3873,7 @@ DEFINE
                 ISBLANK ( [Home: 12-month € median] ),
                 "No capital has a 12-month change yet.",
                 "Apartments " & IF ( EurChange < 0, UNICHAR ( 8722 ), IF ( EurChange > 0, "+" ) ) & ABS ( EurChange )
-                    & "% in euros, gold about " & IF ( GoldPrice < 0, UNICHAR ( 8722 ), IF ( GoldPrice > 0, "+" ) ) & ABS ( GoldPrice ) & "%."
+                    & "% in euros; gold about " & IF ( GoldPrice < 0, UNICHAR ( 8722 ), IF ( GoldPrice > 0, "+" ) ) & ABS ( GoldPrice ) & "%."
             )
 
     // format: | folder: v1.1 Home
@@ -3881,8 +3884,8 @@ DEFINE
             IF (
                 ISBLANK ( InEU ) || ISBLANK ( OutsideEU ),
                 "Not enough capitals with a price index in both groups yet.",
-                "Price in gold: EU capitals " & FORMAT ( InEU, "0", "en-US" ) & ", outside the EU " & FORMAT ( OutsideEU, "0", "en-US" )
-                    & " (base year = 100)."
+                "EU capitals: " & FORMAT ( InEU, "0", "en-US" ) & " in gold vs " & FORMAT ( OutsideEU, "0", "en-US" )
+                    & " outside (base year = 100)."
             )
 
     // ---- Home layout ----
@@ -3901,12 +3904,12 @@ DEFINE
         // BI can't scroll within a page.
         [Home style]
             & [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'><div class='bh-up'>"
-            & "<div style='height:16px;line-height:16px;font-size:13px;font-weight:600;letter-spacing:2.5px;color:#B08D57;'>11 BALKAN CAPITALS · 2010 TO TODAY</div>"
-            & "<div style='height:144px;margin-top:20px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:64px;font-weight:600;line-height:1.06;letter-spacing:-0.5px;color:#1F3A2E;'>What does a Balkan<br>apartment really cost?</div>"
-            & "<div style='height:54px;margin-top:16px;max-width:560px;font-size:18px;line-height:1.5;color:#3E4B43;overflow:hidden;'>One 70 m² apartment, priced in gold, in euros and in years of salary, in 11 capitals. Updated every week.</div>"
-            & "<div style='display:flex;height:48px;margin-top:28px;'>"
-            & "<div style='box-sizing:border-box;width:248px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:24px;background:#1F3A2E;color:#F5F1E8;font-size:16px;font-weight:600;line-height:1.25;'>Pick your city →</div>"
-            & "<div style='box-sizing:border-box;width:280px;margin-left:24px;display:flex;align-items:center;font-size:15px;line-height:1.25;color:#5E6B62;white-space:nowrap;'>or scroll down for the answers ↓</div>"
+            & "<div style='height:18px;line-height:18px;font-size:14px;font-weight:600;letter-spacing:2.8px;color:#A8864A;'>11 BALKAN CAPITALS · 2010 TO TODAY</div>"
+            & "<div style='height:154px;margin-top:10px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:64px;font-weight:700;line-height:73px;letter-spacing:-0.5px;color:#1E3A2F;'>What does a Balkan<br>apartment really cost?</div>"
+            & "<div style='height:60px;margin-top:21px;max-width:470px;font-size:19px;line-height:30px;color:#3E4B43;overflow:hidden;'>One 70 m² apartment, priced in gold, in euros and in years of salary, in 11 capitals. Updated every week.</div>"
+            & "<div style='display:flex;height:52px;margin-top:36px;'>"
+            & "<div style='box-sizing:border-box;width:188px;height:52px;display:flex;align-items:center;justify-content:center;border-radius:26px;background:#1E3A2F;color:#F5F1E8;font-size:17px;font-weight:600;line-height:1.25;'>Pick your city →</div>"
+            & "<div style='box-sizing:border-box;width:300px;margin-left:24px;display:flex;align-items:center;font-size:16px;line-height:1.25;color:#5E6B62;white-space:nowrap;'>or scroll down for the answers ↓</div>"
             & "</div></div></div>"
 
     // format: | folder: v1.1 Home
@@ -3927,54 +3930,53 @@ DEFINE
             & "<rect x='372' y='222' width='12' height='48' fill='#F6F1E8'/></svg>"
             & "<div style='flex:none;margin-left:10px;font-size:18px;font-weight:700;line-height:24px;letter-spacing:0.3px;white-space:nowrap;'>"
             & "<span style='color:#1E3A2F;'>2DATA</span><span style='color:#A8864A;'>iL</span></div>"
-            & "<div style='flex:none;box-sizing:border-box;height:26px;margin-left:18px;padding:0 12px 0 10px;display:flex;align-items:center;border:1px solid #D9CCB2;border-radius:13px;font-size:12px;line-height:16px;color:#3E4B43;white-space:nowrap;'>"
+            & "<div style='flex:none;box-sizing:border-box;height:26px;margin-left:22px;padding:0 22px 0 12px;display:flex;align-items:center;border:1px solid #D9CCB2;border-radius:13px;font-size:13px;line-height:16px;color:#5E6B62;white-space:nowrap;'>"
             & "<span style='width:7px;height:7px;border-radius:50%;background:#2E8B57;margin-right:7px;flex:none;'></span>" & [Home: updated label] & "</div>"
             & "</div>"
 
     // format: | folder: v1.1 Home
     MEASURE _Measures[HTML home top links] =
         // "Questions" is plain text (the questions are further down the same page); "Cities" and "Sources" carry buttons.
-        VAR LinkStyle = "display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#1F3A2E;"
-        VAR PlainStyle = "display:flex;align-items:center;justify-content:center;font-size:14px;color:#5E6B62;"
-        VAR DotStyle = "width:20px;display:flex;align-items:center;justify-content:center;color:#B9A57E;"
+        VAR LinkStyle = "display:flex;align-items:center;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:15px;font-weight:500;color:#1E3A2F;"
         RETURN
             [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;line-height:1.25;display:flex;background:transparent;'>"
-                & "<div style='width:92px;" & PlainStyle & "'>Questions</div><div style='" & DotStyle & "'>·</div>"
-                & "<div style='width:60px;" & LinkStyle & "'>Cities</div><div style='" & DotStyle & "'>·</div>"
-                & "<div style='width:56px;" & LinkStyle & "'>Sources</div>"
+                & "<div style='width:72px;" & LinkStyle & "'>Questions</div>"
+                & "<div style='width:44px;margin-left:4px;" & LinkStyle & "'>Cities</div>"
+                & "<div style='width:58px;margin-left:4px;" & LinkStyle & "'>Sources</div>"
                 & "</div>"
 
     // format: | folder: v1.1 Home
     MEASURE _Measures[HTML home strip] =
-        // Three medians, no boxes: a big number in its measure's colour (gold, forest, blue), one plain line, the count and
-        // later base years in small print, and a cue to the section below.
-        VAR ColumnStyle = "box-sizing:border-box;height:175px;padding:22px 0 0 32px;border-left:1px solid #D9CFBC;"
-        VAR NumberStyle = "height:49px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:40px;font-weight:600;line-height:1.1;white-space:nowrap;letter-spacing:-0.3px;"
-        VAR CueStyle = "height:18px;margin-top:8px;font-size:12px;line-height:18px;color:#7A857D;white-space:nowrap;"
-        VAR LineStyle = "height:41px;overflow:hidden;font-size:14px;line-height:1.45;color:#3E4B43;margin-top:8px;max-width:380px;"
-        VAR NoteStyle = "height:17px;margin-top:10px;font-size:11px;line-height:1.5;color:#7A857D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
+        // Three medians, no boxes: a big number in its measure's colour (gold, forest, blue), one plain line, a cue to the
+        // section below, and the count and later base years in small print. Short dividers, drawn as a background.
+        VAR FirstColumnStyle = "box-sizing:border-box;height:172px;padding-top:26px;"
+        VAR ColumnStyle = "box-sizing:border-box;height:172px;padding:26px 0 0 27px;background:linear-gradient(#EAE1D2,#EAE1D2) 0 24px/2px 108px no-repeat;"
+        VAR NumberStyle = "height:49px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:40px;font-weight:700;line-height:1.1;white-space:nowrap;letter-spacing:-0.3px;"
+        VAR LineStyle = "height:40px;overflow:hidden;font-size:15px;line-height:20px;color:#3E4B43;max-width:262px;"
+        VAR CueStyle = "height:18px;margin-top:11px;font-size:13px;font-weight:600;line-height:18px;color:#7A857D;white-space:nowrap;"
+        VAR NoteStyle = "height:16px;margin-top:8px;font-size:11px;line-height:16px;color:#7A857D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
         RETURN
             [Home style]
-                & [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;border-top:1px solid #D9CFBC;background:transparent;'>"
-                & "<div class='bh-up' style='animation-delay:.25s;display:grid;grid-template-columns:442px 443px 443px;'>"
-                & "<div style='" & ColumnStyle & "padding-left:0;border-left:0;'><div style='" & NumberStyle & "color:#A8864A;'>" & [Home: strip number 1] & "</div>"
-                & "<div style='" & LineStyle & "'>" & [Home: strip line 1] & "</div><div style='" & NoteStyle & "'>" & [Home: strip note 1] & "</div><div style='" & CueStyle & "'>↓ Kilograms of gold</div></div>"
+                & [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;border-top:2px solid #EAE1D2;background:transparent;'>"
+                & "<div class='bh-up' style='animation-delay:.25s;display:grid;grid-template-columns:425px 452px 451px;'>"
+                & "<div style='" & FirstColumnStyle & "'><div style='" & NumberStyle & "color:#A8864A;'>" & [Home: strip number 1] & "</div>"
+                & "<div style='" & LineStyle & "'>" & [Home: strip line 1] & "</div><div style='" & CueStyle & "'>↓ Kilograms of gold</div><div style='" & NoteStyle & "'>" & [Home: strip note 1] & "</div></div>"
                 & "<div style='" & ColumnStyle & "'><div style='" & NumberStyle & "color:#1E3A2F;'>" & [Home: strip number 2] & "</div>"
-                & "<div style='" & LineStyle & "'>" & [Home: strip line 2] & "</div><div style='" & NoteStyle & "'>" & [Home: strip note 2] & "</div><div style='" & CueStyle & "'>↓ Years of salary</div></div>"
+                & "<div style='" & LineStyle & "'>" & [Home: strip line 2] & "</div><div style='" & CueStyle & "'>↓ Years of salary</div><div style='" & NoteStyle & "'>" & [Home: strip note 2] & "</div></div>"
                 & "<div style='" & ColumnStyle & "'><div style='" & NumberStyle & "color:#3E6A8A;'>" & [Home: strip number 3] & "</div>"
-                & "<div style='" & LineStyle & "'>" & [Home: strip line 3] & "</div><div style='" & NoteStyle & "'>" & [Home: strip note 3] & "</div><div style='" & CueStyle & "'>↓ Last 12 months</div></div>"
+                & "<div style='" & LineStyle & "'>" & [Home: strip line 3] & "</div><div style='" & CueStyle & "'>↓ Last 12 months</div><div style='" & NoteStyle & "'>" & [Home: strip note 3] & "</div></div>"
                 & "</div></div>"
 
     // format: | folder: v1.1 Home
     MEASURE _Measures[HTML home questions] =
         // "Start with a question": the six questions of the sections below, each with a live line. No buttons: Power BI
         // can't scroll within a page, so each item says where its answer is.
-        VAR ItemStyle = "box-sizing:border-box;height:150px;padding-top:16px;border-top:1px solid #D9CFBC;"
+        VAR ItemStyle = "box-sizing:border-box;height:150px;padding-top:27px;border-top:2px solid #ECE5D7;"
         VAR NumberRowStyle = "display:flex;justify-content:space-between;height:18px;line-height:18px;"
-        VAR NumberStyle = "font-size:13px;font-weight:600;color:#B08D57;"
-        VAR CueStyle = "font-size:12px;color:#7A857D;"
-        VAR QuestionStyle = "height:28px;margin-top:8px;overflow:hidden;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:20px;font-weight:600;line-height:1.3;color:#1F3A2E;"
-        VAR AnswerStyle = "height:44px;margin-top:8px;overflow:hidden;font-size:15px;line-height:1.45;color:#3E4B43;"
+        VAR NumberStyle = "font-size:14px;font-weight:600;letter-spacing:0.3px;color:#A8864A;"
+        VAR CueStyle = "font-size:13px;color:#7A857D;"
+        VAR QuestionStyle = "height:30px;margin-top:14px;overflow:hidden;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:22px;font-weight:700;line-height:30px;color:#1E3A2F;white-space:nowrap;"
+        VAR AnswerStyle = "height:44px;margin-top:15px;overflow:hidden;font-size:16px;line-height:22px;color:#3E4B43;"
         VAR Items =
             ADDCOLUMNS (
                 FILTER ( ALL ( 'Page question'[Page], 'Page question'[Question] ), 'Page question'[Page] >= 1 && 'Page question'[Page] <= 6 ),
@@ -3992,9 +3994,9 @@ DEFINE
         RETURN
             [Home style]
                 & [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
-                & "<div style='height:16px;font-size:13px;font-weight:600;line-height:16px;letter-spacing:2.5px;color:#B08D57;'>SIX QUESTIONS, ANSWERED WITH DATA</div>"
-                & "<div style='height:40px;margin-top:8px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:30px;font-weight:600;line-height:40px;letter-spacing:-0.3px;color:#1F3A2E;'>Start with a question</div>"
-                & "<div class='bh-up' style='display:grid;grid-template-columns:repeat(3,1fr);column-gap:32px;row-gap:28px;margin-top:28px;'>"
+                & "<div style='height:18px;margin-top:4px;font-size:14px;font-weight:600;line-height:18px;letter-spacing:2.8px;color:#A8864A;'>SIX QUESTIONS, ANSWERED WITH DATA</div>"
+                & "<div style='height:52px;margin-top:5px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:40px;font-weight:700;line-height:48px;letter-spacing:-0.5px;color:#1E3A2F;'>Start with a question</div>"
+                & "<div class='bh-up' style='display:grid;grid-template-columns:repeat(3,1fr);column-gap:32px;row-gap:40px;margin-top:31px;'>"
                 & CONCATENATEX (
                     Items,
                     "<div style='" & ItemStyle & "'><div style='" & NumberRowStyle & "'><span style='" & NumberStyle & "'>"

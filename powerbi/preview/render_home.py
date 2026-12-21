@@ -40,8 +40,8 @@ PLACEHOLDER_TOPS = [SECTION_1 + SECTION_HEIGHT * k for k in range(2, 6)]  # sect
 FOOTER_TOP = SECTION_1 + SECTION_HEIGHT * 6
 
 # Positions (x, y, width, height), as in powerbi/home.md.
-FIRST_SCREEN = {"brand": (56, 24, 360, 32), "top links": (1136, 28, 248, 24), "intro": (56, 188, 760, 330),
-                "strip": (56, 626, 1328, 176), "questions": (56, 860, 1328, 424)}
+FIRST_SCREEN = {"brand": (56, 24, 360, 32), "top links": (1150, 28, 182, 24), "intro": (56, 180, 760, 360),
+                "strip": (56, 626, 1328, 176), "questions": (56, 860, 1328, 456)}
 S = SECTION_1
 SECTION = {"header": (56, S + 40, 1000, 80), "chart": (56, S + 136, 944, 520), "conclusion": (56, S + 664, 944, 88),
            "panel": (1040, S + 136, 344, 216), "list note": (1040, S + 664, 344, 88)}
@@ -51,51 +51,45 @@ SECTION2 = {"header": (56, T + 40, 1000, 80), "chart": (56, T + 136, 944, 520), 
             "panel": (1040, T + 136, 344, 216), "legend": (1040, T + 376, 344, 160)}
 FOOTER = (0, FOOTER_TOP, WIDTH, 380)
 DUMBBELL = json.loads((r0.ROOT_DIR / "powerbi" / "deneb" / "dumbbell.json").read_text(encoding="utf-8"))
-BUTTONS = {"Cities": (1248, 28, 60, 24), "Sources": (1328, 28, 56, 24), "Pick your city": (56, 466, 248, 48),
+BUTTONS = {"Cities": (1226, 28, 44, 24), "Sources": (1274, 28, 58, 24), "Pick your city": (56, 480, 188, 52),
            "City profile": (704, FOOTER_TOP + 88, 200, 28), "Sources and licences": (924, FOOTER_TOP + 88, 200, 28),
            "How we calculate": (924, FOOTER_TOP + 116, 200, 28), "About this project": (1144, FOOTER_TOP + 88, 200, 28)}
 
 
 def strip(home: dict) -> str:
-    column = "box-sizing:border-box;height:175px;padding:22px 0 0 32px;border-left:1px solid #D9CFBC;"
-    number = ("height:49px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:40px;font-weight:600;line-height:1.1;white-space:nowrap;"
-              "letter-spacing:-0.3px;")
-    cue = "height:18px;margin-top:8px;font-size:12px;line-height:18px;color:#7A857D;white-space:nowrap;"
+    first, column = "box-sizing:border-box;height:172px;padding-top:26px;", "box-sizing:border-box;height:172px;padding:26px 0 0 27px;background:linear-gradient(#EAE1D2,#EAE1D2) 0 24px/2px 108px no-repeat;"
+    number = "height:49px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:40px;font-weight:700;line-height:1.1;white-space:nowrap;letter-spacing:-0.3px;"
+    line = "height:40px;overflow:hidden;font-size:15px;line-height:20px;color:#3E4B43;max-width:262px;"
+    cue = "height:18px;margin-top:11px;font-size:13px;font-weight:600;line-height:18px;color:#7A857D;white-space:nowrap;"
+    note = "height:16px;margin-top:8px;font-size:11px;line-height:16px;color:#7A857D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
     colours = {1: "#A8864A", 2: "#1E3A2F", 3: "#3E6A8A"}
     cues = {1: "↓ Kilograms of gold", 2: "↓ Years of salary", 3: "↓ Last 12 months"}
-    line = "height:41px;overflow:hidden;font-size:14px;line-height:1.45;color:#3E4B43;margin-top:8px;max-width:380px;"
-    note = ("height:17px;margin-top:10px;font-size:11px;line-height:1.5;color:#7A857D;white-space:nowrap;overflow:hidden;"
-            "text-overflow:ellipsis;")
 
-    def col(n: int, first: bool) -> str:
-        extra = "padding-left:0;border-left:0;" if first else ""
-        return (f"<div style='{column}{extra}'><div style='{number}color:{colours[n]};'>{home[f'strip_number_{n}']}</div>"
-                f"<div style='{line}'>{home[f'strip_line_{n}']}</div><div style='{note}'>{home[f'strip_note_{n}'] or ''}</div>"
-                f"<div style='{cue}'>{cues[n]}</div></div>")
+    def col(n: int) -> str:
+        return (f"<div style='{first if n == 1 else column}'><div style='{number}color:{colours[n]};'>{home[f'strip_number_{n}']}</div>"
+                f"<div style='{line}'>{home[f'strip_line_{n}']}</div><div style='{cue}'>{cues[n]}</div>"
+                f"<div style='{note}'>{home[f'strip_note_{n}'] or ''}</div></div>")
 
-    return (STYLE + RESET + f"<div style='{ROOT}border-top:1px solid #D9CFBC;background:transparent;'>"
-            "<div class='bh-up' style='animation-delay:.25s;display:grid;grid-template-columns:442px 443px 443px;'>"
-            + col(1, True) + col(2, False) + col(3, False) + "</div></div>")
+    return (STYLE + RESET + f"<div style='{ROOT}border-top:2px solid #EAE1D2;background:transparent;'>"
+            "<div class='bh-up' style='animation-delay:.25s;display:grid;grid-template-columns:425px 452px 451px;'>"
+            + col(1) + col(2) + col(3) + "</div></div>")
 
 
 def questions(home: dict) -> str:
-    item = "box-sizing:border-box;height:150px;padding-top:16px;border-top:1px solid #D9CFBC;"
+    item = "box-sizing:border-box;height:150px;padding-top:27px;border-top:2px solid #ECE5D7;"
     number_row = "display:flex;justify-content:space-between;height:18px;line-height:18px;"
-    number = "font-size:13px;font-weight:600;color:#B08D57;"
-    cue = "font-size:12px;color:#7A857D;"
-    question = "height:28px;margin-top:8px;overflow:hidden;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:20px;font-weight:600;line-height:1.3;color:#1F3A2E;"
-    answer = "height:44px;margin-top:8px;overflow:hidden;font-size:15px;line-height:1.45;color:#3E4B43;"
+    number = "font-size:14px;font-weight:600;letter-spacing:0.3px;color:#A8864A;"
+    cue = "font-size:13px;color:#7A857D;"
+    question = "height:30px;margin-top:14px;overflow:hidden;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:22px;font-weight:700;line-height:30px;color:#1E3A2F;white-space:nowrap;"
+    answer = "height:44px;margin-top:15px;overflow:hidden;font-size:16px;line-height:22px;color:#3E4B43;"
     items = "".join(
         f"<div style='{item}'><div style='{number_row}'><span style='{number}'>Question {n}</span><span style='{cue}'>↓ below</span></div>"
         f"<div style='{question}'>{text}</div><div style='{answer}'>{home[f'question_{n}']}</div></div>"
         for n, (_, text) in enumerate(r0.frame_questions()[1:7], start=1))
     return (STYLE + RESET + f"<div style='{ROOT}background:transparent;'>"
-            "<div style='height:16px;font-size:13px;font-weight:600;line-height:16px;letter-spacing:2.5px;color:#B08D57;'>"
-            "SIX QUESTIONS, ANSWERED WITH DATA</div>"
-            "<div style='height:40px;margin-top:8px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:30px;font-weight:600;line-height:40px;letter-spacing:-0.3px;"
-            "color:#1F3A2E;'>Start with a question</div>"
-            "<div class='bh-up' style='display:grid;grid-template-columns:repeat(3,1fr);column-gap:32px;row-gap:28px;"
-            f"margin-top:28px;'>{items}</div></div>")
+            "<div style='height:18px;margin-top:4px;font-size:14px;font-weight:600;line-height:18px;letter-spacing:2.8px;color:#A8864A;'>SIX QUESTIONS, ANSWERED WITH DATA</div>"
+            "<div style='height:52px;margin-top:5px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:40px;font-weight:700;line-height:48px;letter-spacing:-0.5px;color:#1E3A2F;'>Start with a question</div>"
+            f"<div class='bh-up' style='display:grid;grid-template-columns:repeat(3,1fr);column-gap:32px;row-gap:40px;margin-top:31px;'>{items}</div></div>")
 
 
 def section_placeholder(eyebrow: str, question: str) -> str:
@@ -250,8 +244,8 @@ def section_2(result: dict, tier: str, group: str) -> tuple[dict, str]:
 
 
 def map_image() -> str:
-    """The map (Image visual) and the band behind the questions (native rectangle, 0, 810, 1440 x 500, #FBF8F2)."""
-    return ("<div style='position:absolute;left:0;top:810px;width:1440px;height:500px;background:#FBF8F2;'></div>"
+    """The map (Image visual) and the band behind the questions (native rectangle, 0, 810, 1440 x 510, #FBF8F2)."""
+    return ("<div style='position:absolute;left:0;top:810px;width:1440px;height:510px;background:#FBF8F2;'></div>"
             f"<img src='{data_uri(ASSETS / 'bg_home.png')}' style='position:absolute;left:0;top:0;width:1440px;"
             "height:810px;'>")
 

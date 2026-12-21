@@ -919,8 +919,8 @@ def v11_home(result: dict) -> dict:
     # Question 1: gold and the median apartment, both × since 2010 (page 1's latest values, no capital highlighted).
     p1 = v11_page1(result["inputs"], result, "Official", "All capitals", None)
     home["question_1"] = ("No capital has a price index yet." if p1.get("apartment_latest") is None else
-                          f"Gold ×{dax_round(p1['gold_latest'] / 100, 1):.1f} since 2010, the median apartment "
-                          f"×{dax_round(p1['apartment_latest'] / 100, 1):.1f}, both in euros.")
+                          f"Gold ×{dax_round(p1['gold_latest'] / 100, 1):.1f}, apartments "
+                          f"×{dax_round(p1['apartment_latest'] / 100, 1):.1f} since 2010 (median).")
     # The biggest drop in kg of gold for 70 m² (the Home: kg drop helpers).
     drops = sorted(((c["kg_base"] - c["kg_latest"], name) for name, c in cities.items()
                     if c.get("kg_base") is not None and c.get("kg_latest") is not None), key=lambda t: (-t[0], t[1]))
@@ -937,7 +937,7 @@ def v11_home(result: dict) -> dict:
     if years:
         low = min(years, key=lambda t: (t[0], t[1]))
         high = min(years, key=lambda t: (-t[0], t[1]))
-        home["question_3"] = (f"From {dax_round(low[0], 1):.1f} years of average pay in {low[1]} to "
+        home["question_3"] = (f"From {dax_round(low[0], 1):.1f} years in {low[1]} to "
                               f"{dax_round(high[0], 1):.1f} in {high[1]}.")
     else:
         home["question_3"] = "No capital has a € level and a net wage yet."
@@ -949,8 +949,11 @@ def v11_home(result: dict) -> dict:
         c = cities[name]
         home.update(rise_city=name, rise_apartments=c["since_apartments"], rise_wages=c["since_wages"],
                     rise_base_year=c["salary_base_year"],
-                    question_4=f"{name}: apartments {signed_int(dax_round(c['since_apartments']) - 100)}% since "
-                               f"{c['salary_base_year']}, wages {signed_int(dax_round(c['since_wages']) - 100)}%.")
+                    )
+        apartments, wages = dax_round(c["since_apartments"]) - 100, dax_round(c["since_wages"]) - 100
+        since = "" if c["salary_base_year"] == 2010 else f" since {c['salary_base_year']}"
+        home["question_4"] = (f"{name} {signed_int(apartments)}% in euros{since}"
+                              f"{', but' if wages >= apartments else ', while'} wages there {signed_int(wages)}%.")
     else:
         home["question_4"] = "No capital has a price index and a net wage yet."
     # Question 5: apartments in euros and gold's own price over the same windows (nearest 5%, "about").
@@ -958,12 +961,12 @@ def v11_home(result: dict) -> dict:
         home["question_5"] = "No capital has a 12-month change yet."
     else:
         gold_price = dax_round(group["change_gold_price"] * 100 / 5) * 5
-        home["question_5"] = (f"Apartments {signed_int(dax_round(group['change_eur'] * 100))}% in euros, gold about "
+        home["question_5"] = (f"Apartments {signed_int(dax_round(group['change_eur'] * 100))}% in euros; gold about "
                               f"{signed_int(gold_price)}%.")
     # Question 6: median price in gold, EU against non-EU.
     eu, non_eu = (result["groups"][("Official", g)]["price_in_gold"] for g in ("EU", "non-EU"))
     home["question_6"] = ("Not enough capitals with a price index in both groups yet." if eu is None or non_eu is None else
-                          f"Price in gold: EU capitals {dax_round(eu):.0f}, outside the EU {dax_round(non_eu):.0f} (base year = 100).")
+                          f"EU capitals: {dax_round(eu):.0f} in gold vs {dax_round(non_eu):.0f} outside (base year = 100).")
     return home
 
 

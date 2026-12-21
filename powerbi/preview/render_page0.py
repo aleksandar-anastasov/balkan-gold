@@ -39,20 +39,13 @@ ROOT = "font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overf
 
 def intro() -> str:
     return (STYLE + RESET + f"<div style='{ROOT}background:transparent;'><div class='bh-up'>"
-            "<div style='height:16px;line-height:16px;font-size:13px;font-weight:600;letter-spacing:2.5px;color:#B08D57;'>"
-            "11 BALKAN CAPITALS · 2010 TO TODAY</div>"
-            "<div style='height:144px;margin-top:20px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:64px;font-weight:600;line-height:1.06;"
-            "letter-spacing:-0.5px;color:#1F3A2E;'>What does a Balkan<br>apartment really cost?</div>"
-            "<div style='height:54px;margin-top:16px;max-width:560px;font-size:18px;line-height:1.5;"
-            "color:#3E4B43;overflow:hidden;'>One 70 m² apartment, priced in gold, in euros and in years of salary, "
+            "<div style='height:18px;line-height:18px;font-size:14px;font-weight:600;letter-spacing:2.8px;color:#A8864A;'>11 BALKAN CAPITALS · 2010 TO TODAY</div>"
+            "<div style='height:154px;margin-top:10px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:64px;font-weight:700;line-height:73px;letter-spacing:-0.5px;color:#1E3A2F;'>What does a Balkan<br>apartment really cost?</div>"
+            "<div style='height:60px;margin-top:21px;max-width:470px;font-size:19px;line-height:30px;color:#3E4B43;overflow:hidden;'>One 70 m² apartment, priced in gold, in euros and in years of salary, "
             "in 11 capitals. Updated every week.</div>"
-            "<div style='display:flex;height:48px;margin-top:28px;'>"
-            "<div style='box-sizing:border-box;width:248px;height:48px;display:flex;align-items:center;"
-            "justify-content:center;border-radius:24px;background:#1F3A2E;color:#F5F1E8;font-size:16px;font-weight:600;"
-            "line-height:1.25;'>Pick your city →</div>"
-            "<div style='box-sizing:border-box;width:280px;margin-left:24px;display:flex;align-items:center;"
-            "font-size:15px;line-height:1.25;color:#5E6B62;white-space:nowrap;'>"
-            "or scroll down for the answers ↓</div></div></div></div>")
+            "<div style='display:flex;height:52px;margin-top:36px;'>"
+            "<div style='box-sizing:border-box;width:188px;height:52px;display:flex;align-items:center;justify-content:center;border-radius:26px;background:#1E3A2F;color:#F5F1E8;font-size:17px;font-weight:600;line-height:1.25;'>Pick your city →</div>"
+            "<div style='box-sizing:border-box;width:300px;margin-left:24px;display:flex;align-items:center;font-size:16px;line-height:1.25;color:#5E6B62;white-space:nowrap;'>or scroll down for the answers ↓</div></div></div></div>")
 
 
 def brand(gold_date) -> str:
@@ -65,20 +58,16 @@ def brand(gold_date) -> str:
             "<rect x='372' y='222' width='12' height='48' fill='#F6F1E8'/></svg>"
             "<div style='flex:none;margin-left:10px;font-size:18px;font-weight:700;line-height:24px;letter-spacing:0.3px;"
             "white-space:nowrap;'><span style='color:#1E3A2F;'>2DATA</span><span style='color:#A8864A;'>iL</span></div>"
-            "<div style='flex:none;box-sizing:border-box;height:26px;margin-left:18px;padding:0 12px 0 10px;display:flex;"
-            "align-items:center;border:1px solid #D9CCB2;border-radius:13px;font-size:12px;line-height:16px;color:#3E4B43;"
-            "white-space:nowrap;'><span style='width:7px;height:7px;border-radius:50%;background:#2E8B57;margin-right:7px;"
+            "<div style='flex:none;box-sizing:border-box;height:26px;margin-left:22px;padding:0 22px 0 12px;display:flex;align-items:center;border:1px solid #D9CCB2;border-radius:13px;font-size:13px;line-height:16px;color:#5E6B62;white-space:nowrap;'><span style='width:7px;height:7px;border-radius:50%;background:#2E8B57;margin-right:7px;"
             f"flex:none;'></span>Updated {gold_date.day} {gold_date:%b %Y}</div></div>")
 
 
 def top_links() -> str:
-    link = "display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#1F3A2E;"
-    plain = "display:flex;align-items:center;justify-content:center;font-size:14px;color:#5E6B62;"
-    dot = "width:20px;display:flex;align-items:center;justify-content:center;color:#B9A57E;"
+    link = "display:flex;align-items:center;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:15px;font-weight:500;color:#1E3A2F;"
     return (RESET + f"<div style='{ROOT}line-height:1.25;display:flex;background:transparent;'>"
-            f"<div style='width:92px;{plain}'>Questions</div><div style='{dot}'>·</div>"
-            f"<div style='width:60px;{link}'>Cities</div><div style='{dot}'>·</div>"
-            f"<div style='width:56px;{link}'>Sources</div></div>")
+            f"<div style='width:72px;{link}'>Questions</div>"
+            f"<div style='width:44px;margin-left:4px;{link}'>Cities</div>"
+            f"<div style='width:58px;margin-left:4px;{link}'>Sources</div></div>")
 
 
 # The section header (1000 x 80) and the frame footer (1392 x 24): checked for overflow with every section's real

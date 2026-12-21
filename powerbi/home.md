@@ -15,7 +15,7 @@ Previews (headless Chrome, the measures' real output; native visuals drawn as st
 - `preview/home_section2_all-data.png`: section 2 with All data (hollow dots and diamonds);
 - `preview/home_phone.png`: what a phone shows (section 8).
 
-The approved mockup `preview/mockup_home_final.png` is not in the repo yet, so these previews follow the written spec of the mockup round. Once it is there, `python powerbi/preview/side_by_side.py` writes `preview/home_vs_mockup.png` (mockup left, preview right, at the same width).
+`preview/home_vs_mockup.png`: the approved mockup (`preview/mockup_home_final.png`, drawn in Inter) next to the first 1320 px of the preview; redraw it with `python powerbi/preview/side_by_side.py` after `render_home.py`.
 
 Run `python powerbi/preview/render_home.py` to redraw them. It stops if a mirror's style is missing from `measures.dax`, if any block is taller than its visual, or if a one-line text is cut.
 
@@ -45,33 +45,33 @@ Run `python powerbi/preview/render_home.py` to redraw them. It stops if a mirror
 
 ## 2. First screen and questions
 
-**Type.** Headings and big numbers use the display stack `Segoe UI Variable Display, Segoe UI, system-ui, sans-serif`, weight 600, letter-spacing −0.5 px on the headline and −0.3 px on numbers and section titles. Body text stays Segoe UI 400. Windows 11 has Segoe UI Variable Display; Windows 10 falls back to Segoe UI Semibold; Macs and phones to the system font. This applies to every story measure (first screen, sections, hidden page titles).
+**Type.** Headings and big numbers use the display stack `Segoe UI Variable Display, Segoe UI, system-ui, sans-serif`, letter-spacing −0.5 px on the headline and the questions title, −0.3 px on numbers. On the first screen and in the questions, the headline, the strip numbers, the questions title and the question titles are weight 700: Segoe's Semibold is visibly lighter than the mockup's Inter. Section headers stay 600. Body text stays Segoe UI 400. Windows 11 has Segoe UI Variable Display; Windows 10 falls back to Segoe UI Semibold; Macs and phones to the system font. This applies to every story measure (first screen, sections, hidden page titles).
 
-**Band.** A native rectangle at **0, 810, 1440, 500**, fill #FBF8F2, no border, sent behind the questions.
+**Band.** A native rectangle at **0, 810, 1440, 510**, fill #FBF8F2, no border, sent behind the questions (was 500 tall: make it 510, so it ends below the taller questions block).
 
 HTML Content visuals, settings as in `page-a.md` section 3 (title, background, border and shadow off, padding 0). Every measure draws on a transparent background and follows the no-scrollbar rule of `page-0.md` section 2.
 
 | Visual | Measure | x | y | w | h |
 |---|---|---|---|---|---|
 | Brand | `HTML home brand` | 56 | 24 | 360 | 32 |
-| Top links | `HTML home top links` | 1136 | 28 | 248 | 24 |
-| Intro | `HTML home intro` | 56 | 188 | 760 | 330 |
+| Top links | `HTML home top links` | 1150 | 28 | 182 | 24 |
+| Intro | `HTML home intro` | 56 | 180 | 760 | 360 |
 | Strip | `HTML home strip` | 56 | 626 | 1328 | 176 |
-| Questions | `HTML home questions` | 56 | 860 | 1328 | 424 |
+| Questions | `HTML home questions` | 56 | 860 | 1328 | 456 |
 
-- **Top links:** "Questions" is plain text (muted, no button); "Cities" and "Sources" carry buttons (section 6).
+- **Top links:** "Questions Cities Sources" in one style (15 px, forest), as in the mockup, ending at x 1332. "Questions" is plain text; "Cities" and "Sources" carry buttons (section 6).
 - **Intro:** as built, with a new call to action. The pill "Pick your city →" opens City profile (invisible button, section 6). Beside it, plain text "or scroll down for the answers ↓" (muted, not underlined, no button): Power BI can't scroll within a page, so it points down instead.
-- **Strip:** big numbers coloured by yardstick (kg in gold #A8864A, years in forest #1E3A2F, the 12-month figure in blue #3E6A8A) and a muted cue under each column: "↓ Kilograms of gold", "↓ Years of salary", "↓ Last 12 months" (no buttons). Three medians over the capitals with data, Official data, all capitals. Each has a big number, one line whose words are live (ratio words, more or less affordable, rose or fell), and small print with the count and the later base years. Expected (data of 2026-12-20):
+- **Strip:** big numbers coloured by yardstick (kg in gold #A8864A, years in forest #1E3A2F, the 12-month figure in blue #3E6A8A) and a muted cue under each column: "↓ Kilograms of gold", "↓ Years of salary", "↓ Last 12 months" (no buttons), in the mockup's place under the line, with the small print below them. Short dividers (2 px #EAE1D2) between the columns, as in the mockup. Three medians over the capitals with data, Official data, all capitals. Each has a big number, one line whose words are live (ratio words, more or less affordable, rose or fell), and small print with the count and the later base years. Expected (data of 2026-12-20):
   1. **3.1 → 1.6 kg**: "of gold buy 70 m²: about half as much as in 2010". Small print: "Median of 6 capitals with a € level · Sarajevo from 2015".
   2. **15.5 → 14.1 years**: "of average net pay buy 70 m²: slightly more affordable, as wages rose faster". Small print: "Median of 6 capitals with a € level · Sarajevo from 2016, Podgorica from 2012".
   3. **+10% € · −16% gold**: "last 12 months: apartments rose in euros, but got cheaper in gold". Small print: "Median of 9 capitals · latest quarter vs a year earlier".
 - **Questions:** the gold eyebrow "SIX QUESTIONS, ANSWERED WITH DATA", the title "Start with a question" (no subline), then the six questions of the `Page question` table, labelled "Question 1" … "Question 6" in gold, with the shorter titles: 1 "Gold or apartment: which kept its value?", 2 "How many kilograms of gold buy 70 m²?", 3 "How many years of salary buy 70 m²?", 4 "Prices since 2010: faster than wages?", 5 "What changed in the last 12 months?", 6 "Do EU, NATO and euro capitals differ?". Each has a live line that doesn't repeat the strip, and a "↓ below" cue (no buttons). Expected:
-  1. "Gold ×4.2 since 2010, the median apartment ×2.1, both in euros."
+  1. "Gold ×4.2, apartments ×2.1 since 2010 (median)."
   2. "Least gold today: Sarajevo, 1.3 kg for 70 m²." The capital needing the least gold today, Official data.
-  3. "From 11.1 years of average pay in Sofia to 19.6 in Ljubljana."
-  4. "Sofia: apartments +210% since 2010, wages +351%."
-  5. "Apartments +10% in euros, gold about +35%." Gold's own € price over the same 12-month windows, to the nearest 5%.
-  6. "Price in gold: EU capitals 46, outside the EU 53 (base year = 100)."
+  3. "From 11.1 years in Sofia to 19.6 in Ljubljana."
+  4. "Sofia +210% in euros, but wages there +351%." ("while wages there" when wages rose less; "since <year>" after "in euros" when the base year isn't 2010.)
+  5. "Apartments +10% in euros; gold about +35%." Gold's own € price over the same 12-month windows, to the nearest 5%.
+  6. "EU capitals: 46 in gold vs 53 outside (base year = 100)."
 
 The first screen and the questions ignore the Data tier toggle and the Group filter of the sections: their measures fix Official data and all capitals.
 
@@ -147,9 +147,9 @@ Insert > Buttons > **Blank**: fill, border, text, icon and shadow off in every s
 
 | Button | Over | Destination | x | y | w | h |
 |---|---|---|---|---|---|---|
-| Cities | top link | City profile | 1248 | 28 | 60 | 24 |
-| Sources | top link | Sources and licences | 1328 | 28 | 56 | 24 |
-| Pick your city | pill "Pick your city →" | City profile | 56 | 466 | 248 | 48 |
+| Cities | top link | City profile | 1226 | 28 | 44 | 24 |
+| Sources | top link | Sources and licences | 1274 | 28 | 58 | 24 |
+| Pick your city | pill "Pick your city →" | City profile | 56 | 480 | 188 | 52 |
 | City profile | footer, Explore | City profile | 704 | 6268 | 200 | 28 |
 | Sources and licences | footer, About the data | Sources and licences | 924 | 6268 | 200 | 28 |
 | How we calculate | footer, About the data | How we calculate | 924 | 6296 | 200 | 28 |
