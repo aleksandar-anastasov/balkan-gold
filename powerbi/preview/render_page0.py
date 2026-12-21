@@ -49,10 +49,10 @@ def intro() -> str:
             "<div style='display:flex;height:48px;margin-top:28px;'>"
             "<div style='box-sizing:border-box;width:248px;height:48px;display:flex;align-items:center;"
             "justify-content:center;border-radius:24px;background:#1F3A2E;color:#F5F1E8;font-size:16px;font-weight:600;"
-            "line-height:1.25;'>Explore the answers ↓</div>"
-            "<div style='box-sizing:border-box;width:132px;margin-left:24px;display:flex;align-items:center;"
-            "font-size:15px;line-height:1.25;color:#1F3A2E;text-decoration:underline;text-underline-offset:4px;'>"
-            "or pick a city</div></div></div></div>")
+            "line-height:1.25;'>Pick your city →</div>"
+            "<div style='box-sizing:border-box;width:280px;margin-left:24px;display:flex;align-items:center;"
+            "font-size:15px;line-height:1.25;color:#5E6B62;white-space:nowrap;'>"
+            "or scroll down for the answers ↓</div></div></div></div>")
 
 
 def brand(gold_date) -> str:

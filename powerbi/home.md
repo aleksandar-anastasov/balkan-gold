@@ -19,7 +19,7 @@ Run `python powerbi/preview/render_home.py` to redraw them. It stops if a mirror
 ```
  y     0 ┌──────────────────────────────────────────────────────────────┐
          │ [2D] 2DATAiL (● Updated …)          Questions · Cities · Sources │  first screen
-   188   │ eyebrow, headline, subline, (Explore the answers ↓) or pick a city │  map image on the right
+   188   │ eyebrow, headline, subline, (Pick your city →) or scroll down ↓   │  map image on the right
    626   │ 3.1 → 1.6 kg  │ 15.5 → 14.1 years │ +10% € · −16% gold          │  strip
    860   │ Start with a question: 01 02 03 / 04 05 06                       │
   1320   │ Section 1 · Gold or apartment (810)    [Official|All data] [Group] │
@@ -53,7 +53,7 @@ HTML Content visuals, settings as in `page-a.md` section 3 (title, background, b
 | Questions | `HTML home questions` | 56 | 860 | 1328 | 424 |
 
 - **Top links:** "Questions" is plain text (muted, no button); "Cities" and "Sources" carry buttons (section 5).
-- **Intro:** as built. The pill now reads "Explore the answers ↓" and has no button: Power BI can't scroll within a page, so it points down instead. "or pick a city" opens City profile.
+- **Intro:** as built, with a new call to action. The pill "Pick your city →" opens City profile (invisible button, section 5). Beside it, plain text "or scroll down for the answers ↓" (muted, not underlined, no button): Power BI can't scroll within a page, so it points down instead.
 - **Strip:** three medians over the capitals with data, Official data, all capitals. Each has a big number, one line whose words are live (ratio words, more or less affordable, rose or fell), and small print with the count and the later base years. Expected (data of 2026-12-20):
   1. **3.1 → 1.6 kg**: "of gold buy 70 m²: about half as much as in 2010". Small print: "Median of 6 capitals with a € level · Sarajevo from 2015".
   2. **15.5 → 14.1 years**: "of average net pay buy 70 m²: slightly more affordable, as wages rose faster". Small print: "Median of 6 capitals with a € level · Sarajevo from 2016, Podgorica from 2012".
@@ -113,7 +113,7 @@ Insert > Buttons > **Blank**: fill, border, text, icon and shadow off in every s
 |---|---|---|---|---|---|---|
 | Cities | top link | City profile | 1248 | 28 | 60 | 24 |
 | Sources | top link | Sources and licences | 1328 | 28 | 56 | 24 |
-| Pick a city | "or pick a city" | City profile | 328 | 466 | 132 | 48 |
+| Pick your city | pill "Pick your city →" | City profile | 56 | 466 | 248 | 48 |
 | City profile | footer, Explore | City profile | 704 | 6268 | 200 | 28 |
 | Sources and licences | footer, About the data | Sources and licences | 924 | 6268 | 200 | 28 |
 | How we calculate | footer, About the data | How we calculate | 924 | 6296 | 200 | 28 |
@@ -121,7 +121,7 @@ Insert > Buttons > **Blank**: fill, border, text, icon and shadow off in every s
 
 Check them against `preview/home_desktop_buttons.png`. In Publish to web a button opens its page with one click; in Desktop, Ctrl+click.
 
-**Tab order:** Cities, Sources, Pick a city, the toggle, the group filter, the ranked list, then the footer buttons. Hide the HTML visuals from tab order.
+**Tab order:** Cities, Sources, Pick your city, the toggle, the group filter, the ranked list, then the footer buttons. Hide the HTML visuals from tab order.
 
 ## 6. Hidden pages
 
@@ -140,7 +140,7 @@ Page view of the hidden pages: Fit to page (the default).
 
 ## 7. Phones: no mobile layout in Publish to web
 
-Microsoft's Publish to web page lists "Mobile layout views" as not supported, and its mobile-layout page says browsers always show the standard view. So the public link shows this page on a phone too, scaled to the phone's width (Fit to width) and scrolling. `preview/home_phone.png` is that view at 390 px: the headline, the big numbers and the charts read; the body text (12–15 px on the canvas) comes out at 3–4 px and needs zooming in. There is no mobile layout to build for Home. The phone layout of the earlier Home (`page-0.md` section 4, `bg_home_phone_v2.png`) is not used.
+Microsoft's Publish to web page lists "Mobile layout views" as not supported, and its mobile-layout page says browsers always show the standard view. So the public link shows this page on a phone too, scaled to the phone's width (Fit to width) and scrolling. `preview/home_phone.png` is that view at 390 px: the headline, the big numbers and the charts read; the body text (12–15 px on the canvas) comes out at 3–4 px and needs zooming in. There is no mobile layout to build for Home, and no phone edition for the launch: phone readers get the story through the LinkedIn carousel, and the dashboard link is for a larger screen. The phone layout of the earlier Home (`page-0.md` section 4) is not used.
 
 ## 8. Sync
 

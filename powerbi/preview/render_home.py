@@ -43,7 +43,7 @@ SECTION = {"header": (56, S + 40, 1000, 80), "chart": (56, S + 136, 944, 520), "
            "panel": (1040, S + 136, 344, 216), "list note": (1040, S + 664, 344, 88)}
 TOGGLE, GROUP, BAR_LIST = (1080, S + 64, 168, 32), (1264, S + 64, 120, 32), (1040, S + 360, 344, 296)
 FOOTER = (0, FOOTER_TOP, WIDTH, 380)
-BUTTONS = {"Cities": (1248, 28, 60, 24), "Sources": (1328, 28, 56, 24), "or pick a city": (328, 466, 132, 48),
+BUTTONS = {"Cities": (1248, 28, 60, 24), "Sources": (1328, 28, 56, 24), "Pick your city": (56, 466, 248, 48),
            "City profile": (704, FOOTER_TOP + 88, 200, 28), "Sources and licences": (924, FOOTER_TOP + 88, 200, 28),
            "How we calculate": (924, FOOTER_TOP + 116, 200, 28), "About this project": (1144, FOOTER_TOP + 88, 200, 28)}
 

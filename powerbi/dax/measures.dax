@@ -3796,15 +3796,16 @@ DEFINE
 
     // format: | folder: v1.1 Home
     MEASURE _Measures[HTML home intro] =
-        // The pill no longer navigates (Power BI can't scroll within a page): its arrow points down to the questions.
+        // The pill opens City profile (invisible button); the plain text beside it points down the page, since Power
+        // BI can't scroll within a page.
         [Home style]
             & [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'><div class='bh-up'>"
             & "<div style='height:16px;line-height:16px;font-size:13px;font-weight:600;letter-spacing:2.5px;color:#B08D57;'>11 BALKAN CAPITALS · 2010 TO TODAY</div>"
             & "<div style='height:144px;margin-top:20px;font-size:64px;font-weight:600;line-height:1.06;letter-spacing:-1px;color:#1F3A2E;'>What does a Balkan<br>apartment really cost?</div>"
             & "<div style='height:54px;margin-top:16px;max-width:560px;font-size:18px;line-height:1.5;color:#3E4B43;overflow:hidden;'>One 70 m² apartment, priced in gold, in euros and in years of salary, in 11 capitals. Updated every week.</div>"
             & "<div style='display:flex;height:48px;margin-top:28px;'>"
-            & "<div style='box-sizing:border-box;width:248px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:24px;background:#1F3A2E;color:#F5F1E8;font-size:16px;font-weight:600;line-height:1.25;'>Explore the answers ↓</div>"
-            & "<div style='box-sizing:border-box;width:132px;margin-left:24px;display:flex;align-items:center;font-size:15px;line-height:1.25;color:#1F3A2E;text-decoration:underline;text-underline-offset:4px;'>or pick a city</div>"
+            & "<div style='box-sizing:border-box;width:248px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:24px;background:#1F3A2E;color:#F5F1E8;font-size:16px;font-weight:600;line-height:1.25;'>Pick your city →</div>"
+            & "<div style='box-sizing:border-box;width:280px;margin-left:24px;display:flex;align-items:center;font-size:15px;line-height:1.25;color:#5E6B62;white-space:nowrap;'>or scroll down for the answers ↓</div>"
             & "</div></div></div>"
 
     // format: | folder: v1.1 Home
