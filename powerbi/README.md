@@ -58,7 +58,7 @@ Vega-Lite specs for the Deneb visual (free, from AppSource). In each Deneb visua
 | Spec | Page | Rows | Draws |
 |---|---|---|---|
 | `lines-gold-or-apartment.json` | 1 | `DimDate[QuarterStart]` | apartment € index (forest) vs gold € index (gold), shaded gap, values and quarter at both line ends: the group median, or the highlighted capital |
-| `dumbbell.json` | 2, 3 | `DimCity[city]` | base year vs latest, unit from the `Dumbbell measure` slicer; hollow dots = All data, diamonds = second source |
+| `dumbbell.json` | Home section 2 (and 3) | `DimCity[city]` | base year vs latest, unit from the `Dumbbell measure` slicer; hollow dots = All data, diamonds = second source |
 | `lines-prices-since-2010.json` | 4 | `DimDate[QuarterStart]` | apartments (forest), net wages (steel blue), consumer prices (dashed) |
 | `diverging-bars.json` | 5 | `DimCity[city]` | 12-month change in euros, gold and salaries; hollow bars = All data |
 | `lines-groups.json` | 6 | `DimDate[QuarterStart]` | selected group's median vs its opposite, following `Index view` |
@@ -74,7 +74,7 @@ Each guide gives positions on the 1440 × 810 canvas, visual by visual.
 - `page-a4.md`: page A4 (gold vs salaries): the SVG scatter and the "one apartment, four prices" panel.
 - `page-a5.md`: page A5 (sources & methodology): the sources table and "How to read this dashboard".
 - `home.md`: version 1.1, one long story page (first screen, questions, section 1, placeholders for sections 2–6, footer) and four hidden pages: positions, buttons, interactions, sync, page view (Fit to width). Previews in `preview/home_*.png` (`python powerbi/preview/render_home.py`).
-- `page-0.md`, `page-1.md`: the earlier multi-page layout of version 1.1, replaced by `home.md`. `page-0.md` still holds the no-scrollbar rule (section 2) and the toggle and group filter settings (section 6).
+- `page-0.md`, `page-1.md`: the earlier multi-page layout of version 1.1, replaced by `home.md`. `page-0.md` still holds the no-scrollbar rule (section 2) and the toggle and group filter settings (section 5).
 
 ## 6. Theme (`theme/`)
 

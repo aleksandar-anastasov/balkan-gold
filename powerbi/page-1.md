@@ -4,7 +4,7 @@
 
 Question 1 of `docs/storyboard-v1.1.md`: which kept its value better since 2010, gold or a 70 m² apartment? The page shows two lines from the base year to today, the apartment € index and the gold € index (base-year average = 100). The shaded gap between them is the story. By default the lines are the **median of the selected group**. With a capital chosen in the highlight slicer, they are **that capital's** own lines.
 
-Before you start, set up the model as in `README.md`, with this version's `dax/measures.tmdl` applied (239 measures) and refreshed, and build the frame on this page (`page-0.md`, section 6).
+Before you start, set up the model as in `README.md`, with this version's `dax/measures.tmdl` applied (239 measures) and refreshed, and build the frame on this page (`page-0.md`, section 5).
 
 Positions are in pixels on a 1440 × 810 canvas, given as x, y, width, height.
 
@@ -41,7 +41,7 @@ Page `Gold or apartment`, 1440 × 810, canvas background #F5F1E8. Every visual h
 
 ## 2. Frame
 
-As in `page-0.md`, section 6: the header (visual-level filter `'Page question'[Page]` = 1), the Data tier toggle, the Group filter and the footer, synced across pages 1–8.
+As in `page-0.md`, section 5: the header (visual-level filter `'Page question'[Page]` = 1), the Data tier toggle, the Group filter and the footer, synced across pages 1–8.
 
 | Visual | Type | Content | x | y | w | h |
 |---|---|---|---|---|---|---|
@@ -92,7 +92,7 @@ The changes are the rounded index minus 100, as everywhere in the dashboard.
 The classic **Slicer**, Style **Dropdown**, field `HighlightCity[city]`:
 - **Single select on**, **Force selection off**, "Select all" off. Leave it **empty** before you save: empty means the group median.
 - Header **on**, title text "Highlight a capital", Segoe UI 12, #5E6B62. Values Segoe UI 13, #1E2B24 on #FFFDF8; border #E3DCCB, 18 px corners. Background off.
-- **Sync** (View > Sync slicers): group `city`, Sync and Visible on pages 1–7, as in `page-0.md`, section 6. The other pages use Skopje when it is empty.
+- **Sync** (View > Sync slicers): group `city`, Sync and Visible on pages 1–7, as in `page-0.md`, section 5. The other pages use Skopje when it is empty.
 - `HighlightCity` has no relationship, so the slicer filters nothing directly; the page 1 measures read it.
 
 ### Side panel (HTML)

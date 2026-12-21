@@ -1701,7 +1701,8 @@ DEFINE
 
     // format: 0 | folder: v1.1 Tier and group
     MEASURE _Measures[Is highlight city] =
-        IF ( SELECTEDVALUE ( DimCity[city] ) = [Highlight city], 1, 0 )
+        // The capital chosen in HighlightCity (on Home: a click in section 1's ranked list); none by default.
+        IF ( SELECTEDVALUE ( DimCity[city] ) = SELECTEDVALUE ( HighlightCity[city] ), 1, 0 )
 
     // format: | folder: v1.1 Tier and group
     MEASURE _Measures[Group phrase] =
@@ -2080,6 +2081,104 @@ DEFINE
                 )
             )
 
+    // ---- v1.1 Home section 2: kilograms of gold ----------------------------------------------------------
+    // The Deneb dumbbell (deneb/dumbbell.json, 'Dumbbell measure' at 0 = kg of gold) per capital, sorted by today's
+    // value, with a panel, a legend and a live conclusion. Respects the Data tier toggle and the Group filter.
+
+    // format: 0 | folder: v1.1 Section 2
+    MEASURE _Measures[S2: cities with fewer kg] =
+        // Capitals of the group whose latest kg of gold for 70 m² is below the base year's (two decimals, as shown).
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        RETURN
+            COUNTROWS (
+                FILTER (
+                    ADDCOLUMNS (
+                        FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                        "@KgBase", [Kg of gold per 70 m² (base year)],
+                        "@KgLatest", [Kg of gold per 70 m² (latest)]
+                    ),
+                    NOT ISBLANK ( [@KgBase] ) && NOT ISBLANK ( [@KgLatest] ) && ROUND ( [@KgLatest], 2 ) < ROUND ( [@KgBase], 2 )
+                )
+            ) + 0
+
+    // format: | folder: v1.1 Section 2
+    MEASURE _Measures[S2: conclusion] =
+        // The biggest drop (in kg), then the capitals needing the least and the most gold today. Ties: first city.
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR CityKg =
+            FILTER (
+                ADDCOLUMNS (
+                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                    "@KgBase", [Kg of gold per 70 m² (base year)],
+                    "@KgLatest", [Kg of gold per 70 m² (latest)]
+                ),
+                NOT ISBLANK ( [@KgBase] ) && NOT ISBLANK ( [@KgLatest] )
+            )
+        VAR Drop = TOPN ( 1, CityKg, [@KgBase] - [@KgLatest], DESC, DimCity[city], ASC )
+        VAR Least = TOPN ( 1, CityKg, [@KgLatest], ASC, DimCity[city], ASC )
+        VAR Most = TOPN ( 1, CityKg, [@KgLatest], DESC, DimCity[city], ASC )
+        VAR DropBase = MAXX ( Drop, [@KgBase] )
+        VAR DropLatest = MAXX ( Drop, [@KgLatest] )
+        VAR DropChange = ROUND ( DropLatest / DropBase - 1, 2 )
+        RETURN
+            IF (
+                ISEMPTY ( CityKg ),
+                "No € level for these " & [P1: group words] & " in the " & [Data tier phrase] & ", so no kilograms of gold to compare.",
+                "Biggest drop: " & MAXX ( Drop, DimCity[city] ) & ", " & FORMAT ( DropBase, "0.0", "en-US" ) & " → "
+                    & FORMAT ( DropLatest, "0.0", "en-US" ) & " kg ("
+                    & IF ( DropChange < 0, UNICHAR ( 8722 ), IF ( DropChange > 0, "+" ) ) & FORMAT ( ABS ( DropChange ), "0%", "en-US" )
+                    & "). Today 70 m² cost the least gold in " & MAXX ( Least, DimCity[city] ) & " ("
+                    & FORMAT ( MAXX ( Least, [@KgLatest] ), "0.0", "en-US" ) & " kg) and the most in " & MAXX ( Most, DimCity[city] )
+                    & " (" & FORMAT ( MAXX ( Most, [@KgLatest] ), "0.0", "en-US" ) & " kg)."
+            )
+
+    // format: | folder: v1.1 Section 2
+    MEASURE _Measures[HTML section 2 conclusion] =
+        [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
+            & "<div style='height:46px;overflow:hidden;font-size:16px;line-height:1.45;font-weight:600;color:#1E2B24;'>" & [S2: conclusion] & "</div>"
+            & "<div style='height:35px;overflow:hidden;margin-top:6px;font-size:12px;line-height:1.45;color:#5E6B62;'>" & [How to read: kilograms of gold] & "</div>"
+            & "</div>"
+
+    // format: | folder: v1.1 Section 2
+    MEASURE _Measures[HTML section 2 panel] =
+        // Right of the dumbbell: the median then and now, and how many capitals need fewer kilograms than then.
+        VAR Ranked = [Cities with kg of gold]
+        VAR KgBase = [Kg of gold (base year), group median]
+        VAR EyebrowStyle = "height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;white-space:nowrap;overflow:hidden;"
+        RETURN
+            [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;padding-top:4px;background:transparent;'>"
+                & "<div style='" & EyebrowStyle & "'>" & UPPER ( [Selected group] ) & " · " & UPPER ( [Data tier phrase] ) & "</div>"
+                & "<div style='height:49px;margin-top:8px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:40px;font-weight:600;line-height:1.1;letter-spacing:-0.3px;white-space:nowrap;color:#A8864A;'>"
+                & IF ( ISBLANK ( KgBase ), "–", FORMAT ( KgBase, "0.0", "en-US" ) & " → " & FORMAT ( [Kg of gold (latest), group median], "0.0", "en-US" ) & " kg" ) & "</div>"
+                & "<div style='height:41px;margin-top:4px;overflow:hidden;font-size:14px;line-height:1.45;color:#3E4B43;'>"
+                & "median kg of gold for 70 m², each capital" & UNICHAR ( 8217 ) & "s first year with a € level → now.</div>"
+                & "<div style='height:0;border-top:1px solid #D9CFBC;margin:14px 0;'></div>"
+                & "<div style='height:28px;font-size:14px;line-height:28px;color:#3E4B43;white-space:nowrap;overflow:hidden;'>"
+                & "<span style='font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:20px;font-weight:600;line-height:1;color:#1F3A2E;'>"
+                & IF ( Ranked = 0, "–", [S2: cities with fewer kg] & " of " & Ranked ) & "</span>&nbsp; need fewer kilograms than then</div>"
+                & "</div>"
+
+    // format: | folder: v1.1 Section 2
+    MEASURE _Measures[HTML section 2 legend] =
+        // What each marker means; the All-data rows only when All data is selected.
+        VAR RowStyle = "display:flex;align-items:center;height:26px;font-size:12px;line-height:1.45;color:#3E4B43;white-space:nowrap;"
+        VAR MarkStyle = "flex:none;width:22px;height:14px;margin-right:8px;"
+        VAR Mark = "<svg xmlns='http://www.w3.org/2000/svg' width='22' height='14' viewBox='0 0 22 14' style='" & MarkStyle & "'>"
+        RETURN
+            [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
+                & "<div style='height:16px;margin-bottom:6px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;white-space:nowrap;'>READING THE DOTS</div>"
+                & "<div style='" & RowStyle & "'>" & Mark & "<circle cx='11' cy='7' r='5' fill='none' stroke='#5E6B62' stroke-width='2'/></svg>first year with a € level</div>"
+                & "<div style='" & RowStyle & "'>" & Mark & "<circle cx='11' cy='7' r='6' fill='#B08D57'/></svg>latest quarter, Official data</div>"
+                & IF (
+                    [All data selected],
+                    "<div style='" & RowStyle & "'>" & Mark & "<circle cx='11' cy='7' r='5' fill='#FFFDF8' stroke='#B08D57' stroke-width='2'/></svg>latest, All data (fills a gap, Low)</div>"
+                        & "<div style='" & RowStyle & "'>" & Mark & "<path d='M11 1 L17 7 L11 13 L5 7 Z' fill='none' stroke='#5E6B62' stroke-width='1.5'/></svg>second source, for comparison only</div>"
+                )
+                & "<div style='" & RowStyle & "'>" & Mark & "<line x1='1' y1='7' x2='21' y2='7' stroke='#B08D57' stroke-width='3' stroke-opacity='0.5'/></svg>the change between them</div>"
+                & "</div>"
+
     // ---- v1.1 page 1: gold or apartment ------------------------------------------------------------------
 
     // format: 0.0 | folder: v1.1 Gold or apartment
@@ -2364,13 +2463,13 @@ DEFINE
         RETURN
             [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;padding-top:4px;background:transparent;'>"
                 & "<div style='" & EyebrowStyle & "'>" & UPPER ( [Selected group] ) & " · " & UPPER ( [Data tier phrase] ) & "</div>"
-                & "<div style='height:49px;margin-top:8px;font-size:40px;font-weight:600;line-height:1.1;letter-spacing:-0.5px;white-space:nowrap;color:#1F3A2E;'>"
+                & "<div style='height:49px;margin-top:8px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:40px;font-weight:600;line-height:1.1;letter-spacing:-0.3px;white-space:nowrap;color:#1F3A2E;'>"
                 & IF ( Ranked = 0, "–", Cheaper & " of " & Ranked ) & "</div>"
                 & "<div style='height:41px;margin-top:4px;overflow:hidden;font-size:14px;line-height:1.45;color:#3E4B43;'>"
                 & [P1: group words] & " where a 70 m² apartment now costs less gold than in its base year.</div>"
                 & "<div style='height:0;border-top:1px solid #D9CFBC;margin:14px 0;'></div>"
                 & "<div style='height:28px;font-size:14px;line-height:28px;color:#3E4B43;white-space:nowrap;overflow:hidden;'>"
-                & "<span style='font-size:20px;font-weight:600;line-height:1;color:#B08D57;'>" & IF ( ISBLANK ( MedianValue ), "–", MedianValue ) & "</span>"
+                & "<span style='font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:20px;font-weight:600;line-height:1;color:#B08D57;'>" & IF ( ISBLANK ( MedianValue ), "–", MedianValue ) & "</span>"
                 & "&nbsp; median price in gold, base year = 100</div>"
                 & "<div style='" & EyebrowStyle & "margin-top:14px;'>PRICE IN GOLD BY CAPITAL</div>"
                 & "</div>"
@@ -3164,28 +3263,20 @@ DEFINE
 
     // format: | folder: v1.1 Answers
     MEASURE _Measures[Answer: kilograms of gold] =
-        VAR CityName = [Highlight city]
-        VAR KgBase = CALCULATE ( [Kg of gold per 70 m² (base year)], DimCity[city] = CityName )
-        VAR KgLatest = CALCULATE ( [Kg of gold per 70 m² (latest)], DimCity[city] = CityName )
-        VAR BaseYear = CALCULATE ( [Level base year], DimCity[city] = CityName )
-        VAR LatestStart = CALCULATE ( [Latest price quarter], DimCity[city] = CityName )
-        VAR LevelTier = CALCULATE ( [€ level tier], DimCity[city] = CityName )
-        VAR HasGapFill =
-            CALCULATE ( NOT ISEMPTY ( ApartmentPrices ), ApartmentPrices[line_use] = "gap fill", DimCity[city] = CityName )
-        VAR ChangeRounded = ROUND ( DIVIDE ( KgLatest, KgBase ) - 1, 2 )
-        VAR GroupMedian = [Kg of gold (latest), group median]
+        // Section 2's header: how many capitals of the group need fewer kilograms of gold than in their first year
+        // with a € level, and the median then and now.
+        VAR Ranked = [Cities with kg of gold]
+        VAR Fewer = [S2: cities with fewer kg]
+        VAR CountText =
+            SWITCH ( TRUE (), Fewer = Ranked, "In all " & Ranked, Fewer = 0, "In none of the " & Ranked,
+                "In " & Fewer & " of " & Ranked )
         RETURN
             IF (
-                ISBLANK ( KgLatest ),
-                CityName & " has no € level in the " & [Data tier phrase] & ", so no kilograms"
-                    & IF ( HasGapFill && NOT [All data selected], "; All data has one (Low confidence).", "." ),
-                CityName & ": 70 m² cost " & FORMAT ( KgBase, "0.00", "en-US" ) & " kg of gold in " & BaseYear
-                    & " and " & FORMAT ( KgLatest, "0.00", "en-US" ) & " kg in Q" & QUARTER ( LatestStart ) & " " & YEAR ( LatestStart )
-                    & IF ( BaseYear < YEAR ( LatestStart ),
-                        " (" & IF ( ChangeRounded < 0, UNICHAR ( 8722 ), IF ( ChangeRounded > 0, "+" ) )
-                            & FORMAT ( ABS ( ChangeRounded ), "0%", "en-US" ) & ")" )
-                    & IF ( LevelTier = "All data", ", All data" )
-                    & ". Median" & [Group phrase] & ": " & FORMAT ( GroupMedian, "0.00", "en-US" ) & " kg."
+                Ranked = 0,
+                "No € level for these " & [P1: group words] & " in the " & [Data tier phrase] & ".",
+                CountText & " " & [P1: group words] & " with a € level, 70 m² now cost fewer kilograms of gold than in their first year (median "
+                    & FORMAT ( [Kg of gold (base year), group median], "0.0", "en-US" ) & " → "
+                    & FORMAT ( [Kg of gold (latest), group median], "0.0", "en-US" ) & " kg)."
             )
 
     // format: | folder: v1.1 Answers
@@ -3342,7 +3433,7 @@ DEFINE
             & "cheaper in gold."
             & IF (
                 [All data selected],
-                " Hollow dots: All data (Low confidence), used only where no official level exists, or shown next to one for comparison.",
+                " Hollow gold dots: All data (Low confidence), used only where no official level exists. Diamonds: a second source's latest level, for comparison only.",
                 " Official data only: capitals without a € level are not shown."
             )
 
@@ -3421,7 +3512,7 @@ DEFINE
                 & [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;flex-direction:column;justify-content:center;'>"
                 & "<div class='bg-in'>"
                 & "<div style='height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;white-space:nowrap;overflow:hidden;'>" & EyebrowText & "</div>"
-                & "<div style='height:34px;font-size:26px;font-weight:600;color:#1F3A2E;line-height:1.25;margin-top:2px;margin-left:-1px;white-space:nowrap;overflow:hidden;'>" & QuestionText & "</div>"
+                & "<div style='height:34px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:26px;font-weight:600;color:#1F3A2E;line-height:1.25;letter-spacing:-0.3px;margin-top:2px;margin-left:-1px;white-space:nowrap;overflow:hidden;'>" & QuestionText & "</div>"
                 & "<div style='max-height:21px;font-size:14px;color:#5E6B62;line-height:1.45;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" & [Page answer] & "</div>"
                 & "</div></div>"
 
@@ -3801,7 +3892,7 @@ DEFINE
         [Home style]
             & [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'><div class='bh-up'>"
             & "<div style='height:16px;line-height:16px;font-size:13px;font-weight:600;letter-spacing:2.5px;color:#B08D57;'>11 BALKAN CAPITALS · 2010 TO TODAY</div>"
-            & "<div style='height:144px;margin-top:20px;font-size:64px;font-weight:600;line-height:1.06;letter-spacing:-1px;color:#1F3A2E;'>What does a Balkan<br>apartment really cost?</div>"
+            & "<div style='height:144px;margin-top:20px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:64px;font-weight:600;line-height:1.06;letter-spacing:-0.5px;color:#1F3A2E;'>What does a Balkan<br>apartment really cost?</div>"
             & "<div style='height:54px;margin-top:16px;max-width:560px;font-size:18px;line-height:1.5;color:#3E4B43;overflow:hidden;'>One 70 m² apartment, priced in gold, in euros and in years of salary, in 11 capitals. Updated every week.</div>"
             & "<div style='display:flex;height:48px;margin-top:28px;'>"
             & "<div style='box-sizing:border-box;width:248px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:24px;background:#1F3A2E;color:#F5F1E8;font-size:16px;font-weight:600;line-height:1.25;'>Pick your city →</div>"
@@ -3845,21 +3936,23 @@ DEFINE
 
     // format: | folder: v1.1 Home
     MEASURE _Measures[HTML home strip] =
-        // Three medians, no boxes: a big number, one plain line, then the count and later base years in small print.
-        VAR ColumnStyle = "box-sizing:border-box;height:147px;padding:22px 0 0 32px;border-left:1px solid #D9CFBC;"
-        VAR NumberStyle = "height:49px;font-size:40px;font-weight:600;line-height:1.1;white-space:nowrap;color:#1F3A2E;letter-spacing:-0.5px;"
+        // Three medians, no boxes: a big number in its measure's colour (gold, forest, blue), one plain line, the count and
+        // later base years in small print, and a cue to the section below.
+        VAR ColumnStyle = "box-sizing:border-box;height:175px;padding:22px 0 0 32px;border-left:1px solid #D9CFBC;"
+        VAR NumberStyle = "height:49px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:40px;font-weight:600;line-height:1.1;white-space:nowrap;letter-spacing:-0.3px;"
+        VAR CueStyle = "height:18px;margin-top:8px;font-size:12px;line-height:18px;color:#7A857D;white-space:nowrap;"
         VAR LineStyle = "height:41px;overflow:hidden;font-size:14px;line-height:1.45;color:#3E4B43;margin-top:8px;max-width:380px;"
         VAR NoteStyle = "height:17px;margin-top:10px;font-size:11px;line-height:1.5;color:#7A857D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
         RETURN
             [Home style]
                 & [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;border-top:1px solid #D9CFBC;background:transparent;'>"
                 & "<div class='bh-up' style='animation-delay:.25s;display:grid;grid-template-columns:442px 443px 443px;'>"
-                & "<div style='" & ColumnStyle & "padding-left:0;border-left:0;'><div style='" & NumberStyle & "'>" & [Home: strip number 1] & "</div>"
-                & "<div style='" & LineStyle & "'>" & [Home: strip line 1] & "</div><div style='" & NoteStyle & "'>" & [Home: strip note 1] & "</div></div>"
-                & "<div style='" & ColumnStyle & "'><div style='" & NumberStyle & "'>" & [Home: strip number 2] & "</div>"
-                & "<div style='" & LineStyle & "'>" & [Home: strip line 2] & "</div><div style='" & NoteStyle & "'>" & [Home: strip note 2] & "</div></div>"
-                & "<div style='" & ColumnStyle & "'><div style='" & NumberStyle & "'>" & [Home: strip number 3] & "</div>"
-                & "<div style='" & LineStyle & "'>" & [Home: strip line 3] & "</div><div style='" & NoteStyle & "'>" & [Home: strip note 3] & "</div></div>"
+                & "<div style='" & ColumnStyle & "padding-left:0;border-left:0;'><div style='" & NumberStyle & "color:#A8864A;'>" & [Home: strip number 1] & "</div>"
+                & "<div style='" & LineStyle & "'>" & [Home: strip line 1] & "</div><div style='" & NoteStyle & "'>" & [Home: strip note 1] & "</div><div style='" & CueStyle & "'>↓ Kilograms of gold</div></div>"
+                & "<div style='" & ColumnStyle & "'><div style='" & NumberStyle & "color:#1E3A2F;'>" & [Home: strip number 2] & "</div>"
+                & "<div style='" & LineStyle & "'>" & [Home: strip line 2] & "</div><div style='" & NoteStyle & "'>" & [Home: strip note 2] & "</div><div style='" & CueStyle & "'>↓ Years of salary</div></div>"
+                & "<div style='" & ColumnStyle & "'><div style='" & NumberStyle & "color:#3E6A8A;'>" & [Home: strip number 3] & "</div>"
+                & "<div style='" & LineStyle & "'>" & [Home: strip line 3] & "</div><div style='" & NoteStyle & "'>" & [Home: strip note 3] & "</div><div style='" & CueStyle & "'>↓ Last 12 months</div></div>"
                 & "</div></div>"
 
     // format: | folder: v1.1 Home
@@ -3868,9 +3961,9 @@ DEFINE
         // can't scroll within a page, so each item says where its answer is.
         VAR ItemStyle = "box-sizing:border-box;height:150px;padding-top:16px;border-top:1px solid #D9CFBC;"
         VAR NumberRowStyle = "display:flex;justify-content:space-between;height:18px;line-height:18px;"
-        VAR NumberStyle = "font-size:13px;font-weight:600;letter-spacing:2px;color:#B08D57;"
+        VAR NumberStyle = "font-size:13px;font-weight:600;color:#B08D57;"
         VAR CueStyle = "font-size:12px;color:#7A857D;"
-        VAR QuestionStyle = "height:54px;margin-top:8px;overflow:hidden;font-size:20px;font-weight:600;line-height:1.3;color:#1F3A2E;"
+        VAR QuestionStyle = "height:28px;margin-top:8px;overflow:hidden;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:20px;font-weight:600;line-height:1.3;color:#1F3A2E;"
         VAR AnswerStyle = "height:44px;margin-top:8px;overflow:hidden;font-size:15px;line-height:1.45;color:#3E4B43;"
         VAR Items =
             ADDCOLUMNS (
@@ -3889,13 +3982,13 @@ DEFINE
         RETURN
             [Home style]
                 & [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
-                & "<div style='height:40px;font-size:30px;font-weight:600;line-height:40px;letter-spacing:-0.3px;color:#1F3A2E;'>Start with a question</div>"
-                & "<div style='height:22px;margin-top:4px;font-size:15px;line-height:22px;color:#5E6B62;'>Six questions, each answered in its own section further down this page.</div>"
+                & "<div style='height:16px;font-size:13px;font-weight:600;line-height:16px;letter-spacing:2.5px;color:#B08D57;'>SIX QUESTIONS, ANSWERED WITH DATA</div>"
+                & "<div style='height:40px;margin-top:8px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:30px;font-weight:600;line-height:40px;letter-spacing:-0.3px;color:#1F3A2E;'>Start with a question</div>"
                 & "<div class='bh-up' style='display:grid;grid-template-columns:repeat(3,1fr);column-gap:32px;row-gap:28px;margin-top:28px;'>"
                 & CONCATENATEX (
                     Items,
                     "<div style='" & ItemStyle & "'><div style='" & NumberRowStyle & "'><span style='" & NumberStyle & "'>"
-                        & FORMAT ( 'Page question'[Page], "00" ) & "</span><span style='" & CueStyle & "'>↓ below</span></div>"
+                        & "Question " & 'Page question'[Page] & "</span><span style='" & CueStyle & "'>↓ below</span></div>"
                         & "<div style='" & QuestionStyle & "'>" & 'Page question'[Question] & "</div>"
                         & "<div style='" & AnswerStyle & "'>" & [@Answer] & "</div></div>",
                     "",
@@ -3912,7 +4005,7 @@ DEFINE
         RETURN
             [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;flex-direction:column;background:transparent;'>"
                 & "<div style='flex:none;height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;white-space:nowrap;overflow:hidden;'>" & EyebrowText & "</div>"
-                & "<div style='flex:none;height:34px;margin-top:2px;font-size:26px;font-weight:600;line-height:1.25;color:#1F3A2E;white-space:nowrap;overflow:hidden;'>" & QuestionText & "</div>"
+                & "<div style='flex:none;height:34px;margin-top:2px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:26px;font-weight:600;line-height:1.25;letter-spacing:-0.3px;color:#1F3A2E;white-space:nowrap;overflow:hidden;'>" & QuestionText & "</div>"
                 & "<div style='flex:1;margin-top:24px;box-sizing:border-box;border:1px dashed #D9CFBC;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1.45;color:#7A857D;'>This section is being built.</div>"
                 & "</div>"
 
@@ -3977,28 +4070,28 @@ DEFINE
         // Header of a hidden page, right of the "← Back to the story" button.
         [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:12px;border-bottom:1px solid #E3DCCB;'>"
             & "<div style='height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;'>" & [Hidden page eyebrow] & "</div>"
-            & "<div style='height:40px;margin-top:4px;font-size:30px;font-weight:600;line-height:40px;color:#1F3A2E;'>City profile</div></div>"
+            & "<div style='height:40px;margin-top:4px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:30px;font-weight:600;line-height:40px;letter-spacing:-0.3px;color:#1F3A2E;'>City profile</div></div>"
 
     // format: | folder: v1.1 Hidden pages
     MEASURE _Measures[HTML page sources] =
         // Header of a hidden page, right of the "← Back to the story" button.
         [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:12px;border-bottom:1px solid #E3DCCB;'>"
             & "<div style='height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;'>" & [Hidden page eyebrow] & "</div>"
-            & "<div style='height:40px;margin-top:4px;font-size:30px;font-weight:600;line-height:40px;color:#1F3A2E;'>Sources and licences</div></div>"
+            & "<div style='height:40px;margin-top:4px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:30px;font-weight:600;line-height:40px;letter-spacing:-0.3px;color:#1F3A2E;'>Sources and licences</div></div>"
 
     // format: | folder: v1.1 Hidden pages
     MEASURE _Measures[HTML page how we calculate] =
         // Header of a hidden page, right of the "← Back to the story" button.
         [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:12px;border-bottom:1px solid #E3DCCB;'>"
             & "<div style='height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;'>" & [Hidden page eyebrow] & "</div>"
-            & "<div style='height:40px;margin-top:4px;font-size:30px;font-weight:600;line-height:40px;color:#1F3A2E;'>How we calculate</div></div>"
+            & "<div style='height:40px;margin-top:4px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:30px;font-weight:600;line-height:40px;letter-spacing:-0.3px;color:#1F3A2E;'>How we calculate</div></div>"
 
     // format: | folder: v1.1 Hidden pages
     MEASURE _Measures[HTML page about] =
         // Header of a hidden page, right of the "← Back to the story" button.
         [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:12px;border-bottom:1px solid #E3DCCB;'>"
             & "<div style='height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;'>" & [Hidden page eyebrow] & "</div>"
-            & "<div style='height:40px;margin-top:4px;font-size:30px;font-weight:600;line-height:40px;color:#1F3A2E;'>About this project</div></div>"
+            & "<div style='height:40px;margin-top:4px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:30px;font-weight:600;line-height:40px;letter-spacing:-0.3px;color:#1F3A2E;'>About this project</div></div>"
 
     // format: | folder: v1.1 Hidden pages
     MEASURE _Measures[HTML page stub] =
@@ -4215,4 +4308,15 @@ UNION (
         TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "All capitals" }, 'Group'[Group] ), TREATAS ( { "Skopje" }, HighlightCity[city] ) ),
     CALCULATETABLE ( ROW ( "Page 1 view", "Official · All capitals · Tirana", "Cities with price in gold", [Cities with price in gold], "Cities cheaper in gold", [Cities cheaper in gold], "Price in gold (latest), group median", [Price in gold (latest), group median], "P1: last quarter label", [P1: last quarter label], "P1: apartment latest", [P1: apartment latest], "P1: gold latest", [P1: gold latest], "P1 chart: series", [P1 chart: series], "P1: later base cities", [P1: later base cities], "Answer: gold or apartment", [Answer: gold or apartment], "P1: conclusion", [P1: conclusion], "How to read: gold or apartment", [How to read: gold or apartment], "P1: not ranked", [P1: not ranked] ),
         TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "All capitals" }, 'Group'[Group] ), TREATAS ( { "Tirana" }, HighlightCity[city] ) )
+)
+
+// v1.1 section 2 (kilograms of gold): three views. Compare with smoke-test-v1.1.md, table "v1.1 section 2".
+EVALUATE
+UNION (
+    CALCULATETABLE ( ROW ( "Section 2 view", "Official · All capitals", "Cities with kg of gold", [Cities with kg of gold], "S2: cities with fewer kg", [S2: cities with fewer kg], "Kg of gold (base year), group median", [Kg of gold (base year), group median], "Kg of gold (latest), group median", [Kg of gold (latest), group median], "Answer: kilograms of gold", [Answer: kilograms of gold], "S2: conclusion", [S2: conclusion], "How to read: kilograms of gold", [How to read: kilograms of gold] ),
+        TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "All capitals" }, 'Group'[Group] ) ),
+    CALCULATETABLE ( ROW ( "Section 2 view", "All data · All capitals", "Cities with kg of gold", [Cities with kg of gold], "S2: cities with fewer kg", [S2: cities with fewer kg], "Kg of gold (base year), group median", [Kg of gold (base year), group median], "Kg of gold (latest), group median", [Kg of gold (latest), group median], "Answer: kilograms of gold", [Answer: kilograms of gold], "S2: conclusion", [S2: conclusion], "How to read: kilograms of gold", [How to read: kilograms of gold] ),
+        TREATAS ( { "All data" }, 'Data tier'[Data tier] ), TREATAS ( { "All capitals" }, 'Group'[Group] ) ),
+    CALCULATETABLE ( ROW ( "Section 2 view", "Official · EU", "Cities with kg of gold", [Cities with kg of gold], "S2: cities with fewer kg", [S2: cities with fewer kg], "Kg of gold (base year), group median", [Kg of gold (base year), group median], "Kg of gold (latest), group median", [Kg of gold (latest), group median], "Answer: kilograms of gold", [Answer: kilograms of gold], "S2: conclusion", [S2: conclusion], "How to read: kilograms of gold", [How to read: kilograms of gold] ),
+        TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "EU" }, 'Group'[Group] ) )
 )

@@ -5,6 +5,7 @@ Writes:
   home_desktop_buttons.png  the same, with the invisible buttons outlined in red dashes;
   home_section1_skopje.png  section 1 with Skopje highlighted (a click on its bar in the ranked list);
   home_section1_all-data_eu.png  section 1 with the toggle on All data and the group on EU;
+  home_section2_all-data.png  section 2 with All data (hollow gap fills, second-source diamonds);
   home_phone.png            what a phone shows: Publish to web has no mobile layout, so with Fit to width the page is
                             scaled to the phone's width (390 px here) and scrolls.
 
@@ -19,6 +20,8 @@ Usage: python powerbi/preview/render_home.py
 
 from __future__ import annotations
 
+import html
+import json
 import subprocess
 import sys
 import tempfile
@@ -32,34 +35,43 @@ WIDTH, HEIGHT = 1440, 6560
 PHONE_WIDTH = 390
 SECTION_1 = 1320
 SECTION_HEIGHT = 810
-PLACEHOLDER_TOPS = [SECTION_1 + SECTION_HEIGHT * k for k in range(1, 6)]  # sections 2-6
+SECTION_2 = SECTION_1 + SECTION_HEIGHT
+PLACEHOLDER_TOPS = [SECTION_1 + SECTION_HEIGHT * k for k in range(2, 6)]  # sections 3-6
 FOOTER_TOP = SECTION_1 + SECTION_HEIGHT * 6
 
 # Positions (x, y, width, height), as in powerbi/home.md.
 FIRST_SCREEN = {"brand": (56, 24, 360, 32), "top links": (1136, 28, 248, 24), "intro": (56, 188, 760, 330),
-                "strip": (56, 626, 1328, 148), "questions": (56, 860, 1328, 424)}
+                "strip": (56, 626, 1328, 176), "questions": (56, 860, 1328, 424)}
 S = SECTION_1
 SECTION = {"header": (56, S + 40, 1000, 80), "chart": (56, S + 136, 944, 520), "conclusion": (56, S + 664, 944, 88),
            "panel": (1040, S + 136, 344, 216), "list note": (1040, S + 664, 344, 88)}
 TOGGLE, GROUP, BAR_LIST = (1080, S + 64, 168, 32), (1264, S + 64, 120, 32), (1040, S + 360, 344, 296)
+T = SECTION_2
+SECTION2 = {"header": (56, T + 40, 1000, 80), "chart": (56, T + 136, 944, 520), "conclusion": (56, T + 664, 944, 88),
+            "panel": (1040, T + 136, 344, 216), "legend": (1040, T + 376, 344, 160)}
 FOOTER = (0, FOOTER_TOP, WIDTH, 380)
+DUMBBELL = json.loads((r0.ROOT_DIR / "powerbi" / "deneb" / "dumbbell.json").read_text(encoding="utf-8"))
 BUTTONS = {"Cities": (1248, 28, 60, 24), "Sources": (1328, 28, 56, 24), "Pick your city": (56, 466, 248, 48),
            "City profile": (704, FOOTER_TOP + 88, 200, 28), "Sources and licences": (924, FOOTER_TOP + 88, 200, 28),
            "How we calculate": (924, FOOTER_TOP + 116, 200, 28), "About this project": (1144, FOOTER_TOP + 88, 200, 28)}
 
 
 def strip(home: dict) -> str:
-    column = "box-sizing:border-box;height:147px;padding:22px 0 0 32px;border-left:1px solid #D9CFBC;"
-    number = ("height:49px;font-size:40px;font-weight:600;line-height:1.1;white-space:nowrap;color:#1F3A2E;"
-              "letter-spacing:-0.5px;")
+    column = "box-sizing:border-box;height:175px;padding:22px 0 0 32px;border-left:1px solid #D9CFBC;"
+    number = ("height:49px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:40px;font-weight:600;line-height:1.1;white-space:nowrap;"
+              "letter-spacing:-0.3px;")
+    cue = "height:18px;margin-top:8px;font-size:12px;line-height:18px;color:#7A857D;white-space:nowrap;"
+    colours = {1: "#A8864A", 2: "#1E3A2F", 3: "#3E6A8A"}
+    cues = {1: "↓ Kilograms of gold", 2: "↓ Years of salary", 3: "↓ Last 12 months"}
     line = "height:41px;overflow:hidden;font-size:14px;line-height:1.45;color:#3E4B43;margin-top:8px;max-width:380px;"
     note = ("height:17px;margin-top:10px;font-size:11px;line-height:1.5;color:#7A857D;white-space:nowrap;overflow:hidden;"
             "text-overflow:ellipsis;")
 
     def col(n: int, first: bool) -> str:
         extra = "padding-left:0;border-left:0;" if first else ""
-        return (f"<div style='{column}{extra}'><div style='{number}'>{home[f'strip_number_{n}']}</div>"
-                f"<div style='{line}'>{home[f'strip_line_{n}']}</div><div style='{note}'>{home[f'strip_note_{n}'] or ''}</div></div>")
+        return (f"<div style='{column}{extra}'><div style='{number}color:{colours[n]};'>{home[f'strip_number_{n}']}</div>"
+                f"<div style='{line}'>{home[f'strip_line_{n}']}</div><div style='{note}'>{home[f'strip_note_{n}'] or ''}</div>"
+                f"<div style='{cue}'>{cues[n]}</div></div>")
 
     return (STYLE + RESET + f"<div style='{ROOT}border-top:1px solid #D9CFBC;background:transparent;'>"
             "<div class='bh-up' style='animation-delay:.25s;display:grid;grid-template-columns:442px 443px 443px;'>"
@@ -69,19 +81,19 @@ def strip(home: dict) -> str:
 def questions(home: dict) -> str:
     item = "box-sizing:border-box;height:150px;padding-top:16px;border-top:1px solid #D9CFBC;"
     number_row = "display:flex;justify-content:space-between;height:18px;line-height:18px;"
-    number = "font-size:13px;font-weight:600;letter-spacing:2px;color:#B08D57;"
+    number = "font-size:13px;font-weight:600;color:#B08D57;"
     cue = "font-size:12px;color:#7A857D;"
-    question = "height:54px;margin-top:8px;overflow:hidden;font-size:20px;font-weight:600;line-height:1.3;color:#1F3A2E;"
+    question = "height:28px;margin-top:8px;overflow:hidden;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:20px;font-weight:600;line-height:1.3;color:#1F3A2E;"
     answer = "height:44px;margin-top:8px;overflow:hidden;font-size:15px;line-height:1.45;color:#3E4B43;"
     items = "".join(
-        f"<div style='{item}'><div style='{number_row}'><span style='{number}'>{n:02d}</span><span style='{cue}'>↓ below</span></div>"
+        f"<div style='{item}'><div style='{number_row}'><span style='{number}'>Question {n}</span><span style='{cue}'>↓ below</span></div>"
         f"<div style='{question}'>{text}</div><div style='{answer}'>{home[f'question_{n}']}</div></div>"
         for n, (_, text) in enumerate(r0.frame_questions()[1:7], start=1))
     return (STYLE + RESET + f"<div style='{ROOT}background:transparent;'>"
-            "<div style='height:40px;font-size:30px;font-weight:600;line-height:40px;letter-spacing:-0.3px;color:#1F3A2E;'>"
-            "Start with a question</div>"
-            "<div style='height:22px;margin-top:4px;font-size:15px;line-height:22px;color:#5E6B62;'>Six questions, each "
-            "answered in its own section further down this page.</div>"
+            "<div style='height:16px;font-size:13px;font-weight:600;line-height:16px;letter-spacing:2.5px;color:#B08D57;'>"
+            "SIX QUESTIONS, ANSWERED WITH DATA</div>"
+            "<div style='height:40px;margin-top:8px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:30px;font-weight:600;line-height:40px;letter-spacing:-0.3px;"
+            "color:#1F3A2E;'>Start with a question</div>"
             "<div class='bh-up' style='display:grid;grid-template-columns:repeat(3,1fr);column-gap:32px;row-gap:28px;"
             f"margin-top:28px;'>{items}</div></div>")
 
@@ -90,7 +102,8 @@ def section_placeholder(eyebrow: str, question: str) -> str:
     return (RESET + f"<div style='{ROOT}display:flex;flex-direction:column;background:transparent;'>"
             "<div style='flex:none;height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;"
             f"color:#B08D57;white-space:nowrap;overflow:hidden;'>{eyebrow}</div>"
-            "<div style='flex:none;height:34px;margin-top:2px;font-size:26px;font-weight:600;line-height:1.25;color:#1F3A2E;"
+            "<div style='flex:none;height:34px;margin-top:2px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:26px;font-weight:600;line-height:1.25;"
+            "letter-spacing:-0.3px;color:#1F3A2E;"
             f"white-space:nowrap;overflow:hidden;'>{question}</div>"
             "<div style='flex:1;margin-top:24px;box-sizing:border-box;border:1px dashed #D9CFBC;border-radius:8px;display:flex;"
             "align-items:center;justify-content:center;font-size:14px;line-height:1.45;color:#7A857D;'>This section is being "
@@ -135,16 +148,17 @@ def footer(gold_date, post_url: str = "", linkedin_url: str = "") -> str:
             "converted to € per kg</div></div>")
 
 
-def slicers(tier: str, group: str) -> str:
+def slicers(tier: str, group: str, top: int = SECTION_1) -> str:
+    toggle_rect, group_rect = (TOGGLE[0], top + 64, *TOGGLE[2:]), (GROUP[0], top + 64, *GROUP[2:])
     def half(label: str, on: bool) -> str:
         colours = "background:#1F3A2E;color:#F5F1E8;font-weight:600;" if on else "color:#1E2B24;"
         return (f"<div style='flex:1;display:flex;align-items:center;justify-content:center;font-size:12px;{colours}'>"
                 f"{label}</div>")
-    toggle = r1.placeholder(TOGGLE, half("Official", tier == "Official") + half("All data", tier == "All data"),
+    toggle = r1.placeholder(toggle_rect, half("Official", tier == "Official") + half("All data", tier == "All data"),
                             "display:flex;overflow:hidden;border:1px solid #1F3A2E;border-radius:16px;background:#FFFDF8;")
     dropdown = ("display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:12px;"
                 "color:#1E2B24;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:16px;")
-    return toggle + r1.placeholder(GROUP, f"<span>{group}</span><span style='color:#5E6B62'>▾</span>", dropdown)
+    return toggle + r1.placeholder(group_rect, f"<span>{group}</span><span style='color:#5E6B62'>▾</span>", dropdown)
 
 
 def bar_list(result: dict, tier: str, group: str, city: str | None) -> str:
@@ -165,8 +179,80 @@ def bar_list(result: dict, tier: str, group: str, city: str | None) -> str:
     return r1.placeholder(BAR_LIST, "".join(bars), "font-family:Segoe UI,sans-serif;")
 
 
+def section2_panel(view: dict, tier: str, group: str) -> str:
+    eyebrow = ("height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;"
+               "white-space:nowrap;overflow:hidden;")
+    tier_phrase = "OFFICIAL DATA" if tier == "Official" else "ALL DATA"
+    number = ("–" if view["base_median"] is None else
+              f"{ch.dax_round(view['base_median'], 1):.1f} → {ch.dax_round(view['latest_median'], 1):.1f} kg")
+    count = "–" if not view["ranked"] else f"{view['fewer']} of {view['ranked']}"
+    return (RESET + f"<div style='{ROOT}padding-top:4px;background:transparent;'>"
+            f"<div style='{eyebrow}'>{group.upper()} · {tier_phrase}</div>"
+            "<div style='height:49px;margin-top:8px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;"
+            "font-size:40px;font-weight:600;line-height:1.1;letter-spacing:-0.3px;white-space:nowrap;color:#A8864A;'>"
+            f"{number}</div>"
+            "<div style='height:41px;margin-top:4px;overflow:hidden;font-size:14px;line-height:1.45;color:#3E4B43;'>"
+            "median kg of gold for 70 m², each capital\u2019s first year with a € level → now.</div>"
+            "<div style='height:0;border-top:1px solid #D9CFBC;margin:14px 0;'></div>"
+            "<div style='height:28px;font-size:14px;line-height:28px;color:#3E4B43;white-space:nowrap;overflow:hidden;'>"
+            "<span style='font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:20px;font-weight:600;"
+            f"line-height:1;color:#1F3A2E;'>{count}</span>&nbsp; need fewer kilograms than then</div></div>")
+
+
+def section2_legend(tier: str) -> str:
+    row = "display:flex;align-items:center;height:26px;font-size:12px;line-height:1.45;color:#3E4B43;white-space:nowrap;"
+    mark = ("<svg xmlns='http://www.w3.org/2000/svg' width='22' height='14' viewBox='0 0 22 14' "
+            "style='flex:none;width:22px;height:14px;margin-right:8px;'>")
+    all_data = ("" if tier == "Official" else
+                f"<div style='{row}'>{mark}<circle cx='11' cy='7' r='5' fill='#FFFDF8' stroke='#B08D57' stroke-width='2'/></svg>"
+                "latest, All data (fills a gap, Low)</div>"
+                f"<div style='{row}'>{mark}<path d='M11 1 L17 7 L11 13 L5 7 Z' fill='none' stroke='#5E6B62' stroke-width='1.5'/>"
+                "</svg>second source, for comparison only</div>")
+    return (RESET + f"<div style='{ROOT}background:transparent;'>"
+            "<div style='height:16px;margin-bottom:6px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;"
+            "color:#B08D57;white-space:nowrap;'>READING THE DOTS</div>"
+            f"<div style='{row}'>{mark}<circle cx='11' cy='7' r='5' fill='none' stroke='#5E6B62' stroke-width='2'/></svg>"
+            "first year with a € level</div>"
+            f"<div style='{row}'>{mark}<circle cx='11' cy='7' r='6' fill='#B08D57'/></svg>latest quarter, Official data</div>"
+            + all_data +
+            f"<div style='{row}'>{mark}<line x1='1' y1='7' x2='21' y2='7' stroke='#B08D57' stroke-width='3' "
+            "stroke-opacity='0.5'/></svg>the change between them</div></div>")
+
+
+def dumbbell(rect: tuple[int, int, int, int], view: dict, tier: str) -> str:
+    """The Deneb dumbbell drawn with Vega-Lite on the rows Deneb receives (one per capital of the group)."""
+    rows = [{"city": c, "In selected group": 1, "Dumbbell base": v["kg_base"], "Dumbbell latest": v["kg_latest"],
+             "Dumbbell base year": v["level_base_year"], "Dumbbell latest period": v.get("level_latest_quarter"),
+             "Dumbbell unit": "kg of gold", "Dumbbell change": v["kg_latest"] / v["kg_base"] - 1, "Source label": "",
+             "€ level tier": v["level_tier"], "Dumbbell confidence": "", "Dumbbell second source": v.get("second_kg"),
+             "Is highlight city": 0} for c, v in view["cities"].items()]
+    spec = dict(DUMBBELL, data={"values": rows})
+    x, y, w, h = rect
+    doc = ("<!DOCTYPE html><html><head><meta charset='utf-8'>"
+           "<script src='https://cdn.jsdelivr.net/npm/vega@5'></script>"
+           "<script src='https://cdn.jsdelivr.net/npm/vega-lite@5'></script>"
+           "<script src='https://cdn.jsdelivr.net/npm/vega-embed@6'></script>"
+           "<style>html,body{margin:0;height:100%;background:transparent}#v{width:100%;height:100%}</style></head>"
+           f"<body><div id='v'></div><script>vegaEmbed('#v', {json.dumps(spec)}, {{actions:false, renderer:'svg'}});"
+           "</script></body></html>")
+    return (f"<iframe style='position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{h}px;border:0;' "
+            f"allowtransparency='true' srcdoc=\"{html.escape(doc, quote=True)}\"></iframe>")
+
+
+def section_2(result: dict, tier: str, group: str) -> tuple[dict, str]:
+    view = ch.v11_section2(result["inputs"], result, tier, group)
+    eyebrow, question = r0.frame_questions()[2]
+    blocks = {"header": r0.frame_header(eyebrow, question, view["answer"]), "panel": section2_panel(view, tier, group),
+              "conclusion": r1.conclusion({"conclusion": view["conclusion"], "how_to_read": view["how_to_read"]}),
+              "legend": section2_legend(tier)}
+    extra = dumbbell(SECTION2["chart"], view, tier) + slicers(tier, group, SECTION_2)
+    return {f"s2 {name}": (SECTION2[name], fragment) for name, fragment in blocks.items()}, extra
+
+
 def map_image() -> str:
-    return (f"<img src='{data_uri(ASSETS / 'bg_home.png')}' style='position:absolute;left:0;top:0;width:1440px;"
+    """The map (Image visual) and the band behind the questions (native rectangle, 0, 810, 1440 x 500, #FBF8F2)."""
+    return ("<div style='position:absolute;left:0;top:810px;width:1440px;height:500px;background:#FBF8F2;'></div>"
+            f"<img src='{data_uri(ASSETS / 'bg_home.png')}' style='position:absolute;left:0;top:0;width:1440px;"
             "height:810px;'>")
 
 
@@ -206,10 +292,13 @@ def main() -> int:
     first = {"brand": r0.brand(gold_date), "top links": r0.top_links(), "intro": r0.intro(), "strip": strip(home),
              "questions": questions(home)}
     placeholders = {f"section {n}": ((56, top + 40, 1328, 730), section_placeholder(*questions_all[n]))
-                    for n, top in zip(range(2, 7), PLACEHOLDER_TOPS)}
+                    for n, top in zip(range(3, 7), PLACEHOLDER_TOPS)}
     blocks = {name: (FIRST_SCREEN[name], fragment) for name, fragment in first.items()}
     section, section_extra = section_1(result, gold_date, "Official", "All capitals", None)
     blocks.update(section)
+    section2_blocks, section2_extra = section_2(result, "Official", "All capitals")
+    blocks.update(section2_blocks)
+    section_extra += section2_extra
     blocks.update(placeholders)
     blocks["footer"] = (FOOTER, footer(gold_date))
     check_styles([fragment for _, fragment in blocks.values()])
@@ -223,11 +312,14 @@ def main() -> int:
 
     # The whole page, then section 1 in two more views.
     views = [("desktop", "Official", "All capitals", None), ("section1_skopje", "Official", "All capitals", "Skopje"),
-             ("section1_all-data_eu", "All data", "EU", None)]
+             ("section1_all-data_eu", "All data", "EU", None), ("section2_all-data", "All data", "All capitals", "s2")]
     parts = {}
     for slug, tier, group, city in views:
         if slug == "desktop":
             view_blocks, extra = blocks, section_extra
+        elif city == "s2":
+            view_blocks, extra = section_2(result, tier, group)
+            check_styles([fragment for _, fragment in view_blocks.values()])
         else:
             view_blocks, extra = section_1(result, gold_date, tier, group, city)
             check_styles([fragment for _, fragment in view_blocks.values()])
@@ -244,10 +336,10 @@ def main() -> int:
     screenshot(document(parts["desktop"] + r0.outlines(BUTTONS), HEIGHT), HERE / "home_desktop_buttons.png", HEIGHT)
     from PIL import Image  # noqa: PLC0415 (Pillow: only for cropping and scaling the previews)
     full = Image.open(HERE / "home_desktop.png")
-    for slug in ("section1_skopje", "section1_all-data_eu"):
+    for slug, top in (("section1_skopje", SECTION_1), ("section1_all-data_eu", SECTION_1), ("section2_all-data", SECTION_2)):
         target = HERE / f"home_{slug}.png"
         screenshot(document(parts[slug], HEIGHT), target, HEIGHT)
-        Image.open(target).crop((0, SECTION_1, WIDTH, SECTION_1 + SECTION_HEIGHT)).save(target)
+        Image.open(target).crop((0, top, WIDTH, top + SECTION_HEIGHT)).save(target)
     phone = full.resize((PHONE_WIDTH, round(full.height * PHONE_WIDTH / WIDTH)), Image.LANCZOS)
     phone.save(HERE / "home_phone.png")
     print(f"Wrote {HERE / 'home_phone.png'} ({phone.width} x {phone.height}: the page at Fit to width on a phone)")

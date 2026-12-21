@@ -38,13 +38,13 @@ def panel(view: dict, tier: str, group: str) -> str:
     count = "–" if not view["ranked"] else f"{view['cheaper']} of {view['ranked']}"
     return (RESET + f"<div style='{ROOT}padding-top:4px;background:transparent;'>"
             f"<div style='{eyebrow}'>{group.upper()} · {tier_phrase}</div>"
-            "<div style='height:49px;margin-top:8px;font-size:40px;font-weight:600;line-height:1.1;letter-spacing:-0.5px;"
+            "<div style='height:49px;margin-top:8px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:40px;font-weight:600;line-height:1.1;letter-spacing:-0.3px;"
             f"white-space:nowrap;color:#1F3A2E;'>{count}</div>"
             "<div style='height:41px;margin-top:4px;overflow:hidden;font-size:14px;line-height:1.45;color:#3E4B43;'>"
             f"{words} where a 70 m² apartment now costs less gold than in its base year.</div>"
             "<div style='height:0;border-top:1px solid #D9CFBC;margin:14px 0;'></div>"
             "<div style='height:28px;font-size:14px;line-height:28px;color:#3E4B43;white-space:nowrap;overflow:hidden;'>"
-            "<span style='font-size:20px;font-weight:600;line-height:1;color:#B08D57;'>"
+            "<span style='font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:20px;font-weight:600;line-height:1;color:#B08D57;'>"
             f"{'–' if median is None else median}</span>&nbsp; median price in gold, base year = 100</div>"
             f"<div style='{eyebrow}margin-top:14px;'>PRICE IN GOLD BY CAPITAL</div></div>")
 

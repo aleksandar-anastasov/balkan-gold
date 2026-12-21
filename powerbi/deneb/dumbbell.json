@@ -3,7 +3,7 @@
   "data": {
     "name": "dataset"
   },
-  "description": "Pages 2 and 3. One row per city (DimCity[city]). Base year vs latest, in the unit of the 'Dumbbell measure' slicer (kg of gold, years of average or minimum net pay). Hollow dots: All data.",
+  "description": "Pages 2 and 3. One row per city (DimCity[city]). Base year vs latest, in the unit of the 'Dumbbell measure' slicer (kg of gold, years of average or minimum net pay). Hollow dots: All data; diamonds: a second source (All data, comparison only). Home section 2: kg of gold, 'Dumbbell measure' unfiltered (0).",
   "width": "container",
   "height": "container",
   "transform": [
@@ -327,19 +327,20 @@
   ],
   "config": {
     "font": "Segoe UI",
-    "background": "#FFFDF8",
+    "background": "transparent",
     "view": {
       "stroke": null
     },
     "axis": {
       "labelColor": "#5E6B62",
       "titleColor": "#5E6B62",
-      "labelFontSize": 11,
-      "titleFontSize": 11,
+      "labelFontSize": 12,
+      "titleFontSize": 12,
       "titleFontWeight": "normal",
-      "gridColor": "#EFE9DC",
-      "domainColor": "#E3DCCB",
-      "tickColor": "#E3DCCB"
+      "gridColor": "#E8E1D2",
+      "domain": false,
+      "ticks": false,
+      "labelPadding": 8
     },
     "legend": {
       "labelColor": "#1E2B24",
@@ -352,6 +353,15 @@
       "font": "Segoe UI",
       "fontSize": 11,
       "color": "#1E2B24"
+    },
+    "axisX": {
+      "gridDash": [
+        2,
+        3
+      ]
+    },
+    "axisY": {
+      "grid": false
     }
   }
 }
