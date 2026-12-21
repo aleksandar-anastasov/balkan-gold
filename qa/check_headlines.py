@@ -1011,22 +1011,34 @@ def v11_questions(data: dict, result: dict, tier: str, group: str) -> dict:
         q["q3_opening"] = f"About {lo:.0f} years." if lo == hi else f"From {lo:.0f} to {hi:.0f} years."
         lt, mt = f"{dax_round(years[least], 1):.1f} in {least}", f"{dax_round(years[most], 1):.1f} in {most}"
         q["q3_line1"] = f"Only {least}: {lt}." if len(years) == 1 else f"{marked(lt, least)}, {marked(mt, most)}."
-    salaries = {c: official[c]["price_in_salaries"] for c in members if "price_in_salaries" in official[c]}
-    total, faster = len(salaries), sum(v < 100 for v in salaries.values())
-    q["salary_cities"], q["wages_faster"] = total, faster
+    # Counts on price in salaries, rounded: below 100 wages rose faster, above slower, 100 (0%) about even.
+    salaries = {c: dax_round(official[c]["price_in_salaries"]) for c in members if "price_in_salaries" in official[c]}
+    total = len(salaries)
+    faster = sum(v < 100 for v in salaries.values())
+    slower = sum(v > 100 for v in salaries.values())
+    even = sorted(c for c, v in salaries.items() if v == 100)
+    even_names = None if not even else even[0] if len(even) == 1 else ", ".join(even[:-1]) + " and " + even[-1]
+    q["salary_cities"], q["wages_faster"], q["wages_slower"], q["even_names"] = total, faster, slower, even_names
+    plural = lambda n: f"{n} capital" if n == 1 else f"{n} capitals"  # noqa: E731
+    main = ((f"More affordable now in {plural(faster)}" if faster else "")
+            + ((f", less in {slower}" if faster else f"Less affordable now in {plural(slower)}") if slower else ""))
     q["q3_line2"] = (None if not total else
-                     f"More affordable than in 2010 in all {total} capitals." if faster == total else
-                     f"Less affordable than in 2010 in all {total} capitals." if faster == 0 else
-                     f"More affordable than in 2010 in {faster} of {total} capitals, less in {total - faster}.")
+                     f"More affordable now in all {total} capitals." if faster == total else
+                     f"Less affordable now in all {total} capitals." if slower == total else
+                     f"{main}." if not even else
+                     f"About the same in {even_names}." if not main else
+                     f"{main}; about the same in {even_names}.")
 
-    # Q4: did prices rise faster than wages? (Official, group)
-    share = faster / total if total else None
-    q["q4_opening"] = (None if not total else "Mostly not." if share >= 0.6 else "Mostly yes." if share <= 0.4
-                       else "About evenly.")
+    # Q4: did prices rise faster than wages? (Official, group); the opening counts capitals with a clear direction.
+    decided = faster + slower
+    share = faster / decided if decided else None
+    q["q4_opening"] = (None if not total else "About evenly." if not decided else "Mostly not." if share >= 0.6
+                       else "Mostly yes." if share <= 0.4 else "About evenly.")
+    even_text = f"; about even in {even_names}" if even else ""
     q["q4_line1"] = ("No capital in this group has a price index and a net wage yet." if not total else
                      f"Wages rose faster in all {total} capitals." if faster == total else
-                     f"Wages rose faster in none of the {total} capitals." if faster == 0 else
-                     f"Wages rose faster in {faster} of {total} capitals.")
+                     f"Wages rose faster in none of the {total} capitals{even_text}." if faster == 0 else
+                     f"Wages rose faster in {faster} of {total} capitals{even_text}.")
     rises = {c: (dax_round(official[c]["since_apartments"]) - 100, dax_round(official[c]["since_wages"]) - 100,
                  official[c]["salary_base_year"])
              for c in members if official[c].get("since_apartments") is not None
@@ -1054,16 +1066,22 @@ def v11_questions(data: dict, result: dict, tier: str, group: str) -> dict:
         gold_price = dax_round(g["change_gold_price"] * 100 / 5) * 5
         q["q5_line1"] = f"Apartments {pct_text(eur)} in euros; gold about {pct_text(gold_price)}."
         moves = {c: shown[c]["change_eur"] for c in members if shown[c].get("change_eur") is not None}
-        fast, slow = min(moves, key=lambda c: (-moves[c], c)), min(moves, key=lambda c: (moves[c], c))
-
-        def move(c: str) -> str:
-            window = shown[c].get("window", "")
-            text = f"{c} {pct_text(dax_round(moves[c] * 100))}"
-            if window.endswith("(annual points)"):
-                start, end = window.split(" ")[0], window.split(" ")[2]
-                text += " " + ESTIMATE.format(f"(estimate, {start} → {end})")
-            return text
-        q["q5_line2"] = f"Only {move(fast)}." if len(moves) == 1 else f"Fastest: {move(fast)}; slowest: {move(slow)}."
+        annual = {c: int(shown[c]["window"].split(" ")[2]) for c in moves
+                  if shown[c].get("window", "").endswith("(annual points)")}
+        measured = {c: v for c, v in moves.items() if c not in annual}
+        text = ""
+        if measured:
+            fast = min(measured, key=lambda c: (-measured[c], c))
+            slow = min(measured, key=lambda c: (measured[c], c))
+            move = lambda c: f"{c} {pct_text(dax_round(measured[c] * 100))}"  # noqa: E731
+            text = f"Only {move(fast)}." if len(measured) == 1 else f"Fastest: {move(fast)}; slowest: {move(slow)}."
+        if annual:
+            one = len(set(annual.values())) == 1
+            listed = ", ".join(f"{c} {pct_text(dax_round(moves[c] * 100))}"
+                               + ("" if one else f" ({annual[c] - 1} → {annual[c]})") for c in sorted(annual))
+            year = max(annual.values())
+            text += (" " if text else "") + ESTIMATE.format(f"Estimates: {listed}" + (f" ({year - 1} → {year})" if one else "") + ".")
+        q["q5_line2"] = text or None
 
     # Q6: EU and NATO against the rest (Official, all capitals, whatever the group).
     def cheaper(name: str):
@@ -1282,6 +1300,7 @@ V11_QUESTIONS_VIEWS = [("Official · All capitals", "Official", "All capitals"),
 V11_QUESTIONS_COLUMNS = [
     ("Q: estimate cities", "estimate_cities", "text"), ("Section showing", "showing", "text"),
     ("Q: cities with price in salaries", "salary_cities", 0), ("Q: cities where wages rose faster", "wages_faster", 0),
+    ("Q: cities where wages rose slower", "wages_slower", 0), ("Q: cities about even", "even_names", "text"),
     *((column, key, "text") for n in range(1, 7) for column, key in
       ((f"Q{n}: opening", f"q{n}_opening"), (f"Q{n}: line 1", f"q{n}_line1"), (f"Q{n}: line 2", f"q{n}_line2"),
        *(((f"Q{n}: changed by All data", f"q{n}_tag"),) if n in (2, 3, 5) else ()))),

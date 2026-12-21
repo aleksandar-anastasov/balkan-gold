@@ -4023,41 +4023,114 @@ createOrReplace
 			displayFolder: v1.1 Home questions
 
 		measure 'Q: cities where wages rose faster' =
-				// Price in salaries below its base year (unrounded): net wages rose faster than apartment prices.
+				// Price in salaries below its base year after rounding (a change of −1% or more): wages rose faster than
+				// apartment prices. A change that rounds to 0% counts as "about even" ([Q: cities about even]).
 				VAR SelectedGroup = [Selected group]
 				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
-				RETURN
-				    COUNTROWS (
-				        FILTER (
+				VAR CitySalaries =
+				    FILTER (
+				        ADDCOLUMNS (
 				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
-				            VAR PriceSalaries = CALCULATE ( [Price in salaries (latest)], 'Data tier'[Data tier] = "Official" )
-				            RETURN NOT ISBLANK ( PriceSalaries ) && PriceSalaries < 100
-				        )
-				    ) + 0
+				            "@Rounded", ROUND ( CALCULATE ( [Price in salaries (latest)], 'Data tier'[Data tier] = "Official" ), 0 )
+				        ),
+				        NOT ISBLANK ( [@Rounded] )
+				    )
+				RETURN
+				    COUNTROWS ( FILTER ( CitySalaries, [@Rounded] < 100 ) ) + 0
 			formatString: 0
 			displayFolder: v1.1 Home questions
 
+		measure 'Q: cities where wages rose slower' =
+				VAR SelectedGroup = [Selected group]
+				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+				VAR CitySalaries =
+				    FILTER (
+				        ADDCOLUMNS (
+				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+				            "@Rounded", ROUND ( CALCULATE ( [Price in salaries (latest)], 'Data tier'[Data tier] = "Official" ), 0 )
+				        ),
+				        NOT ISBLANK ( [@Rounded] )
+				    )
+				RETURN
+				    COUNTROWS ( FILTER ( CitySalaries, [@Rounded] > 100 ) ) + 0
+			formatString: 0
+			displayFolder: v1.1 Home questions
+
+		measure 'Q: cities about even count' =
+				VAR SelectedGroup = [Selected group]
+				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+				VAR CitySalaries =
+				    FILTER (
+				        ADDCOLUMNS (
+				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+				            "@Rounded", ROUND ( CALCULATE ( [Price in salaries (latest)], 'Data tier'[Data tier] = "Official" ), 0 )
+				        ),
+				        NOT ISBLANK ( [@Rounded] )
+				    )
+				RETURN
+				    COUNTROWS ( FILTER ( CitySalaries, [@Rounded] = 100 ) ) + 0
+			formatString: 0
+			displayFolder: v1.1 Home questions
+
+		measure 'Q: cities about even' =
+				// The capitals whose price in salaries rounds to its base year (0%): "Zagreb", "Skopje and Zagreb", "A, B and C".
+				VAR SelectedGroup = [Selected group]
+				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+				VAR CitySalaries =
+				    FILTER (
+				        ADDCOLUMNS (
+				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+				            "@Rounded", ROUND ( CALCULATE ( [Price in salaries (latest)], 'Data tier'[Data tier] = "Official" ), 0 )
+				        ),
+				        NOT ISBLANK ( [@Rounded] )
+				    )
+				VAR EvenCities = FILTER ( CitySalaries, [@Rounded] = 100 )
+				VAR LastCity = MAXX ( EvenCities, DimCity[city] )
+				VAR Others = FILTER ( EvenCities, DimCity[city] <> LastCity )
+				RETURN
+				    IF (
+				        NOT ISEMPTY ( EvenCities ),
+				        IF ( ISEMPTY ( Others ), LastCity, CONCATENATEX ( Others, DimCity[city], ", ", DimCity[city], ASC ) & " and " & LastCity )
+				    )
+			displayFolder: v1.1 Home questions
+
 		measure 'Q3: line 2' =
+				// Counts on price in salaries (Official, the group): more affordable (−1% or more), less affordable (+1% or
+				// more), about the same (0%, named).
 				VAR Total = [Q: cities with price in salaries]
 				VAR Faster = [Q: cities where wages rose faster]
+				VAR Slower = [Q: cities where wages rose slower]
+				VAR EvenCount = [Q: cities about even count]
+				VAR EvenNames = [Q: cities about even]
+				VAR MainText =
+				    IF ( Faster > 0, "More affordable now in " & Faster & IF ( Faster = 1, " capital", " capitals" ) )
+				        & IF (
+				            Slower > 0,
+				            IF ( Faster > 0, ", less in " & Slower, "Less affordable now in " & Slower & IF ( Slower = 1, " capital", " capitals" ) )
+				        )
 				RETURN
 				    SWITCH (
 				        TRUE (),
 				        Total = 0, BLANK (),
-				        Faster = Total, "More affordable than in 2010 in all " & Total & " capitals.",
-				        Faster = 0, "Less affordable than in 2010 in all " & Total & " capitals.",
-				        "More affordable than in 2010 in " & Faster & " of " & Total & " capitals, less in " & Total - Faster & "."
+				        Faster = Total, "More affordable now in all " & Total & " capitals.",
+				        Slower = Total, "Less affordable now in all " & Total & " capitals.",
+				        EvenCount = 0, MainText & ".",
+				        MainText = "", "About the same in " & EvenNames & ".",
+				        MainText & "; about the same in " & EvenNames & "."
 				    )
 			displayFolder: v1.1 Home questions
 
 		measure 'Q4: opening' =
-				// "Mostly not." when wages rose faster in at least 60% of the capitals, "Mostly yes." at 40% or less.
-				VAR Total = [Q: cities with price in salaries]
-				VAR Share = DIVIDE ( [Q: cities where wages rose faster], Total )
+				// Among the capitals with a clear direction (about even left out): wages rose faster in 60% or more
+				// "Mostly not.", in 40% or less "Mostly yes.", else "About evenly."
+				VAR Faster = [Q: cities where wages rose faster]
+				VAR Decided = Faster + [Q: cities where wages rose slower]
+				VAR Share = DIVIDE ( Faster, Decided )
 				RETURN
 				    SWITCH (
 				        TRUE (),
-				        Total = 0, BLANK (),
+				        [Q: cities with price in salaries] = 0, BLANK (),
+				        Decided = 0, "About evenly.",
 				        Share >= 0.6, "Mostly not.",
 				        Share <= 0.4, "Mostly yes.",
 				        "About evenly."
@@ -4067,13 +4140,15 @@ createOrReplace
 		measure 'Q4: line 1' =
 				VAR Total = [Q: cities with price in salaries]
 				VAR Faster = [Q: cities where wages rose faster]
+				VAR EvenCount = [Q: cities about even count]
+				VAR EvenText = IF ( EvenCount > 0, "; about even in " & [Q: cities about even] )
 				RETURN
 				    SWITCH (
 				        TRUE (),
 				        Total = 0, "No capital in this group has a price index and a net wage yet.",
 				        Faster = Total, "Wages rose faster in all " & Total & " capitals.",
-				        Faster = 0, "Wages rose faster in none of the " & Total & " capitals.",
-				        "Wages rose faster in " & Faster & " of " & Total & " capitals."
+				        Faster = 0, "Wages rose faster in none of the " & Total & " capitals" & EvenText & ".",
+				        "Wages rose faster in " & Faster & " of " & Total & " capitals" & EvenText & "."
 				    )
 			displayFolder: v1.1 Home questions
 
@@ -4149,8 +4224,9 @@ createOrReplace
 			displayFolder: v1.1 Home questions
 
 		measure 'Q5: line 2' =
-				// The fastest and the slowest capital over the year; a change from All-data annual points is marked
-				// "(estimate, 2024 → 2025)". Ties go to the first city.
+				// The fastest and the slowest capital over the year (quarterly index data), then, with All data, the capitals
+				// whose change comes from All-data annual points: "Estimates: Bucharest +15%, Tirana +5% (2024 → 2025)."
+				// in muted gold. Ties go to the first city.
 				VAR SelectedGroup = [Selected group]
 				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
 				VAR CityChanges =
@@ -4163,25 +4239,38 @@ createOrReplace
 				        ),
 				        NOT ISBLANK ( [@Raw] )
 				    )
-				VAR Fastest = TOPN ( 1, CityChanges, [@Raw], DESC, DimCity[city], ASC )
-				VAR Slowest = TOPN ( 1, CityChanges, [@Raw], ASC, DimCity[city], ASC )
+				VAR Measured = FILTER ( CityChanges, ISBLANK ( [@Year] ) )
+				VAR Estimated = FILTER ( CityChanges, NOT ISBLANK ( [@Year] ) )
+				VAR Fastest = TOPN ( 1, Measured, [@Raw], DESC, DimCity[city], ASC )
+				VAR Slowest = TOPN ( 1, Measured, [@Raw], ASC, DimCity[city], ASC )
 				VAR FastChange = MAXX ( Fastest, [@Change] )
 				VAR SlowChange = MAXX ( Slowest, [@Change] )
-				VAR FastYear = MAXX ( Fastest, [@Year] )
-				VAR SlowYear = MAXX ( Slowest, [@Year] )
-				VAR FastText =
-				    MAXX ( Fastest, DimCity[city] ) & " " & IF ( FastChange < 0, UNICHAR ( 8722 ), IF ( FastChange > 0, "+" ) ) & ABS ( FastChange ) & "%"
-				        & IF ( NOT ISBLANK ( FastYear ), " <span style='color:#9A7B45;'>(estimate, " & FastYear - 1 & " → " & FastYear & ")</span>" )
-				VAR SlowText =
-				    MAXX ( Slowest, DimCity[city] ) & " " & IF ( SlowChange < 0, UNICHAR ( 8722 ), IF ( SlowChange > 0, "+" ) ) & ABS ( SlowChange ) & "%"
-				        & IF ( NOT ISBLANK ( SlowYear ), " <span style='color:#9A7B45;'>(estimate, " & SlowYear - 1 & " → " & SlowYear & ")</span>" )
-				RETURN
+				VAR FastText = MAXX ( Fastest, DimCity[city] ) & " " & IF ( FastChange < 0, UNICHAR ( 8722 ), IF ( FastChange > 0, "+" ) ) & ABS ( FastChange ) & "%"
+				VAR SlowText = MAXX ( Slowest, DimCity[city] ) & " " & IF ( SlowChange < 0, UNICHAR ( 8722 ), IF ( SlowChange > 0, "+" ) ) & ABS ( SlowChange ) & "%"
+				VAR MeasuredText =
 				    SWITCH (
 				        TRUE (),
-				        ISEMPTY ( CityChanges ), BLANK (),
-				        COUNTROWS ( CityChanges ) = 1, "Only " & FastText & ".",
+				        ISEMPTY ( Measured ), "",
+				        COUNTROWS ( Measured ) = 1, "Only " & FastText & ".",
 				        "Fastest: " & FastText & "; slowest: " & SlowText & "."
 				    )
+				VAR OneWindow = MINX ( Estimated, [@Year] ) = MAXX ( Estimated, [@Year] )
+				VAR EstimateList =
+				    CONCATENATEX (
+				        Estimated,
+				        DimCity[city] & " " & IF ( [@Change] < 0, UNICHAR ( 8722 ), IF ( [@Change] > 0, "+" ) ) & ABS ( [@Change] ) & "%"
+				            & IF ( NOT OneWindow, " (" & [@Year] - 1 & " → " & [@Year] & ")" ),
+				        ", ",
+				        DimCity[city], ASC
+				    )
+				VAR EstimateText =
+				    IF (
+				        NOT ISEMPTY ( Estimated ),
+				        "<span style='color:#9A7B45;'>Estimates: " & EstimateList
+				            & IF ( OneWindow, " (" & MAXX ( Estimated, [@Year] ) - 1 & " → " & MAXX ( Estimated, [@Year] ) & ")" ) & ".</span>"
+				    )
+				RETURN
+				    IF ( NOT ISEMPTY ( CityChanges ), MeasuredText & IF ( MeasuredText <> "" && EstimateText <> "", " " ) & EstimateText )
 			displayFolder: v1.1 Home questions
 
 		measure 'Q6: opening' =
