@@ -3,7 +3,8 @@
 measures.dax is the reviewed source; the TMDL script is derived from it so the two cannot drift apart.
 Every "MEASURE _Measures[Name] =" block becomes a measure on the _Measures table, with the format string and
 display folder from the "// format: ... | folder: ..." line above it. It stops, writing nothing, if a variable
-in measures.dax or price-view.tmdl is named like a DAX function or keyword (VAR Value, VAR Year, ...), or if an HTML
+in measures.dax or price-view.tmdl is a single word (VAR Drop) or named like a DAX function or keyword
+(VAR Value, VAR Year, ...), or if an HTML
 block's root element could grow past its visual (see check_html_roots). The script is a createOrReplace of the
 _Measures table: pasted into Power BI Desktop's TMDL view and applied, it creates the table and every measure.
 dax/model-tables.tmdl (HighlightCity, the 'Index view' field parameter) is appended to the same script.
@@ -62,7 +63,15 @@ RESERVED = frozenset("""
     TODAY TOJSON TOPN TOPNPERLEVEL TOPNSKIP TOTALMTD TOTALQTD TOTALYTD TREATAS TRIM TRUE TRUNC UNICHAR UNICODE
     UNION UPPER USERCULTURE USERELATIONSHIP USERNAME USEROBJECTID USERPRINCIPALNAME UTCNOW UTCTODAY VALUE VALUES
     VAR VARIANT VDB WEEKDAY WEEKNUM WINDOW XIRR XNPV YEAR YEARFRAC YIELD YIELDDISC YIELDMAT
-""".split())
+""".split()) | frozenset("""
+    ADD ALTER ASC AT BY CALCULATION CASE COLUMN COLUMNS CREATE DEFINE DELETE DESC DROP ELSE END EVALUATE FALSE FROM
+    FUNCTION GROUP HIGH IN INSERT INTO IS KEY LOW MEASURE MEASURES NOT NULL OR ORDER PARTITION RETURN RELATIONSHIP
+    REPLACE ROW ROWS SELECT SET SKIP START TABLE THEN TO TOP TRUE UPDATE VAR WHERE WITH
+""".split())  # DAX query, TMDL and DDL keywords, some of them not functions (DROP, TOP, LOW, ORDER, ...)
+
+# A variable name must be at least two words (BiggestDrop, KgBase, EurChange): a single word can become a keyword in
+# a future engine version even when it isn't one today. Words are split at capitals, underscores and digits.
+VAR_WORDS = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+")
 
 
 def parse(text: str) -> list[dict]:
@@ -100,11 +109,12 @@ def parse(text: str) -> list[dict]:
 
 
 def reserved_variables(text: str) -> list[tuple[int, str]]:
-    """(line number, name) of every VAR whose name is a DAX function or keyword, comments skipped."""
+    """(line number, name) of every VAR whose name is one word or a DAX function or keyword, comments skipped."""
     found = []
     for number, line in enumerate(text.splitlines(), start=1):
         code = line.split("//", 1)[0]
-        found += [(number, name) for name in VAR_NAME.findall(code) if name.upper() in RESERVED]
+        found += [(number, name) for name in VAR_NAME.findall(code)
+                  if name.upper() in RESERVED or len(VAR_WORDS.findall(name)) < 2]
     return found
 
 
@@ -112,7 +122,7 @@ def check_variables(path: Path) -> None:
     found = reserved_variables(path.read_text(encoding="utf-8"))
     if found:
         listed = "; ".join(f"line {number}: VAR {name}" for number, name in found)
-        sys.exit(f"{path.name}: variable named like a DAX function or keyword ({listed}). Rename it.")
+        sys.exit(f"{path.name}: variable named with a single word or like a DAX function or keyword ({listed}). Use a two-word name.")
 
 
 # HTML measures that are pieces of other HTML measures, not visuals of their own.
