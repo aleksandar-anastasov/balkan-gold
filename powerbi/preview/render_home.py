@@ -343,6 +343,18 @@ def main() -> int:
                                                               else f"{len(found)} problem(s)"))
         failed += [f"{slug} | {line}" for line in found]
         parts[slug] = (map_image() if slug in ("desktop", "questions_all-data") else "") + html_parts + extra
+
+    # The questions block in every tier and group, overflow check only (no image): no answer may be cut.
+    groups = sorted({group for _, group in result["groups"]})
+    cut = []
+    for tier in ("Official", "All data"):
+        for group in groups:
+            fragment = questions(ch.v11_questions_view(result["inputs"], result, tier, group))
+            found = overflows(document(frame("questions", FIRST_SCREEN["questions"], fragment), HEIGHT, r1.STRICT_CHECK),
+                              (WIDTH, HEIGHT))
+            cut += [f"questions {tier} · {group} | {line}" for line in found]
+    print(f"questions in {2 * len(groups)} tier and group views: " + ("no text cut" if not cut else f"{len(cut)} problem(s)"))
+    failed += cut
     if failed:
         sys.exit("Render failed:\n  " + "\n  ".join(failed))
 

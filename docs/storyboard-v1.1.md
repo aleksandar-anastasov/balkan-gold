@@ -8,7 +8,7 @@ Agreed 2026-12-20. The model and measures come first; page layouts follow.
 2. **Kilograms of gold for 70 m², then vs now.**
 3. **Years of average and of minimum salary for 70 m², then vs now.**
 4. **Prices since 2010 vs wages and inflation.**
-5. **The last 12 months** (since Q4 2025).
+5. **The last 12 months**: one common window per group, ending at the latest quarter all its capitals have (Q2 2025 → Q2 2026 today), the same for apartments, gold and every capital in the section.
 6. **Groups:** EU / non-EU, NATO / non-NATO, uses the euro / non-euro, by membership today; and before vs after joining.
 7. **Trust and sources.**
 

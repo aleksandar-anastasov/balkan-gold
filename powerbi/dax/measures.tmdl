@@ -2758,14 +2758,73 @@ createOrReplace
 				    )
 			displayFolder: v1.1 Last 12 months
 
+		measure '12-month common quarter' =
+				// One 12-month window per group: it ends at the latest quarter that every capital with a quarterly 12-month
+				// change has (the earliest of their latest index quarters). All-data annual points don't set it.
+				VAR SelectedGroup = [Selected group]
+				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+				VAR QuarterlyCities =
+				    FILTER (
+				        ADDCOLUMNS (
+				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+				            "@Latest", [Latest index quarter],
+				            "@Quarterly", NOT ISBLANK ( [12-month change in €] ) && ISBLANK ( [All-data change year] )
+				        ),
+				        [@Quarterly]
+				    )
+				RETURN
+				    MINX ( QuarterlyCities, [@Latest] )
+			formatString: dd mmm yyyy
+			displayFolder: v1.1 Last 12 months
+
+		measure '12-month common window' =
+				// "Q2 2025 → Q2 2026": the group's common window, named in Q5 and in the strip's small print.
+				VAR EndQuarter = [12-month common quarter]
+				RETURN
+				    IF (
+				        NOT ISBLANK ( EndQuarter ),
+				        "Q" & QUARTER ( EndQuarter ) & " " & ( YEAR ( EndQuarter ) - 1 ) & " → Q" & QUARTER ( EndQuarter ) & " " & YEAR ( EndQuarter )
+				    )
+			displayFolder: v1.1 Last 12 months
+
+		measure '12-month change in €, common window' =
+				// The city's € change over its group's common window; an All-data gap fill keeps its annual change.
+				VAR EndQuarter = [12-month common quarter]
+				VAR IndexEnd = CALCULATE ( [Index since 2010], REMOVEFILTERS ( DimDate ), DimDate[QuarterStart] = EndQuarter )
+				VAR IndexStart = CALCULATE ( [Index since 2010], REMOVEFILTERS ( DimDate ), DimDate[QuarterStart] = EDATE ( EndQuarter, -12 ) )
+				RETURN
+				    SWITCH (
+				        TRUE (),
+				        NOT ISBLANK ( [All-data change year] ), [All-data change in €],
+				        ISBLANK ( EndQuarter ) || ISBLANK ( [12-month change in €] ), BLANK (),
+				        NOT ISBLANK ( IndexEnd ) && NOT ISBLANK ( IndexStart ), IndexEnd / IndexStart - 1
+				    )
+			formatString: +0%;-0%;0%
+			displayFolder: v1.1 Last 12 months
+
+		measure '12-month change in gold, common window' =
+				VAR EndQuarter = [12-month common quarter]
+				VAR GoldEnd = CALCULATE ( [Price in gold, 2010 = 100], REMOVEFILTERS ( DimDate ), DimDate[QuarterStart] = EndQuarter )
+				VAR GoldStart = CALCULATE ( [Price in gold, 2010 = 100], REMOVEFILTERS ( DimDate ), DimDate[QuarterStart] = EDATE ( EndQuarter, -12 ) )
+				RETURN
+				    SWITCH (
+				        TRUE (),
+				        NOT ISBLANK ( [All-data change year] ), [All-data change in gold],
+				        ISBLANK ( EndQuarter ) || ISBLANK ( [12-month change in €] ), BLANK (),
+				        NOT ISBLANK ( GoldEnd ) && NOT ISBLANK ( GoldStart ), GoldEnd / GoldStart - 1
+				    )
+			formatString: +0%;-0%;0%
+			displayFolder: v1.1 Last 12 months
+
 		measure '12-month change in €, group median' =
+				// Median over the group's capitals, all on the group's common window (see [12-month common quarter]).
 				VAR SelectedGroup = [Selected group]
 				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
 				VAR CityValues =
 				    FILTER (
 				        ADDCOLUMNS (
 				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
-				            "@Change", [12-month change in €]
+				            "@Change", [12-month change in €, common window]
 				        ),
 				        NOT ISBLANK ( [@Change] )
 				    )
@@ -2775,13 +2834,14 @@ createOrReplace
 			displayFolder: v1.1 Last 12 months
 
 		measure '12-month change in gold, group median' =
+				// Median of the apartments' change in gold, on the group's common window.
 				VAR SelectedGroup = [Selected group]
 				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
 				VAR CityValues =
 				    FILTER (
 				        ADDCOLUMNS (
 				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
-				            "@Change", [12-month change in gold]
+				            "@Change", [12-month change in gold, common window]
 				        ),
 				        NOT ISBLANK ( [@Change] )
 				    )
@@ -2807,18 +2867,12 @@ createOrReplace
 			displayFolder: v1.1 Last 12 months
 
 		measure '12-month change in gold price, group median' =
-				VAR SelectedGroup = [Selected group]
-				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
-				VAR CityValues =
-				    FILTER (
-				        ADDCOLUMNS (
-				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
-				            "@Value", [12-month change in gold price]
-				        ),
-				        NOT ISBLANK ( [@Value] )
-				    )
+				// Gold's own € price over the group's common window: one value for the group, the same for every capital.
+				VAR EndQuarter = [12-month common quarter]
+				VAR GoldEnd = CALCULATE ( [Gold € per kg], REMOVEFILTERS ( DimDate ), DimDate[QuarterStart] = EndQuarter )
+				VAR GoldStart = CALCULATE ( [Gold € per kg], REMOVEFILTERS ( DimDate ), DimDate[QuarterStart] = EDATE ( EndQuarter, -12 ) )
 				RETURN
-				    MEDIANX ( CityValues, [@Value] )
+				    IF ( NOT ISBLANK ( EndQuarter ), DIVIDE ( GoldEnd, GoldStart ) - 1 )
 			formatString: +0%;-0%;0%
 			displayFolder: v1.1 Last 12 months
 
@@ -2830,7 +2884,7 @@ createOrReplace
 				        FILTER (
 				            ADDCOLUMNS (
 				                FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
-				                "@Change", [12-month change in €]
+				                "@Change", [12-month change in €, common window]
 				            ),
 				            NOT ISBLANK ( [@Change] )
 				        )
@@ -3804,7 +3858,11 @@ createOrReplace
 			displayFolder: v1.1 Home
 
 		measure 'Home: strip note 3' =
-				IF ( [Home: 12-month cities] > 0, "Median of " & [Home: 12-month cities] & " capitals · latest quarter vs a year earlier" )
+				IF (
+				    [Home: 12-month cities] > 0,
+				    "Median of " & [Home: 12-month cities] & " capitals · "
+				        & CALCULATE ( [12-month common window], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "All capitals" )
+				)
 			displayFolder: v1.1 Home
 
 		measure 'Q: estimate cities' =
@@ -3859,6 +3917,8 @@ createOrReplace
 
 		measure 'Q1: line 2' =
 				// The biggest and the smallest change in price in gold (Official, selected group); ties go to the first city.
+				// "Fell most in gold: Athens −70%; least: Sofia −26%." fits one line (390 px, Segoe UI 15 px) up to 56
+				// characters, measured for every pair of capitals; a longer line breaks before its second part.
 				VAR SelectedGroup = [Selected group]
 				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
 				VAR CityChanges =
@@ -3875,13 +3935,18 @@ createOrReplace
 				VAR SmallChange = MAXX ( SmallestFall, [@Change] )
 				VAR BigText = IF ( BigChange < 0, UNICHAR ( 8722 ), IF ( BigChange > 0, "+" ) ) & ABS ( BigChange ) & "%"
 				VAR SmallText = IF ( SmallChange < 0, UNICHAR ( 8722 ), IF ( SmallChange > 0, "+" ) ) & ABS ( SmallChange ) & "%"
+				VAR FirstPart =
+				    IF ( BigChange < 0, "Fell most in gold: ", "Rose least in gold: " ) & MAXX ( BiggestFall, DimCity[city] ) & " " & BigText & ";"
+				VAR SecondPart =
+				    SWITCH ( TRUE (), BigChange >= 0, "most: ", SmallChange < 0, "least: ", "rose most: " )
+				        & MAXX ( SmallestFall, DimCity[city] ) & " " & SmallText & "."
 				RETURN
 				    SWITCH (
 				        TRUE (),
 				        ISEMPTY ( CityChanges ), BLANK (),
 				        COUNTROWS ( CityChanges ) = 1, "Price in gold: " & MAXX ( BiggestFall, DimCity[city] ) & " " & BigText & ".",
-				        IF ( BigChange < 0, "Biggest fall in gold: ", "Smallest rise in gold: " ) & MAXX ( BiggestFall, DimCity[city] ) & " " & BigText
-				            & IF ( SmallChange < 0, "; smallest: ", "; biggest rise: " ) & MAXX ( SmallestFall, DimCity[city] ) & " " & SmallText & "."
+				        LEN ( FirstPart & " " & SecondPart ) <= 56, FirstPart & " " & SecondPart,
+				        FirstPart & "<br>" & SecondPart
 				    )
 			displayFolder: v1.1 Home questions
 
@@ -4138,14 +4203,24 @@ createOrReplace
 			displayFolder: v1.1 Home questions
 
 		measure 'Q4: line 1' =
+				// Counts the side the opening names: "Mostly yes." → "Prices rose faster in 2 of 4 capitals; wages in 1; …",
+				// otherwise "Wages rose faster in N of M capitals; …".
 				VAR TotalCount = [Q: cities with price in salaries]
 				VAR FasterCount = [Q: cities where wages rose faster]
+				VAR SlowerCount = [Q: cities where wages rose slower]
 				VAR EvenCount = [Q: cities about even count]
 				VAR EvenText = IF ( EvenCount > 0, "; about even in " & [Q: cities about even] )
 				RETURN
 				    SWITCH (
 				        TRUE (),
 				        TotalCount = 0, "No capital in this group has a price index and a net wage yet.",
+				        [Q4: opening] = "Mostly yes.",
+				            IF (
+				                SlowerCount = TotalCount,
+				                "Prices rose faster in all " & TotalCount & " capitals.",
+				                "Prices rose faster in " & SlowerCount & " of " & TotalCount & " capitals"
+				                    & IF ( FasterCount > 0, "; wages in " & FasterCount ) & EvenText & "."
+				            ),
 				        FasterCount = TotalCount, "Wages rose faster in all " & TotalCount & " capitals.",
 				        FasterCount = 0, "Wages rose faster in none of the " & TotalCount & " capitals" & EvenText & ".",
 				        "Wages rose faster in " & FasterCount & " of " & TotalCount & " capitals" & EvenText & "."
@@ -4211,20 +4286,26 @@ createOrReplace
 			displayFolder: v1.1 Home questions
 
 		measure 'Q5: line 1' =
-				// Gold's own price over the same 12-month windows, rounded to the nearest 5% ("about").
+				// Gold's own price over the group's common window, rounded to the nearest 5% ("about"), and the window.
 				VAR EurMedian = ROUND ( [12-month change in €, group median] * 100, 0 )
-				VAR GoldPrice = ROUND ( [12-month change in gold price, group median] * 100 / 5, 0 ) * 5
+				VAR GoldChange = [12-month change in gold price, group median]
+				VAR GoldPrice = ROUND ( GoldChange * 100 / 5, 0 ) * 5
 				RETURN
 				    IF (
 				        ISBLANK ( [12-month change in €, group median] ),
 				        "No capital in this group has a 12-month change yet.",
 				        "Apartments " & IF ( EurMedian < 0, UNICHAR ( 8722 ), IF ( EurMedian > 0, "+" ) ) & ABS ( EurMedian )
-				            & "% in euros; gold about " & IF ( GoldPrice < 0, UNICHAR ( 8722 ), IF ( GoldPrice > 0, "+" ) ) & ABS ( GoldPrice ) & "%."
+				            & "% in euros"
+				            & IF (
+				                NOT ISBLANK ( GoldChange ),
+				                "; gold about " & IF ( GoldPrice < 0, UNICHAR ( 8722 ), IF ( GoldPrice > 0, "+" ) ) & ABS ( GoldPrice ) & "% ("
+				                    & [12-month common window] & ")"
+				            ) & "."
 				    )
 			displayFolder: v1.1 Home questions
 
 		measure 'Q5: line 2' =
-				// The fastest and the slowest capital over the year (quarterly index data), then, with All data, the capitals
+				// The fastest and the slowest capital over the group's common window (quarterly index data), then, with All data, the capitals
 				// whose change comes from All-data annual points: "Estimates: Bucharest +15%, Tirana +5% (2024 → 2025)."
 				// in muted gold. Ties go to the first city.
 				VAR SelectedGroup = [Selected group]
@@ -4233,8 +4314,8 @@ createOrReplace
 				    FILTER (
 				        ADDCOLUMNS (
 				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
-				            "@Change", ROUND ( [12-month change in €] * 100, 0 ),
-				            "@Raw", [12-month change in €],
+				            "@Change", ROUND ( [12-month change in €, common window] * 100, 0 ),
+				            "@Raw", [12-month change in €, common window],
 				            "@Year", [All-data change year]
 				        ),
 				        NOT ISBLANK ( [@Raw] )

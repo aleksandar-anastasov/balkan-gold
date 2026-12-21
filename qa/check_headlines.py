@@ -738,6 +738,8 @@ def v11_city(data: dict, city: str, tier: str) -> dict:
 
         latest = index_q.index.max()
         year_earlier = latest - pd.DateOffset(months=12)
+        # Every quarter's index and price in gold, for the group's common 12-month window (v11_recompute).
+        row["_quarters"] = {q: (index_q[q], in_gold(q)) for q in index_q.index}
         row["price_in_gold"] = in_gold(latest)
         row["gold_base_year"] = base
         if year_earlier in index_q.index:
@@ -791,12 +793,46 @@ def v11_recompute(ref: str | None) -> dict:
         values = [result["cities"][tier][c][key] for c in members.get(group, []) if key in result["cities"][tier][c]]
         return (float(pd.Series(values).median()), len(values)) if values else (None, 0)
 
+    def common_window(tier: str, group: str) -> dict:
+        """One 12-month window per group: the latest quarter every capital with a quarterly 12-month change has.
+        Each capital's € and in-gold change over that window, plus All-data annual changes as they are; gold's own
+        € price over the same window."""
+        rows = {c: result["cities"][tier][c] for c in members.get(group, [])}
+        quarterly = {c: r for c, r in rows.items() if r.get("change_eur") is not None and "_quarters" in r}
+        if not quarterly:
+            changes = {c: r for c, r in rows.items() if r.get("change_eur") is not None}
+            return {"end": None, "eur": {c: r["change_eur"] for c, r in changes.items()},
+                    "gold": {c: r["change_gold"] for c, r in changes.items()}, "gold_price": None}
+        end = min(max(r["_quarters"]) for r in quarterly.values())
+        start = end - pd.DateOffset(months=12)
+        eur, gold = {}, {}
+        for c, r in rows.items():
+            if r.get("change_eur") is None:
+                continue
+            if c in quarterly:
+                if end in r["_quarters"] and start in r["_quarters"]:
+                    eur[c] = r["_quarters"][end][0] / r["_quarters"][start][0] - 1
+                    gold[c] = r["_quarters"][end][1] / r["_quarters"][start][1] - 1
+            else:
+                eur[c], gold[c] = r["change_eur"], r["change_gold"]
+        return {"end": end, "eur": eur, "gold": gold,
+                "gold_price": data["gold_quarter"][end] / data["gold_quarter"][start] - 1}
+
     for tier in V11_TIERS:
         for group in members:
             g = {}
-            for key in ("price_in_gold", "price_in_salaries", "kg_latest", "kg_base", "years_avg_latest", "years_avg_base",
-                        "change_eur", "change_gold", "change_gold_price"):
+            for key in ("price_in_gold", "price_in_salaries", "kg_latest", "kg_base", "years_avg_latest", "years_avg_base"):
                 g[key], g[key + "_n"] = median(tier, group, key)
+            window = common_window(tier, group)
+            g["window"] = window
+            g["change_eur"] = float(pd.Series(window["eur"]).median()) if window["eur"] else None
+            g["change_eur_n"] = len(window["eur"])
+            g["change_gold"] = float(pd.Series(window["gold"]).median()) if window["gold"] else None
+            g["change_gold_n"] = len(window["gold"])
+            g["change_gold_price"] = window["gold_price"]
+            end = window["end"]
+            g["window_label"] = (None if end is None else
+                                 f"Q{(end.month - 1) // 3 + 1} {end.year - 1} → Q{(end.month - 1) // 3 + 1} {end.year}")
             cities = [result["cities"][tier][c] for c in members[group]]
             g["cheaper_in_gold"] = sum(dax_round(c["price_in_gold"]) < 100 for c in cities if "price_in_gold" in c)
             g["beat_wages"] = sum(dax_round(c["price_in_salaries"]) > 100 for c in cities if "price_in_salaries" in c)
@@ -914,7 +950,7 @@ def v11_home(result: dict) -> dict:
         joiner = ", but " if (eur > 0 > gold) or (eur < 0 < gold) else " and "
         home.update(strip_number_3=f"{signed_int(eur)}% € · {signed_int(gold)}% gold",
                     strip_line_3=f"last 12 months: apartments {eur_words} in euros{joiner}{gold_words} in gold",
-                    strip_note_3=f"Median of {group['change_eur_n']} capitals · latest quarter vs a year earlier")
+                    strip_note_3=f"Median of {group['change_eur_n']} capitals · {group['window_label']}")
 
     # The biggest drop in kg of gold for 70 m² (the Home: kg drop helpers).
     drops = sorted(((c["kg_base"] - c["kg_latest"], name) for name, c in cities.items()
@@ -975,10 +1011,10 @@ def v11_questions(data: dict, result: dict, tier: str, group: str) -> dict:
         if len(changes) == 1:
             q["q1_line2"] = f"Price in gold: {big} {pct_text(changes[big])}."
         else:
-            q["q1_line2"] = (("Biggest fall in gold: " if changes[big] < 0 else "Smallest rise in gold: ")
-                             + f"{big} {pct_text(changes[big])}"
-                             + ("; smallest: " if changes[small] < 0 else "; biggest rise: ")
-                             + f"{small} {pct_text(changes[small])}.")
+            first = ("Fell most in gold: " if changes[big] < 0 else "Rose least in gold: ") + f"{big} {pct_text(changes[big])};"
+            second = (("most: " if changes[big] >= 0 else "least: " if changes[small] < 0 else "rose most: ")
+                      + f"{small} {pct_text(changes[small])}.")
+            q["q1_line2"] = f"{first} {second}" if len(f"{first} {second}") <= 56 else f"{first}<br>{second}"
 
     def marked(text: str, city: str) -> str:
         return ESTIMATE.format(text + " (estimate)") if shown[city].get("level_tier") == "All data" else text
@@ -1036,6 +1072,9 @@ def v11_questions(data: dict, result: dict, tier: str, group: str) -> dict:
                        else "Mostly yes." if share <= 0.4 else "About evenly.")
     even_text = f"; about even in {even_names}" if even else ""
     q["q4_line1"] = ("No capital in this group has a price index and a net wage yet." if not total else
+                     (f"Prices rose faster in all {total} capitals." if slower == total else
+                      f"Prices rose faster in {slower} of {total} capitals" + (f"; wages in {faster}" if faster else "")
+                      + f"{even_text}.") if q["q4_opening"] == "Mostly yes." else
                      f"Wages rose faster in all {total} capitals." if faster == total else
                      f"Wages rose faster in none of the {total} capitals{even_text}." if faster == 0 else
                      f"Wages rose faster in {faster} of {total} capitals{even_text}.")
@@ -1063,9 +1102,10 @@ def v11_questions(data: dict, result: dict, tier: str, group: str) -> dict:
         gold_word = "up" if in_gold > 0 else "down" if in_gold < 0 else "flat"
         q["q5_opening"] = (f"{eur_word} in euros and in gold." if eur_word.lower() == gold_word else
                            f"{eur_word} in euros, {gold_word} in gold.")
-        gold_price = dax_round(g["change_gold_price"] * 100 / 5) * 5
-        q["q5_line1"] = f"Apartments {pct_text(eur)} in euros; gold about {pct_text(gold_price)}."
-        moves = {c: shown[c]["change_eur"] for c in members if shown[c].get("change_eur") is not None}
+        gold_price = dax_round(g["change_gold_price"] * 100 / 5) * 5 if g["change_gold_price"] is not None else None
+        q["q5_line1"] = (f"Apartments {pct_text(eur)} in euros"
+                         + (f"; gold about {pct_text(gold_price)} ({g['window_label']})." if gold_price is not None else "."))
+        moves = g["window"]["eur"]
         annual = {c: int(shown[c]["window"].split(" ")[2]) for c in moves
                   if shown[c].get("window", "").endswith("(annual points)")}
         measured = {c: v for c, v in moves.items() if c not in annual}
