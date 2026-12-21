@@ -13,9 +13,10 @@ Previews (headless Chrome, the measures' real output; native visuals drawn as st
 - `preview/home_section1_skopje.png`: section 1 with Skopje clicked in the ranked list;
 - `preview/home_section1_all-data_eu.png`: section 1 with All data and the EU group;
 - `preview/home_section2_all-data.png`: section 2 with All data (hollow dots and diamonds);
+- `preview/home_questions_all-data.png`: the questions section (y 810 to 1510) with the toggle on All data;
 - `preview/home_phone.png`: what a phone shows (section 9).
 
-`preview/home_vs_mockup.png`: the approved mockup (`preview/mockup_home_final.png`, drawn in Inter) next to the first 1370 px of the preview; redraw it with `python powerbi/preview/side_by_side.py` after `render_home.py`.
+Side by side with the approved mockups (drawn in Inter), mockup left, preview right: `preview/home_vs_mockup.png` (first screen, `mockup_home_final.png`), `preview/home_vs_mockup_questions_official.png` and `preview/home_vs_mockup_questions_alldata.png` (questions, `mockup_questions_official.png` and `mockup_questions_alldata.png`). Redraw them with `python powerbi/preview/side_by_side.py` after `render_home.py`.
 
 Run `python powerbi/preview/render_home.py` to redraw them. It stops if a mirror's style is missing from `measures.dax`, if any block is taller than its visual, or if a one-line text is cut.
 
@@ -23,65 +24,67 @@ Run `python powerbi/preview/render_home.py` to redraw them. It stops if a mirror
  y     0 ┌──────────────────────────────────────────────────────────────┐
          │ [2D] 2DATAiL (● Updated …)               Questions Cities Sources │  first screen
    180   │ eyebrow, headline, subline, (Pick your city →) or scroll down ↓   │  map image on the right
-   626   │ 3.1 → 1.6 kg  │ 15.5 → 14.1 years │ +10% € · −16% gold          │  strip
-   860   │ SIX QUESTIONS…  Start with a question: Question 1 … Question 6   │  band to 1370
-  1370   │ Section 1 · Gold or apartment (810)    [Official|All data] [Group] │
-  2180   │ Section 2 · Kilograms of gold (810)    [Official|All data] [Group] │
-  2990   │ Section 3 · placeholder                                          │
-  3800   │ Section 4 · placeholder                                          │
-  4610   │ Section 5 · placeholder                                          │
-  5420   │ Section 6 · placeholder                                          │
-  6230   │ Footer: dark forest band (380)                                   │
-  6610   └──────────────────────────────────────────────────────────────┘
+   626   │ 3.1 → 1.6 kg  │ 15.5 → 14.1 years │ +10% € · −16% gold          │  strip (always Official)
+   860   │ Start with a question          [Official|All data] [Group ▾]     │  the one toggle and filter
+         │ Question 1 … Question 6 (answers follow the controls)            │  band to 1450
+  1450   │ Section 1 · Gold or apartment (810)      Showing: Official data · … │
+  2260   │ Section 2 · Kilograms of gold (810)      Showing: …              │
+  3070   │ Section 3 · placeholder                                          │
+  3880   │ Section 4 · placeholder                                          │
+  4690   │ Section 5 · placeholder                                          │
+  5500   │ Section 6 · placeholder                                          │
+  6310   │ Footer: dark forest band (380)                                   │
+  6690   └──────────────────────────────────────────────────────────────┘
 ```
+
 ## 1. Page settings
 
 1. Rename the page `Home` and keep it first in the page order.
-2. **Canvas settings:** Type Custom, **1440 × 6610**, vertical alignment Top. Microsoft documents no maximum; Desktop is reported to refuse 10000 and above, so 6610 leaves room. When the sections are built, change the height here and move the footer and its buttons.
+2. **Canvas settings:** Type Custom, **1440 × 6690**, vertical alignment Top. Microsoft documents no maximum; Desktop is reported to refuse 10000 and above, so 6690 leaves room. When the sections are built, change the height here and move the footer and its buttons.
 3. **Canvas background:** colour #F5F1E8, no image. **Wallpaper:** #F5F1E8. The map is not a canvas background any more: an image set to Fit would stretch over the whole tall page.
-4. **Page view: Fit to width.** In Desktop, **View > Page view > Fit to width**, with Home open, then save and publish. The setting is saved with the page, and the published report opens with it: the page fills the window's width and scrolls down. With Fit to page, the default, a 6610 px page would shrink to a thin strip. Check after publishing: open the Publish to web link and confirm the page scrolls. If it opens at Fit to page, open the report in the Service, choose **Edit > View > Fit to width**, and save.
+4. **Page view: Fit to width.** In Desktop, **View > Page view > Fit to width**, with Home open, then save and publish. The setting is saved with the page, and the published report opens with it: the page fills the window's width and scrolls down. With Fit to page, the default, a 6690 px page would shrink to a thin strip. Check after publishing: open the Publish to web link and confirm the page scrolls. If it opens at Fit to page, open the report in the Service, choose **Edit > View > Fit to width**, and save.
 5. **Map:** Insert > Image, `powerbi/assets/bg_home.png` (position in section 2), scaling **Fit**, alt text "Map of the 11 capitals". In **View > Selection**, send it to the back.
 
 ## 2. Every visual and button on Home
 
-Final positions (x, y, w, h), top to bottom. The sections below give each visual's settings; positions are only here. Compared with the previous version (d4170eb): the questions block is 496 tall (rows at the mockup's 230 px), the band ends at 1370, and section 1 and everything below it moved down 50 px.
+Final positions (x, y, w, h), top to bottom. The sections below give each visual's settings; positions are only here. Compared with the previous version (fecacc3): the questions block is 572 tall and carries the one Data tier toggle and Group filter, the per-section copies are gone (each section shows a "Showing" line in their place), the band ends at 1450, and section 1 and everything below it moved down 80 px.
 
 | Visual | Type | Content | x | y | w | h |
 |---|---|---|---|---|---|---|
 | Map | Image | `assets/bg_home.png`, scaling Fit, at the back | 0 | 0 | 1440 | 810 |
-| Band | Rectangle | fill #FBF8F2, no border, behind the questions | 0 | 810 | 1440 | 560 |
+| Band | Rectangle | fill #FBF8F2, no border, behind the questions | 0 | 810 | 1440 | 640 |
 | Brand | HTML Content | `HTML home brand` | 56 | 24 | 360 | 32 |
 | Top links | HTML Content | `HTML home top links` | 1150 | 28 | 182 | 24 |
 | Intro | HTML Content | `HTML home intro` | 56 | 180 | 760 | 360 |
 | Strip | HTML Content | `HTML home strip` | 56 | 626 | 1328 | 176 |
-| Questions | HTML Content | `HTML home questions` | 56 | 860 | 1328 | 496 |
-| S1 header | HTML Content | `HTML frame header`, filter Page = 1 | 56 | 1410 | 1000 | 80 |
-| S1 Data tier toggle | Button slicer | `'Data tier'[Data tier]`, sync `tier` | 1080 | 1434 | 168 | 32 |
-| S1 Group filter | Slicer, dropdown | `Group[Group]`, sync `group` | 1264 | 1434 | 120 | 32 |
-| S1 chart | Deneb | `deneb/lines-gold-or-apartment.json` | 56 | 1506 | 944 | 520 |
-| S1 panel | HTML Content | `HTML page 1 panel` | 1040 | 1506 | 344 | 216 |
-| S1 ranked list | Clustered bar chart | `HighlightCity[city]`, `P1 list: price in gold` | 1040 | 1730 | 344 | 296 |
-| S1 conclusion | HTML Content | `HTML page 1 conclusion` | 56 | 2034 | 944 | 88 |
-| S1 list note | HTML Content | `HTML page 1 list note` | 1040 | 2034 | 344 | 88 |
-| S2 header | HTML Content | `HTML frame header`, filter Page = 2 | 56 | 2220 | 1000 | 80 |
-| S2 Data tier toggle | Button slicer | `'Data tier'[Data tier]`, sync `tier` | 1080 | 2244 | 168 | 32 |
-| S2 Group filter | Slicer, dropdown | `Group[Group]`, sync `group` | 1264 | 2244 | 120 | 32 |
-| S2 dumbbell | Deneb | `deneb/dumbbell.json` | 56 | 2316 | 944 | 520 |
-| S2 panel | HTML Content | `HTML section 2 panel` | 1040 | 2316 | 344 | 216 |
-| S2 legend | HTML Content | `HTML section 2 legend` | 1040 | 2556 | 344 | 160 |
-| S2 conclusion | HTML Content | `HTML section 2 conclusion` | 56 | 2844 | 944 | 88 |
-| Section 3 | HTML Content | `HTML section placeholder`, filter Page = 3 | 56 | 3030 | 1328 | 730 |
-| Section 4 | HTML Content | `HTML section placeholder`, filter Page = 4 | 56 | 3840 | 1328 | 730 |
-| Section 5 | HTML Content | `HTML section placeholder`, filter Page = 5 | 56 | 4650 | 1328 | 730 |
-| Section 6 | HTML Content | `HTML section placeholder`, filter Page = 6 | 56 | 5460 | 1328 | 730 |
-| Footer | HTML Content | `HTML story footer`, Allow opening URLs on | 0 | 6230 | 1440 | 380 |
+| Questions | HTML Content | `HTML home questions` | 56 | 860 | 1328 | 572 |
+| Data tier toggle | Button slicer | `'Data tier'[Data tier]`, above the questions block | 1012 | 886 | 200 | 36 |
+| Group filter | Slicer, dropdown | `Group[Group]`, above the questions block | 1228 | 886 | 156 | 36 |
+| S1 header | HTML Content | `HTML frame header`, filter Page = 1 | 56 | 1490 | 1000 | 80 |
+| S1 showing | HTML Content | `HTML section showing` | 1040 | 1514 | 344 | 32 |
+| S1 chart | Deneb | `deneb/lines-gold-or-apartment.json` | 56 | 1586 | 944 | 520 |
+| S1 panel | HTML Content | `HTML page 1 panel` | 1040 | 1586 | 344 | 216 |
+| S1 ranked list | Clustered bar chart | `HighlightCity[city]`, `P1 list: price in gold` | 1040 | 1810 | 344 | 296 |
+| S1 conclusion | HTML Content | `HTML page 1 conclusion` | 56 | 2114 | 944 | 88 |
+| S1 list note | HTML Content | `HTML page 1 list note` | 1040 | 2114 | 344 | 88 |
+| S2 header | HTML Content | `HTML frame header`, filter Page = 2 | 56 | 2300 | 1000 | 80 |
+| S2 showing | HTML Content | `HTML section showing` | 1040 | 2324 | 344 | 32 |
+| S2 dumbbell | Deneb | `deneb/dumbbell.json` | 56 | 2396 | 944 | 520 |
+| S2 panel | HTML Content | `HTML section 2 panel` | 1040 | 2396 | 344 | 216 |
+| S2 legend | HTML Content | `HTML section 2 legend` | 1040 | 2636 | 344 | 160 |
+| S2 conclusion | HTML Content | `HTML section 2 conclusion` | 56 | 2924 | 944 | 88 |
+| Section 3 | HTML Content | `HTML section placeholder`, filter Page = 3 | 56 | 3110 | 1328 | 730 |
+| Section 4 | HTML Content | `HTML section placeholder`, filter Page = 4 | 56 | 3920 | 1328 | 730 |
+| Section 5 | HTML Content | `HTML section placeholder`, filter Page = 5 | 56 | 4730 | 1328 | 730 |
+| Section 6 | HTML Content | `HTML section placeholder`, filter Page = 6 | 56 | 5540 | 1328 | 730 |
+| Footer | HTML Content | `HTML story footer`, Allow opening URLs on | 0 | 6310 | 1440 | 380 |
 | Button: Cities | Blank button | Page navigation → City profile | 1226 | 28 | 44 | 24 |
 | Button: Sources | Blank button | Page navigation → Sources and licences | 1274 | 28 | 58 | 24 |
 | Button: Pick your city | Blank button | Page navigation → City profile | 56 | 480 | 188 | 52 |
-| Button: City profile | Blank button | Page navigation → City profile | 704 | 6318 | 200 | 28 |
-| Button: Sources and licences | Blank button | Page navigation → Sources and licences | 924 | 6318 | 200 | 28 |
-| Button: How we calculate | Blank button | Page navigation → How we calculate | 924 | 6346 | 200 | 28 |
-| Button: About this project | Blank button | Page navigation → About this project | 1144 | 6318 | 200 | 28 |
+| Button: City profile | Blank button | Page navigation → City profile | 704 | 6398 | 200 | 28 |
+| Button: Sources and licences | Blank button | Page navigation → Sources and licences | 924 | 6398 | 200 | 28 |
+| Button: How we calculate | Blank button | Page navigation → How we calculate | 924 | 6426 | 200 | 28 |
+| Button: About this project | Blank button | Page navigation → About this project | 1144 | 6398 | 200 | 28 |
 
 ## 3. First screen and questions
 
@@ -105,30 +108,49 @@ HTML Content visuals, settings as in `page-a.md` section 3 (title, background, b
   1. **3.1 → 1.6 kg**: "of gold buy 70 m²: about half as much as in 2010". Small print: "Median of 6 capitals with a € level · Sarajevo from 2015".
   2. **15.5 → 14.1 years**: "of average net pay buy 70 m²: slightly more affordable, as wages rose faster". Small print: "Median of 6 capitals with a € level · Sarajevo from 2016, Podgorica from 2012".
   3. **+10% € · −16% gold**: "last 12 months: apartments rose in euros, but got cheaper in gold". Small print: "Median of 9 capitals · latest quarter vs a year earlier".
-- **Questions:** the gold eyebrow "SIX QUESTIONS, ANSWERED WITH DATA", the title "Start with a question" (no subline), then the six questions of the `Page question` table, labelled "Question 1" … "Question 6" in gold, with the shorter titles: 1 "Gold or apartment: which kept its value?", 2 "How many kilograms of gold buy 70 m²?", 3 "How many years of salary buy 70 m²?", 4 "Prices since 2010: faster than wages?", 5 "What changed in the last 12 months?", 6 "Do EU, NATO and euro capitals differ?". Each has a live line that doesn't repeat the strip, and a "↓ below" cue (no buttons). Expected:
-  1. "Gold ×4.2, apartments ×2.1 since 2010 (median)."
-  2. "Least gold today: Sarajevo, 1.3 kg for 70 m²." The capital needing the least gold today, Official data.
-  3. "From 11.1 years in Sofia to 19.6 in Ljubljana."
-  4. "Sofia +210% in euros, but wages there +351%." ("while wages there" when wages rose less; "since <year>" after "in euros" when the base year isn't 2010.)
-  5. "Apartments +10% in euros; gold about +35%." Gold's own € price over the same 12-month windows, to the nearest 5%.
-  6. "EU capitals: 46 in gold vs 53 outside (base year = 100)."
+- **Questions:** the gold eyebrow "SIX QUESTIONS, ANSWERED WITH DATA", the title "Start with a question", then the six questions of the `Page question` table, labelled "Question 1" … "Question 6" in gold, each with a "↓ below" cue (no buttons). Rules 2 px #ECE5D7, rows 240 px apart, as in `mockup_questions_official.png`. Each answer is answer-first: a bold opening (forest), the rest of line 1 (16 px), then line 2 (15 px), all rule-based and live. Percentages only: no index numbers and no "points" here or on the first screen.
 
-The first screen and the questions ignore the Data tier toggle and the Group filter of the sections: their measures fix Official data and all capitals.
+### The one Data tier toggle and Group filter
 
-## 4. Section 1: Gold or apartment (y 1370 to 2180)
+One pair for the whole story, at the top right of the questions block (positions in section 2). They filter the six answers and every section below. The first-screen strip ignores them (its measures fix Official data and all capitals), and so does Q6.
+
+- **Data tier toggle:** Button slicer, field `'Data tier'[Data tier]` (sorted by its order column), Single select and Force selection on, 1 row × 2 columns. Pill: corners 18 px, border 1 px #1E3A2F, values Segoe UI 14 semibold, centred. Selected: text #FFFDF8 on #1E3A2F; not selected: text #1E3A2F on #FFFDF8. Header, title, background and shadow off. Select **Official** before you save.
+- **Group filter:** Slicer, Style Dropdown, field `Group[Group]` (sorted by `Group order`), Single select on, "Select all" off, header off. Values Segoe UI 14 #1E3A2F on #FFFDF8, border 1 px #E6DDCB, corners 18 px. Select **All capitals** before you save.
+- **Note** under them (drawn by `HTML home questions`): "All data adds unofficial estimates for Athens, Bucharest and Tirana (marked “estimate”)." The city names are live: the capitals with an All-data € level.
+- **Edit interactions:** leave both slicers on **Filter** for every visual (the default). No sync groups: there is one pair, on one page.
+- **Layer order:** keep the two slicers above `HTML home questions` in **View > Selection**.
+
+### The answers
+
+| Q | Data | Opening rule | Expected, Official · All capitals |
+|---|---|---|---|
+| 1 | Official, follows the group | "Gold." when gold's € index is more than 5% above the median apartment's, "Apartments." the other way round, else "About the same." | **Gold.** Gold ×4.2, apartments ×2.1 since 2010. / Biggest fall in gold: Athens −70%; smallest: Sofia −26%. |
+| 2 | tier and group | the least and the most kg today, one decimal | **From 1.3 to 3.2 kg.** Least in Sarajevo, most in Ljubljana. / Biggest drop since 2010: Ljubljana, 7.4 → 3.2 kg. |
+| 3 | line 1: tier and group; line 2: Official, group | the fewest and the most years today, whole years | **From 11 to 20 years.** 11.1 in Sofia, 19.6 in Ljubljana. / More affordable than in 2010 in 6 of 9 capitals, less in 3. |
+| 4 | Official, follows the group | wages rose faster in 60% or more of the capitals: "Mostly not."; 40% or less: "Mostly yes."; else "About evenly." | **Mostly not.** Wages rose faster in 6 of 9 capitals. / Sofia: apartments +210%, wages +351%. (new line) Athens: +27% vs +16%. |
+| 5 | tier and group | the median € change and the median change in gold, each up, down or flat | **Up in euros, down in gold.** Apartments +10% in euros; gold about +35%. / Fastest: Zagreb +19%; slowest: Sarajevo +4%. |
+| 6 | Official, all capitals | the gap between EU and non-EU in % cheaper in gold: under 5 "Hardly.", 5–15 "Only slightly.", above 15 "Yes." | **Only slightly.** Since 2010, apartments got 54% cheaper in gold in EU capitals, 47% outside. / NATO made almost no difference (49% vs 52%). |
+
+- "Wages rose faster" (Q3 line 2, Q4) = price in salaries below its base year, unrounded (Zagreb, 99.9, counts). Q4 line 2 names the biggest and the smallest € price rise since the price-in-salaries base year, with "(since <year>)" when that isn't 2010. Q5 line 2 marks a change from All-data annual points "(estimate, 2024 → 2025)".
+- **All data:** Q1, Q4 and Q6 don't change. Q2, Q3 (line 1) and Q5 may name All-data values, marked "(estimate)" in muted gold #9A7B45. A small tag "changed by All data" appears next to "Question N" when All data is on **and** the answer differs from the Official one. Expected with All data, all capitals:
+  - Q2: **From 1.2 to 3.2 kg.** Least in Bucharest (estimate), most in Ljubljana. / Biggest drop since 2010: Athens, 8.4 → 2.6 kg (estimate). Tag shown.
+  - Q3: **From 10 to 20 years.** 10.2 in Bucharest (estimate), 19.6 in Ljubljana. Tag shown.
+  - Q5: unchanged, no tag: Zagreb's +19% stays the fastest, ahead of Bucharest's +15% (estimate, 2024 → 2025).
+  - The exact strings, and the EU views, are in `smoke-test-v1.1.md` ("v1.1 questions").
+
+## 4. Section 1: Gold or apartment (y 1450 to 2260)
 
 | Visual | Type | Content |
 |---|---|---|
 | Header | HTML Content | `HTML frame header`, visual filter `'Page question'[Page]` = 1 |
-| Data tier toggle | Button slicer | `'Data tier'[Data tier]` |
-| Group filter | Slicer, dropdown | `Group[Group]` |
+| Showing | HTML Content | `HTML section showing` |
 | Chart | Deneb | `deneb/lines-gold-or-apartment.json` |
 | Conclusion | HTML Content | `HTML page 1 conclusion` |
 | Panel | HTML Content | `HTML page 1 panel` |
 | Ranked list | Clustered bar chart | `HighlightCity[city]`, `P1 list: price in gold` |
 | List note | HTML Content | `HTML page 1 list note` |
 
-- **Toggle and group filter:** settings as in `page-0.md` section 5, smaller: values Segoe UI 12, corners 16 px. Official and All capitals selected before you save.
+- **Showing:** right of the header, where the toggle and filter used to be: "Showing: Official data · All capitals", live, since the controls above the questions scroll out of view.
 - **Chart:** Deneb fields as in the spec's `description`. Both line ends are labelled with value and quarter ("Gold 419 (Q2 2026)", "Apartment 208 (Q2 2026)"). In Deneb's settings, turn **cross-filtering off**: the chart only reads the highlight.
 - **Highlight by clicking the list.** The ranked list is a native bar chart, so a click on a bar cross-filters `HighlightCity`, and the chart, the conclusion and the how-to-read line switch to that capital. A second click clears it: the chart then shows the "Median of all capitals" (or "Median of capitals in “EU”" for a group). No highlight slicer is needed.
   - **Y axis:** `HighlightCity[city]`. **X axis:** `P1 list: price in gold`. **Tooltips:** `P1 list: base label`, `P1 list: confidence`.
@@ -138,19 +160,18 @@ The first screen and the questions ignore the Data tier toggle and the Group fil
 - **Edit interactions** (select the ranked list, **Format > Edit interactions**): **Filter** on the chart and the conclusion; **None** on every other visual of the page, section 2 included. The first screen, questions and the other sections must not react to a click in the list.
 - **Expected** (Official, all capitals, no highlight): header "In all 9 capitals, a 70 m² apartment now costs less gold than in its base year (median 50, base year = 100)."; panel "9 of 9", median 50; list from Athens 30 to Sofia 74; conclusion "From 2010 to Q2 2026, the median apartment price of the 9 capitals rose 108% in euros and gold rose 319%, so the same apartment now costs about half as much gold." With Skopje clicked: "From 2010 to Q3 2026, apartment prices in Skopje rose 113% in euros and gold rose 301%, so the same apartment now costs about half as much gold."
 
-## 5. Section 2: Kilograms of gold (y 2180 to 2990)
+## 5. Section 2: Kilograms of gold (y 2260 to 3070)
 
 | Visual | Type | Content |
 |---|---|---|
 | Header | HTML Content | `HTML frame header`, visual filter `'Page question'[Page]` = 2 |
-| Data tier toggle | Button slicer | `'Data tier'[Data tier]`, sync group `tier` |
-| Group filter | Slicer, dropdown | `Group[Group]`, sync group `group` |
+| Showing | HTML Content | `HTML section showing` |
 | Dumbbell | Deneb | `deneb/dumbbell.json` |
 | Conclusion | HTML Content | `HTML section 2 conclusion` |
 | Panel | HTML Content | `HTML section 2 panel` |
 | Legend | HTML Content | `HTML section 2 legend` |
 
-- **Toggle and group filter:** copies of section 1's, same settings and sync groups (section 10).
+- **Showing:** as in section 1.
 - **Dumbbell:** one row per capital, kg of gold for 70 m² from the base year (hollow grey dot) to the latest quarter (gold dot, value labelled), sorted by today's value, fewest kilograms on top. Official points solid; All-data gap fills (Athens, Bucharest, Tirana) hollow; second-source levels (Belgrade, Ljubljana, Sarajevo) as diamonds, All data only. Transparent background, dashed light grid, as section 1.
   - **Fields:** `DimCity[city]`, `In selected group`, `Dumbbell base`, `Dumbbell latest`, `Dumbbell base year`, `Dumbbell latest period`, `Dumbbell unit`, `Dumbbell change`, `Source label`, `€ level tier`, `Dumbbell confidence`, `Dumbbell second source`, `Is highlight city`.
   - Leave `'Dumbbell measure'` unfiltered on this page: with nothing selected the measures show kg of gold. If section 3 later gets a `'Dumbbell measure'` slicer, set its **Edit interactions** to None on this dumbbell.
@@ -197,7 +218,7 @@ Insert > Buttons > **Blank**: fill, border, text, icon and shadow off in every s
 
 Check them against `preview/home_desktop_buttons.png`. In Publish to web a button opens its page with one click; in Desktop, Ctrl+click.
 
-**Tab order:** Cities, Sources, Pick your city, the section 1 toggle, group filter and ranked list, the section 2 toggle and group filter, then the footer buttons. Hide the HTML visuals from tab order.
+**Tab order:** Cities, Sources, Pick your city, the Data tier toggle, the Group filter, the section 1 ranked list, then the footer buttons. Hide the HTML visuals from tab order.
 
 ## 8. Hidden pages
 
@@ -220,9 +241,9 @@ Microsoft's Publish to web page lists "Mobile layout views" as not supported, an
 
 ## 10. Sync
 
-**View > Sync slicers.** The Data tier toggle and the Group filter of sections 1 and 2 use the group names `tier` and `group`, with **Sync field changes** and **Sync filter changes** ticked. Give later sections' copies the same group names, and check in Desktop that a change in one copy moves the others. Slicers that share a sync group are kept in step, but this setup, several copies on one page, hasn't been tried in this project. If they don't follow, keep one pair and set **Edit interactions** so it filters every section.
+None on Home: one Data tier toggle and one Group filter filter the whole page (section 3). The section 1 ranked list keeps **Edit interactions** None on every visual but its chart and conclusion.
 
 ## 11. Check
 
-- In DAX query view, run `measures.dax`. The "v1.1 Home" `EVALUATE` returns one row (strip, small print, six question lines, the helpers), and the "v1.1 page 1" `EVALUATE` returns four views of section 1, now with `P1: not ranked`, and the "v1.1 section 2" `EVALUATE` returns three views of section 2. Compare them with `smoke-test-v1.1.md`, or paste them into `qa/dax_result.tsv` and run `python qa/check_headlines.py --dax qa/dax_result.tsv`.
-- Switch the toggle to All data and the group to EU: the first screen and the questions must not change; section 1 must show "4 of 4", median 46, and "Median of capitals in “EU”"; section 2 must follow (both copies of the toggle and filter in step). Clicking a capital in section 1's list must not change section 2.
+- In DAX query view, run `measures.dax`. The "v1.1 Home" `EVALUATE` returns the strip (one row), "v1.1 questions" the six answers in four views (tier · group), "v1.1 page 1" four views of section 1, "v1.1 section 2" three views of section 2. Compare them with `smoke-test-v1.1.md`, or paste them into `qa/dax_result.tsv` and run `python qa/check_headlines.py --dax qa/dax_result.tsv`.
+- Switch the toggle to All data: Q2 and Q3 change and show "changed by All data"; Q1, Q4, Q5, Q6 and the strip don't; every "Showing" line reads "All data". Set the group to EU: Q4 reads "About evenly. Wages rose faster in 2 of 4 capitals.", Q6 doesn't change, section 1 shows "4 of 4", median 46, and "Median of capitals in “EU”". Clicking a capital in section 1's list must not change section 2.

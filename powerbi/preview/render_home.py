@@ -1,7 +1,8 @@
 """Render previews of Home, the long story page (1440 wide, powerbi/home.md), in headless Chrome.
 
 Writes:
-  home_desktop.png          the whole page at 1440 x 6610, Official data for all capitals, no capital highlighted;
+  home_desktop.png          the whole page at 1440 x 6690, Official data for all capitals, no capital highlighted;
+  home_questions_all-data.png  the questions section (y 810 to 1510) with the toggle on All data;
   home_desktop_buttons.png  the same, with the invisible buttons outlined in red dashes;
   home_section1_skopje.png  section 1 with Skopje highlighted (a click on its bar in the ranked list);
   home_section1_all-data_eu.png  section 1 with the toggle on All data and the group on EU;
@@ -31,9 +32,9 @@ import render_page0 as r0
 import render_page1 as r1
 from render_page0 import ASSETS, HERE, RESET, ROOT, STYLE, ch, check_styles, data_uri, frame, overflows
 
-WIDTH, HEIGHT = 1440, 6610
+WIDTH, HEIGHT = 1440, 6690
 PHONE_WIDTH = 390
-SECTION_1 = 1370
+SECTION_1 = 1450
 SECTION_HEIGHT = 810
 SECTION_2 = SECTION_1 + SECTION_HEIGHT
 PLACEHOLDER_TOPS = [SECTION_1 + SECTION_HEIGHT * k for k in range(2, 6)]  # sections 3-6
@@ -41,14 +42,17 @@ FOOTER_TOP = SECTION_1 + SECTION_HEIGHT * 6
 
 # Positions (x, y, width, height), as in powerbi/home.md.
 FIRST_SCREEN = {"brand": (56, 24, 360, 32), "top links": (1150, 28, 182, 24), "intro": (56, 180, 760, 360),
-                "strip": (56, 626, 1328, 176), "questions": (56, 860, 1328, 496)}
+                "strip": (56, 626, 1328, 176), "questions": (56, 860, 1328, 572)}
+# The one Data tier toggle and Group filter of the story, over the questions block's top right.
+Q_TOGGLE, Q_GROUP = (1012, 886, 200, 36), (1228, 886, 156, 36)
+QUESTIONS_BAND = (810, 1510)  # the part of the page the questions mockups show
 S = SECTION_1
 SECTION = {"header": (56, S + 40, 1000, 80), "chart": (56, S + 136, 944, 520), "conclusion": (56, S + 664, 944, 88),
-           "panel": (1040, S + 136, 344, 216), "list note": (1040, S + 664, 344, 88)}
-TOGGLE, GROUP, BAR_LIST = (1080, S + 64, 168, 32), (1264, S + 64, 120, 32), (1040, S + 360, 344, 296)
+           "panel": (1040, S + 136, 344, 216), "list note": (1040, S + 664, 344, 88), "showing": (1040, S + 64, 344, 32)}
+SHOWING, BAR_LIST = (1040, S + 64, 344, 32), (1040, S + 360, 344, 296)
 T = SECTION_2
 SECTION2 = {"header": (56, T + 40, 1000, 80), "chart": (56, T + 136, 944, 520), "conclusion": (56, T + 664, 944, 88),
-            "panel": (1040, T + 136, 344, 216), "legend": (1040, T + 376, 344, 160)}
+            "panel": (1040, T + 136, 344, 216), "legend": (1040, T + 376, 344, 160), "showing": (1040, T + 64, 344, 32)}
 FOOTER = (0, FOOTER_TOP, WIDTH, 380)
 DUMBBELL = json.loads((r0.ROOT_DIR / "powerbi" / "deneb" / "dumbbell.json").read_text(encoding="utf-8"))
 BUTTONS = {"Cities": (1226, 28, 44, 24), "Sources": (1274, 28, 58, 24), "Pick your city": (56, 480, 188, 52),
@@ -75,21 +79,30 @@ def strip(home: dict) -> str:
             + col(1) + col(2) + col(3) + "</div></div>")
 
 
-def questions(home: dict) -> str:
-    item = "box-sizing:border-box;height:150px;padding-top:27px;border-top:2px solid #ECE5D7;"
-    number_row = "display:flex;justify-content:space-between;height:18px;line-height:18px;"
-    number = "font-size:14px;font-weight:600;letter-spacing:0.3px;color:#A8864A;"
-    cue = "font-size:13px;color:#7A857D;"
-    question = "height:30px;margin-top:14px;overflow:hidden;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:22px;font-weight:700;line-height:30px;color:#1E3A2F;white-space:nowrap;"
-    answer = "height:44px;margin-top:15px;overflow:hidden;font-size:16px;line-height:22px;color:#3E4B43;"
-    items = "".join(
-        f"<div style='{item}'><div style='{number_row}'><span style='{number}'>Question {n}</span><span style='{cue}'>↓ below</span></div>"
-        f"<div style='{question}'>{text}</div><div style='{answer}'>{home[f'question_{n}']}</div></div>"
-        for n, (_, text) in enumerate(r0.frame_questions()[1:7], start=1))
+def questions(q: dict) -> str:
+    item, number_row, number, tag = "box-sizing:border-box;height:187px;padding-top:18px;border-top:2px solid #ECE5D7;", "display:flex;justify-content:space-between;align-items:center;height:20px;line-height:20px;padding-right:16px;", "font-size:14px;font-weight:600;letter-spacing:0.3px;color:#A8864A;", "display:inline-block;height:20px;margin-left:12px;padding:0 10px;border-radius:10px;background:#F1E6CF;font-size:11px;font-weight:600;line-height:20px;color:#9A7B45;"
+    cue, question, line_one = "font-size:13px;color:#5E6B62;", "height:30px;margin-top:11px;overflow:hidden;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:22px;font-weight:700;line-height:30px;color:#1E3A2F;white-space:nowrap;", "max-height:52px;margin-top:9px;overflow:hidden;font-size:16px;line-height:26px;color:#3E4B43;"
+    opening, line_two = "font-weight:700;color:#1E3A2F;", "max-height:44px;max-width:390px;margin-top:1px;overflow:hidden;font-size:15px;line-height:22px;color:#4A574F;"
+
+    def one(n: int, text: str) -> str:
+        badge = f"<span style='{tag}'>{q[f'q{n}_tag']}</span>" if q.get(f"q{n}_tag") else ""
+        lead = f"<span style='{opening}'>{q[f'q{n}_opening']}</span> " if q.get(f"q{n}_opening") else ""
+        return (f"<div style='{item}'><div style='{number_row}'><span style='display:flex;align-items:center;'><span style='{number}'>Question {n}</span>{badge}</span>"
+                f"<span style='{cue}'>↓ below</span></div><div style='{question}'>{text}</div>"
+                f"<div style='{line_one}'>{lead}{q[f'q{n}_line1']}</div><div style='{line_two}'>{q.get(f'q{n}_line2') or ''}</div></div>")
+
+    items = "".join(one(n, text) for n, (_, text) in enumerate(r0.frame_questions()[1:7], start=1))
     return (STYLE + RESET + f"<div style='{ROOT}background:transparent;'>"
+            "<div style='display:flex;justify-content:space-between;height:110px;'><div>"
             "<div style='height:18px;margin-top:4px;font-size:14px;font-weight:600;line-height:18px;letter-spacing:2.8px;color:#A8864A;'>SIX QUESTIONS, ANSWERED WITH DATA</div>"
-            "<div style='height:52px;margin-top:5px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:40px;font-weight:700;line-height:48px;letter-spacing:-0.5px;color:#1E3A2F;'>Start with a question</div>"
-            f"<div class='bh-up' style='display:grid;grid-template-columns:repeat(3,1fr);column-gap:32px;row-gap:80px;margin-top:31px;'>{items}</div></div>")
+            "<div style='height:52px;margin-top:5px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:40px;font-weight:700;line-height:48px;letter-spacing:-0.5px;color:#1E3A2F;'>Start with a question</div></div>"
+            f"<div style='box-sizing:border-box;width:372px;padding-top:73px;'><div style='width:270px;font-size:12px;line-height:17px;color:#5E6B62;'>All data adds unofficial estimates for {q['estimate_cities']}"
+            " (marked \u201cestimate\u201d).</div></div></div>"
+            f"<div class='bh-up' style='display:grid;grid-template-columns:repeat(3,1fr);column-gap:32px;row-gap:53px;margin-top:29px;'>{items}</div></div>")
+
+
+def section_showing(q: dict) -> str:
+    return RESET + f"<div style='{ROOT}display:flex;align-items:center;justify-content:flex-end;font-size:13px;line-height:1.25;color:#5E6B62;white-space:nowrap;background:transparent;'>{q['showing']}</div>"
 
 
 def section_placeholder(eyebrow: str, question: str) -> str:
@@ -142,17 +155,17 @@ def footer(gold_date, post_url: str = "", linkedin_url: str = "") -> str:
             "converted to € per kg</div></div>")
 
 
-def slicers(tier: str, group: str, top: int = SECTION_1) -> str:
-    toggle_rect, group_rect = (TOGGLE[0], top + 64, *TOGGLE[2:]), (GROUP[0], top + 64, *GROUP[2:])
+def slicers(tier: str, group: str) -> str:
+    """The one Data tier toggle and Group filter (native slicers), as styled in home.md."""
     def half(label: str, on: bool) -> str:
-        colours = "background:#1F3A2E;color:#F5F1E8;font-weight:600;" if on else "color:#1E2B24;"
-        return (f"<div style='flex:1;display:flex;align-items:center;justify-content:center;font-size:12px;{colours}'>"
-                f"{label}</div>")
-    toggle = r1.placeholder(toggle_rect, half("Official", tier == "Official") + half("All data", tier == "All data"),
-                            "display:flex;overflow:hidden;border:1px solid #1F3A2E;border-radius:16px;background:#FFFDF8;")
-    dropdown = ("display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:12px;"
-                "color:#1E2B24;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:16px;")
-    return toggle + r1.placeholder(group_rect, f"<span>{group}</span><span style='color:#5E6B62'>▾</span>", dropdown)
+        colours = "background:#1E3A2F;color:#FFFDF8;" if on else "color:#1E3A2F;"
+        return (f"<div style='flex:1;display:flex;align-items:center;justify-content:center;font-size:14px;"
+                f"font-weight:600;border-radius:18px;{colours}'>{label}</div>")
+    toggle = r1.placeholder(Q_TOGGLE, half("Official", tier == "Official") + half("All data", tier == "All data"),
+                            "display:flex;overflow:hidden;border:1px solid #1E3A2F;border-radius:18px;background:#FFFDF8;")
+    dropdown = ("display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:14px;"
+                "color:#1E3A2F;background:#FFFDF8;border:1px solid #E6DDCB;border-radius:18px;")
+    return toggle + r1.placeholder(Q_GROUP, f"<span>{group}</span><span style='color:#5E6B62'>▾</span>", dropdown)
 
 
 def bar_list(result: dict, tier: str, group: str, city: str | None) -> str:
@@ -238,14 +251,15 @@ def section_2(result: dict, tier: str, group: str) -> tuple[dict, str]:
     eyebrow, question = r0.frame_questions()[2]
     blocks = {"header": r0.frame_header(eyebrow, question, view["answer"]), "panel": section2_panel(view, tier, group),
               "conclusion": r1.conclusion({"conclusion": view["conclusion"], "how_to_read": view["how_to_read"]}),
-              "legend": section2_legend(tier)}
-    extra = dumbbell(SECTION2["chart"], view, tier) + slicers(tier, group, SECTION_2)
+              "legend": section2_legend(tier),
+              "showing": section_showing(ch.v11_questions(result["inputs"], result, tier, group))}
+    extra = dumbbell(SECTION2["chart"], view, tier)
     return {f"s2 {name}": (SECTION2[name], fragment) for name, fragment in blocks.items()}, extra
 
 
 def map_image() -> str:
-    """The map (Image visual) and the band behind the questions (native rectangle, 0, 810, 1440 x 560, #FBF8F2)."""
-    return ("<div style='position:absolute;left:0;top:810px;width:1440px;height:560px;background:#FBF8F2;'></div>"
+    """The map (Image visual) and the band behind the questions (native rectangle, 0, 810, 1440 x SECTION_1 - 810, #FBF8F2)."""
+    return (f"<div style='position:absolute;left:0;top:810px;width:1440px;height:{SECTION_1 - 810}px;background:#FBF8F2;'></div>"
             f"<img src='{data_uri(ASSETS / 'bg_home.png')}' style='position:absolute;left:0;top:0;width:1440px;"
             "height:810px;'>")
 
@@ -254,9 +268,9 @@ def section_1(result: dict, gold_date, tier: str, group: str, city: str | None) 
     view = ch.v11_page1(result["inputs"], result, tier, group, city)
     eyebrow, question = r0.frame_questions()[1]
     blocks = {"header": r0.frame_header(eyebrow, question, view["answer"]), "panel": r1.panel(view, tier, group),
-              "conclusion": r1.conclusion(view), "list note": r1.list_note(view)}
-    extra = (r1.chart(SECTION["chart"], r1.chart_rows(view, tier)) + slicers(tier, group)
-             + bar_list(result, tier, group, city))
+              "conclusion": r1.conclusion(view), "list note": r1.list_note(view),
+              "showing": section_showing(ch.v11_questions(result["inputs"], result, tier, group))}
+    extra = r1.chart(SECTION["chart"], r1.chart_rows(view, tier)) + bar_list(result, tier, group, city)
     return {name: (SECTION[name], fragment) for name, fragment in blocks.items()}, extra
 
 
@@ -284,7 +298,7 @@ def main() -> int:
     questions_all = r0.frame_questions()
 
     first = {"brand": r0.brand(gold_date), "top links": r0.top_links(), "intro": r0.intro(), "strip": strip(home),
-             "questions": questions(home)}
+             "questions": questions(ch.v11_questions_view(result["inputs"], result, "Official", "All capitals"))}
     placeholders = {f"section {n}": ((56, top + 40, 1328, 730), section_placeholder(*questions_all[n]))
                     for n, top in zip(range(3, 7), PLACEHOLDER_TOPS)}
     blocks = {name: (FIRST_SCREEN[name], fragment) for name, fragment in first.items()}
@@ -292,7 +306,7 @@ def main() -> int:
     blocks.update(section)
     section2_blocks, section2_extra = section_2(result, "Official", "All capitals")
     blocks.update(section2_blocks)
-    section_extra += section2_extra
+    section_extra += section2_extra + slicers("Official", "All capitals")
     blocks.update(placeholders)
     blocks["footer"] = (FOOTER, footer(gold_date))
     check_styles([fragment for _, fragment in blocks.values()])
@@ -306,11 +320,17 @@ def main() -> int:
 
     # The whole page, then section 1 in two more views.
     views = [("desktop", "Official", "All capitals", None), ("section1_skopje", "Official", "All capitals", "Skopje"),
-             ("section1_all-data_eu", "All data", "EU", None), ("section2_all-data", "All data", "All capitals", "s2")]
+             ("section1_all-data_eu", "All data", "EU", None), ("section2_all-data", "All data", "All capitals", "s2"),
+             ("questions_all-data", "All data", "All capitals", "questions")]
     parts = {}
     for slug, tier, group, city in views:
         if slug == "desktop":
             view_blocks, extra = blocks, section_extra
+        elif city == "questions":
+            view_blocks = {"questions": (FIRST_SCREEN["questions"],
+                                         questions(ch.v11_questions_view(result["inputs"], result, tier, group)))}
+            extra = slicers(tier, group)
+            check_styles([fragment for _, fragment in view_blocks.values()])
         elif city == "s2":
             view_blocks, extra = section_2(result, tier, group)
             check_styles([fragment for _, fragment in view_blocks.values()])
@@ -322,7 +342,7 @@ def main() -> int:
         print(f"{slug}: {len(view_blocks)} HTML blocks, " + ("none taller than its visual, no text cut" if not found
                                                               else f"{len(found)} problem(s)"))
         failed += [f"{slug} | {line}" for line in found]
-        parts[slug] = (map_image() if slug == "desktop" else "") + html_parts + extra
+        parts[slug] = (map_image() if slug in ("desktop", "questions_all-data") else "") + html_parts + extra
     if failed:
         sys.exit("Render failed:\n  " + "\n  ".join(failed))
 
@@ -334,6 +354,9 @@ def main() -> int:
         target = HERE / f"home_{slug}.png"
         screenshot(document(parts[slug], HEIGHT), target, HEIGHT)
         Image.open(target).crop((0, top, WIDTH, top + SECTION_HEIGHT)).save(target)
+    target = HERE / "home_questions_all-data.png"
+    screenshot(document(parts["questions_all-data"], HEIGHT), target, HEIGHT)
+    Image.open(target).crop((0, QUESTIONS_BAND[0], WIDTH, QUESTIONS_BAND[1])).save(target)
     phone = full.resize((PHONE_WIDTH, round(full.height * PHONE_WIDTH / WIDTH)), Image.LANCZOS)
     phone.save(HERE / "home_phone.png")
     print(f"Wrote {HERE / 'home_phone.png'} ({phone.width} x {phone.height}: the page at Fit to width on a phone)")

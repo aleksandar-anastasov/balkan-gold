@@ -3807,99 +3807,457 @@ createOrReplace
 				IF ( [Home: 12-month cities] > 0, "Median of " & [Home: 12-month cities] & " capitals · latest quarter vs a year earlier" )
 			displayFolder: v1.1 Home
 
-		measure 'Home: question 1' =
-				VAR Gold = CALCULATE ( [P1: gold latest], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "All capitals", REMOVEFILTERS ( HighlightCity ) )
-				VAR Apartment = CALCULATE ( [P1: apartment latest], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "All capitals", REMOVEFILTERS ( HighlightCity ) )
+		measure 'Q: estimate cities' =
+				// The capitals that All data adds (gap-fill € levels), in alphabetical order: "Athens, Bucharest and Tirana".
+				VAR Cities =
+				    CALCULATETABLE (
+				        VALUES ( ApartmentPrices[city] ),
+				        ApartmentPrices[line_use] = "gap fill",
+				        ApartmentPrices[status] = "available",
+				        REMOVEFILTERS ( DimDate )
+				    )
+				VAR CityCount = COUNTROWS ( Cities )
+				VAR LastCity = MAXX ( Cities, ApartmentPrices[city] )
+				VAR Others = FILTER ( Cities, ApartmentPrices[city] <> LastCity )
+				RETURN
+				    IF (
+				        CityCount = 1,
+				        LastCity,
+				        CONCATENATEX ( Others, ApartmentPrices[city], ", ", ApartmentPrices[city], ASC ) & " and " & LastCity
+				    )
+			displayFolder: v1.1 Home questions
+
+		measure 'Section showing' =
+				// Under each section header, since the controls above the questions scroll out of view.
+				"Showing: " & [Data tier phrase] & " · " & [Selected group]
+			displayFolder: v1.1 Home questions
+
+		measure 'Q1: opening' =
+				VAR Gold = CALCULATE ( [P1: gold latest], 'Data tier'[Data tier] = "Official", REMOVEFILTERS ( HighlightCity ) )
+				VAR Apartment = CALCULATE ( [P1: apartment latest], 'Data tier'[Data tier] = "Official", REMOVEFILTERS ( HighlightCity ) )
+				RETURN
+				    SWITCH (
+				        TRUE (),
+				        ISBLANK ( Apartment ), BLANK (),
+				        Gold > Apartment * 1.05, "Gold.",
+				        Apartment > Gold * 1.05, "Apartments.",
+				        "About the same."
+				    )
+			displayFolder: v1.1 Home questions
+
+		measure 'Q1: line 1' =
+				VAR Gold = CALCULATE ( [P1: gold latest], 'Data tier'[Data tier] = "Official", REMOVEFILTERS ( HighlightCity ) )
+				VAR Apartment = CALCULATE ( [P1: apartment latest], 'Data tier'[Data tier] = "Official", REMOVEFILTERS ( HighlightCity ) )
 				RETURN
 				    IF (
 				        ISBLANK ( Apartment ),
-				        "No capital has a price index yet.",
+				        "No capital in this group has a price index yet.",
 				        "Gold " & UNICHAR ( 215 ) & FORMAT ( Gold / 100, "0.0", "en-US" ) & ", apartments "
-				            & UNICHAR ( 215 ) & FORMAT ( Apartment / 100, "0.0", "en-US" ) & " since 2010 (median)."
+				            & UNICHAR ( 215 ) & FORMAT ( Apartment / 100, "0.0", "en-US" ) & " since 2010."
 				    )
-			displayFolder: v1.1 Home
+			displayFolder: v1.1 Home questions
 
-		measure 'Home: question 2' =
-				// The capital needing the least gold for 70 m² today (Official levels); ties go to the first city.
+		measure 'Q1: line 2' =
+				// The biggest and the smallest change in price in gold (Official, selected group); ties go to the first city.
+				VAR SelectedGroup = [Selected group]
+				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+				VAR CityChanges =
+				    FILTER (
+				        ADDCOLUMNS (
+				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+				            "@Change", ROUND ( CALCULATE ( [Price in gold (latest)], 'Data tier'[Data tier] = "Official" ), 0 ) - 100
+				        ),
+				        NOT ISBLANK ( CALCULATE ( [Price in gold (latest)], 'Data tier'[Data tier] = "Official" ) )
+				    )
+				VAR Biggest = TOPN ( 1, CityChanges, [@Change], ASC, DimCity[city], ASC )
+				VAR Smallest = TOPN ( 1, CityChanges, [@Change], DESC, DimCity[city], ASC )
+				VAR BigChange = MAXX ( Biggest, [@Change] )
+				VAR SmallChange = MAXX ( Smallest, [@Change] )
+				VAR BigText = IF ( BigChange < 0, UNICHAR ( 8722 ), IF ( BigChange > 0, "+" ) ) & ABS ( BigChange ) & "%"
+				VAR SmallText = IF ( SmallChange < 0, UNICHAR ( 8722 ), IF ( SmallChange > 0, "+" ) ) & ABS ( SmallChange ) & "%"
+				RETURN
+				    SWITCH (
+				        TRUE (),
+				        ISEMPTY ( CityChanges ), BLANK (),
+				        COUNTROWS ( CityChanges ) = 1, "Price in gold: " & MAXX ( Biggest, DimCity[city] ) & " " & BigText & ".",
+				        IF ( BigChange < 0, "Biggest fall in gold: ", "Smallest rise in gold: " ) & MAXX ( Biggest, DimCity[city] ) & " " & BigText
+				            & IF ( SmallChange < 0, "; smallest: ", "; biggest rise: " ) & MAXX ( Smallest, DimCity[city] ) & " " & SmallText & "."
+				    )
+			displayFolder: v1.1 Home questions
+
+		measure 'Q2: opening' =
+				VAR SelectedGroup = [Selected group]
+				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+				VAR CityKg =
+				    FILTER (
+				        ADDCOLUMNS ( FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ), "@Kg", [Kg of gold per 70 m² (latest)] ),
+				        NOT ISBLANK ( [@Kg] )
+				    )
+				VAR Least = ROUND ( MINX ( CityKg, [@Kg] ), 1 )
+				VAR Most = ROUND ( MAXX ( CityKg, [@Kg] ), 1 )
+				RETURN
+				    SWITCH (
+				        TRUE (),
+				        ISEMPTY ( CityKg ), BLANK (),
+				        Least = Most, FORMAT ( Least, "0.0", "en-US" ) & " kg.",
+				        "From " & FORMAT ( Least, "0.0", "en-US" ) & " to " & FORMAT ( Most, "0.0", "en-US" ) & " kg."
+				    )
+			displayFolder: v1.1 Home questions
+
+		measure 'Q2: line 1' =
+				// The capitals needing the least and the most gold today; an All-data level is marked "(estimate)".
+				VAR SelectedGroup = [Selected group]
+				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
 				VAR CityKg =
 				    FILTER (
 				        ADDCOLUMNS (
-				            ALL ( DimCity[city] ),
-				            "@KgLatest", CALCULATE ( [Kg of gold per 70 m² (latest)], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "All capitals", REMOVEFILTERS ( HighlightCity ) )
+				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+				            "@Kg", [Kg of gold per 70 m² (latest)],
+				            "@Tier", [€ level tier]
 				        ),
-				        NOT ISBLANK ( [@KgLatest] )
+				        NOT ISBLANK ( [@Kg] )
 				    )
-				VAR Least = TOPN ( 1, CityKg, [@KgLatest], ASC, DimCity[city], ASC )
+				VAR Least = TOPN ( 1, CityKg, [@Kg], ASC, DimCity[city], ASC )
+				VAR Most = TOPN ( 1, CityKg, [@Kg], DESC, DimCity[city], ASC )
+				VAR LeastText = "Least in " & MAXX ( Least, DimCity[city] )
+				VAR MostText = "most in " & MAXX ( Most, DimCity[city] )
+				VAR LeastPart =
+				    IF ( MAXX ( Least, [@Tier] ) = "All data", "<span style='color:#9A7B45;'>" & LeastText & " (estimate)</span>", LeastText )
+				VAR MostPart =
+				    IF ( MAXX ( Most, [@Tier] ) = "All data", "<span style='color:#9A7B45;'>" & MostText & " (estimate)</span>", MostText )
+				RETURN
+				    SWITCH (
+				        TRUE (),
+				        ISEMPTY ( CityKg ), "No € level for these " & [P1: group words] & " in the " & [Data tier phrase] & ".",
+				        COUNTROWS ( CityKg ) = 1, "Only " & MAXX ( Least, DimCity[city] ) & " has a € level here.",
+				        LeastPart & ", " & MostPart & "."
+				    )
+			displayFolder: v1.1 Home questions
+
+		measure 'Q2: line 2' =
+				// The biggest drop in kg since the capital's first year with a € level (absolute kg; ties: first city).
+				VAR SelectedGroup = [Selected group]
+				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+				VAR CityKg =
+				    FILTER (
+				        ADDCOLUMNS (
+				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+				            "@KgBase", [Kg of gold per 70 m² (base year)],
+				            "@KgLatest", [Kg of gold per 70 m² (latest)],
+				            "@BaseYear", [Level base year],
+				            "@Tier", [€ level tier]
+				        ),
+				        NOT ISBLANK ( [@KgBase] ) && NOT ISBLANK ( [@KgLatest] )
+				    )
+				VAR Drop = TOPN ( 1, CityKg, [@KgBase] - [@KgLatest], DESC, DimCity[city], ASC )
 				RETURN
 				    IF (
-				        ISEMPTY ( CityKg ),
-				        "No capital has a € level yet.",
-				        "Least gold today: " & MAXX ( Least, DimCity[city] ) & ", "
-				            & FORMAT ( MAXX ( Least, [@KgLatest] ), "0.0", "en-US" ) & " kg for 70 m²."
+				        NOT ISEMPTY ( CityKg ),
+				        "Biggest drop since " & MAXX ( Drop, [@BaseYear] ) & ": " & MAXX ( Drop, DimCity[city] ) & ", "
+				            & FORMAT ( MAXX ( Drop, [@KgBase] ), "0.0", "en-US" ) & " → " & FORMAT ( MAXX ( Drop, [@KgLatest] ), "0.0", "en-US" ) & " kg"
+				            & IF ( MAXX ( Drop, [@Tier] ) = "All data", " <span style='color:#9A7B45;'>(estimate)</span>" ) & "."
 				    )
-			displayFolder: v1.1 Home
+			displayFolder: v1.1 Home questions
 
-		measure 'Home: question 3' =
-				// The cheapest and the dearest capital in years of average net pay (latest); ties go to the first city.
+		measure 'Q3: opening' =
+				VAR SelectedGroup = [Selected group]
+				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
 				VAR CityYears =
 				    FILTER (
-				        CALCULATETABLE (
-				            ADDCOLUMNS ( ALL ( DimCity[city] ), "@Years", [Years of average net salary per 70 m² (latest)] ),
-				            'Data tier'[Data tier] = "Official"
+				        ADDCOLUMNS ( FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ), "@Years", [Years of average net salary per 70 m² (latest)] ),
+				        NOT ISBLANK ( [@Years] )
+				    )
+				VAR Least = ROUND ( MINX ( CityYears, [@Years] ), 0 )
+				VAR Most = ROUND ( MAXX ( CityYears, [@Years] ), 0 )
+				RETURN
+				    SWITCH (
+				        TRUE (),
+				        ISEMPTY ( CityYears ), BLANK (),
+				        Least = Most, "About " & Least & " years.",
+				        "From " & Least & " to " & Most & " years."
+				    )
+			displayFolder: v1.1 Home questions
+
+		measure 'Q3: line 1' =
+				// The fewest and the most years of average net pay for 70 m² today; an All-data level is marked "(estimate)".
+				VAR SelectedGroup = [Selected group]
+				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+				VAR CityYears =
+				    FILTER (
+				        ADDCOLUMNS (
+				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+				            "@Years", [Years of average net salary per 70 m² (latest)],
+				            "@Tier", [€ level tier]
 				        ),
 				        NOT ISBLANK ( [@Years] )
 				    )
-				VAR Lowest = TOPN ( 1, CityYears, [@Years], ASC, DimCity[city], ASC )
-				VAR Highest = TOPN ( 1, CityYears, [@Years], DESC, DimCity[city], ASC )
+				VAR Least = TOPN ( 1, CityYears, [@Years], ASC, DimCity[city], ASC )
+				VAR Most = TOPN ( 1, CityYears, [@Years], DESC, DimCity[city], ASC )
+				VAR LeastText = FORMAT ( MAXX ( Least, [@Years] ), "0.0", "en-US" ) & " in " & MAXX ( Least, DimCity[city] )
+				VAR MostText = FORMAT ( MAXX ( Most, [@Years] ), "0.0", "en-US" ) & " in " & MAXX ( Most, DimCity[city] )
+				VAR LeastPart =
+				    IF ( MAXX ( Least, [@Tier] ) = "All data", "<span style='color:#9A7B45;'>" & LeastText & " (estimate)</span>", LeastText )
+				VAR MostPart =
+				    IF ( MAXX ( Most, [@Tier] ) = "All data", "<span style='color:#9A7B45;'>" & MostText & " (estimate)</span>", MostText )
+				RETURN
+				    SWITCH (
+				        TRUE (),
+				        ISEMPTY ( CityYears ), "No € level and net wage for these " & [P1: group words] & " in the " & [Data tier phrase] & ".",
+				        COUNTROWS ( CityYears ) = 1, "Only " & MAXX ( Least, DimCity[city] ) & ": " & LeastText & ".",
+				        LeastPart & ", " & MostPart & "."
+				    )
+			displayFolder: v1.1 Home questions
+
+		measure 'Q: cities with price in salaries' =
+				// Official data, selected group: capitals with a price in salaries (index ÷ net wage index).
+				VAR SelectedGroup = [Selected group]
+				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+				RETURN
+				    COUNTROWS (
+				        FILTER (
+				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+				            NOT ISBLANK ( CALCULATE ( [Price in salaries (latest)], 'Data tier'[Data tier] = "Official" ) )
+				        )
+				    ) + 0
+			formatString: 0
+			displayFolder: v1.1 Home questions
+
+		measure 'Q: cities where wages rose faster' =
+				// Price in salaries below its base year (unrounded): net wages rose faster than apartment prices.
+				VAR SelectedGroup = [Selected group]
+				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+				RETURN
+				    COUNTROWS (
+				        FILTER (
+				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+				            VAR PriceSalaries = CALCULATE ( [Price in salaries (latest)], 'Data tier'[Data tier] = "Official" )
+				            RETURN NOT ISBLANK ( PriceSalaries ) && PriceSalaries < 100
+				        )
+				    ) + 0
+			formatString: 0
+			displayFolder: v1.1 Home questions
+
+		measure 'Q3: line 2' =
+				VAR Total = [Q: cities with price in salaries]
+				VAR Faster = [Q: cities where wages rose faster]
+				RETURN
+				    SWITCH (
+				        TRUE (),
+				        Total = 0, BLANK (),
+				        Faster = Total, "More affordable than in 2010 in all " & Total & " capitals.",
+				        Faster = 0, "Less affordable than in 2010 in all " & Total & " capitals.",
+				        "More affordable than in 2010 in " & Faster & " of " & Total & " capitals, less in " & Total - Faster & "."
+				    )
+			displayFolder: v1.1 Home questions
+
+		measure 'Q4: opening' =
+				// "Mostly not." when wages rose faster in at least 60% of the capitals, "Mostly yes." at 40% or less.
+				VAR Total = [Q: cities with price in salaries]
+				VAR Share = DIVIDE ( [Q: cities where wages rose faster], Total )
+				RETURN
+				    SWITCH (
+				        TRUE (),
+				        Total = 0, BLANK (),
+				        Share >= 0.6, "Mostly not.",
+				        Share <= 0.4, "Mostly yes.",
+				        "About evenly."
+				    )
+			displayFolder: v1.1 Home questions
+
+		measure 'Q4: line 1' =
+				VAR Total = [Q: cities with price in salaries]
+				VAR Faster = [Q: cities where wages rose faster]
+				RETURN
+				    SWITCH (
+				        TRUE (),
+				        Total = 0, "No capital in this group has a price index and a net wage yet.",
+				        Faster = Total, "Wages rose faster in all " & Total & " capitals.",
+				        Faster = 0, "Wages rose faster in none of the " & Total & " capitals.",
+				        "Wages rose faster in " & Faster & " of " & Total & " capitals."
+				    )
+			displayFolder: v1.1 Home questions
+
+		measure 'Q4: line 2' =
+				// The biggest and the smallest € price rise since the price-in-salaries base year, against net wages over the
+				// same years (Official, selected group); the base year is named only when it isn't 2010.
+				VAR SelectedGroup = [Selected group]
+				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+				VAR CityRises =
+				    FILTER (
+				        CALCULATETABLE (
+				            ADDCOLUMNS (
+				                FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+				                "@Apartments", ROUND ( [Since base: apartments (latest)], 0 ) - 100,
+				                "@Wages", ROUND ( [Since base: net wages (latest)], 0 ) - 100,
+				                "@BaseYear", [Price in salaries base year]
+				            ),
+				            'Data tier'[Data tier] = "Official"
+				        ),
+				        NOT ISBLANK ( [@BaseYear] ) && NOT ISBLANK ( [@Apartments] ) && NOT ISBLANK ( [@Wages] )
+				    )
+				VAR Top = TOPN ( 1, CityRises, [@Apartments], DESC, DimCity[city], ASC )
+				VAR Low = TOPN ( 1, CityRises, [@Apartments], ASC, DimCity[city], ASC )
+				VAR TopApartments = MAXX ( Top, [@Apartments] )
+				VAR TopWages = MAXX ( Top, [@Wages] )
+				VAR LowApartments = MAXX ( Low, [@Apartments] )
+				VAR LowWages = MAXX ( Low, [@Wages] )
+				VAR TopText =
+				    MAXX ( Top, DimCity[city] ) & IF ( MAXX ( Top, [@BaseYear] ) <> 2010, " (since " & MAXX ( Top, [@BaseYear] ) & ")" )
+				        & ": apartments " & IF ( TopApartments < 0, UNICHAR ( 8722 ), IF ( TopApartments > 0, "+" ) ) & ABS ( TopApartments )
+				        & "%, wages " & IF ( TopWages < 0, UNICHAR ( 8722 ), IF ( TopWages > 0, "+" ) ) & ABS ( TopWages ) & "%."
+				VAR LowText =
+				    MAXX ( Low, DimCity[city] ) & IF ( MAXX ( Low, [@BaseYear] ) <> 2010, " (since " & MAXX ( Low, [@BaseYear] ) & ")" )
+				        & ": " & IF ( LowApartments < 0, UNICHAR ( 8722 ), IF ( LowApartments > 0, "+" ) ) & ABS ( LowApartments )
+				        & "% vs " & IF ( LowWages < 0, UNICHAR ( 8722 ), IF ( LowWages > 0, "+" ) ) & ABS ( LowWages ) & "%."
+				RETURN
+				    SWITCH (
+				        TRUE (),
+				        ISEMPTY ( CityRises ), BLANK (),
+				        COUNTROWS ( CityRises ) = 1, TopText,
+				        TopText & "<br>" & LowText
+				    )
+			displayFolder: v1.1 Home questions
+
+		measure 'Q5: opening' =
+				// The median € change and the median change in gold (apartments priced in gold), each rounded to a whole percent.
+				VAR Eur = ROUND ( [12-month change in €, group median] * 100, 0 )
+				VAR InGold = ROUND ( [12-month change in gold, group median] * 100, 0 )
+				VAR EurWord = SWITCH ( TRUE (), Eur > 0, "Up", Eur < 0, "Down", "Flat" )
+				VAR GoldWord = SWITCH ( TRUE (), InGold > 0, "up", InGold < 0, "down", "flat" )
 				RETURN
 				    IF (
-				        ISEMPTY ( CityYears ),
-				        "No capital has a € level and a net wage yet.",
-				        "From " & FORMAT ( MAXX ( Lowest, [@Years] ), "0.0", "en-US" ) & " years in " & MAXX ( Lowest, DimCity[city] )
-				            & " to " & FORMAT ( MAXX ( Highest, [@Years] ), "0.0", "en-US" ) & " in " & MAXX ( Highest, DimCity[city] ) & "."
+				        NOT ISBLANK ( [12-month change in €, group median] ),
+				        IF (
+				            LOWER ( EurWord ) = GoldWord,
+				            EurWord & " in euros and in gold.",
+				            EurWord & " in euros, " & GoldWord & " in gold."
+				        )
 				    )
-			displayFolder: v1.1 Home
+			displayFolder: v1.1 Home questions
 
-		measure 'Home: question 4' =
-				// "but" when wages rose more than apartment prices; the base year is named only when it isn't 2010.
-				VAR ApartmentsChange = ROUND ( [Home: price rise apartments], 0 ) - 100
-				VAR WagesChange = ROUND ( [Home: price rise wages], 0 ) - 100
-				VAR BaseYear = [Home: price rise base year]
-				RETURN
-				    IF (
-				        ISBLANK ( [Home: price rise apartments] ),
-				        "No capital has a price index and a net wage yet.",
-				        [Home: price rise city] & " " & IF ( ApartmentsChange < 0, UNICHAR ( 8722 ), IF ( ApartmentsChange > 0, "+" ) )
-				            & ABS ( ApartmentsChange ) & "% in euros" & IF ( BaseYear <> 2010, " since " & BaseYear )
-				            & IF ( WagesChange >= ApartmentsChange, ", but wages there ", ", while wages there " )
-				            & IF ( WagesChange < 0, UNICHAR ( 8722 ), IF ( WagesChange > 0, "+" ) ) & ABS ( WagesChange ) & "%."
-				    )
-			displayFolder: v1.1 Home
-
-		measure 'Home: question 5' =
+		measure 'Q5: line 1' =
 				// Gold's own price over the same 12-month windows, rounded to the nearest 5% ("about").
-				VAR EurChange = ROUND ( [Home: 12-month € median] * 100, 0 )
-				VAR GoldPrice = ROUND ( [Home: 12-month gold price median] * 100 / 5, 0 ) * 5
+				VAR Eur = ROUND ( [12-month change in €, group median] * 100, 0 )
+				VAR GoldPrice = ROUND ( [12-month change in gold price, group median] * 100 / 5, 0 ) * 5
 				RETURN
 				    IF (
-				        ISBLANK ( [Home: 12-month € median] ),
-				        "No capital has a 12-month change yet.",
-				        "Apartments " & IF ( EurChange < 0, UNICHAR ( 8722 ), IF ( EurChange > 0, "+" ) ) & ABS ( EurChange )
+				        ISBLANK ( [12-month change in €, group median] ),
+				        "No capital in this group has a 12-month change yet.",
+				        "Apartments " & IF ( Eur < 0, UNICHAR ( 8722 ), IF ( Eur > 0, "+" ) ) & ABS ( Eur )
 				            & "% in euros; gold about " & IF ( GoldPrice < 0, UNICHAR ( 8722 ), IF ( GoldPrice > 0, "+" ) ) & ABS ( GoldPrice ) & "%."
 				    )
-			displayFolder: v1.1 Home
+			displayFolder: v1.1 Home questions
 
-		measure 'Home: question 6' =
+		measure 'Q5: line 2' =
+				// The fastest and the slowest capital over the year; a change from All-data annual points is marked
+				// "(estimate, 2024 → 2025)". Ties go to the first city.
+				VAR SelectedGroup = [Selected group]
+				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+				VAR CityChanges =
+				    FILTER (
+				        ADDCOLUMNS (
+				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+				            "@Change", ROUND ( [12-month change in €] * 100, 0 ),
+				            "@Raw", [12-month change in €],
+				            "@Year", [All-data change year]
+				        ),
+				        NOT ISBLANK ( [@Raw] )
+				    )
+				VAR Fastest = TOPN ( 1, CityChanges, [@Raw], DESC, DimCity[city], ASC )
+				VAR Slowest = TOPN ( 1, CityChanges, [@Raw], ASC, DimCity[city], ASC )
+				VAR FastChange = MAXX ( Fastest, [@Change] )
+				VAR SlowChange = MAXX ( Slowest, [@Change] )
+				VAR FastYear = MAXX ( Fastest, [@Year] )
+				VAR SlowYear = MAXX ( Slowest, [@Year] )
+				VAR FastText =
+				    MAXX ( Fastest, DimCity[city] ) & " " & IF ( FastChange < 0, UNICHAR ( 8722 ), IF ( FastChange > 0, "+" ) ) & ABS ( FastChange ) & "%"
+				        & IF ( NOT ISBLANK ( FastYear ), " <span style='color:#9A7B45;'>(estimate, " & FastYear - 1 & " → " & FastYear & ")</span>" )
+				VAR SlowText =
+				    MAXX ( Slowest, DimCity[city] ) & " " & IF ( SlowChange < 0, UNICHAR ( 8722 ), IF ( SlowChange > 0, "+" ) ) & ABS ( SlowChange ) & "%"
+				        & IF ( NOT ISBLANK ( SlowYear ), " <span style='color:#9A7B45;'>(estimate, " & SlowYear - 1 & " → " & SlowYear & ")</span>" )
+				RETURN
+				    SWITCH (
+				        TRUE (),
+				        ISEMPTY ( CityChanges ), BLANK (),
+				        COUNTROWS ( CityChanges ) = 1, "Only " & FastText & ".",
+				        "Fastest: " & FastText & "; slowest: " & SlowText & "."
+				    )
+			displayFolder: v1.1 Home questions
+
+		measure 'Q6: opening' =
+				// How far apart EU and non-EU capitals are, in percent cheaper in gold: under 5 "Hardly.", 5 to 15
+				// "Only slightly.", above 15 "Yes." Official data for all capitals, whatever the Group filter says.
 				VAR InEU = CALCULATE ( [Price in gold (latest), group median], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "EU" )
 				VAR OutsideEU = CALCULATE ( [Price in gold (latest), group median], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "non-EU" )
+				VAR Difference = ABS ( ROUND ( 100 - InEU, 0 ) - ROUND ( 100 - OutsideEU, 0 ) )
 				RETURN
-				    IF (
-				        ISBLANK ( InEU ) || ISBLANK ( OutsideEU ),
-				        "Not enough capitals with a price index in both groups yet.",
-				        "EU capitals: " & FORMAT ( InEU, "0", "en-US" ) & " in gold vs " & FORMAT ( OutsideEU, "0", "en-US" )
-				            & " outside (base year = 100)."
+				    SWITCH (
+				        TRUE (),
+				        ISBLANK ( InEU ) || ISBLANK ( OutsideEU ), BLANK (),
+				        Difference < 5, "Hardly.",
+				        Difference <= 15, "Only slightly.",
+				        "Yes."
 				    )
-			displayFolder: v1.1 Home
+			displayFolder: v1.1 Home questions
+
+		measure 'Q6: line 1' =
+				VAR InEU = CALCULATE ( [Price in gold (latest), group median], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "EU" )
+				VAR OutsideEU = CALCULATE ( [Price in gold (latest), group median], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "non-EU" )
+				VAR CheaperEU = ROUND ( 100 - InEU, 0 )
+				VAR CheaperOutside = ROUND ( 100 - OutsideEU, 0 )
+				RETURN
+				    SWITCH (
+				        TRUE (),
+				        ISBLANK ( InEU ) || ISBLANK ( OutsideEU ), "Not enough capitals with a price index in both groups yet.",
+				        CheaperEU > 0 && CheaperOutside > 0,
+				            "Since 2010, apartments got " & CheaperEU & "% cheaper in gold in EU capitals, " & CheaperOutside & "% outside.",
+				        "Since 2010, price in gold: EU capitals " & IF ( CheaperEU > 0, UNICHAR ( 8722 ), IF ( CheaperEU < 0, "+" ) ) & ABS ( CheaperEU )
+				            & "%, outside " & IF ( CheaperOutside > 0, UNICHAR ( 8722 ), IF ( CheaperOutside < 0, "+" ) ) & ABS ( CheaperOutside ) & "%."
+				    )
+			displayFolder: v1.1 Home questions
+
+		measure 'Q6: line 2' =
+				// NATO against non-NATO capitals, in percent cheaper in gold, with the same thresholds as the opening.
+				VAR InNATO = CALCULATE ( [Price in gold (latest), group median], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "NATO" )
+				VAR OutsideNATO = CALCULATE ( [Price in gold (latest), group median], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "non-NATO" )
+				VAR CheaperNATO = ROUND ( 100 - InNATO, 0 )
+				VAR CheaperOutside = ROUND ( 100 - OutsideNATO, 0 )
+				VAR Difference = ABS ( CheaperNATO - CheaperOutside )
+				VAR Pair = "(" & CheaperNATO & "% vs " & CheaperOutside & "%)"
+				RETURN
+				    SWITCH (
+				        TRUE (),
+				        ISBLANK ( InNATO ) || ISBLANK ( OutsideNATO ), BLANK (),
+				        NOT ( CheaperNATO > 0 && CheaperOutside > 0 ),
+				            "NATO capitals: price in gold " & IF ( CheaperNATO > 0, UNICHAR ( 8722 ), IF ( CheaperNATO < 0, "+" ) ) & ABS ( CheaperNATO )
+				                & "%, outside " & IF ( CheaperOutside > 0, UNICHAR ( 8722 ), IF ( CheaperOutside < 0, "+" ) ) & ABS ( CheaperOutside ) & "%.",
+				        Difference < 5, "NATO made almost no difference " & Pair & ".",
+				        Difference <= 15, "NATO made a small difference " & Pair & ".",
+				        "NATO capitals got " & CheaperNATO & "% cheaper in gold, " & CheaperOutside & "% outside."
+				    )
+			displayFolder: v1.1 Home questions
+
+		measure 'Q2: changed by All data' =
+				// Shown next to "Question 2" only when All data is on and the answer differs from the Official one.
+				VAR Shown = [Q2: opening] & [Q2: line 1] & [Q2: line 2]
+				VAR OfficialText = CALCULATE ( [Q2: opening] & [Q2: line 1] & [Q2: line 2], 'Data tier'[Data tier] = "Official" )
+				RETURN
+				    IF ( [All data selected] && Shown <> OfficialText, "changed by All data" )
+			displayFolder: v1.1 Home questions
+
+		measure 'Q3: changed by All data' =
+				VAR Shown = [Q3: opening] & [Q3: line 1] & [Q3: line 2]
+				VAR OfficialText = CALCULATE ( [Q3: opening] & [Q3: line 1] & [Q3: line 2], 'Data tier'[Data tier] = "Official" )
+				RETURN
+				    IF ( [All data selected] && Shown <> OfficialText, "changed by All data" )
+			displayFolder: v1.1 Home questions
+
+		measure 'Q5: changed by All data' =
+				VAR Shown = [Q5: opening] & [Q5: line 1] & [Q5: line 2]
+				VAR OfficialText = CALCULATE ( [Q5: opening] & [Q5: line 1] & [Q5: line 2], 'Data tier'[Data tier] = "Official" )
+				RETURN
+				    IF ( [All data selected] && Shown <> OfficialText, "changed by All data" )
+			displayFolder: v1.1 Home questions
 
 		measure 'Home style' =
 				// CSS only (no JavaScript): a gentle fade-in on load that grows very slightly, off for reduced motion. Publish
@@ -3979,44 +4337,53 @@ createOrReplace
 			displayFolder: v1.1 Home
 
 		measure 'HTML home questions' =
-				// "Start with a question": the six questions of the sections below, each with a live line. No buttons: Power BI
-				// can't scroll within a page, so each item says where its answer is.
-				VAR ItemStyle = "box-sizing:border-box;height:150px;padding-top:27px;border-top:2px solid #ECE5D7;"
-				VAR NumberRowStyle = "display:flex;justify-content:space-between;height:18px;line-height:18px;"
+				// "Start with a question": the six questions with their answers, which follow the Data tier toggle and the
+				// Group filter drawn over this block's top right (native slicers). No buttons: Power BI can't scroll within a
+				// page, so each item says where its answer is. "changed by All data" marks an answer All data changes.
+				VAR ItemStyle = "box-sizing:border-box;height:187px;padding-top:18px;border-top:2px solid #ECE5D7;"
+				VAR NumberRowStyle = "display:flex;justify-content:space-between;align-items:center;height:20px;line-height:20px;padding-right:16px;"
 				VAR NumberStyle = "font-size:14px;font-weight:600;letter-spacing:0.3px;color:#A8864A;"
-				VAR CueStyle = "font-size:13px;color:#7A857D;"
-				VAR QuestionStyle = "height:30px;margin-top:14px;overflow:hidden;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:22px;font-weight:700;line-height:30px;color:#1E3A2F;white-space:nowrap;"
-				VAR AnswerStyle = "height:44px;margin-top:15px;overflow:hidden;font-size:16px;line-height:22px;color:#3E4B43;"
+				VAR TagStyle = "display:inline-block;height:20px;margin-left:12px;padding:0 10px;border-radius:10px;background:#F1E6CF;font-size:11px;font-weight:600;line-height:20px;color:#9A7B45;"
+				VAR CueStyle = "font-size:13px;color:#5E6B62;"
+				VAR QuestionStyle = "height:30px;margin-top:11px;overflow:hidden;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:22px;font-weight:700;line-height:30px;color:#1E3A2F;white-space:nowrap;"
+				VAR LineOneStyle = "max-height:52px;margin-top:9px;overflow:hidden;font-size:16px;line-height:26px;color:#3E4B43;"
+				VAR OpeningStyle = "font-weight:700;color:#1E3A2F;"
+				VAR LineTwoStyle = "max-height:44px;max-width:390px;margin-top:1px;overflow:hidden;font-size:15px;line-height:22px;color:#4A574F;"
 				VAR Items =
 				    ADDCOLUMNS (
 				        FILTER ( ALL ( 'Page question'[Page], 'Page question'[Question] ), 'Page question'[Page] >= 1 && 'Page question'[Page] <= 6 ),
-				        "@Answer",
-				            SWITCH (
-				                'Page question'[Page],
-				                1, [Home: question 1],
-				                2, [Home: question 2],
-				                3, [Home: question 3],
-				                4, [Home: question 4],
-				                5, [Home: question 5],
-				                [Home: question 6]
-				            )
+				        "@Opening", SWITCH ( 'Page question'[Page], 1, [Q1: opening], 2, [Q2: opening], 3, [Q3: opening], 4, [Q4: opening], 5, [Q5: opening], [Q6: opening] ),
+				        "@LineOne", SWITCH ( 'Page question'[Page], 1, [Q1: line 1], 2, [Q2: line 1], 3, [Q3: line 1], 4, [Q4: line 1], 5, [Q5: line 1], [Q6: line 1] ),
+				        "@LineTwo", SWITCH ( 'Page question'[Page], 1, [Q1: line 2], 2, [Q2: line 2], 3, [Q3: line 2], 4, [Q4: line 2], 5, [Q5: line 2], [Q6: line 2] ),
+				        "@Tag", SWITCH ( 'Page question'[Page], 2, [Q2: changed by All data], 3, [Q3: changed by All data], 5, [Q5: changed by All data] )
 				    )
 				RETURN
 				    [Home style]
 				        & [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
+				        & "<div style='display:flex;justify-content:space-between;height:110px;'><div>"
 				        & "<div style='height:18px;margin-top:4px;font-size:14px;font-weight:600;line-height:18px;letter-spacing:2.8px;color:#A8864A;'>SIX QUESTIONS, ANSWERED WITH DATA</div>"
-				        & "<div style='height:52px;margin-top:5px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:40px;font-weight:700;line-height:48px;letter-spacing:-0.5px;color:#1E3A2F;'>Start with a question</div>"
-				        & "<div class='bh-up' style='display:grid;grid-template-columns:repeat(3,1fr);column-gap:32px;row-gap:80px;margin-top:31px;'>"
+				        & "<div style='height:52px;margin-top:5px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:40px;font-weight:700;line-height:48px;letter-spacing:-0.5px;color:#1E3A2F;'>Start with a question</div></div>"
+				        & "<div style='box-sizing:border-box;width:372px;padding-top:73px;'><div style='width:270px;font-size:12px;line-height:17px;color:#5E6B62;'>All data adds unofficial estimates for " & [Q: estimate cities]
+				        & " (marked " & UNICHAR ( 8220 ) & "estimate" & UNICHAR ( 8221 ) & ").</div></div></div>"
+				        & "<div class='bh-up' style='display:grid;grid-template-columns:repeat(3,1fr);column-gap:32px;row-gap:53px;margin-top:29px;'>"
 				        & CONCATENATEX (
 				            Items,
-				            "<div style='" & ItemStyle & "'><div style='" & NumberRowStyle & "'><span style='" & NumberStyle & "'>"
-				                & "Question " & 'Page question'[Page] & "</span><span style='" & CueStyle & "'>↓ below</span></div>"
+				            "<div style='" & ItemStyle & "'><div style='" & NumberRowStyle & "'><span style='display:flex;align-items:center;'><span style='" & NumberStyle & "'>"
+				                & "Question " & 'Page question'[Page] & "</span>"
+				                & IF ( NOT ISBLANK ( [@Tag] ), "<span style='" & TagStyle & "'>" & [@Tag] & "</span>" )
+				                & "</span><span style='" & CueStyle & "'>↓ below</span></div>"
 				                & "<div style='" & QuestionStyle & "'>" & 'Page question'[Question] & "</div>"
-				                & "<div style='" & AnswerStyle & "'>" & [@Answer] & "</div></div>",
+				                & "<div style='" & LineOneStyle & "'>" & IF ( NOT ISBLANK ( [@Opening] ), "<span style='" & OpeningStyle & "'>" & [@Opening] & "</span> " ) & [@LineOne] & "</div>"
+				                & "<div style='" & LineTwoStyle & "'>" & [@LineTwo] & "</div></div>",
 				            "",
 				            'Page question'[Page], ASC
 				        )
 				        & "</div></div>"
+			displayFolder: v1.1 Home
+
+		measure 'HTML section showing' =
+				// Right of each section header, where the per-section slicers used to be: what the section is showing.
+				[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;align-items:center;justify-content:flex-end;font-size:13px;line-height:1.25;color:#5E6B62;white-space:nowrap;background:transparent;'>" & [Section showing] & "</div>"
 			displayFolder: v1.1 Home
 
 		measure 'HTML section placeholder' =

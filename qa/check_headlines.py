@@ -916,11 +916,6 @@ def v11_home(result: dict) -> dict:
                     strip_line_3=f"last 12 months: apartments {eur_words} in euros{joiner}{gold_words} in gold",
                     strip_note_3=f"Median of {group['change_eur_n']} capitals · latest quarter vs a year earlier")
 
-    # Question 1: gold and the median apartment, both × since 2010 (page 1's latest values, no capital highlighted).
-    p1 = v11_page1(result["inputs"], result, "Official", "All capitals", None)
-    home["question_1"] = ("No capital has a price index yet." if p1.get("apartment_latest") is None else
-                          f"Gold ×{dax_round(p1['gold_latest'] / 100, 1):.1f}, apartments "
-                          f"×{dax_round(p1['apartment_latest'] / 100, 1):.1f} since 2010 (median).")
     # The biggest drop in kg of gold for 70 m² (the Home: kg drop helpers).
     drops = sorted(((c["kg_base"] - c["kg_latest"], name) for name, c in cities.items()
                     if c.get("kg_base") is not None and c.get("kg_latest") is not None), key=lambda t: (-t[0], t[1]))
@@ -928,46 +923,182 @@ def v11_home(result: dict) -> dict:
         name = drops[0][1]
         c = cities[name]
         home.update(kg_city=name, kg_base=c["kg_base"], kg_latest=c["kg_latest"], kg_base_year=c["level_base_year"])
-    # Question 2: the capital needing the least gold today.
-    least = sorted((c["kg_latest"], name) for name, c in cities.items() if c.get("kg_latest") is not None)
-    home["question_2"] = (f"Least gold today: {least[0][1]}, {dax_round(least[0][0], 1):.1f} kg for 70 m²." if least
-                          else "No capital has a € level yet.")
-    # Question 3: the cheapest and the dearest capital in years of average net pay.
-    years = sorted((c["years_avg_latest"], name) for name, c in cities.items() if c.get("years_avg_latest") is not None)
-    if years:
-        low = min(years, key=lambda t: (t[0], t[1]))
-        high = min(years, key=lambda t: (-t[0], t[1]))
-        home["question_3"] = (f"From {dax_round(low[0], 1):.1f} years in {low[1]} to "
-                              f"{dax_round(high[0], 1):.1f} in {high[1]}.")
-    else:
-        home["question_3"] = "No capital has a € level and a net wage yet."
-    # Question 4: the biggest € price rise since page 4's base year, against wages.
+    # The biggest € price rise since page 4's base year, against wages (the Home: price rise helpers).
     rises = sorted(((c["since_apartments"], name) for name, c in cities.items() if c.get("since_apartments") is not None),
                    key=lambda t: (-t[0], t[1]))
     if rises:
         name = rises[0][1]
         c = cities[name]
         home.update(rise_city=name, rise_apartments=c["since_apartments"], rise_wages=c["since_wages"],
-                    rise_base_year=c["salary_base_year"],
-                    )
-        apartments, wages = dax_round(c["since_apartments"]) - 100, dax_round(c["since_wages"]) - 100
-        since = "" if c["salary_base_year"] == 2010 else f" since {c['salary_base_year']}"
-        home["question_4"] = (f"{name} {signed_int(apartments)}% in euros{since}"
-                              f"{', but' if wages >= apartments else ', while'} wages there {signed_int(wages)}%.")
-    else:
-        home["question_4"] = "No capital has a price index and a net wage yet."
-    # Question 5: apartments in euros and gold's own price over the same windows (nearest 5%, "about").
-    if group["change_eur"] is None:
-        home["question_5"] = "No capital has a 12-month change yet."
-    else:
-        gold_price = dax_round(group["change_gold_price"] * 100 / 5) * 5
-        home["question_5"] = (f"Apartments {signed_int(dax_round(group['change_eur'] * 100))}% in euros; gold about "
-                              f"{signed_int(gold_price)}%.")
-    # Question 6: median price in gold, EU against non-EU.
-    eu, non_eu = (result["groups"][("Official", g)]["price_in_gold"] for g in ("EU", "non-EU"))
-    home["question_6"] = ("Not enough capitals with a price index in both groups yet." if eu is None or non_eu is None else
-                          f"EU capitals: {dax_round(eu):.0f} in gold vs {dax_round(non_eu):.0f} outside (base year = 100).")
+                    rise_base_year=c["salary_base_year"])
     return home
+
+
+ESTIMATE = "<span style='color:#9A7B45;'>{}</span>"
+
+
+def pct_text(value: float) -> str:
+    """A whole-percent change as the questions show it: "+10%", "−70%", "0%"."""
+    return signed_int(value) + "%"
+
+
+def v11_questions(data: dict, result: dict, tier: str, group: str) -> dict:
+    """The six answers of "Start with a question" for one tier and group, written independently of the DAX
+    ([Q1: opening] ... [Q6: line 2], [Qn: changed by All data])."""
+    members = [c for c in CITIES if c in set(data["groups"].loc[data["groups"]["group"] == group, "city"])]
+    words = "capitals" if group == "All capitals" else f"capitals in \u201c{group}\u201d"
+    tier_phrase = "Official data" if tier == "Official" else "All data"
+    official = result["cities"]["Official"]
+    shown = result["cities"][tier]
+    q: dict = {}
+    gap = data["prices"][(data["prices"]["line_use"] == "gap fill") & (data["prices"]["status"] == "available")]
+    names = sorted(gap["city"].unique())
+    q["estimate_cities"] = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+    q["showing"] = f"Showing: {tier_phrase} · {group}"
+
+    # Q1: gold against the median apartment (Official, the group), then the biggest and smallest change in gold.
+    p1 = v11_page1(data, result, "Official", group, None)
+    gold, apartment = p1.get("gold_latest"), p1.get("apartment_latest")
+    if apartment is None:
+        q["q1_opening"], q["q1_line1"] = None, "No capital in this group has a price index yet."
+    else:
+        q["q1_opening"] = ("Gold." if gold > apartment * 1.05 else "Apartments." if apartment > gold * 1.05
+                           else "About the same.")
+        q["q1_line1"] = (f"Gold ×{dax_round(gold / 100, 1):.1f}, apartments ×{dax_round(apartment / 100, 1):.1f} "
+                         "since 2010.")
+    changes = {c: dax_round(official[c]["price_in_gold"]) - 100 for c in members if "price_in_gold" in official[c]}
+    if not changes:
+        q["q1_line2"] = None
+    else:
+        big = min(changes, key=lambda c: (changes[c], c))
+        small = min(changes, key=lambda c: (-changes[c], c))
+        if len(changes) == 1:
+            q["q1_line2"] = f"Price in gold: {big} {pct_text(changes[big])}."
+        else:
+            q["q1_line2"] = (("Biggest fall in gold: " if changes[big] < 0 else "Smallest rise in gold: ")
+                             + f"{big} {pct_text(changes[big])}"
+                             + ("; smallest: " if changes[small] < 0 else "; biggest rise: ")
+                             + f"{small} {pct_text(changes[small])}.")
+
+    def marked(text: str, city: str) -> str:
+        return ESTIMATE.format(text + " (estimate)") if shown[city].get("level_tier") == "All data" else text
+
+    # Q2: kilograms of gold for 70 m² today (tier, group).
+    kg = {c: shown[c]["kg_latest"] for c in members if shown[c].get("kg_latest") is not None}
+    if not kg:
+        q["q2_opening"], q["q2_line1"], q["q2_line2"] = None, f"No € level for these {words} in the {tier_phrase}.", None
+    else:
+        least, most = min(kg, key=lambda c: (kg[c], c)), min(kg, key=lambda c: (-kg[c], c))
+        lo, hi = dax_round(kg[least], 1), dax_round(kg[most], 1)
+        q["q2_opening"] = f"{lo:.1f} kg." if lo == hi else f"From {lo:.1f} to {hi:.1f} kg."
+        q["q2_line1"] = (f"Only {least} has a € level here." if len(kg) == 1 else
+                         f"{marked('Least in ' + least, least)}, {marked('most in ' + most, most)}.")
+        drops = {c: shown[c]["kg_base"] - shown[c]["kg_latest"] for c in kg if shown[c].get("kg_base") is not None}
+        drop = min(drops, key=lambda c: (-drops[c], c))
+        d = shown[drop]
+        q["q2_line2"] = (f"Biggest drop since {d['level_base_year']}: {drop}, {dax_round(d['kg_base'], 1):.1f} → "
+                         f"{dax_round(d['kg_latest'], 1):.1f} kg"
+                         + (" " + ESTIMATE.format("(estimate)") if d.get("level_tier") == "All data" else "") + ".")
+
+    # Q3: years of average net pay today (tier, group); line 2 on Official prices in salaries.
+    years = {c: shown[c]["years_avg_latest"] for c in members if shown[c].get("years_avg_latest") is not None}
+    if not years:
+        q["q3_opening"] = None
+        q["q3_line1"] = f"No € level and net wage for these {words} in the {tier_phrase}."
+    else:
+        least, most = min(years, key=lambda c: (years[c], c)), min(years, key=lambda c: (-years[c], c))
+        lo, hi = dax_round(years[least]), dax_round(years[most])
+        q["q3_opening"] = f"About {lo:.0f} years." if lo == hi else f"From {lo:.0f} to {hi:.0f} years."
+        lt, mt = f"{dax_round(years[least], 1):.1f} in {least}", f"{dax_round(years[most], 1):.1f} in {most}"
+        q["q3_line1"] = f"Only {least}: {lt}." if len(years) == 1 else f"{marked(lt, least)}, {marked(mt, most)}."
+    salaries = {c: official[c]["price_in_salaries"] for c in members if "price_in_salaries" in official[c]}
+    total, faster = len(salaries), sum(v < 100 for v in salaries.values())
+    q["salary_cities"], q["wages_faster"] = total, faster
+    q["q3_line2"] = (None if not total else
+                     f"More affordable than in 2010 in all {total} capitals." if faster == total else
+                     f"Less affordable than in 2010 in all {total} capitals." if faster == 0 else
+                     f"More affordable than in 2010 in {faster} of {total} capitals, less in {total - faster}.")
+
+    # Q4: did prices rise faster than wages? (Official, group)
+    share = faster / total if total else None
+    q["q4_opening"] = (None if not total else "Mostly not." if share >= 0.6 else "Mostly yes." if share <= 0.4
+                       else "About evenly.")
+    q["q4_line1"] = ("No capital in this group has a price index and a net wage yet." if not total else
+                     f"Wages rose faster in all {total} capitals." if faster == total else
+                     f"Wages rose faster in none of the {total} capitals." if faster == 0 else
+                     f"Wages rose faster in {faster} of {total} capitals.")
+    rises = {c: (dax_round(official[c]["since_apartments"]) - 100, dax_round(official[c]["since_wages"]) - 100,
+                 official[c]["salary_base_year"])
+             for c in members if official[c].get("since_apartments") is not None
+             and official[c].get("since_wages") is not None and official[c].get("salary_base_year") is not None}
+    if not rises:
+        q["q4_line2"] = None
+    else:
+        top = min(rises, key=lambda c: (-rises[c][0], c))
+        low = min(rises, key=lambda c: (rises[c][0], c))
+        since = lambda c: "" if rises[c][2] == 2010 else f" (since {rises[c][2]})"  # noqa: E731
+        top_text = f"{top}{since(top)}: apartments {pct_text(rises[top][0])}, wages {pct_text(rises[top][1])}."
+        low_text = f"{low}{since(low)}: {pct_text(rises[low][0])} vs {pct_text(rises[low][1])}."
+        q["q4_line2"] = top_text if len(rises) == 1 else f"{top_text}<br>{low_text}"
+
+    # Q5: the last 12 months (tier, group).
+    g = result["groups"][(tier, group)]
+    if g["change_eur"] is None:
+        q["q5_opening"], q["q5_line1"], q["q5_line2"] = None, "No capital in this group has a 12-month change yet.", None
+    else:
+        eur, in_gold = dax_round(g["change_eur"] * 100), dax_round(g["change_gold"] * 100)
+        eur_word = "Up" if eur > 0 else "Down" if eur < 0 else "Flat"
+        gold_word = "up" if in_gold > 0 else "down" if in_gold < 0 else "flat"
+        q["q5_opening"] = (f"{eur_word} in euros and in gold." if eur_word.lower() == gold_word else
+                           f"{eur_word} in euros, {gold_word} in gold.")
+        gold_price = dax_round(g["change_gold_price"] * 100 / 5) * 5
+        q["q5_line1"] = f"Apartments {pct_text(eur)} in euros; gold about {pct_text(gold_price)}."
+        moves = {c: shown[c]["change_eur"] for c in members if shown[c].get("change_eur") is not None}
+        fast, slow = min(moves, key=lambda c: (-moves[c], c)), min(moves, key=lambda c: (moves[c], c))
+
+        def move(c: str) -> str:
+            window = shown[c].get("window", "")
+            text = f"{c} {pct_text(dax_round(moves[c] * 100))}"
+            if window.endswith("(annual points)"):
+                start, end = window.split(" ")[0], window.split(" ")[2]
+                text += " " + ESTIMATE.format(f"(estimate, {start} → {end})")
+            return text
+        q["q5_line2"] = f"Only {move(fast)}." if len(moves) == 1 else f"Fastest: {move(fast)}; slowest: {move(slow)}."
+
+    # Q6: EU and NATO against the rest (Official, all capitals, whatever the group).
+    def cheaper(name: str):
+        v = result["groups"][("Official", name)]["price_in_gold"]
+        return None if v is None else dax_round(100 - v)
+    eu, non_eu, nato, non_nato = (cheaper(n) for n in ("EU", "non-EU", "NATO", "non-NATO"))
+    neg = lambda v: (MINUS if v > 0 else "+" if v < 0 else "") + f"{abs(v):.0f}%"  # noqa: E731
+    if eu is None or non_eu is None:
+        q["q6_opening"], q["q6_line1"] = None, "Not enough capitals with a price index in both groups yet."
+    else:
+        diff = abs(eu - non_eu)
+        q["q6_opening"] = "Hardly." if diff < 5 else "Only slightly." if diff <= 15 else "Yes."
+        q["q6_line1"] = (f"Since 2010, apartments got {eu:.0f}% cheaper in gold in EU capitals, {non_eu:.0f}% outside."
+                         if eu > 0 and non_eu > 0 else
+                         f"Since 2010, price in gold: EU capitals {neg(eu)}, outside {neg(non_eu)}.")
+    if nato is None or non_nato is None:
+        q["q6_line2"] = None
+    else:
+        diff, pair = abs(nato - non_nato), f"({nato:.0f}% vs {non_nato:.0f}%)"
+        q["q6_line2"] = (f"NATO capitals: price in gold {neg(nato)}, outside {neg(non_nato)}." if not (nato > 0 and non_nato > 0)
+                         else f"NATO made almost no difference {pair}." if diff < 5
+                         else f"NATO made a small difference {pair}." if diff <= 15
+                         else f"NATO capitals got {nato:.0f}% cheaper in gold, {non_nato:.0f}% outside.")
+    return q
+
+
+def v11_questions_view(data: dict, result: dict, tier: str, group: str) -> dict:
+    """v11_questions plus the "changed by All data" tags: All data on, and the answer differs from the Official one."""
+    q = v11_questions(data, result, tier, group)
+    if tier == "All data":
+        base = v11_questions(data, result, "Official", group)
+        for n in (2, 3, 5):
+            keys = [f"q{n}_opening", f"q{n}_line1", f"q{n}_line2"]
+            q[f"q{n}_tag"] = "changed by All data" if [q[k] for k in keys] != [base[k] for k in keys] else None
+    return q
 
 
 # Page 1 views checked by the "v1.1 page 1" EVALUATE: (label, tier, group, highlighted city or None).
@@ -1145,7 +1276,15 @@ V11_HOME_COLUMNS = [
     ("Home: 12-month € median", "change_eur_median", "pct"), ("Home: 12-month gold median", "change_gold_median", "pct"),
     ("Home: 12-month gold price median", "change_gold_price_median", "pct"), ("Home: 12-month cities", "change_cities", 0),
     *((f"Home: strip {part} {n}", f"strip_{part}_{n}", "text") for n in (1, 2, 3) for part in ("number", "line", "note")),
-    *((f"Home: question {n}", f"question_{n}", "text") for n in range(1, 7)),
+]
+V11_QUESTIONS_VIEWS = [("Official · All capitals", "Official", "All capitals"), ("All data · All capitals", "All data", "All capitals"),
+                       ("Official · EU", "Official", "EU"), ("All data · EU", "All data", "EU")]
+V11_QUESTIONS_COLUMNS = [
+    ("Q: estimate cities", "estimate_cities", "text"), ("Section showing", "showing", "text"),
+    ("Q: cities with price in salaries", "salary_cities", 0), ("Q: cities where wages rose faster", "wages_faster", 0),
+    *((column, key, "text") for n in range(1, 7) for column, key in
+      ((f"Q{n}: opening", f"q{n}_opening"), (f"Q{n}: line 1", f"q{n}_line1"), (f"Q{n}: line 2", f"q{n}_line2"),
+       *(((f"Q{n}: changed by All data", f"q{n}_tag"),) if n in (2, 3, 5) else ()))),
 ]
 V11_PAGE1_COLUMNS = [
     ("Cities with price in gold", "ranked", 0), ("Cities cheaper in gold", "cheaper", 0),
@@ -1190,6 +1329,8 @@ def v11_tables(result: dict) -> dict[str, list[tuple[str, str, str]]]:
     data = result["inputs"]
     tables["v1.1 page 1"] = [(label, column, v11_text(v11_page1(data, result, tier, group, city).get(key), kind))
                              for label, tier, group, city in V11_PAGE1_VIEWS for column, key, kind in V11_PAGE1_COLUMNS]
+    tables["v1.1 questions"] = [(label, column, v11_text(v11_questions_view(data, result, tier, group).get(key), kind))
+                                for label, tier, group in V11_QUESTIONS_VIEWS for column, key, kind in V11_QUESTIONS_COLUMNS]
     tables["v1.1 section 2"] = [(label, column, v11_text(v11_section2(data, result, tier, group).get(key), kind))
                                 for label, tier, group in V11_SECTION2_VIEWS for column, key, kind in V11_SECTION2_COLUMNS]
     tables["v1.1 joins"] = [(j["join"], column, v11_text(j.get(key), kind))
@@ -1207,6 +1348,8 @@ def v11_compare_dax(export: pd.DataFrame, path: Path, ref: str | None) -> list[d
         kind, key_column, spec = "home", "Page", V11_HOME_COLUMNS
     elif "Page 1 view" in columns:
         kind, key_column, spec = "page 1", "Page 1 view", V11_PAGE1_COLUMNS
+    elif "Questions view" in columns:
+        kind, key_column, spec = "questions", "Questions view", V11_QUESTIONS_COLUMNS
     elif "Section 2 view" in columns:
         kind, key_column, spec = "section 2", "Section 2 view", V11_SECTION2_COLUMNS
     elif "Data tier" in columns and "Group" in columns:
@@ -1219,7 +1362,7 @@ def v11_compare_dax(export: pd.DataFrame, path: Path, ref: str | None) -> list[d
     compared = [(column, key) for column, key, _ in spec if column in columns]
     if not compared:
         raise ExportError(f"v1.1 {kind} result without any column to compare ({sorted(columns)})")
-    if kind not in ("joins", "home", "page 1", "section 2"):
+    if kind not in ("joins", "home", "page 1", "section 2", "questions"):
         unknown = sorted(set(export["Data tier"]) - set(V11_TIERS))
         if unknown:
             raise ExportError(f"unknown Data tier {unknown}; expected {list(V11_TIERS)}")
@@ -1235,6 +1378,11 @@ def v11_compare_dax(export: pd.DataFrame, path: Path, ref: str | None) -> list[d
             if view is None:
                 raise ExportError(f"unknown Page 1 view {line['Page 1 view']!r}; expected {[v[0] for v in V11_PAGE1_VIEWS]}")
             ours_row = v11_page1(result["inputs"], result, *view[1:])
+        elif kind == "questions":
+            view = next((v for v in V11_QUESTIONS_VIEWS if v[0] == line["Questions view"]), None)
+            if view is None:
+                raise ExportError(f"unknown Questions view {line['Questions view']!r}; expected {[v[0] for v in V11_QUESTIONS_VIEWS]}")
+            ours_row = v11_questions_view(result["inputs"], result, *view[1:])
         elif kind == "section 2":
             view = next((v for v in V11_SECTION2_VIEWS if v[0] == line["Section 2 view"]), None)
             if view is None:
@@ -1294,7 +1442,7 @@ def v11_expected_markdown(ref: str | None) -> str:
         columns = list(dict.fromkeys(column for _, column, _ in values))
         cell = {(key, column): value for key, column, value in values}
         first = ("join" if "joins" in table else "group" if "groups" in table else "page" if "home" in table
-                 else "view" if ("page 1" in table or "section 2" in table) else "city")
+                 else "view" if ("page 1" in table or "section 2" in table or "questions" in table) else "city")
         out += [f"## {table}", "", "| " + " | ".join([first, *columns]) + " |",
                 "|" + "---|" * (len(columns) + 1)]
         out += ["| " + " | ".join([key, *(cell[(key, c)] for c in columns)]) + " |" for key in keys]

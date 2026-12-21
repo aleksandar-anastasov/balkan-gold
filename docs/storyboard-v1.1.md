@@ -33,7 +33,7 @@ Power BI can't scroll within a page, so nothing on Home links to a place lower o
 
 - The question as the title.
 - A live one-sentence answer.
-- The Official / All data toggle and the group filter (small copies at the section's top, synced): Official by default; All-data points drawn hollow or dashed. The first screen and the questions always show Official data for all capitals.
+- One Official / All data toggle and one group filter, at the top right of the questions: Official and All capitals by default; they filter the six answers and every section below (each section header says "Showing: …"). All-data points drawn hollow or dashed, All-data values in text marked "(estimate)". The first-screen strip always shows Official data for all capitals; Q6 ignores the group filter.
 - A city highlight: in section 1, a click in the ranked list.
 - A how-to-read line under each chart.
 - Confidence on hover.
