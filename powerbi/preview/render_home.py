@@ -1,7 +1,7 @@
 """Render previews of Home, the long story page (1440 wide, powerbi/home.md), in headless Chrome.
 
 Writes:
-  home_desktop.png          the whole page at 1440 x 6560, Official data for all capitals, no capital highlighted;
+  home_desktop.png          the whole page at 1440 x 6610, Official data for all capitals, no capital highlighted;
   home_desktop_buttons.png  the same, with the invisible buttons outlined in red dashes;
   home_section1_skopje.png  section 1 with Skopje highlighted (a click on its bar in the ranked list);
   home_section1_all-data_eu.png  section 1 with the toggle on All data and the group on EU;
@@ -31,9 +31,9 @@ import render_page0 as r0
 import render_page1 as r1
 from render_page0 import ASSETS, HERE, RESET, ROOT, STYLE, ch, check_styles, data_uri, frame, overflows
 
-WIDTH, HEIGHT = 1440, 6560
+WIDTH, HEIGHT = 1440, 6610
 PHONE_WIDTH = 390
-SECTION_1 = 1320
+SECTION_1 = 1370
 SECTION_HEIGHT = 810
 SECTION_2 = SECTION_1 + SECTION_HEIGHT
 PLACEHOLDER_TOPS = [SECTION_1 + SECTION_HEIGHT * k for k in range(2, 6)]  # sections 3-6
@@ -41,7 +41,7 @@ FOOTER_TOP = SECTION_1 + SECTION_HEIGHT * 6
 
 # Positions (x, y, width, height), as in powerbi/home.md.
 FIRST_SCREEN = {"brand": (56, 24, 360, 32), "top links": (1150, 28, 182, 24), "intro": (56, 180, 760, 360),
-                "strip": (56, 626, 1328, 176), "questions": (56, 860, 1328, 456)}
+                "strip": (56, 626, 1328, 176), "questions": (56, 860, 1328, 496)}
 S = SECTION_1
 SECTION = {"header": (56, S + 40, 1000, 80), "chart": (56, S + 136, 944, 520), "conclusion": (56, S + 664, 944, 88),
            "panel": (1040, S + 136, 344, 216), "list note": (1040, S + 664, 344, 88)}
@@ -89,7 +89,7 @@ def questions(home: dict) -> str:
     return (STYLE + RESET + f"<div style='{ROOT}background:transparent;'>"
             "<div style='height:18px;margin-top:4px;font-size:14px;font-weight:600;line-height:18px;letter-spacing:2.8px;color:#A8864A;'>SIX QUESTIONS, ANSWERED WITH DATA</div>"
             "<div style='height:52px;margin-top:5px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:40px;font-weight:700;line-height:48px;letter-spacing:-0.5px;color:#1E3A2F;'>Start with a question</div>"
-            f"<div class='bh-up' style='display:grid;grid-template-columns:repeat(3,1fr);column-gap:32px;row-gap:40px;margin-top:31px;'>{items}</div></div>")
+            f"<div class='bh-up' style='display:grid;grid-template-columns:repeat(3,1fr);column-gap:32px;row-gap:80px;margin-top:31px;'>{items}</div></div>")
 
 
 def section_placeholder(eyebrow: str, question: str) -> str:
@@ -244,8 +244,8 @@ def section_2(result: dict, tier: str, group: str) -> tuple[dict, str]:
 
 
 def map_image() -> str:
-    """The map (Image visual) and the band behind the questions (native rectangle, 0, 810, 1440 x 510, #FBF8F2)."""
-    return ("<div style='position:absolute;left:0;top:810px;width:1440px;height:510px;background:#FBF8F2;'></div>"
+    """The map (Image visual) and the band behind the questions (native rectangle, 0, 810, 1440 x 560, #FBF8F2)."""
+    return ("<div style='position:absolute;left:0;top:810px;width:1440px;height:560px;background:#FBF8F2;'></div>"
             f"<img src='{data_uri(ASSETS / 'bg_home.png')}' style='position:absolute;left:0;top:0;width:1440px;"
             "height:810px;'>")
 

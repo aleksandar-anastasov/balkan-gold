@@ -3996,7 +3996,7 @@ DEFINE
                 & [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
                 & "<div style='height:18px;margin-top:4px;font-size:14px;font-weight:600;line-height:18px;letter-spacing:2.8px;color:#A8864A;'>SIX QUESTIONS, ANSWERED WITH DATA</div>"
                 & "<div style='height:52px;margin-top:5px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:40px;font-weight:700;line-height:48px;letter-spacing:-0.5px;color:#1E3A2F;'>Start with a question</div>"
-                & "<div class='bh-up' style='display:grid;grid-template-columns:repeat(3,1fr);column-gap:32px;row-gap:40px;margin-top:31px;'>"
+                & "<div class='bh-up' style='display:grid;grid-template-columns:repeat(3,1fr);column-gap:32px;row-gap:80px;margin-top:31px;'>"
                 & CONCATENATEX (
                     Items,
                     "<div style='" & ItemStyle & "'><div style='" & NumberRowStyle & "'><span style='" & NumberStyle & "'>"

@@ -1,6 +1,6 @@
 """Put the approved Home mockup and the current preview side by side, for a visual comparison.
 
-Writes powerbi/preview/home_vs_mockup.png: mockup on the left, the first 1440 × 1320 px of the Home preview
+Writes powerbi/preview/home_vs_mockup.png: mockup on the left, the first 1440 × 1370 px of the Home preview
 (first screen, strip and questions) on the right, both scaled to 1440 px wide.
 """
 import sys
@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 MOCKUP = HERE / "mockup_home_final.png"
 PREVIEW = HERE / "home_desktop.png"
 OUT = HERE / "home_vs_mockup.png"
-WIDTH, FIRST_SCREENS = 1440, 1320  # page px: first screen + strip + questions
+WIDTH, FIRST_SCREENS = 1440, 1370  # page px: first screen + strip + questions
 LABEL, GAP = 40, 24
 
 
