@@ -2105,14 +2105,15 @@ DEFINE
     // format: | folder: v1.1 Section 2
     MEASURE _Measures[S2: conclusion] =
         // The biggest drop (in kg), then the capitals needing the least and the most gold today. Ties: first city.
+        // Official levels only, in both tiers: All-data cities stay in the chart but never become the headline fact.
         VAR SelectedGroup = [Selected group]
         VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
         VAR CityKg =
             FILTER (
                 ADDCOLUMNS (
                     FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
-                    "@KgBase", [Kg of gold per 70 m² (base year)],
-                    "@KgLatest", [Kg of gold per 70 m² (latest)]
+                    "@KgBase", CALCULATE ( [Kg of gold per 70 m² (base year)], 'Data tier'[Data tier] = "Official" ),
+                    "@KgLatest", CALCULATE ( [Kg of gold per 70 m² (latest)], 'Data tier'[Data tier] = "Official" )
                 ),
                 NOT ISBLANK ( [@KgBase] ) && NOT ISBLANK ( [@KgLatest] )
             )
@@ -2125,7 +2126,7 @@ DEFINE
         RETURN
             IF (
                 ISEMPTY ( CityKg ),
-                "No € level for these " & [P1: group words] & " in the " & [Data tier phrase] & ", so no kilograms of gold to compare.",
+                "No official € level for these " & [P1: group words] & ", so no kilograms of gold to compare.",
                 "Biggest drop: " & MAXX ( Drop, DimCity[city] ) & ", " & FORMAT ( DropBase, "0.0", "en-US" ) & " → "
                     & FORMAT ( DropLatest, "0.0", "en-US" ) & " kg ("
                     & IF ( DropChange < 0, UNICHAR ( 8722 ), IF ( DropChange > 0, "+" ) ) & FORMAT ( ABS ( DropChange ), "0%", "en-US" )
@@ -3807,13 +3808,22 @@ DEFINE
 
     // format: | folder: v1.1 Home
     MEASURE _Measures[Home: question 2] =
-        VAR KgBase = [Home: kg drop base]
+        // The capital needing the least gold for 70 m² today (Official levels); ties go to the first city.
+        VAR CityKg =
+            FILTER (
+                ADDCOLUMNS (
+                    ALL ( DimCity[city] ),
+                    "@KgLatest", CALCULATE ( [Kg of gold per 70 m² (latest)], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "All capitals", REMOVEFILTERS ( HighlightCity ) )
+                ),
+                NOT ISBLANK ( [@KgLatest] )
+            )
+        VAR Least = TOPN ( 1, CityKg, [@KgLatest], ASC, DimCity[city], ASC )
         RETURN
             IF (
-                ISBLANK ( KgBase ),
+                ISEMPTY ( CityKg ),
                 "No capital has a € level yet.",
-                "Biggest drop: " & [Home: kg drop city] & ", " & FORMAT ( KgBase, "0.0", "en-US" ) & " → "
-                    & FORMAT ( [Home: kg drop latest], "0.0", "en-US" ) & " kg of gold for 70 m²."
+                "Least gold today: " & MAXX ( Least, DimCity[city] ) & ", "
+                    & FORMAT ( MAXX ( Least, [@KgLatest] ), "0.0", "en-US" ) & " kg for 70 m²."
             )
 
     // format: | folder: v1.1 Home

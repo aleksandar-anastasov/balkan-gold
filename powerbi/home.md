@@ -15,7 +15,7 @@ Previews (headless Chrome, the measures' real output; native visuals drawn as st
 - `preview/home_section2_all-data.png`: section 2 with All data (hollow dots and diamonds);
 - `preview/home_phone.png`: what a phone shows (section 8).
 
-The approved mockup `preview/mockup_home_final.png` is not in the repo yet, so these previews follow the written spec of the mockup round.
+The approved mockup `preview/mockup_home_final.png` is not in the repo yet, so these previews follow the written spec of the mockup round. Once it is there, `python powerbi/preview/side_by_side.py` writes `preview/home_vs_mockup.png` (mockup left, preview right, at the same width).
 
 Run `python powerbi/preview/render_home.py` to redraw them. It stops if a mirror's style is missing from `measures.dax`, if any block is taller than its visual, or if a one-line text is cut.
 
@@ -67,7 +67,7 @@ HTML Content visuals, settings as in `page-a.md` section 3 (title, background, b
   3. **+10% € · −16% gold**: "last 12 months: apartments rose in euros, but got cheaper in gold". Small print: "Median of 9 capitals · latest quarter vs a year earlier".
 - **Questions:** the gold eyebrow "SIX QUESTIONS, ANSWERED WITH DATA", the title "Start with a question" (no subline), then the six questions of the `Page question` table, labelled "Question 1" … "Question 6" in gold, with the shorter titles: 1 "Gold or apartment: which kept its value?", 2 "How many kilograms of gold buy 70 m²?", 3 "How many years of salary buy 70 m²?", 4 "Prices since 2010: faster than wages?", 5 "What changed in the last 12 months?", 6 "Do EU, NATO and euro capitals differ?". Each has a live line that doesn't repeat the strip, and a "↓ below" cue (no buttons). Expected:
   1. "Gold ×4.2 since 2010, the median apartment ×2.1, both in euros."
-  2. "Biggest drop: Ljubljana, 7.4 → 3.2 kg of gold for 70 m²."
+  2. "Least gold today: Sarajevo, 1.3 kg for 70 m²." The capital needing the least gold today, Official data.
   3. "From 11.1 years of average pay in Sofia to 19.6 in Ljubljana."
   4. "Sofia: apartments +210% since 2010, wages +351%."
   5. "Apartments +10% in euros, gold about +35%." Gold's own € price over the same 12-month windows, to the nearest 5%.
@@ -117,13 +117,13 @@ The first screen and the questions ignore the Data tier toggle and the Group fil
   - Deneb settings: **cross-filtering off**.
 - **Panel:** group · tier eyebrow, the median "then → now kg" in gold (40 px), one line, and "N of N need fewer kilograms than then".
 - **Legend:** "READING THE DOTS"; the hollow-dot and diamond rows appear only with All data.
-- **Conclusion:** the biggest drop in kg, then the least and the most gold today, plus the how-to-read line.
+- **Conclusion:** the biggest drop in kg, then the least and the most gold today, plus the how-to-read line. These facts use **Official levels only, in both tiers**: All-data capitals stay in the chart (hollow) but never become the headline fact.
 - **Expected:**
 
 | View | Header answer | Conclusion |
 |---|---|---|
 | Official · All capitals | "In all 6 capitals with a € level, 70 m² now cost fewer kilograms of gold than in their first year (median 3.1 → 1.6 kg)." | Biggest drop: Ljubljana, 7.4 → 3.2 kg (−57%). Least gold today Sarajevo (1.3 kg), most Ljubljana (3.2 kg). |
-| All data · All capitals | 9 of 9, median 2.7 → 1.5 kg | Biggest drop: Athens, 8.4 → 2.6 kg (−70%). Least Bucharest (1.2 kg), most Ljubljana (3.2 kg). |
+| All data · All capitals | 9 of 9, median 2.7 → 1.5 kg | Same as Official: Ljubljana, 7.4 → 3.2 kg (−57%); least Sarajevo (1.3 kg), most Ljubljana (3.2 kg). |
 | Official · EU | 3 of 3, median 4.0 → 2.0 kg | Least Sofia (1.4 kg), most Ljubljana (3.2 kg). |
 
   The exact strings are in `smoke-test-v1.1.md` ("v1.1 section 2").

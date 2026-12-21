@@ -921,16 +921,17 @@ def v11_home(result: dict) -> dict:
     home["question_1"] = ("No capital has a price index yet." if p1.get("apartment_latest") is None else
                           f"Gold ×{dax_round(p1['gold_latest'] / 100, 1):.1f} since 2010, the median apartment "
                           f"×{dax_round(p1['apartment_latest'] / 100, 1):.1f}, both in euros.")
-    # Question 2: the biggest drop in kg of gold for 70 m².
+    # The biggest drop in kg of gold for 70 m² (the Home: kg drop helpers).
     drops = sorted(((c["kg_base"] - c["kg_latest"], name) for name, c in cities.items()
                     if c.get("kg_base") is not None and c.get("kg_latest") is not None), key=lambda t: (-t[0], t[1]))
     if drops:
         name = drops[0][1]
         c = cities[name]
-        home.update(kg_city=name, kg_base=c["kg_base"], kg_latest=c["kg_latest"], kg_base_year=c["level_base_year"],
-                    question_2=f"Biggest drop: {name}, {dax_round(c['kg_base'], 1):.1f} → {dax_round(c['kg_latest'], 1):.1f} kg of gold for 70 m².")
-    else:
-        home["question_2"] = "No capital has a € level yet."
+        home.update(kg_city=name, kg_base=c["kg_base"], kg_latest=c["kg_latest"], kg_base_year=c["level_base_year"])
+    # Question 2: the capital needing the least gold today.
+    least = sorted((c["kg_latest"], name) for name, c in cities.items() if c.get("kg_latest") is not None)
+    home["question_2"] = (f"Least gold today: {least[0][1]}, {dax_round(least[0][0], 1):.1f} kg for 70 m²." if least
+                          else "No capital has a € level yet.")
     # Question 3: the cheapest and the dearest capital in years of average net pay.
     years = sorted((c["years_avg_latest"], name) for name, c in cities.items() if c.get("years_avg_latest") is not None)
     if years:
@@ -1077,6 +1078,9 @@ def v11_section2(data: dict, result: dict, tier: str, group: str) -> dict:
     fewer = sum(dax_round(v["kg_latest"], 2) < dax_round(v["kg_base"], 2) for v in kg.values())
     out = {"ranked": ranked, "fewer": fewer, "base_median": g["kg_base"], "latest_median": g["kg_latest"],
            "cities": kg}
+    # The headline facts (biggest drop, least and most gold) use Official levels only, in both tiers.
+    kg = {c: result["cities"]["Official"][c] for c in CITIES if c in members
+          and result["cities"]["Official"][c].get("kg_base") is not None and result["cities"]["Official"][c].get("kg_latest") is not None}
     count = (f"In all {ranked}" if fewer == ranked else f"In none of the {ranked}" if fewer == 0 else f"In {fewer} of {ranked}")
     out["answer"] = (f"No € level for these {words} in the {tier_phrase}." if not ranked else
                      f"{count} {words} with a € level, 70 m² now cost fewer kilograms of gold than in their first year "
@@ -1092,7 +1096,7 @@ def v11_section2(data: dict, result: dict, tier: str, group: str) -> dict:
                              f"({dax_round(kg[least]['kg_latest'], 1):.1f} kg) and the most in {most} "
                              f"({dax_round(kg[most]['kg_latest'], 1):.1f} kg).")
     else:
-        out["conclusion"] = f"No € level for these {words} in the {tier_phrase}, so no kilograms of gold to compare."
+        out["conclusion"] = f"No official € level for these {words}, so no kilograms of gold to compare."
     out["how_to_read"] = ("Left dot: kg of gold for 70 m² in the first year with a € level; right dot: latest quarter. A bar "
                           "pointing left: cheaper in gold."
                           + (" Hollow gold dots: All data (Low confidence), used only where no official level exists. "
