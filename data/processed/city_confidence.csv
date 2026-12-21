@@ -2,13 +2,18 @@ city,measure,tier,status,confidence,source_tier,cap,crosscheck,recency,years_cov
 Skopje,average net wage,official,available,High,1 (official statistics),,none,latest 2026,16 of 16 complete years since 2010,"tier 1, official statistics (High) = High"
 Skopje,cumulative inflation since 2010,official,available,High,1 (official statistics),,none,latest 2026,16 of 16 complete years since 2010,"tier 1, official statistics (High) = High"
 Skopje,kg of gold per 70 m2,official,index only,,,,,,,not rated: index only: price level not rated
+Skopje,kg of gold per 70 m2,all_data,available,Low,4 (All data),Low,no Official level to compare,latest 2026,17 years (2010-2026),"lower of price level Low, gold (BNR fixing) High = Low; steps from price level"
 Skopje,minimum wage (net),official,partial,Medium,2 (net calculated from gross),,"average wage: 16 compared, max gap 0.48%, 0 above 2%",latest 2026,13 of 16 complete years since 2010,"tier 2, net calculated from gross (Medium) = Medium"
 Skopje,months of average net salary,official,index only,,,,,,,not rated: index only: price level not rated
+Skopje,months of average net salary,all_data,available,Low,4 (All data),Low,no Official level to compare,latest 2026,17 years (2010-2026),"lower of price level Low, average net wage High = Low; steps from price level"
 Skopje,months of minimum net salary,official,index only,,,,,,,not rated: index only: price level not rated
+Skopje,months of minimum net salary,all_data,partial,Low,4 (All data),Low,no Official level to compare,latest 2026,17 years (2010-2026),"lower of price level Low, minimum wage (net) Medium = Low; steps from price level"
 Skopje,"price in gold, 2010 = 100",official,available,Low,3 (listing-based),Low,none,latest 2026Q3,16 of 16 complete years since 2010,"lower of price index since 2010 Low, gold (BNR fixing) High = Low; steps from price index since 2010"
 Skopje,"price in salaries, 2010 = 100",official,available,Low,3 (listing-based),Low,none,latest 2026Q3,16 of 16 complete years since 2010,"lower of price index since 2010 Low, average net wage High = Low; steps from price index since 2010"
 Skopje,price index since 2010,official,available,Low,3 (listing-based),Low,none,latest 2026Q3,16 of 16 complete years since 2010,"tier 3, listing-based (Low) = Low"
 Skopje,price level,official,index only,,,,,,,not rated: index only (no official level with a matching basis)
+Skopje,price level,all_data,available,Low,4 (All data),Low,no Official level to compare,latest 2026,17 years (2010-2026),"tier 4, All data (Low); stays Low: no Official level to compare = Low"
+Skopje,"price level (all data, asking)",all_data,available,Low,4 (All data),Low,no Official level to compare,latest 2026,17 years (2010-2026),"tier 4, All data (Low); stays Low: no Official level to compare = Low"
 Belgrade,average net wage,official,available,High,1 (official statistics),,none,latest 2026,16 of 16 complete years since 2010,"tier 1, official statistics (High) = High"
 Belgrade,cumulative inflation since 2010,official,available,High,1 (official statistics),,none,latest 2026,16 of 16 complete years since 2010,"tier 1, official statistics (High) = High"
 Belgrade,kg of gold per 70 m2,official,available,Medium,1 (official statistics or register),Medium,"2 quarters compared, 0 above 10%",latest 2026Q2,16 of 16 complete years since 2010,"lower of price level Medium, gold (BNR fixing) High = Medium; steps from price level"
@@ -122,10 +127,15 @@ Podgorica,price level,official,available,Medium,1 (official statistics or regist
 Pristina,average net wage,official,partial,High,1 (official statistics),,none,latest 2025,14 of 16 complete years since 2010,"tier 1, official statistics (High) = High"
 Pristina,cumulative inflation since 2010,official,pending,,,,,,,not rated: pending 2010-2026: national CPI before HICP starts (fetcher #10)
 Pristina,kg of gold per 70 m2,official,index only,,,,,,,not rated: index only: price level not rated
+Pristina,kg of gold per 70 m2,all_data,available,Low,4 (All data),Low,no Official level to compare,latest 2026,9 years (2018-2026),"lower of price level Low, gold (BNR fixing) High = Low; steps from price level"
 Pristina,minimum wage (net),official,not applicable,,,,,,,not rated: not applicable 2010-2026: no national minimum wage (Eurostat)
 Pristina,months of average net salary,official,index only,,,,,,,not rated: index only: price level not rated
+Pristina,months of average net salary,all_data,partial,Low,4 (All data),Low,no Official level to compare,latest 2026,9 years (2018-2026),"lower of price level Low, average net wage High = Low; steps from price level"
 Pristina,months of minimum net salary,official,index only,,,,,,,not rated: index only: price level not rated
+Pristina,months of minimum net salary,all_data,not applicable,,,,,,,not rated: not applicable: minimum wage (net) not rated
 Pristina,"price in gold, 2010 = 100",official,partial,Medium,1 (official statistics or register),,none,latest 2026Q3,8 of 16 complete years since 2010,"lower of price index since 2010 Medium, gold (BNR fixing) High = Medium; steps from price index since 2010; base year 2018 (first year of the price line)"
 Pristina,"price in salaries, 2010 = 100",official,partial,Medium,1 (official statistics or register),,none,latest 2026Q3,8 of 16 complete years since 2010,"lower of price index since 2010 Medium, average net wage High = Medium; steps from price index since 2010; base year 2018 (first year with both the price line and the net wage)"
 Pristina,price index since 2010,official,partial,Medium,1 (official statistics or register),,none,latest 2026Q3,8 of 16 complete years since 2010,"tier 1, official statistics or register (High); down one for years covered: 8 of 16 complete years since 2010 = Medium"
 Pristina,price level,official,index only,,,,,,,not rated: index only (no official level with a matching basis)
+Pristina,price level,all_data,available,Low,4 (All data),Low,no Official level to compare,latest 2026,9 years (2018-2026),"tier 4, All data (Low); stays Low: no Official level to compare = Low"
+Pristina,"price level (all data, asking)",all_data,available,Low,4 (All data),Low,no Official level to compare,latest 2026,9 years (2018-2026),"tier 4, All data (Low); stays Low: no Official level to compare = Low"

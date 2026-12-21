@@ -96,7 +96,7 @@ def questions(q: dict) -> str:
             "<div style='display:flex;justify-content:space-between;height:110px;'><div>"
             "<div style='height:18px;margin-top:4px;font-size:14px;font-weight:600;line-height:18px;letter-spacing:2.8px;color:#A8864A;'>SIX QUESTIONS, ANSWERED WITH DATA</div>"
             "<div style='height:52px;margin-top:5px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:40px;font-weight:700;line-height:48px;letter-spacing:-0.5px;color:#1E3A2F;'>Start with a question</div></div>"
-            f"<div style='box-sizing:border-box;width:372px;padding-top:73px;'><div style='width:270px;font-size:12px;line-height:17px;color:#5E6B62;'>All data adds unofficial estimates for {q['estimate_cities']}"
+            f"<div style='box-sizing:border-box;width:372px;padding-top:73px;'><div style='width:372px;font-size:12px;line-height:17px;color:#5E6B62;'>All data adds unofficial estimates for {q['estimate_cities']}"
             " (marked \u201cestimate\u201d).</div></div></div>"
             f"<div class='bh-up' style='display:grid;grid-template-columns:repeat(3,1fr);column-gap:32px;row-gap:53px;margin-top:29px;'>{items}</div></div>")
 

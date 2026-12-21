@@ -56,6 +56,9 @@ SOURCE_ROLES = ["primary", "crosscheck"]
 FIRST_QUARTER = pd.Period("2010Q1", freq="Q")
 ANCHOR_COLUMNS = ["city", "price_type", "source_role", "eur_per_m2", "period", "basis", "source_name",
                   "source_url", "published_date", "confidence", "notes"]
+# anchors.csv adds the tier: "official" anchors set an Official line's level; "all_data" anchors (decision
+# 2026-12-21) give an All-data € level to a city whose Official line is index-only, carried by that index.
+ANCHOR_FILE_COLUMNS = ANCHOR_COLUMNS + ["tier"]
 ANCHOR_BASES = {"transactions", "median, used flats", "asking", "new dwellings", "bank valuations"}
 BASIS_PRICE_TYPE = {"transactions": "sales", "median, used flats": "sales", "bank valuations": "sales",
                     "asking": "asking"}  # "new dwellings": either
@@ -180,7 +183,10 @@ ALL_DATA_POINTS_FILE = "apartment_points_deloitte.csv"
 ALL_DATA_POINT_YEARS = {"Belgrade": None, "Ljubljana": None, "Sarajevo": None, "Tirana": None, "Bucharest": None}
 # Cities whose Deloitte figure for one year anchors a series carried by the city's official index (as Ljubljana's
 # GURS anchor): year of the anchor and the price type of the index that carries it.
-ALL_DATA_ANCHORS = {"Athens": ("2025", "sales")}  # latest edition's bid price, carried by the BoG index
+# Empty since 2026-12-21: Athens' Deloitte new-build bid anchor was replaced by a curated asking anchor (anchors.csv).
+ALL_DATA_ANCHORS: dict[str, tuple[str, str]] = {}
+# Price type of the index that carries each curated All-data anchor (anchors.csv, tier all_data).
+ALL_DATA_ANCHOR_INDEX = {"Skopje": "asking", "Pristina": "sales", "Athens": "sales"}
 ALL_DATA_CAP = "Low"  # raised to Medium in build_confidence.py only when an official level agrees
 ALL_DATA_NOTE = "All data: {source}, figures as published"
 
@@ -235,7 +241,7 @@ class Chain:
 
 # All-data anchors carried by an index of another price type (a bid-price level moved by a valuation index).
 INDEX_PRICE_TYPE_FOR_LINE = {Line(city, "asking", "primary", "all_data"): index_type
-                             for city, (_, index_type) in ALL_DATA_ANCHORS.items()}
+                             for city, index_type in ALL_DATA_ANCHOR_INDEX.items()}
 
 CHAINS = {Line("Sofia", "sales", "primary"): Chain(pd.Period("2014Q4", freq="Q"), pd.Period("2015Q1", freq="Q"))}
 
@@ -325,10 +331,31 @@ def check_anchor_rows(anchors: pd.DataFrame, file_name: str) -> None:
         quarters_in(row.period)
 
 
-def load_anchors() -> pd.DataFrame:
+def read_anchor_file() -> pd.DataFrame:
+    """anchors.csv, every tier, checked."""
     anchors = pd.read_csv(CURATED_DIR / "anchors.csv", dtype=str, keep_default_na=False)
-    check(list(anchors.columns) == ANCHOR_COLUMNS, f"anchors.csv: columns must be {ANCHOR_COLUMNS}")
+    check(list(anchors.columns) == ANCHOR_FILE_COLUMNS, f"anchors.csv: columns must be {ANCHOR_FILE_COLUMNS}")
+    check(anchors["tier"].isin(TIERS).all(), f"anchors.csv: tier must be one of {TIERS}")
     check_anchor_rows(anchors, "anchors.csv")
+    return anchors
+
+
+def load_all_data_anchors() -> pd.DataFrame:
+    """anchors.csv rows of tier all_data: one per city, for a city whose Official line is index-only."""
+    anchors = read_anchor_file()
+    anchors = anchors[anchors["tier"] == "all_data"].copy()
+    check(not anchors.duplicated("city").any(), "anchors.csv: one All-data anchor per city")
+    undeclared = sorted(set(anchors["city"]) - set(ALL_DATA_ANCHOR_INDEX))
+    check(not undeclared, f"anchors.csv: All-data anchors for {undeclared} have no carrying index (ALL_DATA_ANCHOR_INDEX)")
+    check((anchors["price_type"] == "asking").all() and (anchors["source_role"] == "primary").all(),
+          "anchors.csv: All-data anchors are asking, primary (INDEX_PRICE_TYPE_FOR_LINE)")
+    anchors["eur_per_m2"] = anchors["eur_per_m2"].astype(float)
+    return anchors
+
+
+def load_anchors() -> pd.DataFrame:
+    anchors = read_anchor_file()
+    anchors = anchors[anchors["tier"] == "official"].drop(columns="tier")
     is_points = pd.Series([Line(*key) in RECORDED_POINT_LINES
                            for key in zip(anchors["city"], anchors["price_type"], anchors["source_role"])],
                           index=anchors.index, dtype=bool)
@@ -601,6 +628,9 @@ def all_data_tables(indices: pd.DataFrame) -> list[pd.DataFrame]:
         rows = points[(points["city"] == city) & (points["period"] == year)]
         price_type = rows["price_type"].iloc[0] if len(rows) == 1 else "asking"
         jobs.append((Line(city, price_type, "primary", "all_data"), "anchor", rows))
+    for _, anchor in load_all_data_anchors().iterrows():
+        jobs.append((Line(anchor["city"], anchor["price_type"], "primary", "all_data"), "curated anchor",
+                     anchor.to_frame().T))
     tables = []
     for line, kind, rows in jobs:
         status_id = f"build_{line.city}_{line.price_type}_{line.source_role}_{line.tier}"
@@ -608,6 +638,8 @@ def all_data_tables(indices: pd.DataFrame) -> list[pd.DataFrame]:
             check(not rows.empty, f"{line}: no {ALL_DATA_POINTS_FILE} rows")
             if kind == "points":
                 table = from_points(line, rows)
+            elif kind == "curated anchor":
+                table = from_anchor(line, rows.iloc[0], indices)
             else:
                 check(len(rows) == 1, f"{line}: {len(rows)} anchor rows")
                 check(line in INDEX_PRICE_TYPE_FOR_LINE, f"{line}: anchor of price type {line.price_type} has no "
@@ -623,12 +655,14 @@ def all_data_tables(indices: pd.DataFrame) -> list[pd.DataFrame]:
         table.insert(1, "price_type", line.price_type)
         table.insert(2, "source_role", line.source_role)
         table.insert(3, "tier", line.tier)
-        table.insert(4, "price_badge", all_data_badge(line.price_type, set(rows["dwelling_scope"])))
+        scopes = set(rows["dwelling_scope"]) if "dwelling_scope" in rows else set()
+        table.insert(4, "price_badge", all_data_badge(line.price_type, scopes))
         table["confidence_cap"] = ALL_DATA_CAP
         table["crosses_series_break"] = table.get("crosses_series_break", pd.Series(False, index=table.index)) \
             .fillna(False).astype(bool)
         table["is_published"] = True
-        table["all_data_note"] = ALL_DATA_NOTE.format(source="Deloitte Property Index")
+        table["all_data_note"] = (ALL_DATA_NOTE.format(source="Deloitte Property Index") if kind != "curated anchor"
+                                  else f"All data: {rows.iloc[0]['source_name']}, one cited figure carried by the index")
         tables.append(table)
         log.info("%s: %d quarters %s to %s (%s)", line, len(table), table["quarter"].min(), table["quarter"].max(), kind)
     return tables

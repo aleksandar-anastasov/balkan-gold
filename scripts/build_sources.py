@@ -29,7 +29,10 @@ CURRENCY_CITIES = {"MKD": "Skopje", "RSD": "Belgrade", "BGN": "Sofia", "HRK": "Z
                    "ALL": "Tirana", "BAM": "Sarajevo"}
 USE_ORDER = ["gold price", "exchange rates", "price level", "price index", "price cross-check", "net wage",
              "minimum wage", "inflation"]
-TERMS = {"attribution required", "open licence"}
+TERMS = {"attribution required", "open licence", "cited figure"}
+# "cited figure" (decision 2026-12-21): one aggregate figure (one EUR/m2 for a city and period) cited with attribution
+# in this non-commercial project, whatever the site's terms; allowed for All-data anchors only, never Official data.
+CITED_FIGURE_TIER = "all_data"
 OUTPUT_COLUMNS = ["sort_order", "publisher", "tier", "publisher_url", "used_for", "cities", "reuse_terms", "reuse_short",
                   "terms_url", "source_names"]
 
@@ -91,6 +94,10 @@ def build() -> pd.DataFrame:
     uses["publisher"] = uses["source_name"].map(publisher_of)
     unmatched = sorted(uses.loc[uses["publisher"].isna(), "source_name"].unique())
     check(not unmatched, f"sources: no publisher (and reuse terms) in source_publishers.csv for {unmatched}")
+
+    cited = set(publishers.loc[publishers["reuse_terms"] == "cited figure", "publisher"])
+    misused = sorted(set(uses.loc[uses["publisher"].isin(cited) & (uses["tier"] != CITED_FIGURE_TIER), "publisher"]))
+    check(not misused, f"sources: 'cited figure' publishers used outside All data: {misused}")
 
     rows = []
     for (publisher, tier), group in uses.groupby(["publisher", "tier"]):

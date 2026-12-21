@@ -35,7 +35,7 @@ Grain: city × price_type × source_role × tier × quarter, from 2010-Q1 (later
 | city | text | capital |
 | price_type | text | `sales` / `asking` |
 | source_role | text | `primary` / `crosscheck` |
-| tier | text | `official` / `all_data`. All-data lines (Deloitte Property Index today): figures as published, recorded points (one value per year, spread over its quarters, not interpolated) or an anchor carried by the city's official index (Athens); `confidence_cap` Low; never headline |
+| tier | text | `official` / `all_data`. All-data lines (Deloitte Property Index today): figures as published, recorded points (one value per year, spread over its quarters, not interpolated) or an anchor carried by the city's official index (Skopje, Pristina, Athens: `data/curated/anchors.csv`, `tier = all_data`); `confidence_cap` Low; never headline |
 | price_badge | text | type badge (above) |
 | is_headline | bool | the city's headline line (one Official primary line per city) |
 | status | text | `available`, `index only` or `under review` |
@@ -188,7 +188,7 @@ Grain: publisher × tier. Key: `publisher, tier`. Built by `scripts/build_source
 | publisher_url | text | publisher's data page |
 | used_for | text | comma list: gold price, exchange rates, price level, price index, price cross-check, net wage, minimum wage, inflation. Page A5 leaves out All-data rows and publishers used only as a cross-check |
 | cities | text | capitals the publisher's data is used for; `all cities`, or `all except <one or two cities>` |
-| reuse_terms | text | `attribution required` or `open licence` (short form of `docs/sources.md`, Reuse terms) |
+| reuse_terms | text | `attribution required`, `open licence` or `cited figure` (one aggregate figure cited with attribution; All data only, decision 2026-12-21) (short form of `docs/sources.md`, Reuse terms) |
 | reuse_short | text | the same in a few words, for page A5 |
 | terms_url | text | the terms or licence page |
 | source_names | text | the exact source names in the data, joined with ` \| ` |

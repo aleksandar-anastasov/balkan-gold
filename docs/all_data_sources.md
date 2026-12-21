@@ -11,6 +11,18 @@ Search done on 2026-12-20. **Brought into the data on 2026-12-20** (no dashboard
 
 Where terms expressly forbid reuse by third parties, the source is excluded even if robots.txt allows the page (see Imobiliare.ro).
 
+## Anchors for the index-only capitals (decision 2026-12-21)
+
+Restrictive terms no longer exclude a source for an All-data anchor (one aggregate figure, cited, non-commercial; CLAUDE.md, All-data tier). Logins, paywalls, CAPTCHAs and bot blocks still do: such figures are read by hand and entered in `data/curated/anchors.csv` (`tier = all_data`).
+
+| City | Anchor in use | Basis | Cross-checks (not used) | kg of gold for 70 m², first year → latest |
+|---|---|---|---|---|
+| Skopje | €1,680/m², Q3 2024, NBRM average (asking) price, via [Republika](https://english.republika.mk/?p=406) | asking (same as the NBRM index) | AREC Register of Prices 2025 ([report](https://www.katastar.gov.mk/2026/03/24/godisen-izvestaj-registar-na-ceni-i-zakupnini-za-2025/), PDF pp. 18 and 20, read from page images): recorded sales in the 8 Skopje municipalities weighted by contracts, €1,294 (older flats €1,304 over 2,230 contracts, new €1,282 over 2,056); rejected as anchor (transaction level incl. older stock against an asking index). cenakvadrat.com asking average €2,327 (15 Dec 2026); kvadrat.house €1,449 (Q2 2026, unverified) | 2.56 (2010) → 1.36 (Q3 2026) |
+| Pristina | €1,367/m², 2024-Q4, weighted average of listings (Endrit Pllashniku), via [Reporteri.net](https://reporteri.net/en/NEWS/vazhdon-rritja-e-cmimit-te-banesave-ne-kosove-2380-euro-metri-katror-ne-qender-te-prishtines/) | asking (index: registered sales) | median €1,250; Scan TV/Alfapress 2025 one-bedroom asking €1,330; Numbeo €1,314 outside centre, €2,226 centre (Dec 2026). No €/m² in the CBK Financial Stability Reports 21 and 22 (text searched); KAS publishes an index only | 2.25 (2018) → 0.90 (Q3 2026) |
+| Athens | €2,500/m², 2026-Q1, Spitogatos asking price, Athens – Center, via [Global Property Guide](https://www.globalpropertyguide.com/europe/greece/price-history) (read by hand) | asking (index: bank valuations) | Investropa about €3,000 median 2026; Numbeo €3,031–3,613 (Dec 2026); replaced Deloitte 2025 new-build bid (€4,364) | 4.68 (2010) → 1.42 (Q2 2026) |
+
+Re-checked on 2026-12-21 for Bucharest, Tirana and Athens: Imobiliare.ro (the fetch tool refuses the site), Global Property Guide (403), Spitogatos (bot check), Bank of Greece (403) and the Bank of Albania statistics pages (no €/m² level found). Bucharest and Tirana keep Deloitte.
+
 ## Summary
 
 | City | € per m² level (priority) | Second price source | Result |

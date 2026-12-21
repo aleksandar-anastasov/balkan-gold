@@ -583,19 +583,32 @@ def new_rows(ref: str | None) -> list[dict]:
         published = points[(points["city"] == city) & (points["period"] == year)]["eur_per_m2"]
         add(city, f"All data {year}, € per m² (as published)", group["eur_per_m2"].iloc[0], published.iloc[0], 0)
 
-    index = read("apartment_index.csv", ref)
-    bog = index[index["series_key"] == "Q.GR.3.8.0.0.1.0"].set_index("period")["index_value"]
-    athens = all_data[all_data["method"].isin(["anchor + index", "anchor"]) & (all_data["city"] == "Athens")]
-    anchor_year = re.search(r"\((\d{4}), ", athens["level_source"].iloc[0]).group(1)  # "(2025, bid price, ...)"
-    anchor = points[(points["city"] == "Athens") & (points["period"] == anchor_year)]["eur_per_m2"].iloc[0]
-    base = bog[[p for p in bog.index if p.startswith(anchor_year)]].mean()
-    gaps = [abs(r.eur_per_m2 - anchor * bog[r.period] / base) for r in athens.itertuples()]
-    latest = athens.iloc[-1]
-    add("Athens", f"All-data anchor, {latest['period']} € per m²", latest["eur_per_m2"],
-        anchor * bog[latest["period"]] / base)
-    add("Athens", f"All-data anchor, largest gap over {len(gaps)} quarters", 0, max(gaps))
-
+    # All-data anchors (anchors.csv, tier all_data): each quarter = anchor x EUR-terms index / index of the anchor
+    # quarters. Recomputed here from the raw index and monthly FX, independent of build.py.
     fx = read("fx.csv", ref)
+    index = pd.concat([read("apartment_index.csv", ref), read("apartment_index_pristina.csv", ref)], ignore_index=True)
+    currency = {"Q.MK.2.8.0.0.1.0": "MKD", "Q.GR.3.8.0.0.1.0": "EUR", "ASK.IPBN02.0": "EUR"}
+    rates = fx[fx["period_type"] == "month"].assign(
+        quarter=lambda f: pd.PeriodIndex(pd.to_datetime(f["period_start"]), freq="Q").astype(str).str.replace("Q", "-Q"))
+    anchors = pd.read_csv(ROOT / "data/curated/anchors.csv", dtype=str, keep_default_na=False) if ref is None else \
+        pd.read_csv(io.BytesIO(subprocess.run(["git", "-C", str(ROOT), "show", f"{ref}:data/curated/anchors.csv"],
+                                              capture_output=True, check=True).stdout), dtype=str, keep_default_na=False)
+    for anchor in anchors[anchors["tier"] == "all_data"].itertuples():
+        line = all_data[(all_data["city"] == anchor.city) & all_data["method"].isin(["anchor + index", "anchor"])]
+        key = line["index_series_key"].dropna().iloc[0]
+        series = index[index["series_key"] == key].set_index("period")["index_value"]
+        if currency[key] != "EUR":
+            per_eur = rates[rates["currency"] == currency[key]].groupby("quarter")["units_per_eur"].mean()
+            series = series / per_eur.reindex(series.index)
+        year, _, part = anchor.period.partition("-")
+        anchor_quarters = [q for q in series.index if q.startswith(year) and (not part or q.endswith(part))]
+        base = series[anchor_quarters].mean()
+        gaps = [abs(r.eur_per_m2 - float(anchor.eur_per_m2) * series[r.period] / base) for r in line.itertuples()]
+        latest = line.iloc[-1]
+        add(anchor.city, f"All-data anchor, {latest['period']} € per m²", latest["eur_per_m2"],
+            float(anchor.eur_per_m2) * series[latest["period"]] / base)
+        add(anchor.city, f"All-data anchor, largest gap over {len(gaps)} quarters", 0, max(gaps))
+
     monthly = fx[fx["period_type"] == "month"].assign(month=lambda f: f["period_start"].str[:7])
     mpgi = read("apartment_level_zagreb_mpgi.csv", ref)
     cross = prices[(prices["city"] == "Zagreb") & (prices["source_role"] == "crosscheck")]

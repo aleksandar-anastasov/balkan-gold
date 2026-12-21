@@ -151,6 +151,7 @@ def price_crosschecks(prices: pd.DataFrame) -> dict[tuple[str, str], dict[str, t
 
 def anchor_caps() -> dict[tuple[str, str], str]:
     anchors = pd.read_csv(CURATED_DIR / "anchors.csv", dtype=str, keep_default_na=False)
+    anchors = anchors[anchors["tier"] == "official"]  # All-data anchors are rated on their own line (cap Low)
     return {(row.city, row.price_type): row.confidence for row in anchors.itertuples()}
 
 

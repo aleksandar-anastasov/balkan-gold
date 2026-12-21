@@ -116,7 +116,7 @@ One pair for the whole story, at the top right of the questions block (positions
 
 - **Data tier toggle:** Button slicer, field `'Data tier'[Data tier]` (sorted by its order column), Single select and Force selection on, 1 row × 2 columns. Pill: corners 18 px, border 1 px #1E3A2F, values Segoe UI 14 semibold, centred. Selected: text #FFFDF8 on #1E3A2F; not selected: text #1E3A2F on #FFFDF8. Header, title, background and shadow off. Select **Official** before you save.
 - **Group filter:** Slicer, Style Dropdown, field `Group[Group]` (sorted by `Group order`), Single select on, "Select all" off, header off. Values Segoe UI 14 #1E3A2F on #FFFDF8, border 1 px #E6DDCB, corners 18 px. Select **All capitals** before you save.
-- **Note** under them (drawn by `HTML home questions`): "All data adds unofficial estimates for Athens, Bucharest and Tirana (marked “estimate”)." The city names are live: the capitals with an All-data € level.
+- **Note** under them (drawn by `HTML home questions`): "All data adds unofficial estimates for Athens, Bucharest, Pristina, Skopje and Tirana (marked “estimate”)." The city names are live: the capitals with an All-data € level. The note is 372 px wide (two lines).
 - **Edit interactions:** leave both slicers on **Filter** for every visual (the default). No sync groups: there is one pair, on one page.
 - **Layer order:** keep the two slicers above `HTML home questions` in **View > Selection**.
 
@@ -133,8 +133,8 @@ One pair for the whole story, at the top right of the questions block (positions
 
 - Counts on price in salaries (Q3 line 2, Q4) use the rounded value: below 100 wages rose faster (more affordable), above 100 slower (less affordable), exactly 100 (a 0% change) is "about the same" / "about even" and is named (Zagreb, 99.9). Page 1's counts on price in gold already leave 0% out (rounded below 100 / above 100). Q4 line 2 names the biggest and the smallest € price rise since the price-in-salaries base year, with "(since <year>)" when that isn't 2010. Q1 line 2 stays on one line up to 56 characters (measured in Segoe UI for every pair of capitals); a longer one breaks before its second part. Q5 uses one 12-month window per group: it ends at the latest quarter every capital with quarterly data has (Q2 2026 today, set by Belgrade, Sofia, Zagreb, Ljubljana and Athens), for the median € change, the median change in gold, gold's own price and the fastest and slowest capital; the window is named in line 1 and in the strip's small print. Q5 line 2 names the fastest and slowest capital with quarterly data; with All data it adds the capitals whose change comes from All-data annual points, in muted gold: "Estimates: Bucharest +15%, Tirana +5% (2024 → 2025)." They are never the fastest or slowest.
 - **All data:** Q1, Q4 and Q6 don't change. Q2, Q3 (line 1) and Q5 may name All-data values, marked "(estimate)" in muted gold #9A7B45. A small tag "changed by All data" appears next to "Question N" when All data is on **and** the answer differs from the Official one. Expected with All data, all capitals:
-  - Q2: **From 1.2 to 3.2 kg.** Least in Bucharest (estimate), most in Ljubljana. / Biggest drop since 2010: Athens, 8.4 → 2.6 kg (estimate). Tag shown.
-  - Q3: **From 10 to 20 years.** 10.2 in Bucharest (estimate), 19.6 in Ljubljana. Tag shown.
+  - Q2: **From 0.9 to 3.2 kg.** Least in Pristina (estimate), most in Ljubljana. / Biggest drop since 2010: Ljubljana, 7.4 → 3.2 kg. Tag shown.
+  - Q3: **From 8 to 20 years.** 8.0 in Athens (estimate), 19.6 in Ljubljana. Tag shown.
   - Q5: tag shown; line 2 becomes "Fastest: Sarajevo +21%; slowest: Pristina +4%. Estimates: Bucharest +15%, Tirana +5% (2024 → 2025)."
   - The exact strings, and the EU views, are in `smoke-test-v1.1.md` ("v1.1 questions").
 

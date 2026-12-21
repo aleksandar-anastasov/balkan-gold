@@ -635,8 +635,8 @@ DEFINE
 
     // ---- Confidence ------------------------------------------------------------------------------------
     // CityConfidence has one row per city, measure and tier. The Official rating is used, except with All data
-    // selected where the city has an All-data rating for that measure (€ level from All data: Athens, Bucharest,
-    // Tirana). [Confidence] follows a CityConfidence[measure] in
+    // selected where the city has an All-data rating for that measure (€ level from All data: Skopje, Athens,
+    // Bucharest, Tirana, Pristina). [Confidence] follows a CityConfidence[measure] in
     // context (e.g. a table visual listing measures or a named variant below). With none in context it rates the
     // city's headline: price in gold, falling back to the price index since 2010. Blank where not rated.
 
@@ -1653,8 +1653,8 @@ DEFINE
     // ---- v1.1: data tier and groups --------------------------------------------------------------------
     // Version 1.1 (docs/storyboard-v1.1.md). 'Data tier' (Official, All data) and 'Group' are disconnected slicer
     // tables (dax/model-tables.tmdl). Official is the default. All data only fills gaps: a city's € level comes from
-    // All data only where its Official headline has none (ApartmentPrices[line_use] = "gap fill": Athens, Bucharest,
-    // Tirana); "second source" rows (Belgrade, Ljubljana, Sarajevo) are markers, never part of a city's value. Index
+    // All data only where its Official headline has none (ApartmentPrices[line_use] = "gap fill": Skopje, Athens,
+    // Bucharest, Tirana, Pristina); "second source" rows (Belgrade, Ljubljana, Sarajevo) are markers, never part of a city's value. Index
     // measures (price in gold, in salaries, in EUR) are Official in both views. Groups follow membership today
     // (CityGroups, from memberships.csv); page-level measures (medians, counts, sentences) read the selected group,
     // per-city chart rows carry [In selected group] for a visual filter.
@@ -3858,7 +3858,7 @@ DEFINE
 
     // format: | folder: v1.1 Home questions
     MEASURE _Measures[Q: estimate cities] =
-        // The capitals that All data adds (gap-fill € levels), in alphabetical order: "Athens, Bucharest and Tirana".
+        // The capitals that All data adds (gap-fill € levels), in alphabetical order: "Athens, Bucharest, Pristina, Skopje and Tirana".
         VAR CityRows =
             CALCULATETABLE (
                 VALUES ( ApartmentPrices[city] ),
@@ -4523,7 +4523,7 @@ DEFINE
                 & "<div style='display:flex;justify-content:space-between;height:110px;'><div>"
                 & "<div style='height:18px;margin-top:4px;font-size:14px;font-weight:600;line-height:18px;letter-spacing:2.8px;color:#A8864A;'>SIX QUESTIONS, ANSWERED WITH DATA</div>"
                 & "<div style='height:52px;margin-top:5px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:40px;font-weight:700;line-height:48px;letter-spacing:-0.5px;color:#1E3A2F;'>Start with a question</div></div>"
-                & "<div style='box-sizing:border-box;width:372px;padding-top:73px;'><div style='width:270px;font-size:12px;line-height:17px;color:#5E6B62;'>All data adds unofficial estimates for " & [Q: estimate cities]
+                & "<div style='box-sizing:border-box;width:372px;padding-top:73px;'><div style='width:372px;font-size:12px;line-height:17px;color:#5E6B62;'>All data adds unofficial estimates for " & [Q: estimate cities]
                 & " (marked " & UNICHAR ( 8220 ) & "estimate" & UNICHAR ( 8221 ) & ").</div></div></div>"
                 & "<div class='bh-up' style='display:grid;grid-template-columns:repeat(3,1fr);column-gap:32px;row-gap:53px;margin-top:29px;'>"
                 & CONCATENATEX (
@@ -4734,7 +4734,7 @@ CALCULATETABLE (
     TREATAS ( { "Official" }, 'Data tier'[Data tier] )
 )
 
-// v1.1 cities, All data: Athens, Bucharest and Tirana gain € values (gap fill); every index measure is unchanged.
+// v1.1 cities, All data: Skopje, Athens, Bucharest, Tirana and Pristina gain € values (gap fill); every index measure is unchanged.
 EVALUATE
 CALCULATETABLE (
     ADDCOLUMNS (
