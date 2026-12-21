@@ -1,6 +1,6 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "description": "Page 1. Rows: DimDate[QuarterStart]. Values: P1 chart: apartment, P1 chart: gold, P1 chart: series, P1 chart: title, P1 chart: source, P1 chart: confidence, Data tier label. Apartment € index and gold € index, both = 100 in the base-year average: the group median by default, the highlighted capital when one is chosen. The shaded band is the gap; both line ends carry their value.",
+  "description": "Page 1. Rows: DimDate[QuarterStart]. Values: P1 chart: apartment, P1 chart: gold, P1 chart: series, P1 chart: title, P1 chart: source, P1 chart: confidence, Data tier label. Apartment € index and gold € index, both = 100 in the base-year average: the group median by default, the highlighted capital when one is chosen. The shaded band is the gap; both line ends carry their value and quarter, e.g. \"Gold 419 (Q2 2026)\".",
   "data": {
     "name": "dataset"
   },
@@ -9,7 +9,7 @@
   "padding": {
     "left": 4,
     "top": 34,
-    "right": 112,
+    "right": 176,
     "bottom": 4
   },
   "layer": [
@@ -309,7 +309,7 @@
           },
           "transform": [
             {
-              "calculate": "datum.Series + ' ' + format(datum.value, '.0f')",
+              "calculate": "datum.Series + ' ' + format(datum.value, '.0f') + ' (Q' + quarter(datum.QuarterStart) + ' ' + year(datum.QuarterStart) + ')'",
               "as": "EndLabel"
             }
           ]

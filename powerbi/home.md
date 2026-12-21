@@ -1,0 +1,152 @@
+# Home: the story page
+
+Version 1.1 is one long page plus four hidden pages. Home holds the first screen, "Start with a question", one section per question (section 1 built, sections 2–6 placeholders for now) and the footer. The hidden pages (City profile, Sources and licences, How we calculate, About this project) open from the top links and the footer. This replaces the pages 1–8 of `page-0.md` and `page-1.md`.
+
+Before you start, the model must be set up as in `README.md`, with this version's `dax/measures.tmdl` applied (276 measures) and refreshed.
+
+Positions are x, y, width, height in pixels (**Format > General > Properties**).
+
+Previews (headless Chrome, the measures' real output; native visuals drawn as stand-ins):
+
+- `preview/home_desktop.png`: the whole page, Official data, all capitals, no capital highlighted;
+- `preview/home_desktop_buttons.png`: the same, with the invisible buttons outlined in red dashes;
+- `preview/home_section1_skopje.png`: section 1 with Skopje clicked in the ranked list;
+- `preview/home_section1_all-data_eu.png`: section 1 with All data and the EU group;
+- `preview/home_phone.png`: what a phone shows (section 7).
+
+Run `python powerbi/preview/render_home.py` to redraw them. It stops if a mirror's style is missing from `measures.dax`, if any block is taller than its visual, or if a one-line text is cut.
+
+```
+ y     0 ┌──────────────────────────────────────────────────────────────┐
+         │ [2D] 2DATAiL (● Updated …)          Questions · Cities · Sources │  first screen
+   188   │ eyebrow, headline, subline, (Explore the answers ↓) or pick a city │  map image on the right
+   626   │ 3.1 → 1.6 kg  │ 15.5 → 14.1 years │ +10% € · −16% gold          │  strip
+   860   │ Start with a question: 01 02 03 / 04 05 06                       │
+  1320   │ Section 1 · Gold or apartment (810)    [Official|All data] [Group] │
+  2130   │ Section 2 · placeholder (810)                                    │
+  2940   │ Section 3 · placeholder                                          │
+  3750   │ Section 4 · placeholder                                          │
+  4560   │ Section 5 · placeholder                                          │
+  5370   │ Section 6 · placeholder                                          │
+  6180   │ Footer: dark forest band (380)                                   │
+  6560   └──────────────────────────────────────────────────────────────┘
+```
+
+## 1. Page settings
+
+1. Rename the page `Home` and keep it first in the page order.
+2. **Canvas settings:** Type Custom, **1440 × 6560**, vertical alignment Top. Microsoft documents no maximum; Desktop is reported to refuse 10000 and above, so 6560 leaves room. When the sections are built, change the height here and move the footer and its buttons.
+3. **Canvas background:** colour #F5F1E8, no image. **Wallpaper:** #F5F1E8. The map is not a canvas background any more: an image set to Fit would stretch over the whole tall page.
+4. **Page view: Fit to width.** In Desktop, **View > Page view > Fit to width**, with Home open, then save and publish. The setting is saved with the page, and the published report opens with it: the page fills the window's width and scrolls down. With Fit to page, the default, a 6560 px page would shrink to a thin strip. Check after publishing: open the Publish to web link and confirm the page scrolls. If it opens at Fit to page, open the report in the Service, choose **Edit > View > Fit to width**, and save.
+5. **Map:** Insert > Image, `powerbi/assets/bg_home.png`, at **0, 0, 1440, 810**, scaling **Fit**, alt text "Map of the 11 capitals". In **View > Selection**, send it to the back.
+
+## 2. First screen and questions
+
+HTML Content visuals, settings as in `page-a.md` section 3 (title, background, border and shadow off, padding 0). Every measure draws on a transparent background and follows the no-scrollbar rule of `page-0.md` section 2.
+
+| Visual | Measure | x | y | w | h |
+|---|---|---|---|---|---|
+| Brand | `HTML home brand` | 56 | 24 | 360 | 32 |
+| Top links | `HTML home top links` | 1136 | 28 | 248 | 24 |
+| Intro | `HTML home intro` | 56 | 188 | 760 | 330 |
+| Strip | `HTML home strip` | 56 | 626 | 1328 | 148 |
+| Questions | `HTML home questions` | 56 | 860 | 1328 | 424 |
+
+- **Top links:** "Questions" is plain text (muted, no button); "Cities" and "Sources" carry buttons (section 5).
+- **Intro:** as built. The pill now reads "Explore the answers ↓" and has no button: Power BI can't scroll within a page, so it points down instead. "or pick a city" opens City profile.
+- **Strip:** three medians over the capitals with data, Official data, all capitals. Each has a big number, one line whose words are live (ratio words, more or less affordable, rose or fell), and small print with the count and the later base years. Expected (data of 2026-12-20):
+  1. **3.1 → 1.6 kg**: "of gold buy 70 m²: about half as much as in 2010". Small print: "Median of 6 capitals with a € level · Sarajevo from 2015".
+  2. **15.5 → 14.1 years**: "of average net pay buy 70 m²: slightly more affordable, as wages rose faster". Small print: "Median of 6 capitals with a € level · Sarajevo from 2016, Podgorica from 2012".
+  3. **+10% € · −16% gold**: "last 12 months: apartments rose in euros, but got cheaper in gold". Small print: "Median of 9 capitals · latest quarter vs a year earlier".
+- **Questions:** "Start with a question", then the six questions of the `Page question` table, each with a live line that doesn't repeat the strip, and a "↓ below" cue (no buttons). Expected:
+  1. "Gold ×4.2 since 2010, the median apartment ×2.1, both in euros."
+  2. "Biggest drop: Ljubljana, 7.4 → 3.2 kg of gold for 70 m²."
+  3. "From 11.1 years of average pay in Sofia to 19.6 in Ljubljana."
+  4. "Sofia: apartments +210% since 2010, wages +351%."
+  5. "Apartments +10% in euros, gold about +35%." Gold's own € price over the same 12-month windows, to the nearest 5%.
+  6. "Price in gold: EU capitals 46, outside the EU 53 (base year = 100)."
+
+The first screen and the questions ignore the Data tier toggle and the Group filter of the sections: their measures fix Official data and all capitals.
+
+## 3. Section 1: Gold or apartment (y 1320 to 2130)
+
+| Visual | Type | Content | x | y | w | h |
+|---|---|---|---|---|---|---|
+| Header | HTML Content | `HTML frame header`, visual filter `'Page question'[Page]` = 1 | 56 | 1360 | 1000 | 80 |
+| Data tier toggle | Button slicer | `'Data tier'[Data tier]` | 1080 | 1384 | 168 | 32 |
+| Group filter | Slicer, dropdown | `Group[Group]` | 1264 | 1384 | 120 | 32 |
+| Chart | Deneb | `deneb/lines-gold-or-apartment.json` | 56 | 1456 | 944 | 520 |
+| Conclusion | HTML Content | `HTML page 1 conclusion` | 56 | 1984 | 944 | 88 |
+| Panel | HTML Content | `HTML page 1 panel` | 1040 | 1456 | 344 | 216 |
+| Ranked list | Clustered bar chart | `HighlightCity[city]`, `P1 list: price in gold` | 1040 | 1680 | 344 | 296 |
+| List note | HTML Content | `HTML page 1 list note` | 1040 | 1984 | 344 | 88 |
+
+- **Toggle and group filter:** settings as in `page-0.md` section 6, smaller: values Segoe UI 12, corners 16 px. Official and All capitals selected before you save.
+- **Chart:** Deneb fields as in the spec's `description`. Both line ends are labelled with value and quarter ("Gold 419 (Q2 2026)", "Apartment 208 (Q2 2026)"). In Deneb's settings, turn **cross-filtering off**: the chart only reads the highlight.
+- **Highlight by clicking the list.** The ranked list is a native bar chart, so a click on a bar cross-filters `HighlightCity`, and the chart, the conclusion and the how-to-read line switch to that capital. A second click clears it: the chart then shows the "Median of all capitals" (or "Median of capitals in “EU”" for a group). No highlight slicer is needed.
+  - **Y axis:** `HighlightCity[city]`. **X axis:** `P1 list: price in gold`. **Tooltips:** `P1 list: base label`, `P1 list: confidence`.
+  - **Sort:** `P1 list: price in gold`, ascending (cheapest in gold first).
+  - **Format:** bars #B08D57; data labels on, 0 decimals, Segoe UI 12 #1E2B24; Y axis labels Segoe UI 12 #1E2B24, no title; X axis off; gridlines off; title, background and border off.
+  - Bucharest (under review) and Tirana (no source) have no value, so no bar; the list note names them.
+- **Edit interactions** (select the ranked list, **Format > Edit interactions**): **Filter** on the chart and the conclusion; **None** on every other visual of the page. The first screen, questions and the other sections must not react to a click in the list.
+- **Expected** (Official, all capitals, no highlight): header "In all 9 capitals, a 70 m² apartment now costs less gold than in its base year (median 50, base year = 100)."; panel "9 of 9", median 50; list from Athens 30 to Sofia 74; conclusion "From 2010 to Q2 2026, the median apartment price of the 9 capitals rose 108% in euros and gold rose 319%, so the same apartment now costs about half as much gold." With Skopje clicked: "From 2010 to Q3 2026, apartment prices in Skopje rose 113% in euros and gold rose 301%, so the same apartment now costs about half as much gold."
+
+## 4. Sections 2–6 (placeholders) and footer
+
+| Visual | Measure | Visual filter `'Page question'[Page]` | x | y | w | h |
+|---|---|---|---|---|---|---|
+| Section 2 | `HTML section placeholder` | 2 | 56 | 2170 | 1328 | 730 |
+| Section 3 | `HTML section placeholder` | 3 | 56 | 2980 | 1328 | 730 |
+| Section 4 | `HTML section placeholder` | 4 | 56 | 3790 | 1328 | 730 |
+| Section 5 | `HTML section placeholder` | 5 | 56 | 4600 | 1328 | 730 |
+| Section 6 | `HTML section placeholder` | 6 | 56 | 5410 | 1328 | 730 |
+| Footer | `HTML story footer` | – | 0 | 6180 | 1440 | 380 |
+
+- **Footer:** **Allow opening URLs** on (GitHub and the external links). Dark forest band with the mark in reverse (ivory "2", champagne "D"), the description, a "Data as of" pill (latest gold week), then three columns showing only links whose pages exist: Explore (City profile), About the data (Sources and licences, How we calculate), Project (About this project, GitHub ↗, and the first post and 2DATAiL on LinkedIn once their URLs are set). Bottom line: ©, non-commercial note, BNR credit. No "Back to top".
+- **External URLs:** set them in the measures `Footer: first post URL` and `Footer: LinkedIn URL` (today empty, so the links are left out), regenerate the TMDL and apply it. Adding a link moves nothing: the Project column grows downwards below GitHub.
+
+## 5. Invisible buttons
+
+Insert > Buttons > **Blank**: fill, border, text, icon and shadow off in every state; action **Page navigation**; tooltip and alt text = the visible text. Keep them above the HTML visuals in **View > Selection**.
+
+| Button | Over | Destination | x | y | w | h |
+|---|---|---|---|---|---|---|
+| Cities | top link | City profile | 1248 | 28 | 60 | 24 |
+| Sources | top link | Sources and licences | 1328 | 28 | 56 | 24 |
+| Pick a city | "or pick a city" | City profile | 328 | 466 | 132 | 48 |
+| City profile | footer, Explore | City profile | 704 | 6268 | 200 | 28 |
+| Sources and licences | footer, About the data | Sources and licences | 924 | 6268 | 200 | 28 |
+| How we calculate | footer, About the data | How we calculate | 924 | 6296 | 200 | 28 |
+| About this project | footer, Project | About this project | 1144 | 6268 | 200 | 28 |
+
+Check them against `preview/home_desktop_buttons.png`. In Publish to web a button opens its page with one click; in Desktop, Ctrl+click.
+
+**Tab order:** Cities, Sources, Pick a city, the toggle, the group filter, the ranked list, then the footer buttons. Hide the HTML visuals from tab order.
+
+## 6. Hidden pages
+
+Four pages, each **hidden** (right-click the tab > Hide page) so it opens only from a button. Each has a **"← Back to the story"** button: Insert > Buttons > Blank, text "← Back to the story" (Segoe UI 13, semibold, #1F3A2E), fill off, border off, action Page navigation to Home.
+
+| Page | Canvas | Back button | Header measure | Content |
+|---|---|---|---|---|
+| `City profile` | 1440 × 810 | 56, 24, 200, 32 | `HTML page city profile` at 56, 64, 1328, 80 | `HTML page stub` at 56, 168, 1328, 600 |
+| `Sources and licences` | 1440 × 860 | 24, 16, 200, 32 | `HTML page sources` at 24, 56, 1392, 80 | today's A5 content, 44 px lower (below) |
+| `How we calculate` | 1440 × 810 | 56, 24, 200, 32 | `HTML page how we calculate` at 56, 64, 1328, 80 | `HTML page stub` at 56, 168, 1328, 600 |
+| `About this project` | 1440 × 810 | 56, 24, 200, 32 | `HTML page about` at 56, 64, 1328, 80 | `HTML page stub` at 56, 168, 1328, 600 |
+
+**Sources and licences** takes page A5's content: duplicate page A5, rename it, set the canvas to 1440 × 860, delete A5's header and put `HTML page sources` in its place, then move the other three blocks down 44 px: `HTML A5 sources` 24, 148, 936, 642; `HTML A5 how to read` 976, 148, 440, 642; `HTML footer A5` 24, 806, 1392, 32. Page A5 itself stays as it is until version 1 is retired.
+
+Page view of the hidden pages: Fit to page (the default).
+
+## 7. Phones: no mobile layout in Publish to web
+
+Microsoft's Publish to web page lists "Mobile layout views" as not supported, and its mobile-layout page says browsers always show the standard view. So the public link shows this page on a phone too, scaled to the phone's width (Fit to width) and scrolling. `preview/home_phone.png` is that view at 390 px: the headline, the big numbers and the charts read; the body text (12–15 px on the canvas) comes out at 3–4 px and needs zooming in. There is no mobile layout to build for Home. The phone layout of the earlier Home (`page-0.md` section 4, `bg_home_phone_v2.png`) is not used.
+
+## 8. Sync
+
+**View > Sync slicers.** The Data tier toggle and the Group filter of section 1 use the group names `tier` and `group`, with **Sync field changes** and **Sync filter changes** ticked. When sections 2–6 get their own copies on the same page, give each copy the same group names, and check in Desktop that a change in one copy moves the others. Slicers that share a sync group are kept in step, but this setup, several copies on one page, hasn't been tried in this project. If they don't follow, keep one pair and set **Edit interactions** so it filters every section.
+
+## 9. Check
+
+- In DAX query view, run `measures.dax`. The "v1.1 Home" `EVALUATE` returns one row (strip, small print, six question lines, the helpers), and the "v1.1 page 1" `EVALUATE` returns four views of section 1, now with `P1: not ranked`. Compare them with `smoke-test-v1.1.md`, or paste them into `qa/dax_result.tsv` and run `python qa/check_headlines.py --dax qa/dax_result.tsv`.
+- Switch the toggle to All data and the group to EU: the first screen and the questions must not change; section 1 must show "4 of 4", median 46, and "Median of capitals in “EU”".

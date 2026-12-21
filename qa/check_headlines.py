@@ -737,6 +737,7 @@ def v11_city(data: dict, city: str, tier: str) -> dict:
         if year_earlier in index_q.index:
             row["change_eur"] = index_q[latest] / index_q[year_earlier] - 1
             row["change_gold"] = in_gold(latest) / in_gold(year_earlier) - 1
+            row["change_gold_price"] = gold_quarter[latest] / gold_quarter[year_earlier] - 1
             row["window"] = f"Q{(year_earlier.month - 1) // 3 + 1} {year_earlier.year} to Q{(latest.month - 1) // 3 + 1} {latest.year}"
         if len(wages):
             salary_base = max(base, int(wages.index.min()))
@@ -787,7 +788,8 @@ def v11_recompute(ref: str | None) -> dict:
     for tier in V11_TIERS:
         for group in members:
             g = {}
-            for key in ("price_in_gold", "price_in_salaries", "kg_latest", "years_avg_latest", "change_eur"):
+            for key in ("price_in_gold", "price_in_salaries", "kg_latest", "kg_base", "years_avg_latest", "years_avg_base",
+                        "change_eur", "change_gold", "change_gold_price"):
                 g[key], g[key + "_n"] = median(tier, group, key)
             cities = [result["cities"][tier][c] for c in members[group]]
             g["cheaper_in_gold"] = sum(dax_round(c["price_in_gold"]) < 100 for c in cities if "price_in_gold" in c)
@@ -835,47 +837,126 @@ def v11_recompute(ref: str | None) -> dict:
     return result
 
 
+def ratio_words(ratio: float) -> str:
+    """Ratio words of the Home strip and the page 1 conclusion: halves, thirds and quarters within 0.04, twice within
+    0.08, three times within 0.12, otherwise the rounded percentage less or more (DAX: the same SWITCH)."""
+    for target, words, tolerance in ((1, "about as much", .04), (.5, "about half as much", .04),
+                                     (1 / 3, "about a third as much", .04), (.25, "about a quarter as much", .04),
+                                     (2 / 3, "about two thirds as much", .04), (.75, "about three quarters as much", .04),
+                                     (2, "about twice as much", .08), (3, "about three times as much", .12)):
+        if abs(ratio - target) <= tolerance:
+            return words
+    return f"{dax_round((1 - ratio) * 100):.0f}% less" if ratio < 1 else f"{dax_round((ratio - 1) * 100):.0f}% more"
+
+
+def signed_pct(change: float) -> str:
+    return ("+" if change > 0 else MINUS if change < 0 else "") + f"{abs(change):.0%}"
+
+
+def signed_int(value: float) -> str:
+    return ("+" if value > 0 else MINUS if value < 0 else "") + f"{abs(value):.0f}"
+
+
 def v11_home(result: dict) -> dict:
-    """Page 0 (Home): the three numbers of the strip, Official data for all capitals, written independently of the
-    DAX ([Home: …] measures)."""
+    """Home (the story page): the strip of three medians and the six question lines, Official data for all
+    capitals, written independently of the DAX ([Home: …] measures)."""
     cities = result["cities"]["Official"]
     group = result["groups"][("Official", "All capitals")]
+    home: dict = {}
 
-    def signed_pct(change: float) -> str:
-        return ("+" if change > 0 else MINUS if change < 0 else "") + f"{abs(change):.0%}"
+    def later(key_value: str, key_year: str) -> str:
+        return ", ".join(f"{name} from {cities[name][key_year]}" for name in CITIES
+                         if cities[name].get(key_value) is not None and cities[name][key_year] > 2010) or None
 
-    home: dict = {"cheaper": group["cheaper_in_gold"], "ranked": group["price_in_gold_n"]}
-    home["number_1"] = "–" if not home["ranked"] else f"{home['cheaper']} of {home['ranked']}"
-    later = [name for name in CITIES if cities[name].get("price_in_gold") is not None
-             and cities[name]["gold_base_year"] > 2010]
-    home["later"] = (" and ".join([", ".join(later[:-1]), later[-1]]) if len(later) > 1 else later[0]) if later else None
-    home["line_1"] = ("No capital has a price index yet." if not home["ranked"] else
-                      "capitals: a 70 m² apartment now costs less gold than in 2010"
-                      + (f" (later for {home['later']})" if later else "") + ".")
+    # Strip 1: median kg of gold for 70 m², base year -> latest, over the capitals with a € level.
+    home.update(kg_base_median=group["kg_base"], kg_latest_median=group["kg_latest"], kg_cities=group["kg_latest_n"],
+                kg_later=later("kg_latest", "level_base_year"))
+    if group["kg_base"] is None:
+        home.update(strip_number_1="–", strip_line_1="No capital has a € level yet.", strip_note_1=None)
+    else:
+        words = ratio_words(group["kg_latest"] / group["kg_base"])
+        words += " as" if words.endswith("as much") else " than"
+        home.update(strip_number_1=f"{dax_round(group['kg_base'], 1):.1f} → {dax_round(group['kg_latest'], 1):.1f} kg",
+                    strip_line_1=f"of gold buy 70 m²: {words} in 2010",
+                    strip_note_1=f"Median of {group['kg_latest_n']} capitals with a € level"
+                                 + (f" · {home['kg_later']}" if home["kg_later"] else ""))
+    # Strip 2: median years of average net pay for 70 m².
+    home.update(years_base_median=group["years_avg_base"], years_latest_median=group["years_avg_latest"],
+                years_cities=group["years_avg_latest_n"], years_later=later("years_avg_latest", "avg_base_year"))
+    if group["years_avg_base"] is None:
+        home.update(strip_number_2="–", strip_line_2="No capital has a € level and a net wage yet.", strip_note_2=None)
+    else:
+        change = group["years_avg_latest"] / group["years_avg_base"] - 1
+        verdict = ("about as affordable as in 2010, as wages kept pace with prices" if abs(change) < .02 else
+                   "more affordable, as wages rose faster" if change <= -.15 else
+                   "slightly more affordable, as wages rose faster" if change < 0 else
+                   "less affordable, as prices rose faster" if change >= .15 else
+                   "slightly less affordable, as prices rose faster")
+        home.update(strip_number_2=f"{dax_round(group['years_avg_base'], 1):.1f} → {dax_round(group['years_avg_latest'], 1):.1f} years",
+                    strip_line_2=f"of average net pay buy 70 m²: {verdict}",
+                    strip_note_2=f"Median of {group['years_avg_latest_n']} capitals with a € level"
+                                 + (f" · {home['years_later']}" if home["years_later"] else ""))
+    # Strip 3: median 12-month change in € and in gold.
+    home.update(change_eur_median=group["change_eur"], change_gold_median=group["change_gold"],
+                change_gold_price_median=group["change_gold_price"], change_cities=group["change_eur_n"])
+    if group["change_eur"] is None:
+        home.update(strip_number_3="–", strip_line_3="No capital has a 12-month change yet.", strip_note_3=None)
+    else:
+        eur, gold = dax_round(group["change_eur"] * 100), dax_round(group["change_gold"] * 100)
+        eur_words = "rose" if eur > 0 else "fell" if eur < 0 else "held level"
+        gold_words = "got cheaper" if gold < 0 else "got dearer" if gold > 0 else "cost the same"
+        joiner = ", but " if (eur > 0 > gold) or (eur < 0 < gold) else " and "
+        home.update(strip_number_3=f"{signed_int(eur)}% € · {signed_int(gold)}% gold",
+                    strip_line_3=f"last 12 months: apartments {eur_words} in euros{joiner}{gold_words} in gold",
+                    strip_note_3=f"Median of {group['change_eur_n']} capitals · latest quarter vs a year earlier")
+
+    # Question 1: gold and the median apartment, both × since 2010 (page 1's latest values, no capital highlighted).
+    p1 = v11_page1(result["inputs"], result, "Official", "All capitals", None)
+    home["question_1"] = ("No capital has a price index yet." if p1.get("apartment_latest") is None else
+                          f"Gold ×{dax_round(p1['gold_latest'] / 100, 1):.1f} since 2010, the median apartment "
+                          f"×{dax_round(p1['apartment_latest'] / 100, 1):.1f}, both in euros.")
+    # Question 2: the biggest drop in kg of gold for 70 m².
     drops = sorted(((c["kg_base"] - c["kg_latest"], name) for name, c in cities.items()
                     if c.get("kg_base") is not None and c.get("kg_latest") is not None), key=lambda t: (-t[0], t[1]))
     if drops:
         name = drops[0][1]
         c = cities[name]
-        change = dax_round(c["kg_latest"] / c["kg_base"] - 1, 2)
         home.update(kg_city=name, kg_base=c["kg_base"], kg_latest=c["kg_latest"], kg_base_year=c["level_base_year"],
-                    number_2=f"{dax_round(c['kg_base'], 1):.1f} → {dax_round(c['kg_latest'], 1):.1f} kg",
-                    line_2=f"{name}: the biggest drop in kg of gold for 70 m², {c['level_base_year']} to now ({signed_pct(change)}).")
+                    question_2=f"Biggest drop: {name}, {dax_round(c['kg_base'], 1):.1f} → {dax_round(c['kg_latest'], 1):.1f} kg of gold for 70 m².")
     else:
-        home.update(number_2="–", line_2="No capital has a € level yet.")
+        home["question_2"] = "No capital has a € level yet."
+    # Question 3: the cheapest and the dearest capital in years of average net pay.
+    years = sorted((c["years_avg_latest"], name) for name, c in cities.items() if c.get("years_avg_latest") is not None)
+    if years:
+        low = min(years, key=lambda t: (t[0], t[1]))
+        high = min(years, key=lambda t: (-t[0], t[1]))
+        home["question_3"] = (f"From {dax_round(low[0], 1):.1f} years of average pay in {low[1]} to "
+                              f"{dax_round(high[0], 1):.1f} in {high[1]}.")
+    else:
+        home["question_3"] = "No capital has a € level and a net wage yet."
+    # Question 4: the biggest € price rise since page 4's base year, against wages.
     rises = sorted(((c["since_apartments"], name) for name, c in cities.items() if c.get("since_apartments") is not None),
                    key=lambda t: (-t[0], t[1]))
     if rises:
         name = rises[0][1]
         c = cities[name]
-        rise, wages = dax_round(c["since_apartments"]), dax_round(c["since_wages"])
-        pace = "faster" if wages > rise else "slower" if wages < rise else "about as fast"
         home.update(rise_city=name, rise_apartments=c["since_apartments"], rise_wages=c["since_wages"],
-                    rise_base_year=c["salary_base_year"], number_3=signed_pct((rise - 100) / 100),
-                    line_3=f"{name}: the biggest € price rise since {c['salary_base_year']}. Wages there rose {pace} "
-                           f"({signed_pct((wages - 100) / 100)}).")
+                    rise_base_year=c["salary_base_year"],
+                    question_4=f"{name}: apartments {signed_int(dax_round(c['since_apartments']) - 100)}% since "
+                               f"{c['salary_base_year']}, wages {signed_int(dax_round(c['since_wages']) - 100)}%.")
     else:
-        home.update(number_3="–", line_3="No capital has a price index and a net wage yet.")
+        home["question_4"] = "No capital has a price index and a net wage yet."
+    # Question 5: apartments in euros and gold's own price over the same windows (nearest 5%, "about").
+    if group["change_eur"] is None:
+        home["question_5"] = "No capital has a 12-month change yet."
+    else:
+        gold_price = dax_round(group["change_gold_price"] * 100 / 5) * 5
+        home["question_5"] = (f"Apartments {signed_int(dax_round(group['change_eur'] * 100))}% in euros, gold about "
+                              f"{signed_int(gold_price)}%.")
+    # Question 6: median price in gold, EU against non-EU.
+    eu, non_eu = (result["groups"][("Official", g)]["price_in_gold"] for g in ("EU", "non-EU"))
+    home["question_6"] = ("Not enough capitals with a price index in both groups yet." if eu is None or non_eu is None else
+                          f"Price in gold: EU capitals {dax_round(eu):.0f}, outside the EU {dax_round(non_eu):.0f} (base year = 100).")
     return home
 
 
@@ -913,7 +994,7 @@ def v11_page1(data: dict, result: dict, tier: str, group: str, city: str | None)
         apartment = pd.Series({q: float(pd.Series([index[c][q] for c in in_median if q in index[c].index]).median())
                                for q in quarters}, dtype=float)
         gold = pd.Series({q: gold_quarter[q] / gold_year[2010] * 100 for q in quarters}, dtype=float)
-        series_name = f"Median of {ranked} capitals"
+        series_name = "Median of all capitals" if group == "All capitals" else f"Median of {words}"
 
     page: dict = {"ranked": ranked, "cheaper": cheaper, "median": median, "series": series_name,
                   "apartment": apartment, "gold": gold, "base_year": base}
@@ -922,9 +1003,14 @@ def v11_page1(data: dict, result: dict, tier: str, group: str, city: str | None)
     page["later"] = (" and ".join([", ".join(later[:-1]), later[-1]]) if len(later) > 1 else later[0]) if later else None
     count = (f"In all {ranked}" if cheaper == ranked else f"In none of the {ranked}" if cheaper == 0
              else f"In {cheaper} of {ranked}")
-    page["answer"] = (f"No {words} with a price index yet." if not ranked else
-                      f"{count} {words} with a price index, a 70 m² apartment now costs less gold than in its base year "
+    page["answer"] = (f"No price index for these {words} yet." if not ranked else
+                      f"{count} {words}, a 70 m² apartment now costs less gold than in its base year "
                       f"(median {dax_round(median):.0f}, base year = 100).")
+    coverage = read("coverage.csv", None)
+    price_status = coverage[coverage["measure"] == "price"].set_index("city")["status"]
+    reasons = {"under review": "under review", "not available": "no source"}
+    page["not_ranked"] = ", ".join(f"{c} ({reasons.get(price_status.get(c), 'no index')})" for c in CITIES
+                                   if c in members and cities[c].get("price_in_gold") is None) or None
     if city is not None and base is None:
         page["how_to_read"] = f"No lines for {city}: it has no apartment price index. Clear the highlight to see the median."
     elif city is not None:
@@ -944,23 +1030,18 @@ def v11_page1(data: dict, result: dict, tier: str, group: str, city: str | None)
         a, gl = apartment[last], gold[last]
         page.update(last_quarter=f"Q{(last.month - 1) // 3 + 1} {last.year}", apartment_latest=a, gold_latest=gl)
         a_change, g_change = dax_round(a) - 100, dax_round(gl) - 100
-        price_gold = dax_round(a / gl * 100) - 100
+        ending = f", so the same apartment now costs {ratio_words(dax_round(a / gl * 100) / 100)} gold."
         span = f"From {base} to {page['last_quarter']}, "
         if city is not None:
-            tail = (f"{-price_gold:.0f}% less gold." if price_gold < 0 else f"{price_gold:.0f}% more gold."
-                    if price_gold > 0 else "as much gold as then.")
-            page["conclusion"] = (f"{span}apartment prices in {city} {move(a_change)} in euros and gold {move(g_change)}: "
-                                  f"a 70 m² apartment now costs {tail}")
+            page["conclusion"] = f"{span}apartment prices in {city} {move(a_change)} in euros and gold {move(g_change)}{ending}"
         else:
-            page["conclusion"] = (f"{span}the median apartment price of the {ranked} {words} with a price index "
-                                  f"{move(a_change)} in euros, and gold {move(g_change)}."
-                                  + (" Gold rose faster: the gap between the lines is how much." if g_change > a_change
-                                     else " Apartments rose faster than gold." if g_change < a_change else ""))
+            page["conclusion"] = (f"{span}the median apartment price of the {ranked} {words} {move(a_change)} in euros "
+                                  f"and gold {move(g_change)}{ending}")
     elif city is not None:
         page["conclusion"] = (f"{city} has no apartment price index, so there is nothing to set against gold. Clear the "
                               "highlight to see the median.")
     else:
-        page["conclusion"] = f"No {words} with a price index yet."
+        page["conclusion"] = f"No price index for these {words} yet."
     if city is not None:
         c = cities[city]
         page["city_value"] = dax_round(c["price_in_gold"]) if c.get("price_in_gold") is not None else None
@@ -991,13 +1072,18 @@ V11_GROUP_COLUMNS = [
     ("Group gap in salaries", "gap_salaries", 1),
 ]
 V11_HOME_COLUMNS = [
-    ("Home: cities cheaper in gold", "cheaper", 0), ("Home: cities with price in gold", "ranked", 0),
     ("Home: kg drop city", "kg_city", "text"), ("Home: kg drop base", "kg_base", 2), ("Home: kg drop latest", "kg_latest", 2),
     ("Home: kg drop base year", "kg_base_year", "year"), ("Home: price rise city", "rise_city", "text"),
     ("Home: price rise apartments", "rise_apartments", 1), ("Home: price rise wages", "rise_wages", 1),
     ("Home: price rise base year", "rise_base_year", "year"),
-    ("Home: later base cities", "later", "text"), ("Home: number 1", "number_1", "text"), ("Home: line 1", "line_1", "text"), ("Home: number 2", "number_2", "text"),
-    ("Home: line 2", "line_2", "text"), ("Home: number 3", "number_3", "text"), ("Home: line 3", "line_3", "text"),
+    ("Home: kg base median", "kg_base_median", 2), ("Home: kg latest median", "kg_latest_median", 2),
+    ("Home: kg cities", "kg_cities", 0), ("Home: kg later base", "kg_later", "text"),
+    ("Home: years base median", "years_base_median", 1), ("Home: years latest median", "years_latest_median", 1),
+    ("Home: years cities", "years_cities", 0), ("Home: years later base", "years_later", "text"),
+    ("Home: 12-month € median", "change_eur_median", "pct"), ("Home: 12-month gold median", "change_gold_median", "pct"),
+    ("Home: 12-month gold price median", "change_gold_price_median", "pct"), ("Home: 12-month cities", "change_cities", 0),
+    *((f"Home: strip {part} {n}", f"strip_{part}_{n}", "text") for n in (1, 2, 3) for part in ("number", "line", "note")),
+    *((f"Home: question {n}", f"question_{n}", "text") for n in range(1, 7)),
 ]
 V11_PAGE1_COLUMNS = [
     ("Cities with price in gold", "ranked", 0), ("Cities cheaper in gold", "cheaper", 0),
@@ -1005,7 +1091,7 @@ V11_PAGE1_COLUMNS = [
     ("P1: apartment latest", "apartment_latest", 1), ("P1: gold latest", "gold_latest", 1),
     ("P1 chart: series", "series", "text"), ("P1: later base cities", "later", "text"),
     ("Answer: gold or apartment", "answer", "text"), ("P1: conclusion", "conclusion", "text"),
-    ("How to read: gold or apartment", "how_to_read", "text"),
+    ("How to read: gold or apartment", "how_to_read", "text"), ("P1: not ranked", "not_ranked", "text"),
 ]
 V11_JOIN_COLUMNS = [
     ("Join growth before", "before", "pct1"), ("Join growth after", "after", "pct1"),
@@ -1053,7 +1139,7 @@ def v11_compare_dax(export: pd.DataFrame, path: Path, ref: str | None) -> list[d
     columns = set(export.columns)
     if "Data tier" in columns and "city" in columns:
         kind, key_column, spec = "cities", "city", V11_CITY_COLUMNS
-    elif "Page" in columns and "Home: number 1" in columns:
+    elif "Page" in columns and "Home: strip number 1" in columns:
         kind, key_column, spec = "home", "Page", V11_HOME_COLUMNS
     elif "Page 1 view" in columns:
         kind, key_column, spec = "page 1", "Page 1 view", V11_PAGE1_COLUMNS

@@ -1,18 +1,12 @@
-"""Render previews of page 0 (Home): desktop 1440x810 and phone, in headless Chrome.
+"""Shared helpers for the headless previews, and the mirror of Home's first screen (brand, top links, intro).
 
 The HTML Content visuals are rebuilt in Python with the same markup as their DAX measures and filled with the values
-qa/check_headlines.py recomputes independently from data/processed. Each is drawn in its own iframe at its real size,
-as the visual draws it, over the canvas background (powerbi/assets/bg_home.png, bg_home_phone.png). The invisible
-navigation buttons are not drawn; a second image of each layout outlines them, to check they sit on the text.
+qa/check_headlines.py recomputes independently from data/processed. Each block is drawn in the HTML Content visual's
+own wrapper (frame()); overflows() fails a render if any element is taller than its box (scrollHeight >
+clientHeight) during the fade-in or after it, since that is a scrollbar in Power BI. check_styles() stops the render
+if a style of a mirror is missing from powerbi/dax/measures.dax (mirror and measures drifted apart).
 
-Each block sits in the HTML Content visual's own wrapper (see frame()); the render fails, writing no image, if any
-element of any block is taller than its box (scrollHeight > clientHeight) during the fade-up or after it, since
-that is a scrollbar in Power BI.
-
-Before rendering, every inline style and <style> block used here is looked up in powerbi/dax/measures.dax: one that
-is missing means this mirror and the measures have drifted apart, and the script stops.
-
-Usage: python powerbi/preview/render_page0.py   (writes powerbi/preview/page-0_*.png)
+The previews themselves are written by powerbi/preview/render_home.py.
 """
 
 from __future__ import annotations
@@ -36,32 +30,9 @@ ASSETS = ROOT_DIR / "powerbi" / "assets"
 CHROME_PATHS = [Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe"),
                 Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")]
 
-# Positions (x, y, width, height), as in powerbi/page-0.md.
-DESKTOP = {"brand": (56, 24, 360, 32), "top links": (1136, 28, 248, 24), "intro": (56, 188, 760, 330), "strip": (56, 626, 1328, 148),
-           "footnote": (56, 784, 1328, 18)}
-DESKTOP_BUTTONS = {"Questions": (1136, 28, 92, 24), "Cities": (1248, 28, 60, 24), "Sources": (1328, 28, 56, 24),
-                   "Explore the answers": (56, 466, 248, 48), "or pick a city": (328, 466, 132, 48),
-                   "Answer 1": (56, 750, 140, 24), "Answer 2": (530, 750, 140, 24), "Answer 3": (973, 750, 140, 24)}
-# Phone: the brand row on top, the map below it (bg_home_phone_v2.png, the map with a 56 px ivory band above it).
-PHONE_WIDTH, PHONE_HEIGHT, PHONE_MAP_HEIGHT = 360, 1096, 381
-PHONE = {"brand": (12, 12, 336, 32), "intro": (12, 368, 336, 206), "strip": (12, 598, 336, 432),
-         "footnote": (12, 1042, 336, 40)}
-PHONE_BUTTONS = {"Explore the answers": (12, 530, 212, 44), "or pick a city": (236, 530, 112, 44),
-                 "Answer 1": (12, 706, 140, 24), "Answer 2": (12, 850, 140, 24), "Answer 3": (12, 994, 140, 24)}
-
 STYLE = ("<style>.bh-up{transform-origin:0 0;animation:bhUp .7s cubic-bezier(.2,.7,.2,1) both}"
          "@keyframes bhUp{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}"
-         "@media (prefers-reduced-motion:reduce){.bh-up{animation:none}}"
-         "@media (max-width:720px){.bh-h1{font-size:28px!important;height:64px!important;margin-top:10px!important;"
-         "letter-spacing:-0.3px!important}"
-         ".bh-sub{font-size:14px!important;height:44px!important;max-width:none!important;margin-top:12px!important}"
-         ".bh-act{margin-top:16px!important;height:44px!important}.bh-pill{width:212px!important;height:44px!important;"
-         "font-size:15px!important}"
-         ".bh-link{width:112px!important;margin-left:12px!important}"
-         ".bh-strip{border-top:0!important}.bh-grid{display:block!important}"
-         ".bh-col{height:132px!important;padding:16px 0 0 0!important;border-left:0!important;"
-         "border-top:1px solid #D9CFBC!important;margin-bottom:12px!important}"
-         ".bh-num{font-size:32px!important;height:39px!important}.bh-arrow{left:0!important}}</style>")
+         "@media (prefers-reduced-motion:reduce){.bh-up{animation:none}}</style>")
 RESET = "<style>html,body{margin:0;padding:0;overflow:hidden}#htmlViewer{overflow:hidden}</style>"
 ROOT = "font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;"
 
@@ -70,16 +41,16 @@ def intro() -> str:
     return (STYLE + RESET + f"<div style='{ROOT}background:transparent;'><div class='bh-up'>"
             "<div style='height:16px;line-height:16px;font-size:13px;font-weight:600;letter-spacing:2.5px;color:#B08D57;'>"
             "11 BALKAN CAPITALS · 2010 TO TODAY</div>"
-            "<div class='bh-h1' style='height:144px;margin-top:20px;font-size:64px;font-weight:600;line-height:1.06;"
+            "<div style='height:144px;margin-top:20px;font-size:64px;font-weight:600;line-height:1.06;"
             "letter-spacing:-1px;color:#1F3A2E;'>What does a Balkan<br>apartment really cost?</div>"
-            "<div class='bh-sub' style='height:54px;margin-top:16px;max-width:560px;font-size:18px;line-height:1.5;"
+            "<div style='height:54px;margin-top:16px;max-width:560px;font-size:18px;line-height:1.5;"
             "color:#3E4B43;overflow:hidden;'>One 70 m² apartment, priced in gold, in euros and in years of salary, "
             "in 11 capitals. Updated every week.</div>"
-            "<div class='bh-act' style='display:flex;height:48px;margin-top:28px;'>"
-            "<div class='bh-pill' style='box-sizing:border-box;width:248px;height:48px;display:flex;align-items:center;"
+            "<div style='display:flex;height:48px;margin-top:28px;'>"
+            "<div style='box-sizing:border-box;width:248px;height:48px;display:flex;align-items:center;"
             "justify-content:center;border-radius:24px;background:#1F3A2E;color:#F5F1E8;font-size:16px;font-weight:600;"
-            "line-height:1.25;'>Explore the answers →</div>"
-            "<div class='bh-link' style='box-sizing:border-box;width:132px;margin-left:24px;display:flex;align-items:center;"
+            "line-height:1.25;'>Explore the answers ↓</div>"
+            "<div style='box-sizing:border-box;width:132px;margin-left:24px;display:flex;align-items:center;"
             "font-size:15px;line-height:1.25;color:#1F3A2E;text-decoration:underline;text-underline-offset:4px;'>"
             "or pick a city</div></div></div></div>")
 
@@ -102,44 +73,16 @@ def brand(gold_date) -> str:
 
 def top_links() -> str:
     link = "display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#1F3A2E;"
+    plain = "display:flex;align-items:center;justify-content:center;font-size:14px;color:#5E6B62;"
     dot = "width:20px;display:flex;align-items:center;justify-content:center;color:#B9A57E;"
     return (RESET + f"<div style='{ROOT}line-height:1.25;display:flex;background:transparent;'>"
-            f"<div style='width:92px;{link}'>Questions</div><div style='{dot}'>·</div>"
+            f"<div style='width:92px;{plain}'>Questions</div><div style='{dot}'>·</div>"
             f"<div style='width:60px;{link}'>Cities</div><div style='{dot}'>·</div>"
             f"<div style='width:56px;{link}'>Sources</div></div>")
 
 
-def strip(home: dict) -> str:
-    # The root's 1 px top line is inside its 148 px, so each column is 147 px and the arrows end on the bottom edge.
-    column = ("position:relative;box-sizing:border-box;height:147px;padding:22px 0 0 32px;"
-              "border-left:1px solid #D9CFBC;")
-    number = ("height:49px;font-size:40px;font-weight:600;line-height:1.1;white-space:nowrap;color:#1F3A2E;"
-              "letter-spacing:-0.5px;")
-    line = "height:41px;overflow:hidden;font-size:14px;line-height:1.45;color:#3E4B43;margin-top:8px;max-width:380px;"
-    arrow = ("position:absolute;left:32px;bottom:0;width:140px;height:24px;display:flex;align-items:center;"
-             "font-size:13px;font-weight:600;line-height:1.25;color:#B08D57;")
-
-    def col(n: int, first: bool) -> str:
-        extra = "padding-left:0;border-left:0;" if first else ""
-        return (f"<div class='bh-col' style='{column}{extra}'><div class='bh-num' style='{number}'>{home[f'number_{n}']}</div>"
-                f"<div style='{line}'>{home[f'line_{n}']}</div><div class='bh-arrow' style='{arrow}"
-                f"{'left:0;' if first else ''}'>See the answer →</div></div>")
-
-    return (STYLE + RESET + f"<div class='bh-strip' style='{ROOT}border-top:1px solid #D9CFBC;background:transparent;'>"
-            "<div class='bh-grid bh-up' style='animation-delay:.25s;display:grid;grid-template-columns:442px 443px 443px;'>"
-            + col(1, True) + col(2, False) + col(3, False) + "</div></div>")
-
-
-def footnote(gold_date) -> str:
-    return (RESET + f"<div style='{ROOT}line-height:1.45;display:flex;align-items:center;font-size:11px;color:#7A857D;"
-            "background:transparent;'>"
-            f"Official data, updated weekly · gold to {gold_date.day} {gold_date:%b %Y} · Gold: National Bank of Romania, "
-            "converted to € per kg · Non-commercial project</div>")
-
-
-# The frame of pages 1-8 (header 1000 x 80 and footer 1392 x 24, as in page-0.md section 6): not drawn, only checked
-# for overflow, with every page's real eyebrow and question (dax/model-tables.tmdl) and a long answer sentence, which
-# the header cuts to one line with an ellipsis.
+# The section header (1000 x 80) and the frame footer (1392 x 24): checked for overflow with every section's real
+# eyebrow and question (dax/model-tables.tmdl) and a long answer sentence, which the header cuts with an ellipsis.
 FRAME_HEADER, FRAME_FOOTER = (24, 16, 1000, 80), (24, 772, 1392, 24)
 LONG_ANSWER = ("In 9 of 9 capitals with a price index, a 70 m² apartment costs less gold than in 2010, and in most of them "
                "it also costs fewer years of net salary, though not everywhere and not by the same margin.")
@@ -282,41 +225,3 @@ def screenshot(doc: str, target: Path, size: tuple[int, int]) -> None:
                         f"--window-size={size[0]},{size[1]}", "--virtual-time-budget=3000", f"--user-data-dir={tmp}/profile",
                         f"--screenshot={target}", source.as_uri()], check=True, capture_output=True, timeout=120)
     print(f"Wrote {target}")
-
-
-def main() -> int:
-    home = ch.v11_home(ch.v11_recompute(None))
-    gold_date = ch.recompute(None)["gold"]["week_date"]
-    blocks = {"brand": brand(gold_date), "top links": top_links(), "intro": intro(), "strip": strip(home), "footnote": footnote(gold_date)}
-    headers = {f"frame header, page {n}": frame_header(*q) for n, q in enumerate(frame_questions())}
-    check_styles([*blocks.values(), *headers.values(), frame_footer(gold_date)])
-
-    # Frame of pages 1-8: one header per page question, then the footer, each checked alone at its real size.
-    failed = []
-    for name, fragment, rect in [*((n, f, FRAME_HEADER) for n, f in headers.items()),
-                                 ("frame footer", frame_footer(gold_date), FRAME_FOOTER)]:
-        failed += [f"frame | {line}" for line in overflows(page(1440, 810, "", frame(name, rect, fragment),
-                                                                OVERFLOW_CHECK), (1440, 810))]
-    print(f"frame: {len(headers)} headers and the footer in the HTML Content wrapper, "
-          + ("no block taller than its visual" if not failed else f"{len(failed)} overflow(s)"))
-
-    layouts = [("desktop", (1440, 810), DESKTOP, DESKTOP_BUTTONS,
-                f"url({data_uri(ASSETS / 'bg_home.png')}) 0 0 / 1440px 810px no-repeat"),
-               ("phone", (PHONE_WIDTH, PHONE_HEIGHT), PHONE, PHONE_BUTTONS,
-                f"url({data_uri(ASSETS / 'bg_home_phone_v2.png')}) 0 0 / {PHONE_WIDTH}px {PHONE_MAP_HEIGHT}px no-repeat")]
-    for name, size, rects, buttons, background in layouts:
-        parts = "".join(frame(block, rects[block], blocks[block]) for block in rects)
-        found = overflows(page(*size, background, parts, OVERFLOW_CHECK), size)
-        print(f"{name}: {len(rects)} blocks in the HTML Content wrapper, "
-              + ("no block taller than its visual" if not found else f"{len(found)} overflow(s)"))
-        failed += [f"{name} | {line}" for line in found]
-        if not found:
-            for suffix, extra in (("", ""), ("_buttons", outlines(buttons))):
-                screenshot(page(*size, background, parts + extra), HERE / f"page-0_{name}{suffix}.png", size)
-    if failed:
-        sys.exit("Render failed: content taller than its box (scrollHeight > clientHeight):\n  " + "\n  ".join(failed))
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

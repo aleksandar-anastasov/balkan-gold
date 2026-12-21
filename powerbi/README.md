@@ -57,7 +57,7 @@ Vega-Lite specs for the Deneb visual (free, from AppSource). In each Deneb visua
 
 | Spec | Page | Rows | Draws |
 |---|---|---|---|
-| `lines-gold-or-apartment.json` | 1 | `DimDate[QuarterStart]` | apartment € index (forest) vs gold € index (gold), shaded gap, values at both line ends: the group median, or the highlighted capital |
+| `lines-gold-or-apartment.json` | 1 | `DimDate[QuarterStart]` | apartment € index (forest) vs gold € index (gold), shaded gap, values and quarter at both line ends: the group median, or the highlighted capital |
 | `dumbbell.json` | 2, 3 | `DimCity[city]` | base year vs latest, unit from the `Dumbbell measure` slicer; hollow dots = All data, diamonds = second source |
 | `lines-prices-since-2010.json` | 4 | `DimDate[QuarterStart]` | apartments (forest), net wages (steel blue), consumer prices (dashed) |
 | `diverging-bars.json` | 5 | `DimCity[city]` | 12-month change in euros, gold and salaries; hollow bars = All data |
@@ -73,8 +73,8 @@ Each guide gives positions on the 1440 × 810 canvas, visual by visual.
 - `page-a3.md`: page A3 (index since 2010): the highlight and view slicers, the SVG line chart and the change panel.
 - `page-a4.md`: page A4 (gold vs salaries): the SVG scatter and the "one apartment, four prices" panel.
 - `page-a5.md`: page A5 (sources & methodology): the sources table and "How to read this dashboard".
-- `page-0.md`: version 1.1 page 0 (Home: headline, map background from `assets/`, three live numbers, invisible navigation buttons, phone layout), and the frame pages 1–8 share: header, Data tier toggle, Group filter, footer, slicer sync. Previews in `preview/` (`python powerbi/preview/render_page0.py`).
-- `page-1.md`: version 1.1 page 1 (Gold or apartment?): the frame, the Deneb chart, the city highlight, the side panel and the live conclusion. Previews in `preview/` (`python powerbi/preview/render_page1.py`).
+- `home.md`: version 1.1, one long story page (first screen, questions, section 1, placeholders for sections 2–6, footer) and four hidden pages: positions, buttons, interactions, sync, page view (Fit to width). Previews in `preview/home_*.png` (`python powerbi/preview/render_home.py`).
+- `page-0.md`, `page-1.md`: the earlier multi-page layout of version 1.1, replaced by `home.md`. `page-0.md` still holds the no-scrollbar rule (section 2) and the toggle and group filter settings (section 6).
 
 ## 6. Theme (`theme/`)
 

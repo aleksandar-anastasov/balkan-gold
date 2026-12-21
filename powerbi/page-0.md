@@ -1,5 +1,7 @@
 # Page 0: Home
 
+> **Replaced by `home.md`** (2026-12-21): version 1.1 is now one long story page plus hidden pages. Kept for the rules it defines (no-scrollbar rule, toggle and group filter settings) and as a record.
+
 The landing page of version 1.1. The 2DATAiL mark and an "Updated" pill at the top left, a headline on the left, the map as the canvas background on the right, and a strip of three live numbers at the bottom. Home always shows **Official data for all capitals**: it has no Data tier toggle and no Group filter, and its measures ignore both. Those start on page 1 (section 6).
 
 Before you start, the model must be set up as in `README.md`, with this version's `dax/measures.tmdl` applied (239 measures) and refreshed.

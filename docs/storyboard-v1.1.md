@@ -12,27 +12,29 @@ Agreed 2026-12-20. The model and measures come first; page layouts follow.
 6. **Groups:** EU / non-EU, NATO / non-NATO, uses the euro / non-euro, by membership today; and before vs after joining.
 7. **Trust and sources.**
 
-## Pages
+## Structure (changed 2026-12-21)
 
-| # | Page | Answers |
+One long scrolling story page plus hidden pages. This replaces the earlier plan of nine pages (0 Home, 1–6 one per question, 7 City profile, 8 Sources).
+
+**Home** (1440 wide, height as needed; `powerbi/home.md`), top to bottom:
+
+| Part | Content | Answers |
 |---|---|---|
-| 0 | Home: headline, map, three live numbers, links to the questions | 1, 2, 4 |
-| 1 | Gold or apartment | 1 |
-| 2 | Kilograms of gold | 2 |
-| 3 | Years of salary | 3 |
-| 4 | Prices since 2010 (today's A3 chart, upgraded) | 4 |
-| 5 | Last 12 months | 5 |
-| 6 | Groups | 6 |
-| 7 | City profile | all, for one city |
-| 8 | Sources & how to read | 7 |
+| First screen | brand and "Updated" pill, links (Questions · Cities · Sources), headline, map, a strip of three medians (kg of gold, years of pay, last 12 months) | 2, 3, 5 |
+| Start with a question | the six questions, each with a live line that doesn't repeat the strip, and a "↓ below" cue | 1–6 |
+| Sections 1–6 | one per question, about 810 px each | 1–6 |
+| Footer | dark band: mark, description, "Data as of", links to the hidden pages and outside, ©, non-commercial note, BNR credit | 7 |
 
-## On every page
+**Hidden pages**, opened from the top links and the footer, each with "← Back to the story": City profile, Sources and licences (today's A5 content), How we calculate, About this project.
+
+Power BI can't scroll within a page, so nothing on Home links to a place lower on Home: the questions carry a "↓ below" cue instead of buttons. Publish to web shows no mobile layout: phones see the page scaled to their width.
+
+## In every section
 
 - The question as the title.
 - A live one-sentence answer.
-- The Official / All data toggle: Official by default; All-data points drawn hollow or dashed.
-- A group filter.
-- A synced city highlight.
+- The Official / All data toggle and the group filter (small copies at the section's top, synced): Official by default; All-data points drawn hollow or dashed. The first screen and the questions always show Official data for all capitals.
+- A city highlight: in section 1, a click in the ranked list.
 - A how-to-read line under each chart.
 - Confidence on hover.
 
@@ -48,8 +50,7 @@ Free visuals only: HTML Content for text and cards, Deneb for charts, native sli
   - `dumbbell.json` (pages 2–3);
   - `lines-gold-or-apartment.json` (page 1), `lines-prices-since-2010.json` (page 4), `lines-groups.json` (page 6);
   - `diverging-bars.json` (page 5).
-- **Frame** (pages 1–8): `HTML frame header` (question and live answer, from the `Page question` table), `HTML frame footer`, the Data tier toggle and the Group filter, synced across pages 1–8 (`powerbi/page-0.md`, section 6).
-- **Page 0, Home** (final design, 2026-12-20): headline and subline on the left, the map as the canvas background (`powerbi/assets/`, from `scripts/make_map.py`), three live numbers in a strip, invisible native buttons for navigation. Always Official data for all capitals; no toggle or group filter. Kit in `powerbi/page-0.md`, previews in `powerbi/preview/`. Top left: the 2DATAiL mark and wordmark with an "Updated" pill (latest gold week).
-- **Page 1, Gold or apartment** (2026-12-20): the frame; a Deneb chart of the apartment € index against the gold € index, the group median by default and the highlighted capital when one is chosen, with the gap shaded and both line ends labelled; a live conclusion and how-to-read line under it; a side panel with the group's count of capitals cheaper in gold and the median price in gold. Kit in `powerbi/page-1.md`.
+- **Section header:** `HTML frame header` (question and live answer, from the `Page question` table), one per section.
+- **Home, the story page** (2026-12-21): the first screen with the new strip, "Start with a question", section 1 (Gold or apartment: Deneb chart with labelled line ends, live conclusion, a compact panel and a native ranked list whose click highlights a capital), sections 2–6 as placeholders, the dark footer, and four hidden page stubs. Kit in `powerbi/home.md`, previews `powerbi/preview/home_*.png`. `page-0.md` and `page-1.md` describe the earlier multi-page layout.
 - **Expected values:** `powerbi/smoke-test-v1.1.md`.
 - **Definitions:** `docs/methodology.md`, "Version 1.1 measures".

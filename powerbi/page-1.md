@@ -1,5 +1,7 @@
 # Page 1: Gold or apartment?
 
+> **Replaced by `home.md`** (2026-12-21): version 1.1 is now one long story page plus hidden pages. Kept for the rules it defines (no-scrollbar rule, toggle and group filter settings) and as a record.
+
 Question 1 of `docs/storyboard-v1.1.md`: which kept its value better since 2010, gold or a 70 m² apartment? The page shows two lines from the base year to today, the apartment € index and the gold € index (base-year average = 100). The shaded gap between them is the story. By default the lines are the **median of the selected group**. With a capital chosen in the highlight slicer, they are **that capital's** own lines.
 
 Before you start, set up the model as in `README.md`, with this version's `dax/measures.tmdl` applied (239 measures) and refreshed, and build the frame on this page (`page-0.md`, section 6).
