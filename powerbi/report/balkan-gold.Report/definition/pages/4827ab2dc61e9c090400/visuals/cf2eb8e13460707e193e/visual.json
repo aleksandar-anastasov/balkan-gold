@@ -94,7 +94,7 @@
             "tooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Sources & licences'"
+                  "Value": "'Sources and licences'"
                 }
               }
             }

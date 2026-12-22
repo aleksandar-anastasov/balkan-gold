@@ -94,7 +94,7 @@
             "tooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Questions & Answers'"
+                  "Value": "'Questions & answers'"
                 }
               }
             }
