@@ -6260,25 +6260,6 @@ table _Measures
 		displayFolder: v1.1 City profile
 		lineageTag: 75064d23-ab8b-4cf0-a3d5-f4064cabb22b
 
-	measure 'Accordion test' = ```
-			
-			"<style>
-			.faq details{border-bottom:1px solid #E3DCCB;padding:12px 0;}
-			.faq summary{list-style:none;cursor:pointer;font:600 15px 'Segoe UI';color:#1F3A2E;display:flex;justify-content:space-between;align-items:center;}
-			.faq summary::-webkit-details-marker{display:none;}
-			.faq summary::after{content:'+';font-size:22px;font-weight:400;color:#B08D57;}
-			.faq details[open] summary::after{content:'−';}
-			.faq p{margin:8px 0 0;font:14px/1.5 'Segoe UI';color:#3E4B43;}
-			</style>
-			<div class='faq' style='padding:16px 24px;'>
-			<details open><summary>Why measure apartments in gold?</summary><p>Answer one, open by default.</p></details>
-			<details><summary>Why 70 m²?</summary><p>Answer two. Click the question to open and close it.</p></details>
-			<details><summary>Why net pay, not gross?</summary><p>Answer three.</p></details>
-			</div>"
-			
-			```
-		lineageTag: 12a463ce-50c2-4bda-943b-5ab52c6213bb
-
 	column Value
 		dataType: string
 		isHidden
