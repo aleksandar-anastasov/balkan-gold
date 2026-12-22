@@ -1,0 +1,116 @@
+table MinimumWage
+	lineageTag: 13f7465f-26f8-4fb8-af43-a83faf21fd32
+
+	column city
+		dataType: string
+		lineageTag: 935f57ec-847d-4d44-afdb-704d6833f73c
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: f4e24b90-f691-4864-8c6a-36ca8adf4f85
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = User
+
+	column status
+		dataType: string
+		lineageTag: 55c4ae7b-cb48-41d2-acdb-d91e852b01f6
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column gross_eur
+		dataType: double
+		lineageTag: 689d75c6-ba32-4739-b8cb-e29a0e1a3020
+		summarizeBy: none
+		sourceColumn: gross_eur
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_eur
+		dataType: double
+		lineageTag: a1197900-056e-434a-8c85-c39086cfac36
+		summarizeBy: none
+		sourceColumn: net_eur
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_status
+		dataType: string
+		lineageTag: 58744e6c-3a6b-4e34-8690-938a1cb8dffa
+		summarizeBy: none
+		sourceColumn: net_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column periods
+		dataType: int64
+		formatString: 0
+		lineageTag: 0d8a827c-6dea-4e2a-919d-2842dc646c1c
+		summarizeBy: none
+		sourceColumn: periods
+
+		annotation SummarizationSetBy = User
+
+	column is_complete
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 294c7aa0-b2fd-4fd9-bd65-ce15543573fb
+		summarizeBy: none
+		sourceColumn: is_complete
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_calculated
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: a19f7711-7bf9-4dde-9988-dafbda9684da
+		summarizeBy: none
+		sourceColumn: is_calculated
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_name
+		dataType: string
+		lineageTag: bfd29f6b-e5dc-4da1-9ebc-87a18b0f9187
+		summarizeBy: none
+		sourceColumn: source_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column note
+		dataType: string
+		lineageTag: e3364657-a9da-4e61-950c-c51efc6fc462
+		summarizeBy: none
+		sourceColumn: note
+
+		annotation SummarizationSetBy = Automatic
+
+	partition MinimumWage = m
+		mode: import
+		queryGroup: FactTables
+		source =
+				// Query name: MinimumWage. Paste into a blank query's Advanced Editor (powerbi/README.md).
+				let
+				    Source = fnReadProcessedCsv("minimum_wage_annual.csv", {
+				    {"city", type text}, {"year", Int64.Type}, {"status", type text}, {"gross_eur", type number},
+				    {"net_eur", type number}, {"net_status", type text}, {"periods", Int64.Type}, {"is_complete", type logical},
+				    {"is_calculated", type logical}, {"source_name", type text}, {"note", type text}
+				})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

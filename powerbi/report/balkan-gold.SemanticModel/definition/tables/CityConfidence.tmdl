@@ -1,0 +1,110 @@
+table CityConfidence
+	lineageTag: fb2096c3-3059-4bd4-8be6-023ed644bba3
+
+	column city
+		dataType: string
+		lineageTag: 84111b99-36fe-4994-b0f1-315d21db7de9
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column measure
+		dataType: string
+		lineageTag: 5d8040e5-64fe-4162-8952-d82d639e2109
+		summarizeBy: none
+		sourceColumn: measure
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: a4ca1260-fea8-47f3-bcc6-fac9c0654394
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column confidence
+		dataType: string
+		lineageTag: a50c4311-60fb-4b0c-81dc-0bdae31b4988
+		summarizeBy: none
+		sourceColumn: confidence
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_tier
+		dataType: string
+		lineageTag: b1d7f705-8d44-4bd4-9a74-52da19692624
+		summarizeBy: none
+		sourceColumn: source_tier
+
+		annotation SummarizationSetBy = Automatic
+
+	column cap
+		dataType: string
+		lineageTag: 18ff4bd5-43ad-4669-897c-f6e2ed00a775
+		summarizeBy: none
+		sourceColumn: cap
+
+		annotation SummarizationSetBy = Automatic
+
+	column crosscheck
+		dataType: string
+		lineageTag: adf5ffcd-854b-4ea3-86c5-d51d4a6d398f
+		summarizeBy: none
+		sourceColumn: crosscheck
+
+		annotation SummarizationSetBy = Automatic
+
+	column recency
+		dataType: string
+		lineageTag: f59ec708-c1a7-4627-8e40-a747d9b2162d
+		summarizeBy: none
+		sourceColumn: recency
+
+		annotation SummarizationSetBy = Automatic
+
+	column years_covered
+		dataType: string
+		lineageTag: b13884e7-14ee-4047-a299-b9be8f2991e4
+		summarizeBy: none
+		sourceColumn: years_covered
+
+		annotation SummarizationSetBy = Automatic
+
+	column rule
+		dataType: string
+		lineageTag: 9802a627-fde8-44bc-a478-ca60e36f81fb
+		summarizeBy: none
+		sourceColumn: rule
+
+		annotation SummarizationSetBy = Automatic
+
+	column tier
+		dataType: string
+		lineageTag: 10976947-763b-4ce1-8d2b-1e49875a8a46
+		summarizeBy: none
+		sourceColumn: tier
+
+		annotation SummarizationSetBy = Automatic
+
+	partition CityConfidence = m
+		mode: import
+		queryGroup: FactTables
+		source =
+				// Query name: CityConfidence. Paste into a blank query's Advanced Editor (powerbi/README.md).
+				let
+				    Source = fnReadProcessedCsv("city_confidence.csv", {
+				        {"city", type text}, {"measure", type text}, {"tier", type text}, {"status", type text},
+				        {"confidence", type text}, {"source_tier", type text}, {"cap", type text}, {"crosscheck", type text},
+				        {"recency", type text}, {"years_covered", type text}, {"rule", type text}
+				    }),
+				    // Both tiers: the measures read tier "official", or "all_data" where the All-data view has its own rating.
+				    BothTiers = Source
+				in
+				    BothTiers
+
+	annotation PBI_ResultType = Table
+

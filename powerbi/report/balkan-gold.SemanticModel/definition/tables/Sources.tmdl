@@ -1,0 +1,111 @@
+table Sources
+	lineageTag: 78d8ae8e-7df4-472f-80bd-f517f28936b4
+
+	column used_for
+		dataType: string
+		lineageTag: ffaed4b1-25a7-489d-8573-7a2ca6663303
+		summarizeBy: none
+		sourceColumn: used_for
+
+		annotation SummarizationSetBy = Automatic
+
+	column sort_order
+		dataType: int64
+		formatString: 0
+		lineageTag: fc1898d2-03f0-4006-821c-cd7f72ffffef
+		summarizeBy: none
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = User
+
+	column publisher
+		dataType: string
+		lineageTag: 777fb5b5-9435-433e-8a3b-38f1c78e0841
+		summarizeBy: none
+		sourceColumn: publisher
+		sortByColumn: sort_order
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column publisher_url
+		dataType: string
+		lineageTag: 30350bb8-d28d-4bfe-9a7e-ad2a3ca2923e
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: publisher_url
+		sortByColumn: sort_order
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column cities
+		dataType: string
+		lineageTag: c362c1a7-6488-46ff-83ff-ccc6efa017fc
+		summarizeBy: none
+		sourceColumn: cities
+
+		annotation SummarizationSetBy = Automatic
+
+	column reuse_terms
+		dataType: string
+		lineageTag: 13c96e44-2cff-47d2-bf2e-e1a47d2197f0
+		summarizeBy: none
+		sourceColumn: reuse_terms
+
+		annotation SummarizationSetBy = Automatic
+
+	column reuse_short
+		dataType: string
+		lineageTag: 39a72a6a-4f27-4646-b6fe-edb27e162ca5
+		summarizeBy: none
+		sourceColumn: reuse_short
+
+		annotation SummarizationSetBy = Automatic
+
+	column terms_url
+		dataType: string
+		lineageTag: 8e98a4a0-6987-499c-88ed-fa2fc5607c04
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: terms_url
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_names
+		dataType: string
+		lineageTag: 670f52bb-41b7-475f-b612-9654d0b26324
+		summarizeBy: none
+		sourceColumn: source_names
+
+		annotation SummarizationSetBy = Automatic
+
+	column tier
+		dataType: string
+		lineageTag: a549b7bd-1b98-4c81-a4eb-9b4b592efba5
+		summarizeBy: none
+		sourceColumn: tier
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Sources = m
+		mode: import
+		queryGroup: Sources
+		source =
+				// Query name: Sources. Paste into a blank query's Advanced Editor (powerbi/README.md).
+				// One row per publisher and tier, built by the pipeline (scripts/build_sources.py): uses, cities and reuse terms.
+				let
+				    Source = fnReadProcessedCsv("sources.csv", {
+				        {"sort_order", Int64.Type}, {"publisher", type text}, {"tier", type text}, {"publisher_url", type text},
+				        {"used_for", type text}, {"cities", type text}, {"reuse_terms", type text}, {"reuse_short", type text},
+				        {"terms_url", type text}, {"source_names", type text}
+				    }),
+				    // Sources of shown values, both tiers (the measures filter by tier); cross-check-only publishers stay out.
+				    ShownSourcesOnly = Table.SelectRows(Source, each [used_for] <> "price cross-check")
+				in
+				    ShownSourcesOnly
+
+	annotation PBI_ResultType = Table
+

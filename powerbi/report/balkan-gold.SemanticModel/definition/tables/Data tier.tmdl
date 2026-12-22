@@ -1,0 +1,24 @@
+table 'Data tier'
+	lineageTag: a1ab0984-c74b-4e6e-b7a8-8bb81652e2be
+
+	column 'Data tier'
+		dataType: string
+		lineageTag: b3bc53c4-998d-47e6-8e39-a5836ff85fe6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Data tier]
+		sortByColumn: 'Data tier order'
+
+	column 'Data tier order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1d5974ee-48fe-46e4-b269-b6d5414e573b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Data tier order]
+
+	partition 'Data tier' = calculated
+		mode: import
+		source = DATATABLE ( "Data tier", STRING, "Data tier order", INTEGER, { { "Official", 0 }, { "All data", 1 } } )
+

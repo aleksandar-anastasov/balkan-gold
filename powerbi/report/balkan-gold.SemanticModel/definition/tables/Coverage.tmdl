@@ -1,0 +1,67 @@
+table Coverage
+	lineageTag: 2daa10b8-147c-47a4-860b-44ab8f891444
+
+	column city
+		dataType: string
+		lineageTag: 27df2d0f-fb95-4e46-a0f8-b2038d53940f
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column measure
+		dataType: string
+		lineageTag: ef2377e0-c781-4938-a7a8-095a9f073c4b
+		summarizeBy: none
+		sourceColumn: measure
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: 329e0a66-e52c-4f86-8f2b-73dfb402a20a
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column first
+		dataType: string
+		lineageTag: 2153b418-224c-48be-b514-9cc571ab19e3
+		summarizeBy: none
+		sourceColumn: first
+
+		annotation SummarizationSetBy = Automatic
+
+	column last
+		dataType: string
+		lineageTag: 6744e418-925f-492a-849f-afb54b1e52db
+		summarizeBy: none
+		sourceColumn: last
+
+		annotation SummarizationSetBy = Automatic
+
+	column note
+		dataType: string
+		lineageTag: 4ce43234-f496-4024-8d85-664e2ca8a119
+		summarizeBy: none
+		sourceColumn: note
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Coverage = m
+		mode: import
+		queryGroup: FactTables
+		source =
+				// Query name: Coverage. Paste into a blank query's Advanced Editor (powerbi/README.md).
+				let
+				    Source = fnReadProcessedCsv("coverage.csv", {
+				    {"city", type text}, {"measure", type text}, {"status", type text}, {"first", type text},
+				    {"last", type text}, {"note", type text}
+				})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

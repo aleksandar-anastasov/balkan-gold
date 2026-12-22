@@ -1,0 +1,95 @@
+table CityGroups
+	lineageTag: 4c55e6f7-165c-46a6-ad5b-91ff890d84e2
+
+	column group
+		dataType: string
+		lineageTag: 761e3cfb-cd50-4b0a-ab43-c304f3d72ae7
+		summarizeBy: none
+		sourceColumn: group
+		sortByColumn: group_sort
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column group_sort
+		dataType: int64
+		formatString: 0
+		lineageTag: 3f22a510-e064-4cf5-9f7d-e21171660ef7
+		summarizeBy: none
+		sourceColumn: group_sort
+
+		annotation SummarizationSetBy = User
+
+	column opposite_group
+		dataType: string
+		lineageTag: 6675f009-0827-47ea-9547-8967492711d3
+		summarizeBy: none
+		sourceColumn: opposite_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: 6f304237-a689-40a5-9ea7-f5a65c387351
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column country
+		dataType: string
+		lineageTag: 077a7b1d-52ac-4a91-bdf3-d57df4dc8196
+		dataCategory: County
+		summarizeBy: none
+		sourceColumn: country
+
+		annotation SummarizationSetBy = Automatic
+
+	column membership
+		dataType: string
+		lineageTag: 8673e778-b6cf-400a-a345-87a65ea51738
+		summarizeBy: none
+		sourceColumn: membership
+
+		annotation SummarizationSetBy = Automatic
+
+	column join_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 52f404ca-c39d-4c25-bf29-b80b8b8975f6
+		summarizeBy: none
+		sourceColumn: join_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column membership_group
+		dataType: string
+		lineageTag: 5af0bdce-36ef-411c-8f50-de1006f42ff3
+		summarizeBy: none
+		sourceColumn: membership_group
+
+		annotation SummarizationSetBy = Automatic
+
+	partition CityGroups = m
+		mode: import
+		queryGroup: DimTables
+		source =
+				// Query name: CityGroups. Paste into a blank query's Advanced Editor (powerbi/README.md).
+				// One row per dashboard group and capital in it, by membership today (scripts/build_groups.py). No relationships:
+				// the 'Group' slicer table and the Joins table are calculated from it (dax/model-tables.tmdl).
+				let
+				    Source = fnReadProcessedCsv("city_groups.csv", {
+				        {"group", type text}, {"group_sort", Int64.Type}, {"opposite_group", type text}, {"city", type text},
+				        {"country", type text}, {"membership", type text}, {"join_date", type date}, {"membership_group", type text}
+				    })
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

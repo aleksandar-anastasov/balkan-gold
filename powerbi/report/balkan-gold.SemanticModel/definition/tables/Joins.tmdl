@@ -1,0 +1,71 @@
+table Joins
+	lineageTag: d305d854-ed2d-4939-8c00-5994a8537d9a
+
+	column Join
+		dataType: string
+		lineageTag: ba0af1d6-7e19-4956-81ff-85a39a049eb7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Join]
+		sortByColumn: 'Join date'
+
+	column city
+		dataType: string
+		lineageTag: bb4dd723-d4c5-4016-bc83-9bf94c3bab52
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [city]
+
+	column Group
+		dataType: string
+		lineageTag: da363a6a-3158-41f1-b57a-392ba83ef3ab
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Group]
+
+	column 'Membership group'
+		dataType: string
+		lineageTag: cc8b5793-ada6-4a63-80e7-4538117bd571
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Membership group]
+
+	column 'Join year'
+		dataType: int64
+		formatString: 0
+		lineageTag: c5251bdd-69e5-4ef1-be30-d20adfcc46cb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Join year]
+
+	column 'Join date'
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 4a96b8d3-425b-4403-b497-d2dbc065d669
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Join date]
+
+	partition Joins = calculated
+		mode: import
+		source =
+				VAR JoinRows =
+				    FILTER (
+				        CityGroups,
+				        CityGroups[group] IN { "EU", "NATO", "uses the euro" }
+				            && NOT ISBLANK ( CityGroups[join_date] )
+				            && YEAR ( CityGroups[join_date] ) >= 2010
+				    )
+				RETURN
+				    SELECTCOLUMNS (
+				        JoinRows,
+				        "Join", CityGroups[country] & " joins "
+				            & SWITCH ( CityGroups[membership_group], "EU", "the EU", "euro", "the euro area", "NATO" )
+				            & " (" & YEAR ( CityGroups[join_date] ) & ")",
+				        "city", CityGroups[city],
+				        "Group", CityGroups[group],
+				        "Membership group", CityGroups[membership_group],
+				        "Join year", YEAR ( CityGroups[join_date] ),
+				        "Join date", CityGroups[join_date]
+				    )
+

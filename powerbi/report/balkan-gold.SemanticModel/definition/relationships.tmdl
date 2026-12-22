@@ -1,0 +1,32 @@
+relationship 117fb94b-1651-1853-e021-f4fa5b128a19
+	fromColumn: Inflation.city
+	toColumn: DimCity.city
+
+relationship bf573a05-0a0e-372f-cbb4-48ffb1aa2c90
+	fromColumn: Salaries.city
+	toColumn: DimCity.city
+
+relationship da759d3e-8d97-3c0f-5455-b83034a3495d
+	fromColumn: MinimumWage.city
+	toColumn: DimCity.city
+
+relationship a993defc-5f48-ca09-9d30-562a3a667012
+	fromColumn: ApartmentPrices.city
+	toColumn: DimCity.city
+
+relationship 50d13873-ba15-0254-f5a2-5a58cddd84e9
+	fromColumn: CityConfidence.city
+	toColumn: DimCity.city
+
+relationship 02a1606f-96d8-7f5e-ec3c-58df9bbf78e2
+	fromColumn: Coverage.city
+	toColumn: DimCity.city
+
+relationship 1064d81d-ac48-7c09-b902-0d1f5542598a
+	fromColumn: ApartmentPrices.period_start
+	toColumn: DimDate.Date
+
+relationship 82a6cbe5-0176-2c50-0686-1ed0cb74a334
+	fromColumn: Gold.period_start
+	toColumn: DimDate.Date
+

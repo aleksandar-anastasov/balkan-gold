@@ -1,0 +1,24 @@
+table HighlightCity
+	lineageTag: 84abc6c3-9a15-4c84-873c-3874e009be54
+
+	column city
+		dataType: string
+		lineageTag: 8b0eab1c-1b8d-43fc-8144-e65225bd1748
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [city]
+		sortByColumn: city_sort
+
+	column city_sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fb2a253a-c3b1-42b2-a5cf-defc50322192
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [city_sort]
+
+	partition HighlightCity = calculated
+		mode: import
+		source = SELECTCOLUMNS ( DimCity, "city", DimCity[city], "city_sort", DimCity[city_sort] )
+

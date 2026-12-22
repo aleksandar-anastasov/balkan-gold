@@ -1,0 +1,107 @@
+table Inflation
+	lineageTag: 018e48ba-181d-4471-9104-5151d8fbcbe4
+
+	column city
+		dataType: string
+		lineageTag: a1b8a344-5409-4d07-a57a-3c82d82cc71e
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 4ab71918-67a9-4765-8630-b5a8779d823c
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = User
+
+	column status
+		dataType: string
+		lineageTag: 73869ce5-5035-4c23-9c1c-a6171b7a9d72
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column hicp_avg_2025_100
+		dataType: double
+		lineageTag: d8f39ced-4e0a-4e1e-9b54-515383f65f1f
+		summarizeBy: none
+		sourceColumn: hicp_avg_2025_100
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cumulative_since_2010
+		dataType: double
+		lineageTag: 0720a18b-1197-435c-814e-74516a19912a
+		summarizeBy: none
+		sourceColumn: cumulative_since_2010
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cumulative_status
+		dataType: string
+		lineageTag: 5895d93d-e868-42b0-a1d2-1a73c4da3f79
+		summarizeBy: none
+		sourceColumn: cumulative_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column periods
+		dataType: int64
+		formatString: 0
+		lineageTag: a8e64c0c-10a9-4fae-b0c7-5a99447ea1e1
+		summarizeBy: none
+		sourceColumn: periods
+
+		annotation SummarizationSetBy = User
+
+	column is_complete
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 79e3bd7c-6afa-4aee-8212-caae0f39a68e
+		summarizeBy: none
+		sourceColumn: is_complete
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_name
+		dataType: string
+		lineageTag: b189ae92-7b47-487d-969d-ff3b6a01106b
+		summarizeBy: none
+		sourceColumn: source_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column note
+		dataType: string
+		lineageTag: dd5af289-485e-4e0f-be70-b0b3d1685861
+		summarizeBy: none
+		sourceColumn: note
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Inflation = m
+		mode: import
+		queryGroup: FactTables
+		source =
+				// Query name: Inflation. Paste into a blank query's Advanced Editor (powerbi/README.md).
+				let
+				    Source = fnReadProcessedCsv("inflation_annual.csv", {
+				    {"city", type text}, {"year", Int64.Type}, {"status", type text}, {"hicp_avg_2025_100", type number},
+				    {"cumulative_since_2010", type number}, {"cumulative_status", type text}, {"periods", Int64.Type},
+				    {"is_complete", type logical}, {"source_name", type text}, {"note", type text}
+				})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

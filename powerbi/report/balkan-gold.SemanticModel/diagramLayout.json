@@ -1,0 +1,282 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 978.09993265804417,
+            "y": 506.19047619047626
+          },
+          "nodeIndex": "ApartmentPrices",
+          "nodeLineageTag": "3721ff5d-d2ba-4dbe-b13a-ec2d3fb14e31",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 1222.5789291005233,
+            "y": 506.02910593947809
+          },
+          "nodeIndex": "CityConfidence",
+          "nodeLineageTag": "fb2096c3-3059-4bd4-8be6-023ed644bba3",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 10
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 502.85714285714283
+          },
+          "nodeIndex": "Coverage",
+          "nodeLineageTag": "2daa10b8-147c-47a4-860b-44ab8f891444",
+          "size": {
+            "height": 301.14285714285711,
+            "width": 234
+          },
+          "zIndex": 11
+        },
+        {
+          "location": {
+            "x": 595.08091561892115,
+            "y": 0
+          },
+          "nodeIndex": "DimCity",
+          "nodeLineageTag": "dd93ba6a-7967-41e7-b6b5-e07f47721455",
+          "size": {
+            "height": 248.66666666666669,
+            "width": 234
+          },
+          "zIndex": 18
+        },
+        {
+          "location": {
+            "x": 839.95912069077258,
+            "y": 0
+          },
+          "nodeIndex": "DimDate",
+          "nodeLineageTag": "6a2644ca-a9da-41b4-bcf9-10326941df76",
+          "size": {
+            "height": 246.33333333333331,
+            "width": 234
+          },
+          "zIndex": 17
+        },
+        {
+          "location": {
+            "x": 1466.1904761904761,
+            "y": 505.00000000000006
+          },
+          "nodeIndex": "Gold",
+          "nodeLineageTag": "c53d2f85-f24c-48a6-bfc4-5c27ba056878",
+          "size": {
+            "height": 301.42857142857139,
+            "width": 234
+          },
+          "zIndex": 12
+        },
+        {
+          "location": {
+            "x": 244.82882224661131,
+            "y": 504.4076267045474
+          },
+          "nodeIndex": "Inflation",
+          "nodeLineageTag": "018e48ba-181d-4471-9104-5151d8fbcbe4",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 16
+        },
+        {
+          "location": {
+            "x": 731.967965920147,
+            "y": 506.450093082085
+          },
+          "nodeIndex": "MinimumWage",
+          "nodeLineageTag": "13f7465f-26f8-4fb8-af43-a83faf21fd32",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 13
+        },
+        {
+          "location": {
+            "x": 487.77172321073533,
+            "y": 506.19047619047615
+          },
+          "nodeIndex": "Salaries",
+          "nodeLineageTag": "f381aa3d-5c45-4e66-872a-67d761a8575f",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 14
+        },
+        {
+          "location": {
+            "x": 1086.3535635328403,
+            "y": 0
+          },
+          "nodeIndex": "Sources",
+          "nodeLineageTag": "78d8ae8e-7df4-472f-80bd-f517f28936b4",
+          "size": {
+            "height": 246.99999999999997,
+            "width": 234
+          },
+          "zIndex": 15
+        },
+        {
+          "location": {
+            "x": 2162.5238095238092,
+            "y": 0
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "c0b26102-7f87-4a3e-9c4a-c337d54bc951",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 1334.1904761904761,
+            "y": 0
+          },
+          "nodeIndex": "Price view",
+          "nodeLineageTag": "bb6033ae-79a0-4cd4-8574-0fca3c18a418",
+          "size": {
+            "height": 246.66666666666663,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 105.00000000000003,
+            "y": 0
+          },
+          "nodeIndex": "HighlightCity",
+          "nodeLineageTag": "a1f419bd-7eef-4c33-98ad-84f8b0a372cd",
+          "size": {
+            "height": 248.00000000000006,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 348.74604870024137,
+            "y": 0
+          },
+          "nodeIndex": "Index view",
+          "nodeLineageTag": "95bb1c1b-aca1-468f-84e8-898c0f8f6a8d",
+          "size": {
+            "height": 248.66666666666677,
+            "width": 234
+          },
+          "zIndex": 19
+        },
+        {
+          "location": {
+            "x": 1713.0793820335748,
+            "y": 503.89171320770919
+          },
+          "nodeIndex": "CityGroups",
+          "nodeLineageTag": "4c55e6f7-165c-46a6-ad5b-91ff890d84e2",
+          "size": {
+            "height": 300.33333333333337,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 2162.5238095238092,
+            "y": 161.2250465410425
+          },
+          "nodeIndex": "Data tier",
+          "nodeLineageTag": "0b0a03bc-4e06-4f62-9b36-fa48ea16521e",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 2164.5238095238092,
+            "y": 301.2250465410425
+          },
+          "nodeIndex": "Dumbbell measure",
+          "nodeLineageTag": "6435a4f8-e9e2-46d3-9f52-17c23b7cf0aa",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 2166.5238095238092,
+            "y": 439.2250465410425
+          },
+          "nodeIndex": "Group",
+          "nodeLineageTag": "dfa93b41-28e6-48c7-bc77-acb88d39ab03",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 20
+        },
+        {
+          "location": {
+            "x": 2168.5238095238092,
+            "y": 577.2250465410425
+          },
+          "nodeIndex": "Joins",
+          "nodeLineageTag": "0d79ea55-c3af-442c-bba6-e136dcd4122e",
+          "size": {
+            "height": 145,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 2166.5238095238092,
+            "y": 731.2250465410425
+          },
+          "nodeIndex": "Page question",
+          "nodeLineageTag": "bfbbfc0a-a96d-4b4d-b899-1f4fc06f80f4",
+          "size": {
+            "height": 145,
+            "width": 234
+          },
+          "zIndex": 5
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 60,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

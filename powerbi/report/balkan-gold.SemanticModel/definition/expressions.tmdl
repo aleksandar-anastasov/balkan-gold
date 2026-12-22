@@ -1,0 +1,57 @@
+expression fnReadProcessedCsv =
+		// Query name: fnReadProcessedCsv. Paste into a blank query's Advanced Editor (powerbi/README.md).
+		// Reads one processed CSV and types it per the contract.
+		// Empty fields become null before typing (contract: a missing value is null, never 0).
+		// Table.SelectColumns fails the refresh when the file lacks a contract column, instead of loading a blank.
+		let
+		    Source = (fileName as text, columnTypes as list) as table =>
+		let
+		    Source = Csv.Document(
+		        Web.Contents(BaseUrl, [RelativePath = fileName]),
+		        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+		    ),
+		    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    ContractColumns = List.Transform(columnTypes, each _{0}),
+		    SelectedContractColumns = Table.SelectColumns(PromotedHeaders, ContractColumns),
+		    EmptyAsNull = Table.ReplaceValue(
+		        SelectedContractColumns, "", null, Replacer.ReplaceValue, ContractColumns
+		    ),
+		    // en-US: decimal point, yyyy-mm-dd dates, True/False booleans as written by the pipeline.
+		    Typed = Table.TransformColumnTypes(EmptyAsNull, columnTypes, "en-US")
+		in
+		    Typed
+		in
+		    Source
+	lineageTag: 4328ccfb-90ff-400d-b00c-77b737e148a7
+	queryGroup: Functions
+
+	annotation PBI_ResultType = Function
+
+expression Fx =
+		// Query name: Fx. Paste into a blank query's Advanced Editor (powerbi/README.md).
+		let
+		    Source = fnReadProcessedCsv("fx.csv", {
+		    {"period_type", type text}, {"period_start", type date}, {"period_end", type date}, {"value_date", type date},
+		    {"currency", type text}, {"units_per_eur", type number}, {"observations", Int64.Type},
+		    {"is_complete", type logical}, {"is_fixed_peg", type logical}, {"source_name", type text},
+		    {"source_url", type text}
+		})
+		in
+		    Source
+	lineageTag: 3695cc44-f27e-4eb3-9a96-1753338b19dc
+	queryGroup: FactTables
+
+	annotation PBI_ResultType = Table
+
+expression BaseUrl =
+		// Query name: BaseUrl. Paste into a blank query's Advanced Editor (powerbi/README.md).
+		let
+		    Source = "https://raw.githubusercontent.com/aleksandar-anastasov/balkan-gold/main/data/processed/"
+		    meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+		in
+		    Source
+	lineageTag: ef8ff64d-5d99-416f-923b-6da17dc25963
+	queryGroup: BaseUrl
+
+	annotation PBI_ResultType = Text
+

@@ -1,0 +1,148 @@
+table Salaries
+	lineageTag: f381aa3d-5c45-4e66-872a-67d761a8575f
+
+	column city
+		dataType: string
+		lineageTag: 449fbe7b-bcd8-4d3a-a21d-763c21e47821
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: b610a5d5-ff94-428b-a8a3-78c338f4c147
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = User
+
+	column status
+		dataType: string
+		lineageTag: b103e81e-ebf5-4cf1-ae8e-a9fb90d772eb
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column net_wage_eur
+		dataType: double
+		lineageTag: 8ac32e82-77da-4c13-84a1-209dc09ea781
+		summarizeBy: none
+		sourceColumn: net_wage_eur
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column periods
+		dataType: int64
+		formatString: 0
+		lineageTag: 0e420b05-50dc-445d-95ca-3919c1e22a3c
+		summarizeBy: none
+		sourceColumn: periods
+
+		annotation SummarizationSetBy = User
+
+	column is_complete
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: c20756ca-67d6-4ca5-bab4-df550d719888
+		summarizeBy: none
+		sourceColumn: is_complete
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_break
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: c649bc2f-582b-4340-acfb-43d5df33d19f
+		summarizeBy: none
+		sourceColumn: is_break
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_calculated
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 6d9bd47b-5916-4edc-baf6-5eeada67fa57
+		summarizeBy: none
+		sourceColumn: is_calculated
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_model
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 201d5889-139e-4725-89bc-9fc330c7d0e3
+		summarizeBy: none
+		sourceColumn: is_model
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_reconstructed
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 516a7549-285c-4e3f-9b18-325bbc36d2c3
+		summarizeBy: none
+		sourceColumn: is_reconstructed
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_name
+		dataType: string
+		lineageTag: ca68ac20-3fb8-41f7-874c-72568c6ebbd9
+		summarizeBy: none
+		sourceColumn: source_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column note
+		dataType: string
+		lineageTag: d22476f7-c440-439d-9a8b-0641c34a5487
+		summarizeBy: none
+		sourceColumn: note
+
+		annotation SummarizationSetBy = Automatic
+
+	column basis
+		dataType: string
+		lineageTag: 9c6f0d4f-4151-44c8-b566-47de4785806a
+		summarizeBy: none
+		sourceColumn: basis
+
+		annotation SummarizationSetBy = Automatic
+
+	column basis_start
+		dataType: string
+		lineageTag: f69bd642-85ec-4805-aa3d-0f8d213c09ac
+		summarizeBy: none
+		sourceColumn: basis_start
+
+		annotation SummarizationSetBy = Automatic
+
+	column basis_end
+		dataType: string
+		lineageTag: 84dc487f-f068-4631-b5fe-45f44c73ac86
+		summarizeBy: none
+		sourceColumn: basis_end
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Salaries = m
+		mode: import
+		queryGroup: FactTables
+		source =
+				// Query name: Salaries. Paste into a blank query's Advanced Editor (powerbi/README.md).
+				fnReadProcessedCsv("salaries_annual.csv", {
+				    {"city", type text}, {"year", Int64.Type}, {"status", type text}, {"net_wage_eur", type number},
+				    {"periods", Int64.Type}, {"is_complete", type logical}, {"basis", type text},
+				    {"basis_start", type text}, {"basis_end", type text}, {"is_break", type logical},
+				    {"is_calculated", type logical}, {"is_model", type logical}, {"is_reconstructed", type logical},
+				    {"source_name", type text}, {"note", type text}
+				})
+
+	annotation PBI_ResultType = Table
+

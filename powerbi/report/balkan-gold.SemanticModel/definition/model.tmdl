@@ -1,0 +1,59 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		fastCombine
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup BaseUrl
+
+	annotation PBI_QueryGroupOrder = 1
+
+queryGroup Functions
+
+	annotation PBI_QueryGroupOrder = 2
+
+queryGroup DimTables
+
+	annotation PBI_QueryGroupOrder = 4
+
+queryGroup FactTables
+
+	annotation PBI_QueryGroupOrder = 3
+
+queryGroup Sources
+
+	annotation PBI_QueryGroupOrder = 0
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["ApartmentPrices","fnReadProcessedCsv","BaseUrl","CityConfidence","Coverage","Fx","CityGroups","DimCity","DimDate","Sources","Gold","Inflation","MinimumWage","Salaries"]
+
+annotation PBI_ProTooling = ["TMDLView_Desktop","DaxQueryView_Desktop","DevMode"]
+
+ref table ApartmentPrices
+ref table CityConfidence
+ref table Coverage
+ref table DimCity
+ref table DimDate
+ref table Gold
+ref table Inflation
+ref table MinimumWage
+ref table Salaries
+ref table Sources
+ref table _Measures
+ref table 'Price view'
+ref table HighlightCity
+ref table 'Index view'
+ref table CityGroups
+ref table 'Data tier'
+ref table Group
+ref table Joins
+ref table 'Dumbbell measure'
+ref table 'Page question'
+
+ref cultureInfo en-US
+

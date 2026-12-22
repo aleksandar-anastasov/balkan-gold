@@ -1,0 +1,120 @@
+table Gold
+	lineageTag: c53d2f85-f24c-48a6-bfc4-5c27ba056878
+
+	column period_type
+		dataType: string
+		lineageTag: 707f3eaa-19e8-47b6-b4aa-8ac434cdf79e
+		summarizeBy: none
+		sourceColumn: period_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column period_start
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 16c621b2-9a9c-4093-a14e-82be2a3d7035
+		summarizeBy: none
+		sourceColumn: period_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column period_end
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 99304bde-1b01-463d-9ef9-1cfb56826550
+		summarizeBy: none
+		sourceColumn: period_end
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column value_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: f4c68b3c-3ff1-466c-88dc-0a48e1eee923
+		summarizeBy: none
+		sourceColumn: value_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column eur_per_troy_oz
+		dataType: double
+		lineageTag: 2b4f3646-b53b-4fd8-95f0-f591ac9eb130
+		summarizeBy: none
+		sourceColumn: eur_per_troy_oz
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column eur_per_kg
+		dataType: double
+		lineageTag: 169341b2-0058-4c12-9a01-d49f076fa387
+		summarizeBy: none
+		sourceColumn: eur_per_kg
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column observations
+		dataType: int64
+		formatString: 0
+		lineageTag: 8dbeac5d-9cc3-49bd-bd77-87784208eaef
+		summarizeBy: none
+		sourceColumn: observations
+
+		annotation SummarizationSetBy = User
+
+	column is_complete
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: f3f8a21a-970a-4c7d-b8be-75ac585475a5
+		summarizeBy: none
+		sourceColumn: is_complete
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_name
+		dataType: string
+		lineageTag: ce07840c-a3df-4250-9d58-c22abf9fe6d6
+		summarizeBy: none
+		sourceColumn: source_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_url
+		dataType: string
+		lineageTag: 93b6b4a2-8932-4261-bfc4-a5b71e1dae86
+		summarizeBy: none
+		sourceColumn: source_url
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Gold = m
+		mode: import
+		queryGroup: FactTables
+		source =
+				// Query name: Gold. Paste into a blank query's Advanced Editor (powerbi/README.md).
+				let
+				    Source = fnReadProcessedCsv("gold.csv", {
+				    {"period_type", type text}, {"period_start", type date}, {"period_end", type date}, {"value_date", type date},
+				    {"eur_per_troy_oz", type number}, {"eur_per_kg", type number}, {"observations", Int64.Type},
+				    {"is_complete", type logical}, {"source_name", type text}, {"source_url", type text}
+				})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

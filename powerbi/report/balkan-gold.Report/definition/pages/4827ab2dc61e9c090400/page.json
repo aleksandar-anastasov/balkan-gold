@@ -1,0 +1,178 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "4827ab2dc61e9c090400",
+  "displayName": "Home",
+  "displayOption": "FitToWidth",
+  "height": 6690,
+  "width": 1440,
+  "objects": {
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F5F1E8'"
+                  }
+                }
+              }
+            }
+          },
+          "image": {
+            "image": {
+              "name": {
+                "expr": {
+                  "Literal": {
+                    "Value": "''"
+                  }
+                }
+              },
+              "url": {
+                "expr": {
+                  "Literal": {
+                    "Value": "''"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "background": [
+      {
+        "properties": {
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          },
+          "image": {
+            "image": {
+              "name": {
+                "expr": {
+                  "Literal": {
+                    "Value": "''"
+                  }
+                }
+              },
+              "url": {
+                "expr": {
+                  "Literal": {
+                    "Value": "''"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "width": {
+            "expr": {
+              "Literal": {
+                "Value": "229L"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "f127710391b095650d53",
+      "target": "285b57056b212e8dc7e2",
+      "type": "DataFilter"
+    },
+    {
+      "source": "f127710391b095650d53",
+      "target": "652a2657503a32e36059",
+      "type": "DataFilter"
+    },
+    {
+      "source": "f127710391b095650d53",
+      "target": "b5ae2dcb3c046dc00aa7",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f127710391b095650d53",
+      "target": "3e49d0504bbad0944996",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f127710391b095650d53",
+      "target": "fc4d006233120a27e048",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f127710391b095650d53",
+      "target": "d87433da5741a96c0ac1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f127710391b095650d53",
+      "target": "5772293f660a0be45991",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f127710391b095650d53",
+      "target": "52ee329784704e2ad5bb",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f127710391b095650d53",
+      "target": "9c145c229693d6204908",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f127710391b095650d53",
+      "target": "30c3e82cce7b091226a0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f127710391b095650d53",
+      "target": "25aaab0704446a07ea51",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f127710391b095650d53",
+      "target": "e6ca324700a7c5637748",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f127710391b095650d53",
+      "target": "4e16ef60a69b4135048e",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f127710391b095650d53",
+      "target": "f0891fcd3c14867eb690",
+      "type": "NoFilter"
+    },
+    {
+      "source": "52ee329784704e2ad5bb",
+      "target": "7873b3e067307049e002",
+      "type": "DataFilter"
+    },
+    {
+      "source": "5772293f660a0be45991",
+      "target": "7873b3e067307049e002",
+      "type": "NoFilter"
+    }
+  ]
+}

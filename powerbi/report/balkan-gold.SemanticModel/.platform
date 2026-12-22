@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "balkan-gold"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "1b6d789b-fedb-46f4-bb98-709cc7e601f7"
+  }
+}

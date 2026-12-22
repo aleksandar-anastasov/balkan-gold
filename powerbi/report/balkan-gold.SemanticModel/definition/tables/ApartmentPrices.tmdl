@@ -1,0 +1,260 @@
+table ApartmentPrices
+	lineageTag: 3721ff5d-d2ba-4dbe-b13a-ec2d3fb14e31
+
+	column city
+		dataType: string
+		lineageTag: 80ff4a71-6027-42f9-bfda-8e7d05af4fdd
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column price_type
+		dataType: string
+		lineageTag: f79f1eff-e491-4066-9c79-c81874f6a574
+		summarizeBy: none
+		sourceColumn: price_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_role
+		dataType: string
+		lineageTag: 9dfbc571-265a-4329-bf9f-76ee77fb5762
+		summarizeBy: none
+		sourceColumn: source_role
+
+		annotation SummarizationSetBy = Automatic
+
+	column price_badge
+		dataType: string
+		lineageTag: ab0352a8-8fdc-470d-8cbc-70ee858ceaf6
+		summarizeBy: none
+		sourceColumn: price_badge
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_headline
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 6e7273cf-97ca-4ab7-9083-4f37e11fbfc6
+		summarizeBy: none
+		sourceColumn: is_headline
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: 18520aaf-1132-472b-b05f-ea5d9a19bc9d
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column period
+		dataType: string
+		lineageTag: 9cfa268b-16cb-41ab-a4d7-c5c91e3e8f13
+		summarizeBy: none
+		sourceColumn: period
+
+		annotation SummarizationSetBy = Automatic
+
+	column period_start
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: de6769d1-8b90-4228-a443-1c19a798d76a
+		summarizeBy: none
+		sourceColumn: period_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column period_end
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: f04f8c6e-9bdc-44e0-ba9c-51b74e3a1c18
+		summarizeBy: none
+		sourceColumn: period_end
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column eur_per_m2
+		dataType: double
+		lineageTag: 0bb2dd03-f7b2-4698-b779-c761d06a7cd3
+		summarizeBy: none
+		sourceColumn: eur_per_m2
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_estimated
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: e96df617-85b5-41b8-af75-18afba993f4a
+		summarizeBy: none
+		sourceColumn: is_estimated
+
+		annotation SummarizationSetBy = Automatic
+
+	column method
+		dataType: string
+		lineageTag: a7528d54-857f-4585-ae1b-4800d49890f3
+		summarizeBy: none
+		sourceColumn: method
+
+		annotation SummarizationSetBy = Automatic
+
+	column level_source
+		dataType: string
+		lineageTag: 70d6e23c-7507-487f-8b2c-8c6545c843b1
+		summarizeBy: none
+		sourceColumn: level_source
+
+		annotation SummarizationSetBy = Automatic
+
+	column index_series_key
+		dataType: string
+		lineageTag: 60f477c7-9ee9-425a-b8cc-d9aa5aa692b6
+		summarizeBy: none
+		sourceColumn: index_series_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column index_source
+		dataType: string
+		lineageTag: 54c7a572-a142-42aa-9a89-6329e4be61a9
+		summarizeBy: none
+		sourceColumn: index_source
+
+		annotation SummarizationSetBy = Automatic
+
+	column index_value
+		dataType: double
+		lineageTag: 43917025-ea15-4969-a419-f1580dc771d2
+		summarizeBy: none
+		sourceColumn: index_value
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column index_base_year
+		dataType: int64
+		formatString: 0
+		lineageTag: d3d3b36e-77e7-4a11-995b-0b54366809c5
+		summarizeBy: none
+		sourceColumn: index_base_year
+
+		annotation SummarizationSetBy = User
+
+	column confidence_cap
+		dataType: string
+		lineageTag: 7c219d02-de3c-4135-8786-9e01994a5f67
+		summarizeBy: none
+		sourceColumn: confidence_cap
+
+		annotation SummarizationSetBy = Automatic
+
+	column crosses_series_break
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 68e07bbe-4296-493c-8854-debbb0bbd8fe
+		summarizeBy: none
+		sourceColumn: crosses_series_break
+
+		annotation SummarizationSetBy = Automatic
+
+	column eur_per_m2_ma4
+		dataType: double
+		lineageTag: acda084b-fec7-4746-b31b-bfc21d24ad1a
+		summarizeBy: none
+		sourceColumn: eur_per_m2_ma4
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column eur_per_m2_year_avg
+		dataType: double
+		lineageTag: 56276fbf-8be4-42f0-9659-b05332b6a446
+		summarizeBy: none
+		sourceColumn: eur_per_m2_year_avg
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column year_quarters
+		dataType: int64
+		formatString: 0
+		lineageTag: b0679670-c4de-4f8a-bed7-747e8f18ccf0
+		summarizeBy: none
+		sourceColumn: year_quarters
+
+		annotation SummarizationSetBy = User
+
+	column display_basis
+		dataType: string
+		lineageTag: a14657e2-ebff-4649-a0d0-b7d756a57e58
+		summarizeBy: none
+		sourceColumn: display_basis
+
+		annotation SummarizationSetBy = Automatic
+
+	column note
+		dataType: string
+		lineageTag: 1a419c9f-0094-4854-9085-afb4792d2ab1
+		summarizeBy: none
+		sourceColumn: note
+
+		annotation SummarizationSetBy = Automatic
+
+	column tier
+		dataType: string
+		lineageTag: 78ab4b58-fa75-43b5-bf78-9f3089338736
+		summarizeBy: none
+		sourceColumn: tier
+
+		annotation SummarizationSetBy = Automatic
+
+	column line_use
+		dataType: string
+		lineageTag: 34afe799-6d27-4196-bef8-aa06847b36a1
+		summarizeBy: none
+		sourceColumn: line_use
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ApartmentPrices = m
+		mode: import
+		queryGroup: FactTables
+		source =
+				// Query name: ApartmentPrices. Paste into a blank query's Advanced Editor (powerbi/README.md).
+				let
+				    Source = fnReadProcessedCsv("apartment_prices.csv", {
+				        {"city", type text}, {"price_type", type text}, {"source_role", type text}, {"tier", type text},
+				        {"price_badge", type text},
+				        {"is_headline", type logical}, {"status", type text}, {"period", type text},
+				        {"period_start", type date}, {"period_end", type date}, {"eur_per_m2", type number},
+				        {"is_estimated", type logical}, {"method", type text}, {"level_source", type text},
+				        {"index_series_key", type text}, {"index_source", type text}, {"index_value", type number},
+				        {"index_base_year", Int64.Type}, {"confidence_cap", type text}, {"crosses_series_break", type logical},
+				        {"eur_per_m2_ma4", type number}, {"eur_per_m2_year_avg", type number}, {"year_quarters", Int64.Type},
+				        {"display_basis", type text}, {"note", type text}, {"line_use", type text}
+				    }),
+				    // Primary lines of both tiers. Cross-check rows exist to test them and stay out. The measures pick rows by
+				    // line_use: "headline" (Official view), plus "gap fill" (All-data view), "second source" for markers only.
+				    PrimaryLinesOnly = Table.SelectRows(Source, each [source_role] = "primary")
+				in
+				    PrimaryLinesOnly
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,45 @@
+table 'Page question'
+	lineageTag: cab6121d-2f90-4ae6-9df9-05b9ae59a967
+
+	column Page
+		dataType: int64
+		formatString: 0
+		lineageTag: 7ae8baf0-6234-4161-b593-dd431feb494f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Page]
+
+	column Eyebrow
+		dataType: string
+		lineageTag: 0f149092-0658-4f4b-993c-9d7514b928b3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Eyebrow]
+
+	column Question
+		dataType: string
+		lineageTag: 71d747ea-973b-47f5-8985-04a5cec63d7e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Question]
+
+	partition 'Page question' = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "Page", INTEGER,
+				    "Eyebrow", STRING,
+				    "Question", STRING,
+				    {
+					    { 0, "BALKAN CAPITALS · 2010 TO TODAY", "Balkan apartments, priced in gold and salaries" },
+					    { 1, "QUESTION 1 · GOLD OR APARTMENT", "Gold or apartment: which kept its value?" },
+					    { 2, "QUESTION 2 · KILOGRAMS OF GOLD", "How many kilograms of gold buy 70 m²?" },
+					    { 3, "QUESTION 3 · YEARS OF SALARY", "How many years of salary buy 70 m²?" },
+					    { 4, "QUESTION 4 · PRICES SINCE 2010", "Prices since 2010: faster than wages?" },
+					    { 5, "QUESTION 5 · THE LAST 12 MONTHS", "What changed in the last 12 months?" },
+					    { 6, "QUESTION 6 · GROUPS", "Do EU, NATO and euro capitals differ?" },
+					    { 7, "CITY PROFILE", "One capital, every measure" },
+					    { 8, "QUESTION 7 · TRUST AND SOURCES", "Where do the numbers come from, and how far can you trust them?" }
+				    }
+				)
+

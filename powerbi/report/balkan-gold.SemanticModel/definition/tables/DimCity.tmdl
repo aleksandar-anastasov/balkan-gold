@@ -1,0 +1,60 @@
+table DimCity
+	lineageTag: dd93ba6a-7967-41e7-b6b5-e07f47721455
+
+	column city
+		dataType: string
+		lineageTag: dbab0b6f-b054-4176-8401-37dfaf8f9f70
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: city
+		sortByColumn: city_sort
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column country
+		dataType: string
+		lineageTag: 6a342bdb-da47-44b5-a72d-aa135d89e571
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: country
+		sortByColumn: city_sort
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column city_sort
+		dataType: int64
+		formatString: 0
+		lineageTag: cad53d94-1ece-4308-a98c-98c9e6e73bc4
+		summarizeBy: none
+		sourceColumn: city_sort
+
+		annotation SummarizationSetBy = User
+
+	partition DimCity = m
+		mode: import
+		queryGroup: DimTables
+		source =
+				// Query name: DimCity. Paste into a blank query's Advanced Editor (powerbi/README.md).
+				// Cities come from the data (Coverage has every city); the sort order follows the project's city list.
+				let
+				    CityOrder = {"Skopje", "Belgrade", "Sofia", "Zagreb", "Ljubljana", "Bucharest", "Athens", "Tirana",
+				                 "Sarajevo", "Podgorica", "Pristina"},
+				    Countries = [Skopje = "North Macedonia", Belgrade = "Serbia", Sofia = "Bulgaria", Zagreb = "Croatia",
+				                 Ljubljana = "Slovenia", Bucharest = "Romania", Athens = "Greece", Tirana = "Albania",
+				                 Sarajevo = "Bosnia and Herzegovina", Podgorica = "Montenegro", Pristina = "Kosovo"],
+				    DistinctCities = Table.Distinct(Table.SelectColumns(Coverage, {"city"})),
+				    AddedCountry = Table.AddColumn(DistinctCities, "country", each Record.FieldOrDefault(Countries, [city]), type text),
+				    AddedSortOrder = Table.AddColumn(AddedCountry, "city_sort", each List.PositionOf(CityOrder, [city]) + 1, Int64.Type),
+				    // A city outside the list (sort 0) would mean the data and the scope have drifted apart: fail loudly.
+				    CheckedScope = if List.Contains(AddedSortOrder[city_sort], 0)
+				        then error Error.Record("Scope", "A city in coverage.csv is not one of the 11 capitals")
+				        else AddedSortOrder
+				in
+				    CheckedScope
+
+	annotation PBI_ResultType = Table
+

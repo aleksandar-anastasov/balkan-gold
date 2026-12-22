@@ -1,0 +1,440 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "89fbc7bf52e7605131b5",
+  "position": {
+    "x": 56,
+    "y": 4016,
+    "z": 13000,
+    "height": 520,
+    "width": 944,
+    "tabOrder": -31001
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimCity"
+                    }
+                  },
+                  "Property": "city"
+                }
+              },
+              "queryRef": "DimCity.city",
+              "nativeQueryRef": "city"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "In selected group"
+                }
+              },
+              "queryRef": "_Measures.In selected group",
+              "nativeQueryRef": "In selected group"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "S4: city label"
+                }
+              },
+              "queryRef": "_Measures.S4: city label",
+              "nativeQueryRef": "S4: city label"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "S4: apartments change"
+                }
+              },
+              "queryRef": "_Measures.S4: apartments change",
+              "nativeQueryRef": "S4: apartments change"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "S4: wages change"
+                }
+              },
+              "queryRef": "_Measures.S4: wages change",
+              "nativeQueryRef": "S4: wages change"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "S4: consumer prices change"
+                }
+              },
+              "queryRef": "_Measures.S4: consumer prices change",
+              "nativeQueryRef": "S4: consumer prices change"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "S4: missing note"
+                }
+              },
+              "queryRef": "_Measures.S4: missing note",
+              "nativeQueryRef": "S4: missing note"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "S4: is estimate"
+                }
+              },
+              "queryRef": "_Measures.S4: is estimate",
+              "nativeQueryRef": "S4: is estimate"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Index basis note"
+                }
+              },
+              "queryRef": "_Measures.Index basis note",
+              "nativeQueryRef": "Index basis note"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "vega": [
+        {
+          "properties": {
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'vegaLite'"
+                }
+              }
+            },
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\",\n  \"data\": {\n    \"name\": \"dataset\"\n  },\n  \"description\": \"Home section 4. One row per city (DimCity[city]): rise since the first year with both a price index and a net wage; rows follow the Data tier. Fields: DimCity[city], In selected group, S4: city label, S4: apartments change, S4: wages change, S4: consumer prices change, S4: missing note, S4: is estimate. Green dot apartments (€), blue dot net wages, grey tick consumer prices; sorted by the gap (apartments minus wages), biggest on top; capitals without values: a quiet bottom row; estimates (All data: an All-data index, Tirana) as a hollow green dot. Tooltip field: Index basis note (blank except Bucharest). The consumer-prices tick is drawn above the dots; tooltip \\\"no consumer price index\\\" where there is none (Sarajevo, Podgorica); a change that rounds to 0 reads \\\"0%\\\".\",\n  \"width\": \"container\",\n  \"height\": \"container\",\n  \"transform\": [\n    {\n      \"filter\": \"datum[''In selected group''] === 1\"\n    },\n    {\n      \"calculate\": \"isValid(datum[''S4: apartments change'']) ? datum[''S4: apartments change''] - datum[''S4: wages change''] : -1e9\",\n      \"as\": \"Sort key\"\n    },\n    {\n      \"calculate\": \"isValid(datum[''S4: consumer prices change'']) ? format(datum[''S4: consumer prices change''], ''+.0%'') : ''no consumer price index''\",\n      \"as\": \"Consumer prices text\"\n    }\n  ],\n  \"encoding\": {\n    \"y\": {\n      \"field\": \"S4: city label\",\n      \"type\": \"nominal\",\n      \"title\": null,\n      \"sort\": {\n        \"field\": \"Sort key\",\n        \"op\": \"min\",\n        \"order\": \"descending\"\n      },\n      \"axis\": {\n        \"labelFontSize\": 11,\n        \"labelFontWeight\": \"bold\",\n        \"labelColor\": \"#1E2B24\",\n        \"labelLimit\": 160\n      }\n    }\n  },\n  \"layer\": [\n    {\n      \"mark\": {\n        \"type\": \"rule\",\n        \"strokeWidth\": 3,\n        \"opacity\": 0.5,\n        \"color\": \"#8C9A90\"\n      },\n      \"encoding\": {\n        \"x\": {\n          \"type\": \"quantitative\",\n          \"title\": \"% change since the base year\",\n          \"axis\": {\n            \"format\": \"+.0%\",\n            \"labelExpr\": \"datum.value === 0 ? ''0'' : datum.label\"\n          },\n          \"field\": \"S4: wages change\"\n        },\n        \"x2\": {\n          \"field\": \"S4: apartments change\"\n        }\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"rule\",\n        \"color\": \"#5E6B62\",\n        \"strokeWidth\": 1,\n        \"strokeDash\": [\n          2,\n          3\n        ]\n      },\n      \"encoding\": {\n        \"x\": {\n          \"datum\": 0,\n          \"type\": \"quantitative\"\n        },\n        \"y\": null\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"point\",\n        \"filled\": true,\n        \"size\": 110,\n        \"opacity\": 1,\n        \"color\": \"#3D6A8A\"\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"S4: wages change\",\n          \"type\": \"quantitative\"\n        },\n        \"tooltip\": [\n          {\n            \"field\": \"S4: city label\",\n            \"title\": \"City\"\n          },\n          {\n            \"field\": \"S4: apartments change\",\n            \"type\": \"quantitative\",\n            \"title\": \"Apartment prices (€)\",\n            \"format\": \"+.0%\"\n          },\n          {\n            \"field\": \"S4: wages change\",\n            \"type\": \"quantitative\",\n            \"title\": \"Net wages\",\n            \"format\": \"+.0%\"\n          },\n          {\n            \"field\": \"Consumer prices text\",\n            \"title\": \"Consumer prices\"\n          },\n          {\n            \"field\": \"Index basis note\",\n            \"title\": \"Index basis\"\n          }\n        ]\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"point\",\n        \"filled\": true,\n        \"size\": 110,\n        \"opacity\": 1,\n        \"stroke\": \"#1F3A2E\",\n        \"strokeWidth\": 2\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"S4: apartments change\",\n          \"type\": \"quantitative\"\n        },\n        \"tooltip\": [\n          {\n            \"field\": \"S4: city label\",\n            \"title\": \"City\"\n          },\n          {\n            \"field\": \"S4: apartments change\",\n            \"type\": \"quantitative\",\n            \"title\": \"Apartment prices (€)\",\n            \"format\": \"+.0%\"\n          },\n          {\n            \"field\": \"S4: wages change\",\n            \"type\": \"quantitative\",\n            \"title\": \"Net wages\",\n            \"format\": \"+.0%\"\n          },\n          {\n            \"field\": \"Consumer prices text\",\n            \"title\": \"Consumer prices\"\n          },\n          {\n            \"field\": \"Index basis note\",\n            \"title\": \"Index basis\"\n          }\n        ],\n        \"fill\": {\n          \"condition\": {\n            \"test\": \"datum[''S4: is estimate''] === 1\",\n            \"value\": \"#FFFDF8\"\n          },\n          \"value\": \"#1F3A2E\"\n        }\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"tick\",\n        \"color\": \"#5E6B62\",\n        \"thickness\": 2,\n        \"size\": 18\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"S4: consumer prices change\",\n          \"type\": \"quantitative\"\n        },\n        \"tooltip\": [\n          {\n            \"field\": \"S4: city label\",\n            \"title\": \"City\"\n          },\n          {\n            \"field\": \"S4: apartments change\",\n            \"type\": \"quantitative\",\n            \"title\": \"Apartment prices (€)\",\n            \"format\": \"+.0%\"\n          },\n          {\n            \"field\": \"S4: wages change\",\n            \"type\": \"quantitative\",\n            \"title\": \"Net wages\",\n            \"format\": \"+.0%\"\n          },\n          {\n            \"field\": \"Consumer prices text\",\n            \"title\": \"Consumer prices\"\n          },\n          {\n            \"field\": \"Index basis note\",\n            \"title\": \"Index basis\"\n          }\n        ]\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"text\",\n        \"dy\": -11,\n        \"fontSize\": 10,\n        \"color\": \"#1F3A2E\"\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"S4: apartments change\",\n          \"type\": \"quantitative\"\n        },\n        \"text\": {\n          \"field\": \"Label S4: apartments change\",\n          \"type\": \"nominal\"\n        }\n      },\n      \"transform\": [\n        {\n          \"calculate\": \"!isValid(datum[''S4: apartments change'']) ? '''' : abs(datum[''S4: apartments change'']) < 0.005 ? ''0%'' : format(datum[''S4: apartments change''], ''+.0%'')\",\n          \"as\": \"Label S4: apartments change\"\n        }\n      ]\n    },\n    {\n      \"mark\": {\n        \"type\": \"text\",\n        \"dy\": 13,\n        \"fontSize\": 10,\n        \"color\": \"#3D6A8A\"\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"S4: wages change\",\n          \"type\": \"quantitative\"\n        },\n        \"text\": {\n          \"field\": \"Label S4: wages change\",\n          \"type\": \"nominal\"\n        }\n      },\n      \"transform\": [\n        {\n          \"calculate\": \"!isValid(datum[''S4: wages change'']) ? '''' : abs(datum[''S4: wages change'']) < 0.005 ? ''0%'' : format(datum[''S4: wages change''], ''+.0%'')\",\n          \"as\": \"Label S4: wages change\"\n        }\n      ]\n    },\n    {\n      \"transform\": [\n        {\n          \"filter\": \"!isValid(datum[''S4: apartments change''])\"\n        }\n      ],\n      \"mark\": {\n        \"type\": \"text\",\n        \"align\": \"left\",\n        \"dx\": 2,\n        \"fontSize\": 11,\n        \"fontStyle\": \"italic\",\n        \"color\": \"#5E6B62\"\n      },\n      \"encoding\": {\n        \"x\": {\n          \"datum\": 0,\n          \"type\": \"quantitative\"\n        },\n        \"text\": {\n          \"field\": \"S4: missing note\",\n          \"type\": \"nominal\"\n        }\n      }\n    }\n  ],\n  \"config\": {\n    \"font\": \"Segoe UI\",\n    \"background\": \"transparent\",\n    \"view\": {\n      \"stroke\": null\n    },\n    \"axis\": {\n      \"labelColor\": \"#5E6B62\",\n      \"titleColor\": \"#5E6B62\",\n      \"labelFontSize\": 12,\n      \"titleFontSize\": 12,\n      \"titleFontWeight\": \"normal\",\n      \"gridColor\": \"#E8E1D2\",\n      \"domain\": false,\n      \"ticks\": false,\n      \"labelPadding\": 8\n    },\n    \"legend\": {\n      \"labelColor\": \"#1E2B24\",\n      \"titleColor\": \"#5E6B62\",\n      \"labelFontSize\": 11,\n      \"orient\": \"top\",\n      \"title\": null\n    },\n    \"text\": {\n      \"font\": \"Segoe UI\",\n      \"fontSize\": 11,\n      \"color\": \"#1E2B24\"\n    },\n    \"axisX\": {\n      \"gridDash\": [\n        2,\n        3\n      ]\n    },\n    \"axisY\": {\n      \"grid\": false\n    }\n  }\n}'"
+                }
+              }
+            },
+            "jsonConfig": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{}'"
+                }
+              }
+            },
+            "enableTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableContextMenu": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableContextMenuSelector": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableHighlight": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "enableSelection": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "selectionMaxDataPoints": {
+              "expr": {
+                "Literal": {
+                  "Value": "50D"
+                }
+              }
+            },
+            "selectionMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'simple'"
+                }
+              }
+            },
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'6.4.3'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "stateManagement": [
+        {
+          "properties": {
+            "denebMetaVersion": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2'"
+                }
+              }
+            },
+            "viewportHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "490D"
+                }
+              }
+            },
+            "viewportWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "912D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "developer": [
+        {
+          "properties": {
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2.0.1.0'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'S4 Deneb chart'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "100D"
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "5e78ff3e2c18b6951d64",
+        "ordinal": 0,
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DimCity"
+              }
+            },
+            "Property": "city"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "ae54075039262aab53d8",
+        "ordinal": 1,
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "In selected group"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "c6ae3c59326670c330a9",
+        "ordinal": 2,
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "S4: city label"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "0d46f633013375a00db6",
+        "ordinal": 3,
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "S4: apartments change"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "ed7b24ab8c59a01cebed",
+        "ordinal": 4,
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "S4: wages change"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "b73cc2ed7100aeee0d8a",
+        "ordinal": 5,
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "S4: consumer prices change"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "efe34b781ca7a2763080",
+        "ordinal": 6,
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "S4: missing note"
+          }
+        },
+        "type": "Advanced"
+      }
+    ],
+    "filterSortOrder": "Custom"
+  }
+}

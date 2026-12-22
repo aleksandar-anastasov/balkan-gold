@@ -1,0 +1,29 @@
+table Group
+	lineageTag: 81e4cc71-cd4b-4380-84af-b290a1a2bf6d
+
+	column Group
+		dataType: string
+		lineageTag: 67838650-330d-4f80-9403-449a566958ba
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Group]
+		sortByColumn: 'Group order'
+
+	column 'Group order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: df0774c1-4970-4c42-b64e-e7a1102955ba
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Group order]
+
+	partition Group = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS (
+				    SUMMARIZE ( CityGroups, CityGroups[group], CityGroups[group_sort] ),
+				    "Group", CityGroups[group],
+				    "Group order", CityGroups[group_sort]
+				)
+

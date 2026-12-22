@@ -1,0 +1,9 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "6fb4e63b8ada6c4946a0",
+  "displayName": "How we calculate",
+  "displayOption": "FitToPage",
+  "height": 900,
+  "width": 1440,
+  "visibility": "HiddenInViewMode"
+}

@@ -1,0 +1,29 @@
+table 'Dumbbell measure'
+	lineageTag: 32bb7858-f2f3-4535-9ce8-9121c3a2d88b
+
+	column 'Dumbbell measure'
+		dataType: string
+		lineageTag: 56733c4c-3310-4ec6-9201-5886f0bdda59
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Dumbbell measure]
+		sortByColumn: 'Dumbbell measure order'
+
+	column 'Dumbbell measure order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5059f400-1f8b-43a1-ae17-7558155f8ca7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Dumbbell measure order]
+
+	partition 'Dumbbell measure' = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "Dumbbell measure", STRING,
+				    "Dumbbell measure order", INTEGER,
+				    { { "Kg of gold", 0 }, { "Years of average net salary", 1 }, { "Years of minimum net salary", 2 } }
+				)
+

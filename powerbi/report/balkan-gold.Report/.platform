@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "balkan-gold"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "c40a151f-9c66-49b4-ab30-ffff41239ec6"
+  }
+}

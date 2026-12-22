@@ -1,0 +1,101 @@
+table DimDate
+	lineageTag: 6a2644ca-a9da-41b4-bcf9-10326941df76
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: 6a0dbba0-7880-4224-98c4-d2e39d6a8376
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 7a3b8774-2cbc-4bed-ad34-37047dfcfd00
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = User
+
+	column Quarter
+		dataType: string
+		lineageTag: ad72295f-0710-4019-9cde-163887cfd3be
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column QuarterStart
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 8322ec11-de1e-4d35-bf46-c114d7564f31
+		summarizeBy: none
+		sourceColumn: QuarterStart
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column MonthStart
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: e5981db2-cc60-40ed-823a-d3d277e8dac6
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Month
+		dataType: string
+		lineageTag: 7fcdce13-e2ec-470e-b677-a334a86127aa
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column HalfYear
+		dataType: string
+		lineageTag: ca42a31d-cfff-4e51-baa6-02545abd773b
+		summarizeBy: none
+		sourceColumn: HalfYear
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimDate = m
+		mode: import
+		queryGroup: DimTables
+		source =
+				// Query name: DimDate. Paste into a blank query's Advanced Editor (powerbi/README.md).
+				// Daily calendar from 2010-01-01 to the end of the current year. Facts join on period_start.
+				let
+				    StartDate = #date(2010, 1, 1),
+				    EndDate = Date.EndOfYear(Date.From(DateTime.LocalNow())),
+				    Dates = List.Dates(StartDate, Duration.Days(EndDate - StartDate) + 1, #duration(1, 0, 0, 0)),
+				    DateTable = Table.FromList(Dates, Splitter.SplitByNothing(), type table [Date = date]),
+				    AddedYear = Table.AddColumn(DateTable, "Year", each Date.Year([Date]), Int64.Type),
+				    AddedQuarter = Table.AddColumn(AddedYear, "Quarter",
+				        each Text.From(Date.Year([Date])) & "-Q" & Text.From(Date.QuarterOfYear([Date])), type text),
+				    AddedQuarterStart = Table.AddColumn(AddedQuarter, "QuarterStart", each Date.StartOfQuarter([Date]), type date),
+				    AddedMonthStart = Table.AddColumn(AddedQuarterStart, "MonthStart", each Date.StartOfMonth([Date]), type date),
+				    AddedMonthName = Table.AddColumn(AddedMonthStart, "Month", each Date.ToText([Date], "MMM yyyy", "en-US"), type text),
+				    AddedHalfYear = Table.AddColumn(AddedMonthName, "HalfYear",
+				        each Text.From(Date.Year([Date])) & (if Date.Month([Date]) <= 6 then "-H1" else "-H2"), type text)
+				in
+				    AddedHalfYear
+
+	annotation PBI_ResultType = Table
+
