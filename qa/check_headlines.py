@@ -1,5 +1,5 @@
-"""Recompute every number on dashboard pages A, A3, A4 and A5 from data/processed, and compare with the
-expected values (page guides and the smoke-test comment in powerbi/dax/measures.dax) or a DAX export.
+"""Recompute every number on the dashboard (Home and the hidden pages) from data/processed, and compare with the
+expected values in powerbi/smoke-test-v1.1.md or with a DAX export of the EVALUATE blocks in powerbi/dax/measures.dax.
 
 The recomputation uses pandas and the written definitions in docs/data-contract.md, not the DAX code:
   price in gold      per quarter (index / base-year index average) / (gold of the quarter / gold of the base year)
@@ -31,9 +31,8 @@ Usage:
   python qa/check_headlines.py --dax qa/dax_result.tsv
       compare with EVALUATE results of powerbi/dax/measures.dax, copied from DAX query view and pasted as a
       tab-separated file, each with its header row. Several results may follow one another (a blank line or the
-      next header row separates them); each is detected from its header and compared on its own: the first
-      (one row per city for the smoke-test year, DimDate[Year] = 2025), the third (latest values per city), or
-      a v1.1 result (cities or groups with a Data tier column, joins).
+      next header row separates them); each is detected from its header and compared on its own with the
+      matching v1.1 table (cities or groups with a Data tier column, joins, Home, sections, hidden pages).
 Exit code 1 when any value differs.
 """
 
@@ -189,272 +188,9 @@ def recompute(ref: str | None) -> dict:
     return result
 
 
-def guide_tables() -> list[dict]:
-    """Expected values from the page guides and the smoke-test comment, one dict per (city, metric)."""
-    expected = []
-
-    def add(source, city, metric, value):
-        if value not in ("", None):
-            expected.append({"source": source, "city": city, "metric": metric, "expected": value.strip()})
-
-    dax = (ROOT / "powerbi/dax/measures.dax").read_text(encoding="utf-8")
-    block = dax[dax.index("// Pages A3 and A4: latest values per city. Expected"):]
-    for line in block.splitlines()[2:13]:
-        parts = line.lstrip("/ ").split()
-        if len(parts) < 9 or parts[0] == "city":
-            continue
-        city, gold, salaries, index, per_m2, kg, months_avg, months_min = parts[:8]
-        ranks = parts[8] + parts[9] + parts[10] if len(parts) > 10 else parts[8]
-        for metric, value in (("price in gold", gold), ("price in salaries", salaries), ("EUR index", index),
-                              ("€ per m²", per_m2), ("kg of gold", kg), ("months avg", months_avg),
-                              ("months min", months_min), ("ranks", ranks.replace("/", " / "))):
-            add("measures.dax smoke test", city, metric, value if value != "-" else "–")
-
-    a3 = (ROOT / "powerbi/page-a3.md").read_text(encoding="utf-8")
-    for city, g, s, e, base in re.findall(r"^\| (\w+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]*) \|$",
-                                          a3[a3.index("## 6. Expected values"):], re.M):
-        if city == "City":
-            continue
-        add("page-a3.md", city, "% in gold", g)
-        add("page-a3.md", city, "% in salaries", s)
-        add("page-a3.md", city, "% in EUR", e)
-        add("page-a3.md", city, "base years", base)
-
-    a4 = (ROOT / "powerbi/page-a4.md").read_text(encoding="utf-8")
-    section = a4[a4.index("## 5. Expected values"):]
-    scatter, four = section.split("**Four prices**")
-    for city, g, s in re.findall(r"^\| (\w+)\*? \| (\d+) \| (\d+) \|", scatter, re.M):
-        add("page-a4.md scatter", city, "price in gold, rounded", g)
-        add("page-a4.md scatter", city, "price in salaries, rounded", s)
-    for cells in re.findall(r"^\| (\w+) \| ([^|]*) \| ([^|]*) \| ([^|]*) \| ([^|]*) \| ([^|]*) \| ([^|]*) \|$", four, re.M):
-        city = cells[0]
-        if city == "City":
-            continue
-        for metric, value in zip(("€ per m² (period)", "70 m²", "kg of gold", "months avg", "months min",
-                                  "ranks"), cells[1:]):
-            add("page-a4.md four prices", city, metric, value)
-
-    a = (ROOT / "powerbi/page-a.md").read_text(encoding="utf-8")
-    section = a[a.index("## 6. Expected values"):]
-    kpis = dict((k, (v, d)) for k, v, d in re.findall(r"^\| ([^|]+?) \| ([^|]+?) \| ([^|]+?) \|$", section, re.M))
-    add("page-a.md", "–", "gold latest week", kpis["Gold, latest week"][0] + " · " + kpis["Gold, latest week"][1])
-    add("page-a.md", "Skopje", "KPI in gold", kpis["Skopje, price in gold"][0] + " · " + kpis["Skopje, price in gold"][1])
-    add("page-a.md", "Skopje", "KPI in salaries",
-        kpis["Skopje, price in salaries"][0] + " · " + kpis["Skopje, price in salaries"][1])
-    add("page-a.md", "–", "largest change", kpis["Largest price change since 2010"][0] + " · "
-        + kpis["Largest price change since 2010"][1])
-    ranking = re.search(r"Ranking \(price in gold, latest quarter\): (.*)\.", section)[1]
-    add("page-a.md", "–", "ranking", ranking)
-
-    # The A5 example quotes Skopje's change in gold twice: "−47% in gold means … costs 47% less gold".
-    a5 = re.search(r"−(\d+)% in gold means a 70 m² apartment now costs (\d+)% less gold", dax)
-    add("A5 how to read (example)", "Skopje", "% less gold", a5[1])
-    add("A5 how to read (example)", "Skopje", "% less gold", a5[2])
-    return expected
-
-
-def shown(result: dict, city: str, metric: str) -> str:
-    """The recomputed value, formatted as the guide writes it."""
-    r = result["cities"].get(city, {})
-    status = {"under review": "under review", "not available": "no source"}.get(r.get("status"), "")
-
-    def num(key, places, prefix=""):
-        if key not in r:
-            return status or "–"
-        return f"{prefix}{r[key]:,.{places}f}"
-
-    note_q = lambda key: f" ({r[key]})" if r.get(key) and r[key] != r.get("level_quarter") else ""  # noqa: E731
-    if metric == "price in gold":
-        return num("price_in_gold", 1)
-    if metric == "price in salaries":
-        return num("price_in_salaries", 1)
-    if metric == "EUR index":
-        return num("index_latest", 1)
-    if metric == "€ per m²":
-        return num("eur_per_m2", 0)
-    if metric == "kg of gold":
-        return num("kg_gold", 2)
-    if metric in ("months avg", "months min"):
-        key = "months_avg" if metric == "months avg" else "months_min"
-        if key not in r:
-            return "–"
-        return f"{r[key]:,.0f}"
-    if metric == "ranks":
-        if "rank_price_in_gold" not in r:
-            return "–"
-        return f"{r['rank_price_in_gold']} / {r.get('rank_price_in_salaries', '–')}"
-    if metric in ("% in gold", "% in salaries", "% in EUR"):
-        key = {"% in gold": "price_in_gold", "% in salaries": "price_in_salaries", "% in EUR": "index_latest"}[metric]
-        if key not in r:
-            return status or "–"
-        text = pct(r[key])
-        if key == "price_in_salaries" and r["salary_quarter"] != r["index_quarter"]:
-            text += f" ({r['salary_quarter']})"
-        return text
-    if metric == "base years":
-        if "gold_base" not in r:
-            return ""
-        years = [r["gold_base"], r.get("salary_base", r["gold_base"]), r["index_base"]]
-        return str(years[0]) if len(set(years)) == 1 else " / ".join(map(str, years))
-    if metric == "price in gold, rounded":
-        return f"{dax_round(r['price_in_gold']):.0f}" if "price_in_gold" in r else "–"
-    if metric == "price in salaries, rounded":
-        return f"{dax_round(r['price_in_salaries']):.0f}" if "price_in_salaries" in r else "–"
-    if metric == "% less gold":
-        return f"{100 - int(dax_round(r['price_in_gold']))}"
-    if metric == "€ per m² (period)":
-        if "eur_per_m2" not in r:
-            return "index only" if r.get("status") == "index only" else status
-        period = f"{r['level_quarter'][:4]}, annual average" if r["annual_average"] else r["level_quarter"]
-        return f"€{r['eur_per_m2']:,.0f} ({period})"
-    if metric == "70 m²":
-        return f"€{r['eur_70m2']:,.0f}" if "eur_70m2" in r else ""
-    if metric == "kg of gold":
-        return num("kg_gold", 2)
-    raise KeyError(metric)
-
-
-def shown_four(result: dict, city: str, metric: str) -> str:
-    """Four-prices panel cells, which add the quarter where it differs from the level's quarter."""
-    r = result["cities"].get(city, {})
-    if "eur_per_m2" not in r:
-        if metric == "ranks":
-            return shown(result, city, "ranks") if "rank_price_in_gold" in r else "–"
-        return ""
-    if metric in ("months avg", "months min"):
-        key = "months_avg" if metric == "months avg" else "months_min"
-        if key not in r:
-            return {"Sarajevo": "no national minimum wage"}.get(city, "pending")
-        extra = f" ({r[key + '_quarter']})" if r[key + "_quarter"] != r["level_quarter"] else ""
-        return f"{r[key]:,.0f}{extra}"
-    return shown(result, city, metric)
-
-
-def page_a(result: dict, metric: str) -> str:
-    g, c = result["gold"], result["cities"]
-    if metric == "gold latest week":
-        return (f"€{g['week_eur_per_kg']:,.0f} / kg · {g['week_date'].day} {g['week_date']:%b %Y} close, "
-                f"×{dax_round(g['times_2010'], 1):.1f} the 2010 average")
-    if metric == "KPI in gold":
-        return f"{pct(c['Skopje']['price_in_gold'])} · {c['Skopje']['index_quarter']} vs {c['Skopje']['gold_base']} average"
-    if metric == "KPI in salaries":
-        s = c["Skopje"]
-        mark = "*" if s["salary_quarter"][:4] == str(g["trailing_wage_year"]) else ""
-        return f"{pct(s['price_in_salaries'])} · {s['salary_quarter']}{mark} vs {s['salary_base']} average"
-    if metric == "largest change":
-        L = result["largest"]
-        return f"{L['change']} {L['city']} · {L['quarter']} vs 2010 average, {L['cities']} cities"
-    if metric == "ranking":
-        ranked = sorted((r["price_in_gold"], city) for city, r in c.items() if "price_in_gold" in r)
-        parts = [f"{city} {dax_round(v):.0f}" + (f" ({c[city]['gold_base']} average = 100)" if c[city]["gold_base"] != 2010 else "")
-                 for v, city in ranked]
-        parts += [f"{city} {'under review' if r['status'] == 'under review' else 'no source'}"
-                  for city, r in c.items() if "price_in_gold" not in r]
-        return ", ".join(parts)
-    raise KeyError(metric)
-
-
 def normalise(text: str) -> str:
     return re.sub(r"\s+", " ", str(text).replace("−", MINUS).replace("-", MINUS) if re.match(r"^-\d", str(text))
                   else str(text)).strip()
-
-
-def smoke_test_year() -> int:
-    """The year the first smoke-test EVALUATE filters on (TREATAS ( { 2025 }, DimDate[Year] ))."""
-    dax = (ROOT / "powerbi" / "dax" / "measures.dax").read_text(encoding="utf-8")
-    match = re.search(r"TREATAS \( \{ (\d{4}) \}, DimDate\[Year\] \)", dax)
-    if match is None:
-        raise ExportError("measures.dax: the smoke-test EVALUATE with TREATAS ( { <year> }, DimDate[Year] ) not found")
-    return int(match[1])
-
-
-def recompute_year(year: int, ref: str | None) -> dict[str, dict]:
-    """Every city's values for one calendar year, as the first smoke-test EVALUATE shows them (DimDate[Year] = year).
-
-    Year measures average the year's quarters: EUR levels over the headline line's available quarters (Sarajevo: its
-    annual average), gold over the months of those quarters, price in gold and in salaries per quarter then averaged
-    (salaries: quarters whose year has a wage). Wages, minimum wages and inflation are the year's own row.
-    Labels, status, data-as-of and confidence ignore the year.
-    """
-    prices = read("apartment_prices.csv", ref)
-    gold = read("gold.csv", ref)
-    salaries, minimum = read("salaries_annual.csv", ref), read("minimum_wage_annual.csv", ref)
-    inflation, coverage = read("inflation_annual.csv", ref), read("coverage.csv", ref)
-    confidence = read("city_confidence.csv", ref)
-    for column in ("period_start", "period_end"):
-        prices[column] = pd.to_datetime(prices[column])
-    monthly = gold[gold["period_type"] == "month"].copy()
-    monthly["period_start"] = pd.to_datetime(monthly["period_start"])
-    gold_quarter = monthly.groupby(monthly["period_start"].dt.to_period("Q").dt.start_time)["eur_per_kg"].mean()
-    gold_year = monthly.groupby(monthly["period_start"].dt.year)["eur_per_kg"].mean()
-
-    def value(table: pd.DataFrame, city: str, column: str, status_column: str, y: int):
-        row = table[(table["city"] == city) & (table["year"] == y) & (table[status_column] == "available")]
-        return float(row[column].iloc[0]) if len(row) else None
-
-    out = {}
-    for city in CITIES:
-        line = prices[(prices["city"] == city) & is_true(prices["is_headline"])]
-        in_year = line[line["period_start"].dt.year == year]
-        indexed = in_year[in_year["index_value"].notna()]
-        row: dict = {}
-        available = in_year[in_year["status"] == "available"]
-        if len(available):
-            annual = set(available["display_basis"]) == {"annual average"}
-            per_m2 = available["eur_per_m2_year_avg" if annual else "eur_per_m2"].mean()
-            cost = per_m2 * 70
-            row["€ per m²"] = per_m2
-            row["Kg of gold per 70 m²"] = cost / gold_quarter[available["period_start"].unique()].mean()
-            wage = value(salaries, city, "net_wage_eur", "status", year)
-            low = value(minimum, city, "net_eur", "net_status", year)
-            row["Months of average net salary"] = cost / wage if wage else None
-            row["Months of minimum net salary"] = cost / low if low else None
-        if len(indexed):
-            row["Index since 2010"] = indexed["index_value"].mean()
-        if len(line) and line["index_base_year"].notna().any():
-            base = int(line["index_base_year"].dropna().iloc[0])
-            index_base = line.loc[line["period_start"].dt.year == base, "index_value"].mean()
-            row["Gold base"] = f"{base} average = 100"
-            if len(indexed):
-                row["Price in gold"] = ((indexed["index_value"] / index_base)
-                                        / (indexed["period_start"].map(gold_quarter) / gold_year[base]) * 100).mean()
-            wage_years = salaries.loc[(salaries["city"] == city) & (salaries["status"] == "available"), "year"]
-            if len(wage_years):
-                salary_base = max(base, int(wage_years.min()))
-                row["Salary base"] = f"{salary_base} average = 100"
-                base_wage = value(salaries, city, "net_wage_eur", "status", salary_base)
-                salary_index_base = line.loc[line["period_start"].dt.year == salary_base, "index_value"].mean()
-                ratios = []
-                for q in indexed.itertuples():
-                    wage = value(salaries, city, "net_wage_eur", "status", q.period_start.year)
-                    if wage and q.period_start.year >= salary_base:
-                        ratios.append((q.index_value / salary_index_base) / (wage / base_wage) * 100)
-                if ratios and base_wage:
-                    row["Price in salaries"] = sum(ratios) / len(ratios)
-        row["Cumulative inflation since 2010"] = value(inflation, city, "cumulative_since_2010", "cumulative_status", year)
-        price = coverage[(coverage["city"] == city) & (coverage["measure"] == "price")]
-        status, note = (price["status"].iloc[0], price["note"].iloc[0]) if len(price) else (None, None)
-        line_note = line["note"].dropna().iloc[0] if line["note"].notna().any() else ""
-        row["Price status"] = {"index only": f"Index only: {line_note}", "under review": "Under review",
-                               "pending": "Pending", "not available": f"Not available: {note}"}.get(status)
-        row["Data as of"] = line["period_end"].max().date() if len(line) else None
-        ratings = confidence[confidence["city"] == city].set_index("measure")["confidence"].dropna()
-        measure = ("price index since 2010" if "price in gold, 2010 = 100" not in ratings
-                   and "price index since 2010" in ratings else "price in gold, 2010 = 100")
-        row["Confidence"] = ratings.get(measure)
-        out[city] = row
-    return out
-
-
-# DAX export columns of the third EVALUATE (latest values) -> recompute() key and tolerance
-LATEST_COLUMNS = {"Price in gold (latest)": ("price_in_gold", 0.05), "Price in salaries (latest)": ("price_in_salaries", 0.05),
-                  "Index (latest)": ("index_latest", 0.05), "€ per m² (latest)": ("eur_per_m2", 0.5),
-                  "Kg of gold (latest)": ("kg_gold", 0.005), "Months avg (latest)": ("months_avg", 0.05),
-                  "Months min (latest)": ("months_min", 0.05), "Rank in gold": ("rank_price_in_gold", 0),
-                  "Rank in salaries": ("rank_price_in_salaries", 0)}
-YEAR_COLUMNS = ["€ per m²", "Kg of gold per 70 m²", "Months of average net salary", "Months of minimum net salary",
-                "Index since 2010", "Price in gold", "Price in salaries", "Gold base", "Salary base",
-                "Cumulative inflation since 2010", "Price status", "Data as of", "Confidence"]
 
 
 class ExportError(Exception):
@@ -551,48 +287,10 @@ def compare_dax(path: Path, ref: str | None) -> tuple[list[dict], list[str]]:
 def compare_block(export: pd.DataFrame, path_label: str, ref: str | None) -> list[dict]:
     path = Path(path_label)  # its .name is the label in the messages below
     v11 = v11_compare_dax(export, path, ref)
-    if v11 is not None:
-        return v11
-    if "city" not in export.columns:
-        raise ExportError(f"no DimCity[city] column in the header ({list(export.columns)}). "
-                         "Copy the whole result table from DAX query view, header row included.")
-    year_columns = [c for c in YEAR_COLUMNS if c in export.columns]
-    latest_columns = [c for c in LATEST_COLUMNS if c in export.columns]
-    if year_columns:
-        year = smoke_test_year()
-        print(f"{path.name}: first smoke-test EVALUATE (filter DimDate[Year] = {year}); "
-              f"{len(year_columns)} columns compared with pandas values for {year}.\n")
-        values = recompute_year(year, ref)
-        get = lambda city, column: values.get(city, {}).get(column)  # noqa: E731
-        compared = year_columns
-    elif latest_columns:
-        print(f"{path.name}: third smoke-test EVALUATE (latest quarter per city, no date filter); "
-              f"{len(latest_columns)} columns compared.\n")
-        result = recompute(ref)
-        get = lambda city, column: result["cities"].get(city, {}).get(LATEST_COLUMNS[column][0])  # noqa: E731
-        compared = latest_columns
-    else:
-        raise ExportError(f"none of the columns can be compared ({list(export.columns)[1:]}). "
-                         "Paste the first or third EVALUATE of powerbi/dax/measures.dax.")
-    rows = []
-    for _, line in export.iterrows():
-        for column in compared:
-            ours = get(line["city"], column)
-            if column in LATEST_COLUMNS:  # latest values: rounded tolerance, as before
-                tolerance = LATEST_COLUMNS[column][1]
-                dax_text = line[column].strip()
-                try:
-                    match = (dax_text == "" and ours is None) or (
-                        ours is not None and dax_text != "" and abs(float(dax_text) - ours) <= tolerance)
-                except ValueError:
-                    match = False  # not a number where one is expected
-            else:
-                match = same(line[column], ours)
-            rows.append({"source": path.name, "city": line["city"], "metric": column,
-                         "expected": line[column] or "blank",
-                         "recomputed": "blank" if ours is None else (round(ours, 6) if isinstance(ours, float) else ours),
-                         "match": match})
-    return rows
+    if v11 is None:
+        raise ExportError(f"not a v1.1 result ({list(export.columns)}). Paste the EVALUATE results of "
+                         "powerbi/dax/measures.dax, each with its header row.")
+    return v11
 
 
 def albania_net(gross: float) -> float:
@@ -2021,7 +1719,6 @@ def v11_section_city_rows(result: dict, kind: str) -> dict[str, dict]:
     return rows
 
 
-
 V11_SECTION2_COLUMNS = [
     ("Cities with kg of gold", "ranked", 0), ("S2: cities with fewer kg", "fewer", 0),
     ("Kg of gold (base year), group median", "base_median", 2), ("Kg of gold (latest), group median", "latest_median", 2),
@@ -2038,27 +1735,27 @@ V11_CITY_COLUMNS = [  # (EVALUATE column, key, decimals or "pct"/"text")
     ("Years of minimum net salary per 70 m² (base year)", "years_min_base", 1),
     ("Years of minimum net salary per 70 m² (latest)", "years_min_latest", 1),
     ("12-month change in €", "change_eur", "pct"), ("12-month change in gold", "change_gold", "pct"),
-    ("12-month change in salaries", "change_salaries", "pct"), ("€ level tier", "level_tier", "text"),
+    ("€ level tier", "level_tier", "text"),
     ("Dumbbell second source", "second_kg", 2), ("Dumbbell second source label", "second_label", "text"),
 ]
 V11_GROUP_COLUMNS = [
     ("Price in gold (latest), group median", "price_in_gold", 1), ("Price in salaries (latest), group median", "price_in_salaries", 1),
     ("Kg of gold (latest), group median", "kg_latest", 2), ("Years of average salary (latest), group median", "years_avg_latest", 1),
     ("12-month change in €, group median", "change_eur", "pct"), ("Cities cheaper in gold", "cheaper_in_gold", 0),
-    ("Cities where apartments beat wages", "beat_wages", 0), ("Group gap in gold", "gap_gold", 1),
-    ("Group gap in salaries", "gap_salaries", 1),
+    
+    
 ]
 V11_HOME_COLUMNS = [
-    ("Home: kg drop city", "kg_city", "text"), ("Home: kg drop base", "kg_base", 2), ("Home: kg drop latest", "kg_latest", 2),
-    ("Home: kg drop base year", "kg_base_year", "year"), ("Home: price rise city", "rise_city", "text"),
-    ("Home: price rise apartments", "rise_apartments", 1), ("Home: price rise wages", "rise_wages", 1),
-    ("Home: price rise base year", "rise_base_year", "year"),
+    
+    
+    
+    
     ("Home: kg base median", "kg_base_median", 2), ("Home: kg latest median", "kg_latest_median", 2),
     ("Home: kg cities", "kg_cities", 0), ("Home: kg later base", "kg_later", "text"),
     ("Home: years base median", "years_base_median", 1), ("Home: years latest median", "years_latest_median", 1),
     ("Home: years cities", "years_cities", 0), ("Home: years later base", "years_later", "text"),
     ("Home: 12-month € median", "change_eur_median", "pct"), ("Home: 12-month gold median", "change_gold_median", "pct"),
-    ("Home: 12-month gold price median", "change_gold_price_median", "pct"), ("Home: 12-month cities", "change_cities", 0),
+    ("Home: 12-month cities", "change_cities", 0),
     *((f"Home: strip {part} {n}", f"strip_{part}_{n}", "text") for n in (1, 2, 3) for part in ("number", "line", "note")),
 ]
 V11_QUESTIONS_VIEWS = [("Official · All capitals", "Official", "All capitals"), ("All data · All capitals", "All data", "All capitals"),
@@ -2314,17 +2011,7 @@ def main() -> int:
             return 2
     else:
         skipped = []
-        result = recompute(args.ref)
         rows = []
-        for item in guide_tables():
-            source, city, metric = item["source"], item["city"], item["metric"]
-            if source == "page-a.md":
-                ours = page_a(result, metric)
-            elif source == "page-a4.md four prices":
-                ours = shown_four(result, city, metric)
-            else:
-                ours = shown(result, city, metric)
-            rows.append({**item, "recomputed": ours, "match": normalise(ours) == normalise(item["expected"])})
         if args.ref is None or "tier" in read("apartment_prices.csv", args.ref):
             rows += new_rows(args.ref)
         if args.ref is None or "line_use" in read("apartment_prices.csv", args.ref):

@@ -3,13 +3,13 @@
 measures.dax is the reviewed source; the TMDL script is derived from it so the two cannot drift apart.
 Every "MEASURE _Measures[Name] =" block becomes a measure on the _Measures table, with the format string and
 display folder from the "// format: ... | folder: ..." line above it. It stops, writing nothing, if a variable
-in measures.dax or price-view.tmdl is a single word (VAR Drop) or named like a DAX function or keyword
+in measures.dax or model-tables.tmdl is a single word (VAR Drop) or named like a DAX function or keyword
 (VAR Value, VAR Year, ...), if a measure aggregates a Boolean column with MAX, MIN, SUM, AVERAGE and the like
 (Power BI refuses: "The function MAX cannot work with values of type Boolean"; the column types come from the
 `type logical` columns in powerbi/m/*.pq), or if an HTML
 block's root element could grow past its visual (see check_html_roots). The script is a createOrReplace of the
 _Measures table: pasted into Power BI Desktop's TMDL view and applied, it creates the table and every measure.
-dax/model-tables.tmdl (HighlightCity, the 'Index view' field parameter) is appended to the same script.
+dax/model-tables.tmdl (HighlightCity, Data tier and the other hand-written tables) is appended to the same script.
 
 Usage: python powerbi/build_tmdl.py
 """
@@ -29,7 +29,7 @@ META = re.compile(r"^\s*// format:(?P<format>[^|]*)\|\s*folder:(?P<folder>.*)$")
 BLOCK_END = re.compile(r"^\s*(// format:|// ----|MEASURE |EVALUATE)")
 VAR_NAME = re.compile(r"\bVAR\s+([A-Za-z_][A-Za-z0-9_]*)", re.IGNORECASE)
 MODEL_TABLES = HERE / "dax" / "model-tables.tmdl"  # hand-written tables the measures read, appended to the script
-HAND_WRITTEN = [HERE / "dax" / "price-view.tmdl", MODEL_TABLES]  # checked too, not generated
+HAND_WRITTEN = [MODEL_TABLES]  # checked too, not generated
 M_QUERIES = HERE / "m"  # one query per file, named as the model table: the source of each column's type
 LOGICAL_COLUMN = re.compile(r'\{"(?P<column>[^"]+)",\s*type logical\}')
 # Aggregations that take numbers, dates or text but not Booleans. The X forms are caught when their expression is
@@ -134,7 +134,7 @@ def check_variables(path: Path) -> None:
 
 
 # HTML measures that are pieces of other HTML measures, not visuals of their own.
-HTML_FRAGMENTS = {"HTML reset", "HTML header pills", "HTML footer sources"}
+HTML_FRAGMENTS = {"HTML reset", "HTML footer sources"}
 ROOT_STYLE = "box-sizing:border-box;height:100vh;overflow:hidden;margin:0;"
 ROOT = re.compile(r"""\[HTML reset\] & "<div(?P<attrs>[^>]*)>""")
 
@@ -214,7 +214,7 @@ def render(measures: list[dict]) -> str:
     out += ["\t\tcolumn Value", "\t\t\tdataType: string", "\t\t\tisHidden", "\t\t\tsummarizeBy: none",
             "\t\t\tisNameInferred", "\t\t\tsourceColumn: [Value]", "",
             f"\t\tpartition {TABLE} = calculated", "\t\t\tmode: import", "\t\t\tsource = ROW ( \"Value\", \"\" )", ""]
-    # HighlightCity and the 'Index view' field parameter: in the same script, so the measures that read them never
+    # HighlightCity and the other hand-written tables: in the same script, so the measures that read them never
     # meet a model without them.
     out.append(MODEL_TABLES.read_text(encoding="utf-8").rstrip("\n") + "\n")
     return "\n".join(out)

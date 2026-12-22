@@ -23,7 +23,7 @@ from build_tmdl import parse  # noqa: E402
 
 MEASURES = ROOT / "powerbi" / "dax" / "measures.dax"
 TABLES = ROOT / "powerbi" / "report" / "balkan-gold.SemanticModel" / "definition" / "tables"
-PARAMETER_TABLES = ("Page question", "Group", "Data tier", "Dumbbell measure", "Price view", "Index view")
+PARAMETER_TABLES = ("Page question", "Group", "Data tier", "Dumbbell measure")
 DENEB = ROOT / "powerbi" / "deneb"
 
 FIRST_SCREEN = {"HTML home brand", "HTML home top links", "HTML home intro", "HTML home strip", "HTML home questions"}
