@@ -19,7 +19,7 @@ The Power Query layer reads these ten files and nothing else (`powerbi/m/`, one 
 | | `not available` | no source covers it (e.g. before a source's first year) |
 | | `not applicable` | the measure does not exist (no national minimum wage: Sarajevo, Pristina) |
 | | `index only` | prices only: the official index is published, but no € level with a matching basis exists (Bucharest, Athens, Pristina, Skopje); also an All-data index (Tirana, Bank of Albania survey). € level, cost of 70 m², kg of gold and months of salary stay blank; the index since 2010 is shown |
-| | `under review` | prices only: the line is held back while a gap with other sources is reviewed (Bucharest since 2026-12-19). Rows stay, every value is null, `note` gives the reason; all price measures are blank |
+| | `under review` | prices only: the line is held back while a gap with other sources is reviewed (no line today; Bucharest was, 2026-12-19 to 2026-12-22). Rows stay, every value is null, `note` gives the reason; all price measures are blank |
 | `coverage.status` | the above, plus `partial` | some years available, others not |
 
 ## Price badges
@@ -55,7 +55,7 @@ Grain: city × price_type × source_role × tier × quarter, from 2010-Q1 (later
 | eur_per_m2_year_avg | decimal | average of the year's quarters on this line |
 | year_quarters | integer | quarters in that year average (under 4 = year incomplete) |
 | display_basis | text | `quarterly`, `half-yearly` (Zagreb), `annual` (Zagreb MPGI cross-check), `annual average` (Sarajevo) or `recorded points` (All-data points): which value to chart |
-| note | text | reason for `index only` or `under review`; on All-data rows, the source and "figures as published" |
+| note | text | reason for `index only` or `under review`, followed for some index lines by "; index: " and the index's basis (Bucharest: "sales of existing flats, quality-adjusted (INS), not asking prices"), shown as `[Index basis note]`; on All-data rows, the source and "figures as published" |
 | line_use | text | what the row is for: `headline` (the Official headline line; the Official view), `gap fill` (the All-data line of a city whose headline has no € level: Athens, Bucharest, Tirana; added in the All-data view), `index gap fill` (an All-data index for a city with no Official index: Tirana; read by the index-based measures in the All-data view, shown as an estimate), `second source` (All data next to an Official level: Belgrade, Ljubljana, Sarajevo; chart markers only, never a city's value), `cross-check` (Zagreb MPGI), `other line` |
 
 70 m² cost = `eur_per_m2 × 70`. Index since 2010 = `index_value` (already rebased).

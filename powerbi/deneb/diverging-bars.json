@@ -3,7 +3,7 @@
   "data": {
     "name": "dataset"
   },
-  "description": "Home section 5. One row per city (DimCity[city]): the apartment price change over the group's common 12-month window, in euros (green) and in gold (gold). Fields: DimCity[city], In selected group, S5: € change, S5: gold change, S5: is estimate, S5: window label, S5: missing note, € level tier. Hollow bars: estimates (last two annual points); sorted by the € change, biggest on top; capitals without a change: a quiet bottom row.",
+  "description": "Home section 5. One row per city (DimCity[city]): the apartment price change over the group's common 12-month window, in euros (green) and in gold (gold). Fields: DimCity[city], In selected group, S5: € change, S5: gold change, S5: is estimate, S5: window label, S5: missing note, € level tier. Hollow bars: estimates (last two annual points); sorted by the € change, biggest on top; capitals without a change: a quiet bottom row. Tooltip field: Index basis note (blank except Bucharest).",
   "width": "container",
   "height": "container",
   "transform": [
@@ -156,6 +156,10 @@
           {
             "field": "€ level tier",
             "title": "Tier"
+          },
+          {
+            "field": "Index basis note",
+            "title": "Index basis"
           }
         ]
       }

@@ -179,7 +179,7 @@ One pair for the whole story, at the top right of the questions block (positions
   - **Bar colour:** Format > Bars > Colour > fx > Format style **Field value**, field `P1 list: bar colour` (#B08D57; an estimate #E3D5B8, so Tirana's All-data bar reads like the hollow marks on the charts).
   - **Sort:** `P1 list: price in gold`, ascending (cheapest in gold first).
   - **Format:** bars #B08D57; data labels on, 0 decimals, Segoe UI 12 #1E2B24; Y axis labels Segoe UI 12 #1E2B24, no title; X axis off; gridlines off; title, background and border off.
-  - Bucharest (under review) and Tirana (no source) have no value in Official data, so no bar; the list note names them. With All data, Tirana gets a pale bar (Bank of Albania survey index, 2013 average = 100, estimate).
+  - Tirana (no source) has no value in Official data, so no bar; the list note names it. Bucharest's tooltip adds its index basis: "sales of existing flats, quality-adjusted (INS), not asking prices". With All data, Tirana gets a pale bar (Bank of Albania survey index, 2013 average = 100, estimate).
 - **Edit interactions** (select the ranked list, **Format > Edit interactions**): **Filter** on the chart and the conclusion; **None** on every other visual of the page, section 2 included. The first screen, questions and the other sections must not react to a click in the list.
 - **Expected** (Official, all capitals, no highlight): header "In all 9 capitals, a 70 m² apartment now costs less gold than in its base year: about half as much (median −50%)."; panel "9 of 9", "−50% median change in gold since the base year"; list from Athens 30 to Sofia 74; conclusion "From 2010 to Q2 2026, the median apartment price of the 9 capitals rose 108% in euros and gold rose 319%, so the same apartment now costs about half as much gold." With Skopje clicked: "From 2010 to Q3 2026, apartment prices in Skopje rose 113% in euros and gold rose 301%, so the same apartment now costs about half as much gold."
 
@@ -241,8 +241,8 @@ One pair for the whole story, at the top right of the questions block (positions
 | Legend | HTML Content | `HTML section 4 legend` |
 | Conclusion | HTML Content | `HTML section 4 conclusion` |
 
-- **Chart:** one row per capital of the group, the rise since the first year with both a price index and a net wage: apartment € index (green dot), net wages (blue dot), consumer prices (grey tick, none for Sarajevo and Podgorica: no HICP), the gap as a grey bar; sorted by the gap, apartments furthest ahead on top. Labels in %; "(since 2016)" after a capital whose base isn't 2010. Bucharest ("price under review") and Tirana ("no price source") as quiet rows in Official data.
-  - **Fields:** `DimCity[city]`, `In selected group`, `S4: city label`, `S4: apartments change`, `S4: wages change`, `S4: consumer prices change`, `S4: missing note`, `S4: is estimate`.
+- **Chart:** one row per capital of the group, the rise since the first year with both a price index and a net wage: apartment € index (green dot), net wages (blue dot), consumer prices (grey tick, none for Sarajevo and Podgorica: no HICP), the gap as a grey bar; sorted by the gap, apartments furthest ahead on top. Labels in %; "(since 2016)" after a capital whose base isn't 2010. Tirana ("no price source") as a quiet row in Official data. Tooltip field `Index basis note` (Bucharest's index basis; blank elsewhere).
+  - **Fields:** `DimCity[city]`, `In selected group`, `S4: city label`, `S4: apartments change`, `S4: wages change`, `S4: consumer prices change`, `S4: missing note`, `S4: is estimate`, `Index basis note`.
   - **With All data**, Tirana's row comes from the Bank of Albania survey index: hollow green dot, label "Tirana (since 2024, estimate)" (+35% apartments, +22% wages, +5% consumer prices). Medians and the conclusion stay Official.
 - **Header:** Q4's opening and first line as one sentence; the counts follow the tier. Official: "Mostly not: wages rose faster in 5 of 9 capitals; about even in Zagreb." All data: "About evenly: wages rose faster in 5 of 10 capitals; about even in Zagreb.", and Question 4 gets the "changed by All data" tag.
 
@@ -258,7 +258,8 @@ One pair for the whole story, at the top right of the questions block (positions
 | Conclusion | HTML Content | `HTML section 5 conclusion` |
 
 - **Chart:** per capital, two bars from 0: the apartment price change in euros (green) and in gold (gold), over the group's common window (Q2 2025 → Q2 2026 today: the latest quarter all its capitals have). Estimates (All data: Bucharest, Tirana, last two annual points) hollow. Sorted by the € change.
-  - **Fields:** `DimCity[city]`, `In selected group`, `S5: € change`, `S5: gold change`, `S5: is estimate`, `S5: window label`, `S5: missing note`, `€ level tier`.
+  - **Fields:** `DimCity[city]`, `In selected group`, `S5: € change`, `S5: gold change`, `S5: is estimate`, `S5: window label`, `S5: missing note`, `€ level tier`, `Index basis note`.
+  - Official bars use the group's common 12-month window, estimates their own period (tooltip `S5: window label`). The smoke test's "v1.1 section 5 cities" groups by city and `city_sort`, as this visual does, and `S5 check: matches common window` must be 1 on every row.
 - **Panel:** the median "+13% € · −16% gold", the window, gold's own € price ("about +35%", rounded to 5% as in Q5) and the number of capitals.
 - **Conclusion:** Q5 line 2 (fastest, slowest, and the estimates with All data).
 

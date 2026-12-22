@@ -1611,7 +1611,7 @@ createOrReplace
 				        & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Some cities show no euro price.</span> "
 				        & "Skopje, Athens and Pristina publish how prices change, but no official price per m² that matches. They take part in every comparison, without a € figure.</p>"
 				        & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Bucharest and Tirana.</span> "
-				        & "Bucharest is on hold: the official index and listing prices disagree too much to publish it yet. Tirana has no official price data that may be reused.</p>"
+				        & "Bucharest’s index counts sales of existing flats, quality-adjusted (INS), not asking prices. Tirana has no official price data that may be reused.</p>"
 				        & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Take-home pay.</span> "
 				        & "Average net wages from national statistics offices. Sofia, Athens and Bucharest use Eurostat’s estimate for a single worker on the average wage. "
 				        & "Net minimum wages are worked out from the gross minimum wage and each country’s tax rules.</p>"
@@ -1742,6 +1742,26 @@ createOrReplace
 				RETURN
 				    IF ( HASONEVALUE ( DimCity[city] ), COALESCE ( LevelSource, [Index source label] ) )
 			displayFolder: v1.1 Tier and group
+
+		measure 'Index basis note' =
+				// The basis of the city's price index where readers could take it for asking prices (Bucharest: "sales of
+				// existing flats, quality-adjusted (INS), not asking prices"), from the line's note after "; index: "
+				// (scripts/build.py, INDEX_BASIS_NOTES). Blank for every other city.
+				VAR IndexQuarter = [Latest index quarter]
+				VAR NoteText =
+				    IF (
+				        HASONEVALUE ( DimCity[city] ),
+				        CALCULATE (
+				            SELECTEDVALUE ( ApartmentPrices[note] ),
+				            FILTER ( ALL ( ApartmentPrices[line_use] ), ApartmentPrices[line_use] = "headline" || ( [All data selected] && ApartmentPrices[line_use] = "index gap fill" ) ),
+				            REMOVEFILTERS ( DimDate ),
+				            ApartmentPrices[period_start] = IndexQuarter
+				        )
+				    )
+				VAR MarkerPosition = SEARCH ( "; index: ", NoteText, 1, 0 )
+				RETURN
+				    IF ( MarkerPosition > 0, MID ( NoteText, MarkerPosition + 9, 200 ) )
+			displayFolder: Sources
 
 		measure 'Index source label' =
 				// Source of the city's price index at its latest quarter: the headline line's, or with All data an All-data
@@ -2640,6 +2660,25 @@ createOrReplace
 				    )
 			displayFolder: v1.1 Section 5
 
+		measure 'S5 check: matches common window' =
+				// Smoke test only: 1 when the chart's values for the capital in context equal its common-window change read
+				// for that capital alone (no other DimCity filter), 0 when they drift apart, as they did when the chart's
+				// city_sort filter shrank the group to one capital.
+				VAR CityName = SELECTEDVALUE ( DimCity[city] )
+				VAR ChartEur = [S5: € change]
+				VAR ChartGold = [S5: gold change]
+				VAR ReferenceEur =
+				    CALCULATE ( [12-month change in €, common window], REMOVEFILTERS ( DimCity ), DimCity[city] = CityName )
+				VAR ReferenceGold =
+				    CALCULATE ( [12-month change in gold, common window], REMOVEFILTERS ( DimCity ), DimCity[city] = CityName )
+				VAR EurMatches = ChartEur = ROUND ( ReferenceEur * 100, 0 ) / 100
+				VAR GoldMatches =
+				    IF ( ISBLANK ( ReferenceGold ), ISBLANK ( ChartGold ), ChartGold = ROUND ( ReferenceGold * 100, 0 ) / 100 )
+				RETURN
+				    IF ( NOT ISBLANK ( ChartEur ), IF ( EurMatches && GoldMatches, 1, 0 ) )
+			formatString: 0
+			displayFolder: v1.1 Section 5
+
 		measure 'S5: missing note' =
 				IF (
 				    ISBLANK ( [S5: € change] ),
@@ -2985,7 +3024,8 @@ createOrReplace
 				    IF (
 				        NOT ISBLANK ( CityName ),
 				        CALCULATE (
-				            [Index source label] & IF ( [Index tier] = "All data", " (estimate, All data)" ),
+				            [Index source label] & IF ( [Index tier] = "All data", " (estimate, All data)" )
+				                & IF ( NOT ISBLANK ( [Index basis note] ), "; " & [Index basis note] ),
 				            DimCity[city] = CityName
 				        ),
 				        IF (
@@ -3170,7 +3210,8 @@ createOrReplace
 				VAR CityName = SELECTEDVALUE ( HighlightCity[city] )
 				RETURN
 				    CALCULATE (
-				        [Price in gold base label] & IF ( [Index tier] = "All data", " · estimate (All data)" ),
+				        [Price in gold base label] & IF ( [Index tier] = "All data", " · estimate (All data)" )
+				            & IF ( NOT ISBLANK ( [Index basis note] ), " · " & [Index basis note] ),
 				        DimCity[city] = CityName
 				    )
 			displayFolder: v1.1 Page 1
@@ -3438,20 +3479,24 @@ createOrReplace
 				// One 12-month window per group: it ends at the latest quarter that every capital with a quarterly 12-month
 				// change has (the earliest of their latest index quarters). All-data annual points and All-data indices
 				// (half-yearly, Tirana) don't set it.
-				// REMOVEFILTERS ( DimCity ): this measure is also read per capital ([12-month change in €, common window]);
-				// there a city filter that reaches CityGroups would shrink the group to that one capital, and every capital
-				// would get its own window instead of the group's.
+				// REMOVEFILTERS ( DimCity ), twice: this measure is also read per capital ([12-month change in €, common window],
+				// the section 5 chart). There the visual filters DimCity[city] and, because the city is sorted by it,
+				// DimCity[city_sort] too; ALL ( DimCity[city] ) alone leaves the city_sort filter in place, which shrinks the
+				// group to that one capital, so every bar got its own window instead of the group's.
 				VAR SelectedGroup = [Selected group]
 				VAR GroupCities =
 				    CALCULATETABLE ( VALUES ( CityGroups[city] ), REMOVEFILTERS ( DimCity ), CityGroups[group] = SelectedGroup )
 				VAR QuarterlyCities =
-				    FILTER (
-				        ADDCOLUMNS (
-				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
-				            "@Latest", [Latest index quarter],
-				            "@Quarterly", NOT ISBLANK ( [12-month change in €] ) && ISBLANK ( [All-data change year] ) && [Index tier] = "Official"
+				    CALCULATETABLE (
+				        FILTER (
+				            ADDCOLUMNS (
+				                FILTER ( VALUES ( DimCity[city] ), DimCity[city] IN GroupCities ),
+				                "@Latest", [Latest index quarter],
+				                "@Quarterly", NOT ISBLANK ( [12-month change in €] ) && ISBLANK ( [All-data change year] ) && [Index tier] = "Official"
+				            ),
+				            [@Quarterly]
 				        ),
-				        [@Quarterly]
+				        REMOVEFILTERS ( DimCity )
 				    )
 				RETURN
 				    MINX ( QuarterlyCities, [@Latest] )

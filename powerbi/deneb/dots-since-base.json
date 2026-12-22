@@ -3,7 +3,7 @@
   "data": {
     "name": "dataset"
   },
-  "description": "Home section 4. One row per city (DimCity[city]): rise since the first year with both a price index and a net wage; rows follow the Data tier. Fields: DimCity[city], In selected group, S4: city label, S4: apartments change, S4: wages change, S4: consumer prices change, S4: missing note, S4: is estimate. Green dot apartments (€), blue dot net wages, grey tick consumer prices; sorted by the gap (apartments minus wages), biggest on top; capitals without values: a quiet bottom row; estimates (All data: an All-data index, Tirana) as a hollow green dot.",
+  "description": "Home section 4. One row per city (DimCity[city]): rise since the first year with both a price index and a net wage; rows follow the Data tier. Fields: DimCity[city], In selected group, S4: city label, S4: apartments change, S4: wages change, S4: consumer prices change, S4: missing note, S4: is estimate. Green dot apartments (€), blue dot net wages, grey tick consumer prices; sorted by the gap (apartments minus wages), biggest on top; capitals without values: a quiet bottom row; estimates (All data: an All-data index, Tirana) as a hollow green dot. Tooltip field: Index basis note (blank except Bucharest).",
   "width": "container",
   "height": "container",
   "transform": [
@@ -108,6 +108,10 @@
             "type": "quantitative",
             "title": "Consumer prices",
             "format": "+.0%"
+          },
+          {
+            "field": "Index basis note",
+            "title": "Index basis"
           }
         ]
       }
@@ -147,6 +151,10 @@
             "type": "quantitative",
             "title": "Consumer prices",
             "format": "+.0%"
+          },
+          {
+            "field": "Index basis note",
+            "title": "Index basis"
           }
         ]
       }
@@ -187,6 +195,10 @@
             "type": "quantitative",
             "title": "Consumer prices",
             "format": "+.0%"
+          },
+          {
+            "field": "Index basis note",
+            "title": "Index basis"
           }
         ],
         "fill": {

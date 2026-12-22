@@ -1632,7 +1632,7 @@ DEFINE
                 & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Some cities show no euro price.</span> "
                 & "Skopje, Athens and Pristina publish how prices change, but no official price per m² that matches. They take part in every comparison, without a € figure.</p>"
                 & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Bucharest and Tirana.</span> "
-                & "Bucharest is on hold: the official index and listing prices disagree too much to publish it yet. Tirana has no official price data that may be reused.</p>"
+                & "Bucharest’s index counts sales of existing flats, quality-adjusted (INS), not asking prices. Tirana has no official price data that may be reused.</p>"
                 & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Take-home pay.</span> "
                 & "Average net wages from national statistics offices. Sofia, Athens and Bucharest use Eurostat’s estimate for a single worker on the average wage. "
                 & "Net minimum wages are worked out from the gross minimum wage and each country’s tax rules.</p>"
@@ -1768,6 +1768,26 @@ DEFINE
             )
         RETURN
             IF ( HASONEVALUE ( DimCity[city] ), COALESCE ( LevelSource, [Index source label] ) )
+
+    // format: | folder: Sources
+    MEASURE _Measures[Index basis note] =
+        // The basis of the city's price index where readers could take it for asking prices (Bucharest: "sales of
+        // existing flats, quality-adjusted (INS), not asking prices"), from the line's note after "; index: "
+        // (scripts/build.py, INDEX_BASIS_NOTES). Blank for every other city.
+        VAR IndexQuarter = [Latest index quarter]
+        VAR NoteText =
+            IF (
+                HASONEVALUE ( DimCity[city] ),
+                CALCULATE (
+                    SELECTEDVALUE ( ApartmentPrices[note] ),
+                    FILTER ( ALL ( ApartmentPrices[line_use] ), ApartmentPrices[line_use] = "headline" || ( [All data selected] && ApartmentPrices[line_use] = "index gap fill" ) ),
+                    REMOVEFILTERS ( DimDate ),
+                    ApartmentPrices[period_start] = IndexQuarter
+                )
+            )
+        VAR MarkerPosition = SEARCH ( "; index: ", NoteText, 1, 0 )
+        RETURN
+            IF ( MarkerPosition > 0, MID ( NoteText, MarkerPosition + 9, 200 ) )
 
     // format: | folder: Prices
     MEASURE _Measures[Index source label] =
@@ -2652,6 +2672,24 @@ DEFINE
                 )
             )
 
+    // format: 0 | folder: v1.1 Section 5
+    MEASURE _Measures[S5 check: matches common window] =
+        // Smoke test only: 1 when the chart's values for the capital in context equal its common-window change read
+        // for that capital alone (no other DimCity filter), 0 when they drift apart, as they did when the chart's
+        // city_sort filter shrank the group to one capital.
+        VAR CityName = SELECTEDVALUE ( DimCity[city] )
+        VAR ChartEur = [S5: € change]
+        VAR ChartGold = [S5: gold change]
+        VAR ReferenceEur =
+            CALCULATE ( [12-month change in €, common window], REMOVEFILTERS ( DimCity ), DimCity[city] = CityName )
+        VAR ReferenceGold =
+            CALCULATE ( [12-month change in gold, common window], REMOVEFILTERS ( DimCity ), DimCity[city] = CityName )
+        VAR EurMatches = ChartEur = ROUND ( ReferenceEur * 100, 0 ) / 100
+        VAR GoldMatches =
+            IF ( ISBLANK ( ReferenceGold ), ISBLANK ( ChartGold ), ChartGold = ROUND ( ReferenceGold * 100, 0 ) / 100 )
+        RETURN
+            IF ( NOT ISBLANK ( ChartEur ), IF ( EurMatches && GoldMatches, 1, 0 ) )
+
     // format: | folder: v1.1 Section 5
     MEASURE _Measures[S5: missing note] =
         IF (
@@ -2997,7 +3035,8 @@ DEFINE
             IF (
                 NOT ISBLANK ( CityName ),
                 CALCULATE (
-                    [Index source label] & IF ( [Index tier] = "All data", " (estimate, All data)" ),
+                    [Index source label] & IF ( [Index tier] = "All data", " (estimate, All data)" )
+                        & IF ( NOT ISBLANK ( [Index basis note] ), "; " & [Index basis note] ),
                     DimCity[city] = CityName
                 ),
                 IF (
@@ -3178,7 +3217,8 @@ DEFINE
         VAR CityName = SELECTEDVALUE ( HighlightCity[city] )
         RETURN
             CALCULATE (
-                [Price in gold base label] & IF ( [Index tier] = "All data", " · estimate (All data)" ),
+                [Price in gold base label] & IF ( [Index tier] = "All data", " · estimate (All data)" )
+                    & IF ( NOT ISBLANK ( [Index basis note] ), " · " & [Index basis note] ),
                 DimCity[city] = CityName
             )
 
@@ -3440,20 +3480,24 @@ DEFINE
         // One 12-month window per group: it ends at the latest quarter that every capital with a quarterly 12-month
         // change has (the earliest of their latest index quarters). All-data annual points and All-data indices
         // (half-yearly, Tirana) don't set it.
-        // REMOVEFILTERS ( DimCity ): this measure is also read per capital ([12-month change in €, common window]);
-        // there a city filter that reaches CityGroups would shrink the group to that one capital, and every capital
-        // would get its own window instead of the group's.
+        // REMOVEFILTERS ( DimCity ), twice: this measure is also read per capital ([12-month change in €, common window],
+        // the section 5 chart). There the visual filters DimCity[city] and, because the city is sorted by it,
+        // DimCity[city_sort] too; ALL ( DimCity[city] ) alone leaves the city_sort filter in place, which shrinks the
+        // group to that one capital, so every bar got its own window instead of the group's.
         VAR SelectedGroup = [Selected group]
         VAR GroupCities =
             CALCULATETABLE ( VALUES ( CityGroups[city] ), REMOVEFILTERS ( DimCity ), CityGroups[group] = SelectedGroup )
         VAR QuarterlyCities =
-            FILTER (
-                ADDCOLUMNS (
-                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
-                    "@Latest", [Latest index quarter],
-                    "@Quarterly", NOT ISBLANK ( [12-month change in €] ) && ISBLANK ( [All-data change year] ) && [Index tier] = "Official"
+            CALCULATETABLE (
+                FILTER (
+                    ADDCOLUMNS (
+                        FILTER ( VALUES ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                        "@Latest", [Latest index quarter],
+                        "@Quarterly", NOT ISBLANK ( [12-month change in €] ) && ISBLANK ( [All-data change year] ) && [Index tier] = "Official"
+                    ),
+                    [@Quarterly]
                 ),
-                [@Quarterly]
+                REMOVEFILTERS ( DimCity )
             )
         RETURN
             MINX ( QuarterlyCities, [@Latest] )
@@ -5386,16 +5430,17 @@ SUMMARIZECOLUMNS (
 
 // Pages A3 and A4: latest values per city. Expected (data of 2026-12-20, 2026 wages = trailing 12 months):
 //   city       gold  salaries  EUR index  €/m²   kg    months avg  months min  rank gold/salaries
-//   Skopje     53.1  91.7      212.7      -      -     -           -           6 / 4
-//   Belgrade   48.3  66.6      202.8      2,956  1.66  205         376         4 / 2
-//   Sofia      74.0  63.4      310.3      2,489  1.40  133         376         9 / 1
-//   Zagreb     49.7  99.9      208.4      3,518  1.97  161         308         5 / 6
-//   Ljubljana  43.0  103.7     180.3      5,633  3.16  235         395         3 / 7
-//   Athens     30.3  107.2     127.0      -      -     -           -           1 / 8
-//   Sarajevo   73.1  116.8     259.1      2,213  1.30  178         -           8 / 9
-//   Podgorica  55.5  91.8      222.3      2,530  1.49  148         -           7 / 5
-//   Pristina   39.7  83.2      137.0      -      -     -           -           2 / 3
-//   Bucharest and Tirana: all blank.
+//   Skopje     53.1  91.7      212.7      -      -     -           -           7 / 5
+//   Belgrade   48.3  66.6      202.8      2,956  1.66  205         376         5 / 3
+//   Sofia      74.0  63.4      310.3      2,489  1.40  133         376         10 / 2
+//   Zagreb     49.7  99.9      208.4      3,518  1.97  161         308         6 / 7
+//   Ljubljana  43.0  103.7     180.3      5,633  3.16  235         395         4 / 8
+//   Athens     30.3  107.2     127.0      -      -     -           -           2 / 9
+//   Sarajevo   73.1  116.8     259.1      2,213  1.30  178         -           9 / 10
+//   Podgorica  55.5  91.8      222.3      2,530  1.49  148         -           8 / 6
+//   Pristina   39.7  83.2      137.0      -      -     -           -           3 / 4
+//   Bucharest  22.9  25.7      96.2       -      -     -           -           1 / 1
+//   Tirana: all blank.
 EVALUATE
 SUMMARIZECOLUMNS (
     DimCity[city],
@@ -5647,13 +5692,15 @@ UNION (
 )
 
 // v1.1 section 5 cities (All capitals, both tiers): the chart's values per capital, on the common window.
+// Grouped by city and city_sort, as the chart is (DimCity[city] is sorted by city_sort), so the per-city context
+// is the visual's own; "S5 check: matches common window" must be 1 on every row.
 EVALUATE
 UNION (
     CALCULATETABLE (
-        SELECTCOLUMNS ( FILTER ( VALUES ( DimCity[city] ), NOT ISBLANK ( [S5: € change] ) ), "Section 5 city", "Official · " & DimCity[city], "S5: € change", [S5: € change], "S5: gold change", [S5: gold change], "S5: is estimate", [S5: is estimate] ),
+        SELECTCOLUMNS ( FILTER ( SUMMARIZE ( DimCity, DimCity[city], DimCity[city_sort] ), NOT ISBLANK ( [S5: € change] ) ), "Section 5 city", "Official · " & DimCity[city], "S5: € change", [S5: € change], "S5: gold change", [S5: gold change], "S5: is estimate", [S5: is estimate], "S5 check: matches common window", [S5 check: matches common window] ),
         TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "All capitals" }, 'Group'[Group] ) ),
     CALCULATETABLE (
-        SELECTCOLUMNS ( FILTER ( VALUES ( DimCity[city] ), NOT ISBLANK ( [S5: € change] ) ), "Section 5 city", "All data · " & DimCity[city], "S5: € change", [S5: € change], "S5: gold change", [S5: gold change], "S5: is estimate", [S5: is estimate] ),
+        SELECTCOLUMNS ( FILTER ( SUMMARIZE ( DimCity, DimCity[city], DimCity[city_sort] ), NOT ISBLANK ( [S5: € change] ) ), "Section 5 city", "All data · " & DimCity[city], "S5: € change", [S5: € change], "S5: gold change", [S5: gold change], "S5: is estimate", [S5: is estimate], "S5 check: matches common window", [S5 check: matches common window] ),
         TREATAS ( { "All data" }, 'Data tier'[Data tier] ), TREATAS ( { "All capitals" }, 'Group'[Group] ) )
 )
 

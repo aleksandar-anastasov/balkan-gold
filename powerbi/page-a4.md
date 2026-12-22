@@ -57,7 +57,7 @@ Use the HTML Content settings from `page-a.md`, section 3. No interactions need 
 - **Highlighted city:** a larger gold dot.
 - **Note under the chart:**
   - Base years other than 2010 are flagged with an asterisk on the label and listed: Sarajevo gold 2015, salaries 2016; Podgorica salaries 2012; Pristina 2018.
-  - Cities not shown are listed with the reason: Bucharest under review, Tirana no source.
+  - Cities not shown are listed with the reason: Tirana no source.
 
 ### Four prices
 
@@ -71,8 +71,7 @@ What replaces the € rows when a city has no € level:
 
 | City type | Shown instead of the € rows | Ranks |
 |---|---|---|
-| Index-only (Skopje, Athens, Pristina) | "no official level with a matching basis" | still shown |
-| Bucharest | "under review" | none |
+| Index-only (Skopje, Athens, Pristina, Bucharest) | "no official level with a matching basis" | still shown |
 | Tirana | "no source" | none |
 
 The minimum-wage row reads "no national minimum wage" for Sarajevo and Pristina, and "net minimum wage pending" where the net tax rows are missing (Podgorica).
@@ -92,6 +91,7 @@ Data of 2026-12-20; 2026 wages are the average of the last 12 published months.
 
 | City | Gold | Salaries | Quadrant |
 |---|---|---|---|
+| Bucharest | 23 | 26 | cheaper in both |
 | Athens | 30 | 107 | cheaper in gold, dearer for locals |
 | Pristina* | 40 | 83 | cheaper in both |
 | Ljubljana | 43 | 104 | cheaper in gold, dearer for locals |
@@ -104,18 +104,18 @@ Data of 2026-12-20; 2026 wages are the average of the last 12 published months.
 
 **Four prices**, for each city as the highlight:
 
-| City | € per m² | 70 m² | Kg of gold | Months avg | Months min | Rank gold / salaries (of 9) |
+| City | € per m² | 70 m² | Kg of gold | Months avg | Months min | Rank gold / salaries (of 10) |
 |---|---|---|---|---|---|---|
-| Skopje | index only | | | | | 6 / 4 |
-| Belgrade | €2,956 (2026 Q2) | €206,886 | 1.66 | 205 | 376 | 4 / 2 |
-| Sofia | €2,489 (2026 Q2) | €174,239 | 1.40 | 133 (2025 Q4) | 376 (2025 Q4) | 9 / 1 |
-| Zagreb | €3,518 (2026 Q2) | €246,260 | 1.97 | 161 | 308 | 5 / 6 |
-| Ljubljana | €5,633 (2026 Q2) | €394,290 | 3.16 | 235 | 395 | 3 / 7 |
-| Athens | index only | | | | | 1 / 8 |
-| Sarajevo | €2,213 (2026, annual average) | €154,913 | 1.30 | 178 | no national minimum wage | 8 / 9 |
-| Podgorica | €2,530 (2026 Q3) | €177,100 | 1.49 | 148 (2025 Q4) | pending | 7 / 5 |
-| Pristina | index only | | | | | 2 / 3 |
-| Bucharest | under review | | | | | – |
+| Skopje | index only | | | | | 7 / 5 |
+| Belgrade | €2,956 (2026 Q2) | €206,886 | 1.66 | 205 | 376 | 5 / 3 |
+| Sofia | €2,489 (2026 Q2) | €174,239 | 1.40 | 133 (2025 Q4) | 376 (2025 Q4) | 10 / 2 |
+| Zagreb | €3,518 (2026 Q2) | €246,260 | 1.97 | 161 | 308 | 6 / 7 |
+| Ljubljana | €5,633 (2026 Q2) | €394,290 | 3.16 | 235 | 395 | 4 / 8 |
+| Athens | index only | | | | | 2 / 9 |
+| Sarajevo | €2,213 (2026, annual average) | €154,913 | 1.30 | 178 | no national minimum wage | 9 / 10 |
+| Podgorica | €2,530 (2026 Q3) | €177,100 | 1.49 | 148 (2025 Q4) | pending | 8 / 6 |
+| Pristina | index only | | | | | 3 / 4 |
+| Bucharest | index only | | | | | 1 / 1 |
 | Tirana | no source | | | | | – |
 
 The last `EVALUATE` in `dax/measures.dax` returns these numbers.

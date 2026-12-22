@@ -166,7 +166,7 @@ def guide_tables() -> list[dict]:
 
     dax = (ROOT / "powerbi/dax/measures.dax").read_text(encoding="utf-8")
     block = dax[dax.index("// Pages A3 and A4: latest values per city. Expected"):]
-    for line in block.splitlines()[2:12]:
+    for line in block.splitlines()[2:13]:
         parts = line.lstrip("/ ").split()
         if len(parts) < 9 or parts[0] == "city":
             continue
@@ -1566,7 +1566,8 @@ V11_SECTION6_GROUP_COLUMNS = [("S6: row label", "label", "text"), ("S6: gold cha
 V11_SECTION4_CITY_COLUMNS = [("S4: city label", "label", "text"), ("S4: apartments change", "apartments", "pct"),
                              ("S4: wages change", "wages", "pct"), ("S4: consumer prices change", "prices", "pct"),
                              ("S4: is estimate", "estimate", 0)]
-V11_SECTION5_CITY_COLUMNS = [("S5: € change", "eur", "pct"), ("S5: gold change", "gold", "pct"), ("S5: is estimate", "estimate", 0)]
+V11_SECTION5_CITY_COLUMNS = [("S5: € change", "eur", "pct"), ("S5: gold change", "gold", "pct"), ("S5: is estimate", "estimate", 0),
+                             ("S5 check: matches common window", "matches", 0)]
 V11_SECTION6_VIEWS = [("Official · All capitals", "Official", "All capitals"), ("All data · EU", "All data", "EU")]
 V11_SECTION5_CITY_VIEWS = [("Official · All capitals", "Official", "All capitals"), ("All data · All capitals", "All data", "All capitals")]
 SECTION_FUNCTIONS = {3: v11_section3, 4: v11_section4, 5: v11_section5, 6: v11_section6}
@@ -1585,7 +1586,8 @@ def v11_section_city_rows(result: dict, kind: str) -> dict[str, dict]:
         return rows
     for label, tier, group in V11_SECTION5_CITY_VIEWS:
         for city, values in v11_section5(data, result, tier, group)["cities"].items():
-            rows[f"{tier} · {city}"] = {**values, "estimate": int(values["estimate"])}
+            # The chart must show the common-window change: the DAX check column is 1 on every row.
+            rows[f"{tier} · {city}"] = {**values, "estimate": int(values["estimate"]), "matches": 1}
     return rows
 
 

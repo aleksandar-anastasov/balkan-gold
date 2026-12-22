@@ -29,7 +29,7 @@ Ljubljana,minimum wage (gross),available,2010,2026,
 Ljubljana,minimum wage (net),available,2010,2026,
 Ljubljana,inflation,available,2010,2026,
 Ljubljana,cumulative inflation since 2010,available,2010,2026,
-Bucharest,price,under review,2010-Q1,2026-Q2,"INS/BIS index (existing flats, notary-registered sales) about -10% in EUR 2010-2025, against about +94% for listing prices (Imobiliare.ro, Sep 2010-Sep 2026); gap not explained (2026-12-19); type badge: sales"
+Bucharest,price,index only,2010-Q1,2026-Q2,"no official level with a matching basis; index: sales of existing flats, quality-adjusted (INS), not asking prices; type badge: sales"
 Bucharest,average net wage,partial,2010,2025,pending 2026: not yet published by the source
 Bucharest,minimum wage (gross),available,2010,2026,
 Bucharest,minimum wage (net),pending,,,pending 2010-2026: gross: average of the half-years; net: no tax rows yet for every half-year (data/curated/tax_parameters.csv)

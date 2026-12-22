@@ -137,14 +137,17 @@ INDEX_ONLY_LINES = {
     Line("Skopje", "asking", "primary"),    # NBRM asking-price index; NBRM publishes no level (2026-12-19)
 }
 INDEX_ONLY_NOTE = "no official level with a matching basis"
+# The basis of an index that readers could mistake for asking prices, added to the line's note after "; index: " and
+# shown by the dashboard next to the city ([Index basis note]).
+INDEX_BASIS_NOTES = {
+    Line("Bucharest", "sales", "primary"): "sales of existing flats, quality-adjusted (INS), not asking prices",
+}
 
 # Lines held back pending review: rows are kept with status "under review" and no values (no EUR level, no
 # index), so every measure stays blank until the review is closed (docs/methodology.md, Known limitations).
-UNDER_REVIEW_LINES = {
-    Line("Bucharest", "sales", "primary"): (
-        "INS/BIS index (existing flats, notary-registered sales) about -10% in EUR 2010-2025, against about +94% "
-        "for listing prices (Imobiliare.ro, Sep 2010-Sep 2026); gap not explained (2026-12-19)"),
-}
+UNDER_REVIEW_LINES: dict[Line, str] = {}
+# Bucharest was held back 2026-12-19 (gap with listing prices) and approved into Official on 2026-12-22 for the
+# index-based measures: the gap is a basis difference, named in the line's note (INDEX_BASIS_NOTES).
 
 # Lines made of recorded points only (anchors.csv, several rows per line): each point is published for its own
 # quarters, never carried by an index or interpolated between points. Unused: AREC (Skopje sales) was rejected on
@@ -222,9 +225,11 @@ INDEX_CURRENCY = {
     "Q.GR.3.8.0.0.1.0": "EUR", "Q.BG.2.1.0.1.1.0": "BGN", "Q.RO.2.8.1.1.6.0": "RON", "Q.HR.2.1.0.1.6.0": "HRK",
     "Q.SI.2.8.1.1.6.0": "EUR", "Q.MK.2.8.0.0.1.0": "MKD", "ASK.IPBN02.0": "EUR", "Q.RS.6.8.0.3.6.0": "RSD",
     "Q.RS.N.628": "RSD",
-    # BoA does not name the currency (agents answer in lek or euro, converted "into the same currency"); treated as lek
-    # (2026-12-22, to be confirmed). As euro, Tirana's price in gold would be 94 instead of 138 (Q2 2026, 2013 = 100).
-    "BOA.HPI.TIRANA": "ALL",
+    # BoA's texts say it calculates the index in lek from prices quoted mainly in euros. Decided by data on 2026-12-22:
+    # against Deloitte's Tirana points (2024 -> 2025, the only common span), the series read as euro is closer
+    # (+17.2% vs +19.4% read as lek, Deloitte +5.0%), and as lek it would give x5.0 in EUR since 2013, far above
+    # market levels. So it is used as published, not converted (docs/methodology.md).
+    "BOA.HPI.TIRANA": "EUR",
 }
 # Currencies replaced by the euro: after their last fx.csv month, prices carry on at the legal conversion rate.
 EURO_CONVERSION_RATES = {"HRK": 7.53450, "BGN": 1.95583}
@@ -775,7 +780,9 @@ def build() -> pd.DataFrame:
     prices["index_source"] = prices["index_series_key"].map(index_sources())
     prices["status"] = ["index only" if line in INDEX_ONLY_LINES or line in ALL_DATA_INDEX_LINES else "available"
                         for line in line_keys(prices)]
-    prices["note"] = ["" if line not in INDEX_ONLY_LINES else INDEX_ONLY_NOTE for line in line_keys(prices)]
+    prices["note"] = ["" if line not in INDEX_ONLY_LINES else INDEX_ONLY_NOTE
+                      + (f"; index: {INDEX_BASIS_NOTES[line]}" if line in INDEX_BASIS_NOTES else "")
+                      for line in line_keys(prices)]
     under_review = pd.Series([line in UNDER_REVIEW_LINES for line in line_keys(prices)], index=prices.index)
     prices.loc[under_review, "status"] = "under review"
     prices.loc[under_review, "note"] = [UNDER_REVIEW_LINES[line] for line in line_keys(prices[under_review])]

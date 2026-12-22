@@ -88,7 +88,7 @@ No interactions need editing: the measures read the two slicer tables themselves
   - The dashed line marks 100.
   - The y axis is scaled to the data and always includes 100. Steps are 10, 25, 50 or 100, depending on the range.
   - The x axis runs from 2010 to the latest quarter with an index.
-- **Cities without a line:** if the highlighted city has none (Bucharest under review, Tirana no source), the subtitle gives the reason and only grey lines show.
+- **Cities without a line:** if the highlighted city has none (Tirana, no source), the subtitle gives the reason and only grey lines show.
 
 ### Change panel
 
@@ -96,7 +96,8 @@ No interactions need editing: the measures read the two slicer tables themselves
 - **Rounding:** the change is the rounded index minus 100, so it always matches the index shown elsewhere (index 56 → −44%). The same rule applies on every page.
 - The highlighted city is bold, with its value in gold.
 - The base year appears next to the city where it isn't 2010.
-- Bucharest ("under review") and Tirana ("no source") sit at the bottom.
+- Tirana ("no source") sits at the bottom.
+- Bucharest's index is sales of existing flats, quality-adjusted (INS), not asking prices: its tooltip says so.
 
 ### Footer
 
@@ -111,6 +112,7 @@ With Skopje highlighted (latest quarter per city; data of 2026-12-20, 2026 wages
 
 | City | In gold | In salaries | In EUR | Base year (gold / salaries / EUR) |
 |---|---|---|---|---|
+| Bucharest | −77% | −74% (2025 Q4) | −4% | 2010 |
 | Athens | −70% | +7% (2025 Q4) | +27% | 2010 |
 | Pristina | −60% | −17% (2025 Q4) | +37% | 2018 |
 | Ljubljana | −57% | +4% | +80% | 2010 |
@@ -120,7 +122,6 @@ With Skopje highlighted (latest quarter per city; data of 2026-12-20, 2026 wages
 | Podgorica | −44% | −8% (2025 Q4) | +122% | 2010 / 2012 / 2010 |
 | Sarajevo | −27% | +17% | +159% | 2015 / 2016 / 2015 |
 | Sofia | −26% | −37% (2025 Q4) | +210% | 2010 |
-| Bucharest | under review | under review | under review | |
 | Tirana | no source | no source | no source | |
 
 The chart's gold line for Skopje ends at **53** (2026 Q3) in the gold view, 92 in salaries and 213 in EUR. The last `EVALUATE` in `dax/measures.dax` returns the same values as index numbers.

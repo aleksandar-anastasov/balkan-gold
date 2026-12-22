@@ -7,9 +7,9 @@ Fischer për Çmimin e Banesave të shitura … (indeks, viti bazë = 2013)": co
 
 Periods: 2013 (annual), TI_2014 to TIII_2014 (quarters), then half-years 6MI_<year> / 6MII_<year>. A half-year
 or annual value is written for each of its quarters (obs_status "H" or "A"); the build marks those estimated.
-Currency: BoA's methodology note (Oct 2020) says agents report prices in lek or euro, "converted into the same
-currency", without naming it. The build treats the index as lek and converts it to EUR terms like the other indices
-(INDEX_CURRENCY in build.py, decision of 2026-12-22, to be confirmed); read as euro instead, it would be left as is.
+Currency: the table does not name it (agents report prices in lek or euro, "converted into the same currency").
+Decided by data on 2026-12-22: the build uses the index as published, in euro terms, not converted from lek, because
+that reading is closer to Deloitte's Tirana points (INDEX_CURRENCY in build.py; docs/methodology.md).
 
 Validation: a Tirana value equal to the national one in the same period is a copy error in the file (6MII_2025 in
 the 6MI_2026 edition: the edition's own text says Tirana was almost unchanged); it is dropped and logged, never
@@ -140,7 +140,7 @@ def main() -> int:
         "title": "Albania - House price index of dwellings sold, Tirana (survey of agents and developers)",
         "index_base_year": "2013",
         "coverage": "Tirana",
-        "price_data": "Bank of Albania survey on developments in the real estate market (Fisher index; currency not stated, treated as lek)",
+        "price_data": "Bank of Albania survey on developments in the real estate market (Fisher index; currency not stated, used as published in euro terms)",
         "first_period": period.iloc[0],
         "last_period": period.iloc[-1],
         "source_name": "Bank of Albania, Survey on developments in the real estate market",
