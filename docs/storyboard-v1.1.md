@@ -49,8 +49,9 @@ Free visuals only: HTML Content for text and cards, Deneb for charts, native sli
 - **Deneb specs** (`powerbi/deneb/`):
   - `dumbbell.json` (pages 2–3);
   - `lines-gold-or-apartment.json` (page 1), `lines-prices-since-2010.json` (page 4), `lines-groups.json` (page 6);
-  - `diverging-bars.json` (page 5).
+  - `diverging-bars.json` (page 5);
+  - Home (2026-12-22): `dumbbell.json` (section 2), `dumbbell-years.json` (3), `dots-since-base.json` (4), `diverging-bars.json` (5, rewritten for the common window), `bars-groups.json` (6).
 - **Section header:** `HTML frame header` (question and live answer, from the `Page question` table), one per section.
-- **Home, the story page** (2026-12-21): the first screen with the new strip, "Start with a question", section 1 (Gold or apartment: Deneb chart with labelled line ends, live conclusion, a compact panel and a native ranked list whose click highlights a capital), sections 2–6 as placeholders, the dark footer, and four hidden page stubs. Kit in `powerbi/home.md`, previews `powerbi/preview/home_*.png`. `page-0.md` and `page-1.md` describe the earlier multi-page layout.
+- **Home, the story page** (2026-12-21): the first screen with the new strip, "Start with a question", section 1 (Gold or apartment: Deneb chart with labelled line ends, live conclusion, a compact panel and a native ranked list whose click highlights a capital), sections 2–6 (2026-12-22: dumbbells for kilograms and years, dots for prices vs wages since the base year, bars for the last 12 months on one common window, group bars and before/after joining), the dark footer, and four hidden page stubs. Kit in `powerbi/home.md`, previews `powerbi/preview/home_*.png`. `page-0.md` and `page-1.md` describe the earlier multi-page layout.
 - **Expected values:** `powerbi/smoke-test-v1.1.md`.
 - **Definitions:** `docs/methodology.md`, "Version 1.1 measures".

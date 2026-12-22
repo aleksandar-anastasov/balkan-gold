@@ -739,8 +739,16 @@ def v11_city(data: dict, city: str, tier: str) -> dict:
     second = own[(own["line_use"] == "second source") & (own["status"] == "available")]
     if tier == "All data" and len(second):
         latest_second = second[second["period_start"] == second["period_start"].max()]
-        year = int(latest_second["year"].iloc[0])
-        row["second_kg"] = latest_second["eur_per_m2"].mean() * 70 / gold_year[year]
+        second_eur = latest_second["eur_per_m2"].mean()
+        start = latest_second["period_start"].iloc[0]
+        # The same gold price as the latest dot: second € ÷ the dot's € level × the dot's kg ([Dumbbell second source]).
+        if row.get("kg_latest") is not None:
+            row["second_kg"] = second_eur / levels.iloc[-1]["eur"] * row["kg_latest"]
+        source = latest_second["level_source"].iloc[0].split(" (")[0]
+        source = source.replace(", Property Index, ", " Property Index (").replace(" edition", " edition)")
+        period = (str(start.year) if latest_second["display_basis"].iloc[0] == "recorded points"
+                  else f"Q{(start.month - 1) // 3 + 1} {start.year}")
+        row["second_label"] = f"{source}, €{second_eur:,.0f}/m², {period}"
     if len(indexed):
         base = int(headline["index_base_year"].dropna().iloc[0])
         index_q = indexed.set_index("period_start")["index_value"]
@@ -1312,12 +1320,224 @@ def v11_section2(data: dict, result: dict, tier: str, group: str) -> dict:
                              f"{dax_round(kg[most]['kg_latest'], 1):.1f} kg.")
     else:
         out["conclusion"] = f"No official € level for these {words}, so no kilograms of gold to compare."
-    out["how_to_read"] = ("Left dot: kg of gold for 70 m² in the first year with a € level; right dot: latest quarter. A bar "
-                          "pointing left: cheaper in gold."
-                          + (" Hollow gold dots: estimates, used only where no official level exists. "
-                             "Diamonds: a second source's latest level, for comparison only." if tier == "All data" else
-                             " Official data only: capitals without an official € level are listed at the bottom."))
+    out["how_to_read"] = ("Left dot: first year with a € level; right dot: latest quarter; pointing left: cheaper in gold."
+                          + (" Hollow dots: estimates, only where no official level exists. Diamonds: a second source, "
+                             "for comparison only." if tier == "All data" else
+                             " Capitals without an official € level are listed at the bottom.")
+                          + bases_clause(data, out["cities"]))
     return out
+
+
+def bases_clause(data: dict, cities: dict) -> str:
+    """[S2: bases]: the Official price badge of each capital in the chart, plus "asking prices (estimates)"."""
+    prices = data["prices"]
+    badge = (prices[(prices["line_use"] == "headline") & (prices["tier"] == "official")]
+             .groupby("city")["price_badge"].max())
+    official = sorted(c for c, v in cities.items() if v.get("level_tier") == "Official")
+    sold = [c for c in official if badge.get(c) == "sales"]
+    new = [c for c in official if badge.get(c) == "new-build sales"]
+    other = [f"{c} ({badge.get(c)})" for c in official if badge.get(c) not in ("sales", "new-build sales")]
+    parts = ([f"sold flats ({', '.join(sold)})"] if sold else []) + ([f"new-builds ({', '.join(new)})"] if new else []) \
+        + other + (["asking prices (estimates)"] if any(v.get("level_tier") == "All data" for v in cities.values()) else [])
+    return f" Bases differ: {', '.join(parts)}." if len(parts) > 1 else ""
+
+
+def merged_answer(opening: str | None, line: str | None) -> str | None:
+    """Sections 4-6: "Mostly not." + "Wages rose …" → "Mostly not: wages rose …"."""
+    if opening is None:
+        return line
+    return f"{opening[:-1]}: {line[:1].lower()}{line[1:]}"
+
+
+def median_of(values: list) -> float | None:
+    return float(pd.Series(values).median()) if values else None
+
+
+V11_SECTION_VIEWS = [(f"{tier} · {group}", "Official" if tier == "Official" else "All data", group)
+                     for group in ("All capitals", "EU", "non-EU") for tier in ("Official", "All data")]
+
+
+def v11_section3(data: dict, result: dict, tier: str, group: str) -> dict:
+    """Home section 3 (years of salary), written independently of the DAX ([Answer: years of salary], [S3: …],
+    [How to read: years of salary])."""
+    members = list(data["groups"].loc[data["groups"]["group"] == group, "city"])
+    words = "capitals" if group == "All capitals" else f"capitals in \u201c{group}\u201d"
+    tier_phrase = "Official data" if tier == "Official" else "All data"
+    shown = result["cities"][tier]
+    cities = {c: shown[c] for c in CITIES if c in members and shown[c].get("years_avg_latest") is not None}
+    ranked = len(cities)
+    fewer = sum(dax_round(v["years_avg_latest"], 1) < dax_round(v["years_avg_base"], 1) for v in cities.values())
+    pick = lambda key: [shown[c][key] for c in CITIES if c in members and shown[c].get(key) is not None]  # noqa: E731
+    out = {"ranked": ranked, "fewer": fewer, "base_median": median_of(pick("years_avg_base")),
+           "latest_median": median_of(pick("years_avg_latest")), "min_base": median_of(pick("years_min_base")),
+           "min_latest": median_of(pick("years_min_latest")), "cities": cities}
+    count = (f"In all {ranked}" if fewer == ranked else f"In none of the {ranked}" if fewer == 0 else f"In {fewer} of {ranked}")
+    out["answer"] = (f"No € level and net wage for these {words} in the {tier_phrase}." if not ranked else
+                     f"{count} {words} with a € level and a wage, 70 m² now take fewer years of average net pay than then "
+                     f"(median {dax_round(out['base_median'], 1):.1f} → {dax_round(out['latest_median'], 1):.1f} years).")
+    if cities:
+        least = min(cities, key=lambda c: (cities[c]["years_avg_latest"], c))
+        most = min(cities, key=lambda c: (-cities[c]["years_avg_latest"], c))
+        fall = min(cities, key=lambda c: (-(cities[c]["years_avg_base"] - cities[c]["years_avg_latest"]), c))
+        f = cities[fall]
+
+        def mark(text: str, city: str) -> str:
+            return ESTIMATE.format(text + " (estimate)") if cities[city].get("level_tier") == "All data" else text
+        size = dax_round(f["years_avg_base"], 1) - dax_round(f["years_avg_latest"], 1)
+        fall_text = mark(f"{fall}, {dax_round(f['years_avg_base'], 1):.1f} → {dax_round(f['years_avg_latest'], 1):.1f} years", fall)
+        least_text = mark(f"{least}, {dax_round(cities[least]['years_avg_latest'], 1):.1f}", least)
+        most_text = mark(f"{most}, {dax_round(cities[most]['years_avg_latest'], 1):.1f}", most)
+        out["conclusion"] = (f"Fewest years today: {least_text}; most: {most_text}. "
+                             + (f"Biggest fall: {fall_text}." if size > 0 else "No capital needs fewer years than then."))
+    else:
+        out["conclusion"] = f"No € level and net wage for these {words} in the {tier_phrase}."
+    out["how_to_read"] = ("Left dot: first year with a € level and a wage; right dot: now (wages: the last 12 published months); "
+                          "pointing left: more affordable."
+                          + (" Hollow dots: estimates, only where no official level exists. Diamonds: a second source, for "
+                             "comparison only." if tier == "All data" else
+                             " Capitals without an official € level are listed at the bottom."))
+    out["missing"] = {c: ("no wage data yet" if shown[c].get("kg_latest") is not None else
+                          "no official € level (see All data)" if tier == "Official" else "no € level yet")
+                      for c in CITIES if c in members and c not in cities}
+    return out
+
+
+def v11_section4(data: dict, result: dict, tier: str, group: str) -> dict:
+    """Home section 4 (prices since 2010 vs wages and inflation), Official data in both tiers ([S4: …],
+    [Answer: prices since 2010])."""
+    members = list(data["groups"].loc[data["groups"]["group"] == group, "city"])
+    official = result["cities"]["Official"]
+    rises = {c: official[c] for c in CITIES if c in members and official[c].get("since_apartments") is not None
+             and official[c].get("since_wages") is not None and official[c].get("salary_base_year") is not None}
+    q = v11_questions(data, result, tier, group)
+    out: dict = {"answer": merged_answer(q["q4_opening"], q["q4_line1"])}
+    out["apartments_median"] = median_of([v["since_apartments"] for v in rises.values()])
+    out["wages_median"] = median_of([v["since_wages"] for v in rises.values()])
+    out["prices_median"] = median_of([v["since_prices"] for v in rises.values() if v.get("since_prices") is not None])
+    out["cities"] = {c: {"label": c + ("" if v["salary_base_year"] == 2010 else f" (since {v['salary_base_year']})"),
+                         "apartments": (dax_round(v["since_apartments"]) - 100) / 100,
+                         "wages": (dax_round(v["since_wages"]) - 100) / 100,
+                         "prices": None if v.get("since_prices") is None else (dax_round(v["since_prices"]) - 100) / 100}
+                     for c, v in rises.items()}
+    coverage = read("coverage.csv", None)
+    status = coverage[coverage["measure"] == "price"].set_index("city")["status"]
+    reasons = {"under review": "price under review", "not available": "no price source"}
+    out["missing"] = {c: reasons.get(status.get(c), "no price index or net wage") for c in CITIES if c in members and c not in rises}
+    if not rises:
+        out["conclusion"] = "No capital in this group has a price index and a net wage yet."
+    else:
+        move = {c: (dax_round(v["since_apartments"]) - 100, dax_round(v["since_wages"]) - 100) for c, v in rises.items()}
+        top = min(move, key=lambda c: (-move[c][0], c))
+        low = min(move, key=lambda c: (move[c][0], c))
+        name = lambda c: c + ("" if rises[c]["salary_base_year"] == 2010 else f" (since {rises[c]['salary_base_year']})")  # noqa: E731
+        top_text = f"Biggest rise: {name(top)}, apartments {pct_text(move[top][0])} vs wages {pct_text(move[top][1])}."
+        low_text = f" Smallest: {name(low)}, {pct_text(move[low][0])} vs {pct_text(move[low][1])}."
+        out["conclusion"] = top_text if len(rises) == 1 else top_text + low_text
+    out["how_to_read"] = ("Each capital from the first year with both a price index and a net wage (2010 unless named): green dot "
+                          "apartment prices in euros, blue dot net wages, grey tick consumer prices. Green right of blue: apartments "
+                          "rose faster than pay. Official data in both tiers.")
+    return out
+
+
+def v11_section5(data: dict, result: dict, tier: str, group: str) -> dict:
+    """Home section 5 (the last 12 months, the group's common window) ([S5: …], [Answer: last 12 months])."""
+    members = list(data["groups"].loc[data["groups"]["group"] == group, "city"])
+    shown = result["cities"][tier]
+    g = result["groups"][(tier, group)]
+    q = v11_questions(data, result, tier, group)
+    out: dict = {"answer": merged_answer(q["q5_opening"], q["q5_line1"]), "conclusion": q["q5_line2"],
+                 "eur": g["change_eur"], "gold": g["change_gold"], "count": g["change_eur_n"],
+                 "gold_price": g["change_gold_price"], "window_label": g["window_label"]}
+    estimates = {c for c in g["window"]["eur"] if shown[c].get("window", "").endswith("(annual points)")}
+    out["cities"] = {c: {"eur": dax_round(g["window"]["eur"][c] * 100) / 100,
+                         "gold": dax_round(g["window"]["gold"][c] * 100) / 100,
+                         "estimate": c in estimates} for c in CITIES if c in g["window"]["eur"]}
+    out["missing"] = {c: "no 12-month change" if tier == "All data" else "no 12-month change in Official data (see All data)"
+                      for c in CITIES if c in members and c not in out["cities"]}
+    out["how_to_read"] = (f"One 12-month window for every capital: {g['window_label'] or ''}, the latest quarter all of them have. "
+                          "Green: the apartment price in euros; gold: the same price measured in gold (below zero: cheaper in gold)."
+                          + (" Hollow bars: estimates, the change between the last two annual points." if tier == "All data" else ""))
+    return out
+
+
+S6_GROUPS = [("EU", "EU membership", 1), ("non-EU", "EU membership", 0), ("NATO", "NATO membership", 1),
+             ("non-NATO", "NATO membership", 0), ("uses the euro", "The euro", 1), ("non-euro", "The euro", 0)]
+
+
+def v11_section6(data: dict, result: dict, tier: str, group: str) -> dict:
+    """Home section 6 (groups), Official data for all capitals whatever the filters ([S6: …], [Answer: groups])."""
+    q = v11_questions(data, result, tier, group)
+    out: dict = {"answer": merged_answer(q["q6_opening"], q["q6_line1"])}
+    groups = {}
+    for name, block, member in S6_GROUPS:
+        g = result["groups"][("Official", name)]
+        count = g["price_in_gold_n"]
+        groups[name] = {"block": block, "member": member, "label": f"{name} · {count} capital{'' if count == 1 else 's'}",
+                        "gold": None if g["price_in_gold"] is None else (dax_round(g["price_in_gold"]) - 100) / 100,
+                        "salaries": None if g["price_in_salaries"] is None else (dax_round(g["price_in_salaries"]) - 100) / 100}
+    out["groups"] = groups
+    euro, non_euro = (result["groups"][("Official", n)]["price_in_gold"] for n in ("uses the euro", "non-euro"))
+    euro_line = None
+    if euro is not None and non_euro is not None:
+        a, b = dax_round(100 - euro), dax_round(100 - non_euro)
+        neg = lambda v: (MINUS if v > 0 else "+" if v < 0 else "") + f"{abs(v):.0f}%"  # noqa: E731
+        diff, pair = abs(a - b), f"({a:.0f}% vs {b:.0f}%)"
+        euro_line = (f"Euro capitals: price in gold {neg(a)}, outside {neg(b)}." if not (a > 0 and b > 0)
+                     else f"The euro made almost no difference {pair}." if diff < 5
+                     else f"The euro made a small difference {pair}." if diff <= 15
+                     else f"Euro capitals got {a:.0f}% cheaper in gold, {b:.0f}% outside.")
+    out["euro_line"] = euro_line
+    out["conclusion"] = (q["q6_line2"] or "") + (f" {euro_line}" if euro_line else "")
+    out["how_to_read"] = ("Medians of each group\u2019s capitals, by membership today (Official data, whatever the filters say): the "
+                          "change in gold and in salaries since the base year. Uses the euro: members and unilateral users "
+                          "(Montenegro, Kosovo). A few cities each: a difference, not proof of cause.")
+    out["joins"] = result["joins"]
+    return out
+
+
+V11_SECTION3_COLUMNS = [
+    ("S3: cities with years", "ranked", 0), ("S3: cities with fewer years", "fewer", 0),
+    ("S3: years base median", "base_median", 1), ("Years of average salary (latest), group median", "latest_median", 1),
+    ("S3: minimum base median", "min_base", 1), ("S3: minimum latest median", "min_latest", 1),
+    ("Answer: years of salary", "answer", "text"), ("S3: conclusion", "conclusion", "text"),
+    ("How to read: years of salary", "how_to_read", "text"),
+]
+V11_SECTION4_COLUMNS = [
+    ("S4: apartments median", "apartments_median", 1), ("S4: wages median", "wages_median", 1),
+    ("S4: consumer prices median", "prices_median", 1), ("Answer: prices since 2010", "answer", "text"),
+    ("S4: conclusion", "conclusion", "text"),
+]
+V11_SECTION5_COLUMNS = [
+    ("12-month change in €, group median", "eur", "pct"), ("12-month change in gold, group median", "gold", "pct"),
+    ("Cities with 12-month change", "count", 0), ("12-month common window", "window_label", "text"),
+    ("Answer: last 12 months", "answer", "text"), ("Q5: line 2", "conclusion", "text"),
+    ("How to read: last 12 months", "how_to_read", "text"),
+]
+V11_SECTION6_COLUMNS = [("Answer: groups", "answer", "text"), ("S6: conclusion", "conclusion", "text"),
+                        ("How to read: groups", "how_to_read", "text")]
+V11_SECTION6_GROUP_COLUMNS = [("S6: row label", "label", "text"), ("S6: gold change", "gold", "pct"),
+                              ("S6: salaries change", "salaries", "pct")]
+V11_SECTION4_CITY_COLUMNS = [("S4: city label", "label", "text"), ("S4: apartments change", "apartments", "pct"),
+                             ("S4: wages change", "wages", "pct"), ("S4: consumer prices change", "prices", "pct")]
+V11_SECTION5_CITY_COLUMNS = [("S5: € change", "eur", "pct"), ("S5: gold change", "gold", "pct"), ("S5: is estimate", "estimate", 0)]
+V11_SECTION6_VIEWS = [("Official · All capitals", "Official", "All capitals"), ("All data · EU", "All data", "EU")]
+V11_SECTION5_CITY_VIEWS = [("Official · All capitals", "Official", "All capitals"), ("All data · All capitals", "All data", "All capitals")]
+SECTION_FUNCTIONS = {3: v11_section3, 4: v11_section4, 5: v11_section5, 6: v11_section6}
+SECTION_COLUMNS = {3: V11_SECTION3_COLUMNS, 4: V11_SECTION4_COLUMNS, 5: V11_SECTION5_COLUMNS, 6: V11_SECTION6_COLUMNS}
+SECTION_VIEWS = {3: V11_SECTION_VIEWS, 4: V11_SECTION_VIEWS, 5: V11_SECTION_VIEWS, 6: V11_SECTION6_VIEWS}
+
+
+def v11_section_city_rows(result: dict, kind: str) -> dict[str, dict]:
+    """Per-city chart values: section 4 (Official · All capitals) or section 5 ("Official · Belgrade", two tiers)."""
+    data = result["inputs"]
+    if kind == "section 4 cities":
+        return v11_section4(data, result, "Official", "All capitals")["cities"]
+    rows = {}
+    for label, tier, group in V11_SECTION5_CITY_VIEWS:
+        for city, values in v11_section5(data, result, tier, group)["cities"].items():
+            rows[f"{tier} · {city}"] = {**values, "estimate": int(values["estimate"])}
+    return rows
+
 
 
 V11_SECTION2_COLUMNS = [
@@ -1337,6 +1557,7 @@ V11_CITY_COLUMNS = [  # (EVALUATE column, key, decimals or "pct"/"text")
     ("Years of minimum net salary per 70 m² (latest)", "years_min_latest", 1),
     ("12-month change in €", "change_eur", "pct"), ("12-month change in gold", "change_gold", "pct"),
     ("12-month change in salaries", "change_salaries", "pct"), ("€ level tier", "level_tier", "text"),
+    ("Dumbbell second source", "second_kg", 2), ("Dumbbell second source label", "second_label", "text"),
 ]
 V11_GROUP_COLUMNS = [
     ("Price in gold (latest), group median", "price_in_gold", 1), ("Price in salaries (latest), group median", "price_in_salaries", 1),
@@ -1415,6 +1636,18 @@ def v11_tables(result: dict) -> dict[str, list[tuple[str, str, str]]]:
                                 for label, tier, group in V11_QUESTIONS_VIEWS for column, key, kind in V11_QUESTIONS_COLUMNS]
     tables["v1.1 section 2"] = [(label, column, v11_text(v11_section2(data, result, tier, group).get(key), kind))
                                 for label, tier, group in V11_SECTION2_VIEWS for column, key, kind in V11_SECTION2_COLUMNS]
+    for n, function in SECTION_FUNCTIONS.items():
+        tables[f"v1.1 section {n}"] = [(label, column, v11_text(function(data, result, tier, group).get(key), kind))
+                                       for label, tier, group in SECTION_VIEWS[n] for column, key, kind in SECTION_COLUMNS[n]]
+    tables["v1.1 section 4 cities"] = [(city, column, v11_text(values.get(key), kind))
+                                       for city, values in v11_section_city_rows(result, "section 4 cities").items()
+                                       for column, key, kind in V11_SECTION4_CITY_COLUMNS]
+    tables["v1.1 section 5 cities"] = [(city, column, v11_text(values.get(key), kind))
+                                       for city, values in v11_section_city_rows(result, "section 5 cities").items()
+                                       for column, key, kind in V11_SECTION5_CITY_COLUMNS]
+    tables["v1.1 section 6 groups"] = [(name, column, v11_text(values.get(key), kind))
+                                       for name, values in v11_section6(data, result, "Official", "All capitals")["groups"].items()
+                                       for column, key, kind in V11_SECTION6_GROUP_COLUMNS]
     tables["v1.1 joins"] = [(j["join"], column, v11_text(j.get(key), kind))
                             for j in result["joins"] for column, key, kind in V11_JOIN_COLUMNS]
     return tables
@@ -1434,6 +1667,15 @@ def v11_compare_dax(export: pd.DataFrame, path: Path, ref: str | None) -> list[d
         kind, key_column, spec = "questions", "Questions view", V11_QUESTIONS_COLUMNS
     elif "Section 2 view" in columns:
         kind, key_column, spec = "section 2", "Section 2 view", V11_SECTION2_COLUMNS
+    elif any(f"Section {n} view" in columns for n in SECTION_FUNCTIONS):
+        number = next(n for n in SECTION_FUNCTIONS if f"Section {n} view" in columns)
+        kind, key_column, spec = f"section {number}", f"Section {number} view", SECTION_COLUMNS[number]
+    elif "Section 4 city" in columns:
+        kind, key_column, spec = "section 4 cities", "Section 4 city", V11_SECTION4_CITY_COLUMNS
+    elif "Section 5 city" in columns:
+        kind, key_column, spec = "section 5 cities", "Section 5 city", V11_SECTION5_CITY_COLUMNS
+    elif "Section 6 group" in columns:
+        kind, key_column, spec = "section 6 groups", "Section 6 group", V11_SECTION6_GROUP_COLUMNS
     elif "Data tier" in columns and "Group" in columns:
         kind, key_column, spec = "groups", "Group", V11_GROUP_COLUMNS
     elif "Join" in columns:
@@ -1444,7 +1686,7 @@ def v11_compare_dax(export: pd.DataFrame, path: Path, ref: str | None) -> list[d
     compared = [(column, key) for column, key, _ in spec if column in columns]
     if not compared:
         raise ExportError(f"v1.1 {kind} result without any column to compare ({sorted(columns)})")
-    if kind not in ("joins", "home", "page 1", "section 2", "questions"):
+    if kind not in ("joins", "home", "page 1", "questions") and not kind.startswith("section"):
         unknown = sorted(set(export["Data tier"]) - set(V11_TIERS))
         if unknown:
             raise ExportError(f"unknown Data tier {unknown}; expected {list(V11_TIERS)}")
@@ -1470,6 +1712,16 @@ def v11_compare_dax(export: pd.DataFrame, path: Path, ref: str | None) -> list[d
             if view is None:
                 raise ExportError(f"unknown Section 2 view {line['Section 2 view']!r}; expected {[v[0] for v in V11_SECTION2_VIEWS]}")
             ours_row = v11_section2(result["inputs"], result, *view[1:])
+        elif kind in ("section 3", "section 4", "section 5", "section 6"):
+            number = int(kind[-1])
+            view = next((v for v in SECTION_VIEWS[number] if v[0] == line[key_column]), None)
+            if view is None:
+                raise ExportError(f"unknown {key_column} {line[key_column]!r}; expected {[v[0] for v in SECTION_VIEWS[number]]}")
+            ours_row = SECTION_FUNCTIONS[number](result["inputs"], result, *view[1:])
+        elif kind in ("section 4 cities", "section 5 cities"):
+            ours_row = v11_section_city_rows(result, kind).get(line[key_column], {})
+        elif kind == "section 6 groups":
+            ours_row = v11_section6(result["inputs"], result, "Official", "All capitals")["groups"].get(line[key_column], {})
         elif kind == "groups":
             ours_row = result["groups"].get((line["Data tier"], line["Group"]), {})
         else:
@@ -1524,7 +1776,8 @@ def v11_expected_markdown(ref: str | None) -> str:
         columns = list(dict.fromkeys(column for _, column, _ in values))
         cell = {(key, column): value for key, column, value in values}
         first = ("join" if "joins" in table else "group" if "groups" in table else "page" if "home" in table
-                 else "view" if ("page 1" in table or "section 2" in table or "questions" in table) else "city")
+                 else "group" if "section 6 groups" in table else "city" if table.endswith("cities")
+                 else "view" if ("page 1" in table or "section" in table or "questions" in table) else "city")
         out += [f"## {table}", "", "| " + " | ".join([first, *columns]) + " |",
                 "|" + "---|" * (len(columns) + 1)]
         out += ["| " + " | ".join([key, *(cell[(key, c)] for c in columns)]) + " |" for key in keys]

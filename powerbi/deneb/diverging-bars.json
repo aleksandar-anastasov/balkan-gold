@@ -3,7 +3,7 @@
   "data": {
     "name": "dataset"
   },
-  "description": "Page 5. One row per city (DimCity[city]). Change over the latest 12 months in euros, in gold and in salaries. Hollow bars: All data (change between the last two annual points).",
+  "description": "Home section 5. One row per city (DimCity[city]): the apartment price change over the group's common 12-month window, in euros (green) and in gold (gold). Fields: DimCity[city], In selected group, S5: € change, S5: gold change, S5: is estimate, S5: window label, S5: missing note, € level tier. Hollow bars: estimates (last two annual points); sorted by the € change, biggest on top; capitals without a change: a quiet bottom row.",
   "width": "container",
   "height": "container",
   "transform": [
@@ -11,103 +11,126 @@
       "filter": "datum['In selected group'] === 1"
     },
     {
+      "calculate": "isValid(datum['S5: € change']) ? datum['S5: € change'] : -1e9",
+      "as": "Sort key"
+    },
+    {
       "fold": [
-        "12-month change in €",
-        "12-month change in gold",
-        "12-month change in salaries"
+        "S5: € change",
+        "S5: gold change"
+      ],
+      "as": [
+        "Series",
+        "Change"
       ]
     },
     {
-      "filter": "isValid(datum.value)"
-    },
-    {
-      "calculate": "datum.key === '12-month change in €' ? 'In euros' : datum.key === '12-month change in gold' ? 'In gold' : 'In salaries'",
-      "as": "Measure"
+      "calculate": "datum.Series === 'S5: € change' ? 'in euros' : 'in gold'",
+      "as": "Measured"
     }
   ],
   "encoding": {
     "y": {
-      "field": "city",
       "type": "nominal",
       "title": null,
       "sort": {
-        "field": "12-month change in €",
-        "order": "ascending"
+        "field": "Sort key",
+        "op": "min",
+        "order": "descending"
       },
       "axis": {
-        "labelFontSize": 12,
-        "labelColor": "#1E2B24"
-      }
-    },
-    "yOffset": {
-      "field": "key",
-      "sort": [
-        "12-month change in €",
-        "12-month change in gold",
-        "12-month change in salaries"
-      ]
+        "labelFontSize": 11,
+        "labelFontWeight": "bold",
+        "labelColor": "#1E2B24",
+        "labelLimit": 160
+      },
+      "field": "city"
     }
   },
   "layer": [
     {
+      "transform": [
+        {
+          "filter": "isValid(datum.Change)"
+        }
+      ],
       "mark": {
         "type": "bar",
-        "height": {
-          "band": 0.28
-        },
+        "height": 9,
         "strokeWidth": 1.5
       },
       "encoding": {
         "x": {
-          "field": "value",
           "type": "quantitative",
-          "title": null,
+          "title": "% change, 12 months",
           "axis": {
-            "format": "+.0%"
+            "format": "+.0%",
+            "labelExpr": "datum.value === 0 ? '0' : datum.label"
+          },
+          "field": "Change",
+          "scale": {
+            "padding": 36
+          }
+        },
+        "yOffset": {
+          "field": "Measured",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "in euros",
+              "in gold"
+            ],
+            "paddingOuter": 0.6
           }
         },
         "color": {
-          "field": "key",
+          "field": "Measured",
           "type": "nominal",
           "scale": {
             "domain": [
-              "12-month change in €",
-              "12-month change in gold",
-              "12-month change in salaries"
+              "in euros",
+              "in gold"
             ],
             "range": [
               "#1F3A2E",
-              "#B08D57",
-              "#3D6A8A"
-            ]
-          },
-          "legend": {
-            "labelExpr": "datum.label === '12-month change in €' ? 'In euros' : datum.label === '12-month change in gold' ? 'In gold' : 'In salaries'"
-          }
-        },
-        "stroke": {
-          "field": "key",
-          "type": "nominal",
-          "scale": {
-            "domain": [
-              "12-month change in €",
-              "12-month change in gold",
-              "12-month change in salaries"
-            ],
-            "range": [
-              "#1F3A2E",
-              "#B08D57",
-              "#3D6A8A"
+              "#B08D57"
             ]
           },
           "legend": null
         },
-        "fillOpacity": {
+        "fill": {
           "condition": {
-            "test": "datum['12-month change tier'] === 'All data'",
-            "value": 0
+            "test": "datum['S5: is estimate'] === 1",
+            "value": "#FFFDF8"
           },
-          "value": 1
+          "field": "Measured",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "in euros",
+              "in gold"
+            ],
+            "range": [
+              "#1F3A2E",
+              "#B08D57"
+            ]
+          },
+          "legend": null
+        },
+        "stroke": {
+          "field": "Measured",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "in euros",
+              "in gold"
+            ],
+            "range": [
+              "#1F3A2E",
+              "#B08D57"
+            ]
+          },
+          "legend": null
         },
         "tooltip": [
           {
@@ -115,61 +138,156 @@
             "title": "City"
           },
           {
-            "field": "Measure",
-            "title": "Measure"
+            "field": "S5: window label",
+            "title": "Window"
           },
           {
-            "field": "value",
+            "field": "S5: € change",
             "type": "quantitative",
-            "title": "Change",
-            "format": "+.1%"
+            "title": "In euros",
+            "format": "+.0%"
           },
           {
-            "field": "12-month window",
-            "title": "Period"
+            "field": "S5: gold change",
+            "type": "quantitative",
+            "title": "In gold",
+            "format": "+.0%"
           },
           {
-            "field": "Source label",
-            "title": "Source"
-          },
-          {
-            "field": "12-month change tier",
+            "field": "€ level tier",
             "title": "Tier"
-          },
-          {
-            "field": "Confidence",
-            "title": "Confidence"
           }
         ]
       }
     },
     {
+      "transform": [
+        {
+          "filter": "isValid(datum['Change']) && datum['Change'] >= 0"
+        }
+      ],
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "dx": 4,
+        "fontSize": 10,
+        "color": "#3E4B43"
+      },
+      "encoding": {
+        "x": {
+          "field": "Change",
+          "type": "quantitative"
+        },
+        "text": {
+          "field": "Change",
+          "type": "quantitative",
+          "format": "+.0%"
+        },
+        "yOffset": {
+          "field": "Measured",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "in euros",
+              "in gold"
+            ],
+            "paddingOuter": 0.6
+          }
+        }
+      }
+    },
+    {
+      "transform": [
+        {
+          "filter": "isValid(datum['Change']) && datum['Change'] < 0"
+        }
+      ],
+      "mark": {
+        "type": "text",
+        "align": "right",
+        "dx": -4,
+        "fontSize": 10,
+        "color": "#3E4B43"
+      },
+      "encoding": {
+        "x": {
+          "field": "Change",
+          "type": "quantitative"
+        },
+        "text": {
+          "field": "Change",
+          "type": "quantitative",
+          "format": "+.0%"
+        },
+        "yOffset": {
+          "field": "Measured",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "in euros",
+              "in gold"
+            ],
+            "paddingOuter": 0.6
+          }
+        }
+      }
+    },
+    {
       "mark": {
         "type": "rule",
+        "color": "#5E6B62",
+        "strokeWidth": 1
+      },
+      "encoding": {
+        "x": {
+          "datum": 0,
+          "type": "quantitative"
+        },
+        "y": null
+      }
+    },
+    {
+      "transform": [
+        {
+          "filter": "!isValid(datum['S5: € change']) && datum.Series === 'S5: € change'"
+        }
+      ],
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "dx": 4,
+        "fontSize": 11,
+        "fontStyle": "italic",
         "color": "#5E6B62"
       },
       "encoding": {
         "x": {
-          "datum": 0
+          "datum": 0,
+          "type": "quantitative"
+        },
+        "text": {
+          "field": "S5: missing note",
+          "type": "nominal"
         }
       }
     }
   ],
   "config": {
     "font": "Segoe UI",
-    "background": "#FFFDF8",
+    "background": "transparent",
     "view": {
       "stroke": null
     },
     "axis": {
       "labelColor": "#5E6B62",
       "titleColor": "#5E6B62",
-      "labelFontSize": 11,
-      "titleFontSize": 11,
+      "labelFontSize": 12,
+      "titleFontSize": 12,
       "titleFontWeight": "normal",
-      "gridColor": "#EFE9DC",
-      "domainColor": "#E3DCCB",
-      "tickColor": "#E3DCCB"
+      "gridColor": "#E8E1D2",
+      "domain": false,
+      "ticks": false,
+      "labelPadding": 8
     },
     "legend": {
       "labelColor": "#1E2B24",
@@ -182,6 +300,15 @@
       "font": "Segoe UI",
       "fontSize": 11,
       "color": "#1E2B24"
+    },
+    "axisX": {
+      "gridDash": [
+        2,
+        3
+      ]
+    },
+    "axisY": {
+      "grid": false
     }
   }
 }

@@ -1,0 +1,355 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "data": {
+    "name": "dataset"
+  },
+  "description": "Home section 6. Rows: 'Group'[Group] (All capitals left out). Fields: 'Group'[Group], 'Group'[Group order], S6: block, S6: row label, S6: is member, S6: gold change, S6: salaries change. Median change since the base year in gold and in salaries per group: members solid, the rest lighter, in pairs (EU / non-EU, NATO / non-NATO, uses the euro / non-euro). Official data for all capitals: set the Group filter's Edit interactions to None on this visual.",
+  "transform": [
+    {
+      "filter": "isValid(datum['S6: block'])"
+    }
+  ],
+  "hconcat": [
+    {
+      "width": 190,
+      "height": 330,
+      "title": {
+        "text": " ",
+        "fontSize": 12
+      },
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "fontSize": 12,
+        "color": "#1E2B24",
+        "x": 0
+      },
+      "encoding": {
+        "y": {
+          "field": "Group order",
+          "type": "ordinal",
+          "title": null,
+          "axis": null
+        },
+        "text": {
+          "field": "S6: row label"
+        },
+        "fontWeight": {
+          "condition": {
+            "test": "datum['S6: is member'] === 1",
+            "value": "bold"
+          },
+          "value": "normal"
+        }
+      }
+    },
+    {
+      "width": 300,
+      "height": 330,
+      "title": {
+        "text": "In gold, since the base year",
+        "anchor": "start",
+        "fontSize": 12,
+        "fontWeight": "normal",
+        "color": "#5E6B62",
+        "font": "Segoe UI"
+      },
+      "encoding": {
+        "y": {
+          "field": "Group order",
+          "type": "ordinal",
+          "title": null,
+          "axis": null
+        }
+      },
+      "layer": [
+        {
+          "mark": {
+            "type": "bar",
+            "height": 18,
+            "color": "#B08D57"
+          },
+          "encoding": {
+            "x": {
+              "field": "S6: gold change",
+              "type": "quantitative",
+              "title": null,
+              "scale": {
+                "zero": true,
+                "nice": true
+              },
+              "axis": {
+                "format": "+.0%",
+                "labelExpr": "datum.value === 0 ? '0' : datum.label",
+                "tickCount": 5
+              }
+            },
+            "opacity": {
+              "condition": {
+                "test": "datum['S6: is member'] === 1",
+                "value": 1
+              },
+              "value": 0.45
+            },
+            "tooltip": [
+              {
+                "field": "S6: row label",
+                "title": "Group"
+              },
+              {
+                "field": "S6: gold change",
+                "type": "quantitative",
+                "title": "Change in gold",
+                "format": "+.0%"
+              },
+              {
+                "field": "S6: salaries change",
+                "type": "quantitative",
+                "title": "Change in salaries",
+                "format": "+.0%"
+              }
+            ]
+          }
+        },
+        {
+          "transform": [
+            {
+              "filter": "isValid(datum['S6: gold change']) && datum['S6: gold change'] >= 0"
+            }
+          ],
+          "mark": {
+            "type": "text",
+            "align": "left",
+            "dx": 4,
+            "fontSize": 11,
+            "color": "#1E2B24"
+          },
+          "encoding": {
+            "x": {
+              "field": "S6: gold change",
+              "type": "quantitative"
+            },
+            "text": {
+              "field": "S6: gold change",
+              "type": "quantitative",
+              "format": "+.0%"
+            }
+          }
+        },
+        {
+          "transform": [
+            {
+              "filter": "isValid(datum['S6: gold change']) && datum['S6: gold change'] < 0"
+            }
+          ],
+          "mark": {
+            "type": "text",
+            "align": "right",
+            "dx": -4,
+            "fontSize": 11,
+            "color": "#1E2B24"
+          },
+          "encoding": {
+            "x": {
+              "field": "S6: gold change",
+              "type": "quantitative"
+            },
+            "text": {
+              "field": "S6: gold change",
+              "type": "quantitative",
+              "format": "+.0%"
+            }
+          }
+        },
+        {
+          "mark": {
+            "type": "rule",
+            "color": "#5E6B62",
+            "strokeWidth": 1
+          },
+          "encoding": {
+            "x": {
+              "datum": 0,
+              "type": "quantitative"
+            },
+            "y": null
+          }
+        }
+      ]
+    },
+    {
+      "width": 300,
+      "height": 330,
+      "title": {
+        "text": "In salaries, since the base year",
+        "anchor": "start",
+        "fontSize": 12,
+        "fontWeight": "normal",
+        "color": "#5E6B62",
+        "font": "Segoe UI"
+      },
+      "encoding": {
+        "y": {
+          "field": "Group order",
+          "type": "ordinal",
+          "title": null,
+          "axis": null
+        }
+      },
+      "layer": [
+        {
+          "mark": {
+            "type": "bar",
+            "height": 18,
+            "color": "#3D6A8A"
+          },
+          "encoding": {
+            "x": {
+              "field": "S6: salaries change",
+              "type": "quantitative",
+              "title": null,
+              "scale": {
+                "zero": true,
+                "nice": true
+              },
+              "axis": {
+                "format": "+.0%",
+                "labelExpr": "datum.value === 0 ? '0' : datum.label",
+                "tickCount": 5
+              }
+            },
+            "opacity": {
+              "condition": {
+                "test": "datum['S6: is member'] === 1",
+                "value": 1
+              },
+              "value": 0.45
+            },
+            "tooltip": [
+              {
+                "field": "S6: row label",
+                "title": "Group"
+              },
+              {
+                "field": "S6: gold change",
+                "type": "quantitative",
+                "title": "Change in gold",
+                "format": "+.0%"
+              },
+              {
+                "field": "S6: salaries change",
+                "type": "quantitative",
+                "title": "Change in salaries",
+                "format": "+.0%"
+              }
+            ]
+          }
+        },
+        {
+          "transform": [
+            {
+              "filter": "isValid(datum['S6: salaries change']) && datum['S6: salaries change'] >= 0"
+            }
+          ],
+          "mark": {
+            "type": "text",
+            "align": "left",
+            "dx": 4,
+            "fontSize": 11,
+            "color": "#1E2B24"
+          },
+          "encoding": {
+            "x": {
+              "field": "S6: salaries change",
+              "type": "quantitative"
+            },
+            "text": {
+              "field": "S6: salaries change",
+              "type": "quantitative",
+              "format": "+.0%"
+            }
+          }
+        },
+        {
+          "transform": [
+            {
+              "filter": "isValid(datum['S6: salaries change']) && datum['S6: salaries change'] < 0"
+            }
+          ],
+          "mark": {
+            "type": "text",
+            "align": "right",
+            "dx": -4,
+            "fontSize": 11,
+            "color": "#1E2B24"
+          },
+          "encoding": {
+            "x": {
+              "field": "S6: salaries change",
+              "type": "quantitative"
+            },
+            "text": {
+              "field": "S6: salaries change",
+              "type": "quantitative",
+              "format": "+.0%"
+            }
+          }
+        },
+        {
+          "mark": {
+            "type": "rule",
+            "color": "#5E6B62",
+            "strokeWidth": 1
+          },
+          "encoding": {
+            "x": {
+              "datum": 0,
+              "type": "quantitative"
+            },
+            "y": null
+          }
+        }
+      ]
+    }
+  ],
+  "spacing": 28,
+  "config": {
+    "font": "Segoe UI",
+    "background": "transparent",
+    "view": {
+      "stroke": null
+    },
+    "axis": {
+      "labelColor": "#5E6B62",
+      "titleColor": "#5E6B62",
+      "labelFontSize": 12,
+      "titleFontSize": 12,
+      "titleFontWeight": "normal",
+      "gridColor": "#E8E1D2",
+      "domain": false,
+      "ticks": false,
+      "labelPadding": 8
+    },
+    "legend": {
+      "labelColor": "#1E2B24",
+      "titleColor": "#5E6B62",
+      "labelFontSize": 11,
+      "orient": "top",
+      "title": null
+    },
+    "text": {
+      "font": "Segoe UI",
+      "fontSize": 11,
+      "color": "#1E2B24"
+    },
+    "axisX": {
+      "gridDash": [
+        2,
+        3
+      ]
+    },
+    "axisY": {
+      "grid": false
+    }
+  }
+}

@@ -2076,22 +2076,46 @@ DEFINE
 
     // format: 0.00 | folder: v1.1 Dumbbell
     MEASURE _Measures[Dumbbell second source] =
-        // The latest second-source € level (All data selected) in the same unit: a hollow marker, never the value.
+        // The latest second-source € level (All data selected) in the same unit as the latest dot, converted with the
+        // dot's own gold price or wage: second € ÷ the dot's € level × the dot's value. A hollow marker, never the value.
         VAR SecondEur = [Second-source € per m² (latest)]
-        VAR SecondYear = [Second-source year]
-        VAR GoldOfYear = CALCULATE ( [Gold € per kg], REMOVEFILTERS ( DimDate ), DimDate[Year] = SecondYear )
-        VAR WageOfYear = CALCULATE ( [Average net wage], REMOVEFILTERS ( DimDate ), DimDate[Year] = SecondYear )
-        VAR MinimumOfYear = CALCULATE ( [Minimum net wage], REMOVEFILTERS ( DimDate ), DimDate[Year] = SecondYear )
-        RETURN
-            IF (
-                NOT ISBLANK ( SecondEur ),
-                SWITCH (
-                    [Dumbbell order],
-                    1, DIVIDE ( SecondEur * 70, WageOfYear * 12 ),
-                    2, DIVIDE ( SecondEur * 70, MinimumOfYear * 12 ),
-                    DIVIDE ( SecondEur * 70, GoldOfYear )
-                )
+        VAR DotQuarter =
+            SWITCH (
+                [Dumbbell order],
+                1, [Months of average salary quarter],
+                2, [Months of minimum salary quarter],
+                [Latest price quarter]
             )
+        VAR DotEur = CALCULATE ( [€ per m²], REMOVEFILTERS ( DimDate ), DimDate[QuarterStart] = DotQuarter )
+        RETURN
+            IF ( NOT ISBLANK ( SecondEur ), DIVIDE ( SecondEur, DotEur ) * [Dumbbell latest] )
+
+    // format: | folder: v1.1 Dumbbell
+    MEASURE _Measures[Dumbbell second source label] =
+        // Tooltip of the diamond: "Deloitte Property Index (14th edition), €5,500/m², 2024". Annual points show the year.
+        VAR SecondEur = [Second-source € per m² (latest)]
+        VAR LatestStart =
+            CALCULATE ( MAX ( ApartmentPrices[period_start] ), ApartmentPrices[line_use] = "second source", REMOVEFILTERS ( DimDate ) )
+        VAR SourceText =
+            CALCULATE (
+                MAX ( ApartmentPrices[level_source] ),
+                ApartmentPrices[line_use] = "second source",
+                REMOVEFILTERS ( DimDate ),
+                ApartmentPrices[period_start] = LatestStart
+            )
+        VAR BasisText =
+            CALCULATE (
+                MAX ( ApartmentPrices[display_basis] ),
+                ApartmentPrices[line_use] = "second source",
+                REMOVEFILTERS ( DimDate ),
+                ApartmentPrices[period_start] = LatestStart
+            )
+        // level_source reads "Deloitte, Property Index, 14th edition (August 2025) (2024, …)": the name before " (".
+        VAR NameParts = LEFT ( SourceText, SEARCH ( " (", SourceText & " (" ) - 1 )
+        VAR ShortName = SUBSTITUTE ( SUBSTITUTE ( NameParts, ", Property Index, ", " Property Index (" ), " edition", " edition)" )
+        VAR PeriodText = IF ( BasisText = "recorded points", FORMAT ( YEAR ( LatestStart ), "0" ), "Q" & QUARTER ( LatestStart ) & " " & YEAR ( LatestStart ) )
+        RETURN
+            IF ( NOT ISBLANK ( SecondEur ), ShortName & ", €" & FORMAT ( SecondEur, "#,0", "en-US" ) & "/m², " & PeriodText )
 
     // ---- v1.1 Home section 2: kilograms of gold ----------------------------------------------------------
     // The Deneb dumbbell (deneb/dumbbell.json, 'Dumbbell measure' at 0 = kg of gold) per capital, sorted by today's
@@ -2190,6 +2214,573 @@ DEFINE
                         & "<div style='" & RowStyle & "'>" & MarkSvg & "<path d='M11 1 L17 7 L11 13 L5 7 Z' fill='none' stroke='#5E6B62' stroke-width='1.5'/></svg>second source, for comparison only</div>"
                 )
                 & "<div style='" & RowStyle & "'>" & MarkSvg & "<line x1='1' y1='7' x2='21' y2='7' stroke='#B08D57' stroke-width='3' stroke-opacity='0.5'/></svg>the change between them</div>"
+                & "</div>"
+
+    // ---- v1.1 Home section 3: years of salary ------------------------------------------------------------
+    // The same Deneb dumbbell (deneb/dumbbell-years.json) with a visual-level filter 'Dumbbell measure' = years of
+    // average net pay: base year (first year with a € level and a wage) → now. Respects the tier and the group;
+    // All-data values are drawn hollow and named "(estimate)".
+
+    // format: 0 | folder: v1.1 Section 3
+    MEASURE _Measures[S3: cities with years] =
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        RETURN
+            COUNTROWS (
+                FILTER (
+                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                    NOT ISBLANK ( [Years of average net salary per 70 m² (latest)] )
+                )
+            ) + 0
+
+    // format: 0 | folder: v1.1 Section 3
+    MEASURE _Measures[S3: cities with fewer years] =
+        // Fewer years of average net pay than in the first year, compared at one decimal (as shown).
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        RETURN
+            COUNTROWS (
+                FILTER (
+                    ADDCOLUMNS (
+                        FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                        "@YearsBase", [Years of average net salary per 70 m² (base year)],
+                        "@YearsLatest", [Years of average net salary per 70 m² (latest)]
+                    ),
+                    NOT ISBLANK ( [@YearsBase] ) && NOT ISBLANK ( [@YearsLatest] )
+                        && ROUND ( [@YearsLatest], 1 ) < ROUND ( [@YearsBase], 1 )
+                )
+            ) + 0
+
+    // format: 0.0 | folder: v1.1 Section 3
+    MEASURE _Measures[S3: years base median] =
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR CityValues =
+            FILTER (
+                ADDCOLUMNS ( FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ), "@Years", [Years of average net salary per 70 m² (base year)] ),
+                NOT ISBLANK ( [@Years] )
+            )
+        RETURN
+            MEDIANX ( CityValues, [@Years] )
+
+    // format: 0.0 | folder: v1.1 Section 3
+    MEASURE _Measures[S3: minimum base median] =
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR CityValues =
+            FILTER (
+                ADDCOLUMNS ( FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ), "@Years", [Years of minimum net salary per 70 m² (base year)] ),
+                NOT ISBLANK ( [@Years] )
+            )
+        RETURN
+            MEDIANX ( CityValues, [@Years] )
+
+    // format: 0.0 | folder: v1.1 Section 3
+    MEASURE _Measures[S3: minimum latest median] =
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR CityValues =
+            FILTER (
+                ADDCOLUMNS ( FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ), "@Years", [Years of minimum net salary per 70 m² (latest)] ),
+                NOT ISBLANK ( [@Years] )
+            )
+        RETURN
+            MEDIANX ( CityValues, [@Years] )
+
+    // format: | folder: v1.1 Section 3
+    MEASURE _Measures[S3: conclusion] =
+        // The fewest and the most years today, then the biggest fall; an All-data level is marked "(estimate)".
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR CityYears =
+            FILTER (
+                ADDCOLUMNS (
+                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                    "@YearsBase", [Years of average net salary per 70 m² (base year)],
+                    "@YearsLatest", [Years of average net salary per 70 m² (latest)],
+                    "@Tier", [€ level tier]
+                ),
+                NOT ISBLANK ( [@YearsBase] ) && NOT ISBLANK ( [@YearsLatest] )
+            )
+        VAR LeastCity = TOPN ( 1, CityYears, [@YearsLatest], ASC, DimCity[city], ASC )
+        VAR MostCity = TOPN ( 1, CityYears, [@YearsLatest], DESC, DimCity[city], ASC )
+        VAR BiggestFall = TOPN ( 1, CityYears, [@YearsBase] - [@YearsLatest], DESC, DimCity[city], ASC )
+        VAR FallSize = MAXX ( BiggestFall, ROUND ( [@YearsBase], 1 ) - ROUND ( [@YearsLatest], 1 ) )
+        VAR LeastText = MAXX ( LeastCity, DimCity[city] ) & ", " & FORMAT ( MAXX ( LeastCity, [@YearsLatest] ), "0.0", "en-US" )
+        VAR MostText = MAXX ( MostCity, DimCity[city] ) & ", " & FORMAT ( MAXX ( MostCity, [@YearsLatest] ), "0.0", "en-US" )
+        VAR FallText =
+            MAXX ( BiggestFall, DimCity[city] ) & ", " & FORMAT ( MAXX ( BiggestFall, [@YearsBase] ), "0.0", "en-US" ) & " → "
+                & FORMAT ( MAXX ( BiggestFall, [@YearsLatest] ), "0.0", "en-US" ) & " years"
+        VAR LeastPart = IF ( MAXX ( LeastCity, [@Tier] ) = "All data", "<span style='color:#9A7B45;'>" & LeastText & " (estimate)</span>", LeastText )
+        VAR MostPart = IF ( MAXX ( MostCity, [@Tier] ) = "All data", "<span style='color:#9A7B45;'>" & MostText & " (estimate)</span>", MostText )
+        VAR FallPart = IF ( MAXX ( BiggestFall, [@Tier] ) = "All data", "<span style='color:#9A7B45;'>" & FallText & " (estimate)</span>", FallText )
+        RETURN
+            SWITCH (
+                TRUE (),
+                ISEMPTY ( CityYears ), "No € level and net wage for these " & [P1: group words] & " in the " & [Data tier phrase] & ".",
+                "Fewest years today: " & LeastPart & "; most: " & MostPart & ". "
+                    & IF ( FallSize > 0, "Biggest fall: " & FallPart & ".", "No capital needs fewer years than then." )
+            )
+
+    // format: | folder: v1.1 Section 3
+    MEASURE _Measures[HTML section 3 conclusion] =
+        [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
+            & "<div style='height:46px;overflow:hidden;font-size:16px;line-height:1.45;font-weight:600;color:#1E2B24;'>" & [S3: conclusion] & "</div>"
+            & "<div style='height:35px;overflow:hidden;margin-top:6px;font-size:12px;line-height:1.45;color:#5E6B62;'>" & [How to read: years of salary] & "</div>"
+            & "</div>"
+
+    // format: | folder: v1.1 Section 3
+    MEASURE _Measures[HTML section 3 panel] =
+        // Right of the dumbbell: the median years then and now, how many capitals need fewer, and the minimum wage.
+        VAR RankedCount = [S3: cities with years]
+        VAR YearsBase = [S3: years base median]
+        VAR MinimumBase = [S3: minimum base median]
+        VAR EyebrowStyle = "height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;white-space:nowrap;overflow:hidden;"
+        VAR RowStyle = "height:28px;font-size:14px;line-height:28px;color:#3E4B43;white-space:nowrap;overflow:hidden;"
+        VAR NumberStyle = "font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:20px;font-weight:600;line-height:1;color:#1F3A2E;"
+        RETURN
+            [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;padding-top:4px;background:transparent;'>"
+                & "<div style='" & EyebrowStyle & "'>" & UPPER ( [Selected group] ) & " · " & UPPER ( [Data tier phrase] ) & "</div>"
+                & "<div style='height:49px;margin-top:8px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:40px;font-weight:600;line-height:1.1;letter-spacing:-0.3px;white-space:nowrap;color:#3E6A8A;'>"
+                & IF ( ISBLANK ( YearsBase ), "–", FORMAT ( YearsBase, "0.0", "en-US" ) & " → " & FORMAT ( [Years of average salary (latest), group median], "0.0", "en-US" ) ) & "</div>"
+                & "<div style='height:41px;margin-top:4px;overflow:hidden;font-size:14px;line-height:1.45;color:#3E4B43;'>"
+                & "median years of average net pay for 70 m², first year with a € level and a wage → now.</div>"
+                & "<div style='height:0;border-top:1px solid #D9CFBC;margin:14px 0;'></div>"
+                & "<div style='" & RowStyle & "'><span style='" & NumberStyle & "'>"
+                & IF ( RankedCount = 0, "–", [S3: cities with fewer years] & " of " & RankedCount ) & "</span>&nbsp; need fewer years than then</div>"
+                & "<div style='" & RowStyle & "margin-top:8px;'><span style='" & NumberStyle & "'>"
+                & IF ( ISBLANK ( MinimumBase ), "–", FORMAT ( MinimumBase, "0.0", "en-US" ) & " → " & FORMAT ( [S3: minimum latest median], "0.0", "en-US" ) )
+                & "</span>&nbsp; at the minimum wage (median)</div>"
+                & "</div>"
+
+    // format: | folder: v1.1 Section 3
+    MEASURE _Measures[HTML section 3 legend] =
+        VAR RowStyle = "display:flex;align-items:center;height:26px;font-size:12px;line-height:1.45;color:#3E4B43;white-space:nowrap;"
+        VAR MarkStyle = "flex:none;width:22px;height:14px;margin-right:8px;"
+        VAR MarkSvg = "<svg xmlns='http://www.w3.org/2000/svg' width='22' height='14' viewBox='0 0 22 14' style='" & MarkStyle & "'>"
+        RETURN
+            [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
+                & "<div style='height:16px;margin-bottom:6px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;white-space:nowrap;'>READING THE DOTS</div>"
+                & "<div style='" & RowStyle & "'>" & MarkSvg & "<circle cx='11' cy='7' r='5' fill='none' stroke='#5E6B62' stroke-width='2'/></svg>first year with a € level and a wage</div>"
+                & "<div style='" & RowStyle & "'>" & MarkSvg & "<circle cx='11' cy='7' r='6' fill='#3D6A8A'/></svg>now, Official data</div>"
+                & IF (
+                    [All data selected],
+                    "<div style='" & RowStyle & "'>" & MarkSvg & "<circle cx='11' cy='7' r='5' fill='#FFFDF8' stroke='#3D6A8A' stroke-width='2'/></svg>now, estimate (All data only)</div>"
+                        & "<div style='" & RowStyle & "'>" & MarkSvg & "<path d='M11 1 L17 7 L11 13 L5 7 Z' fill='none' stroke='#5E6B62' stroke-width='1.5'/></svg>second source, for comparison only</div>"
+                )
+                & "<div style='" & RowStyle & "'>" & MarkSvg & "<line x1='1' y1='7' x2='21' y2='7' stroke='#3D6A8A' stroke-width='3' stroke-opacity='0.5'/></svg>the change between them</div>"
+                & "</div>"
+
+    // ---- v1.1 Home section 4: prices since 2010 vs wages and inflation ------------------------------------
+    // Per capital, the rise since the first year with both a price index and a net wage: apartment € index, net
+    // wages and consumer prices (deneb/dots-since-base.json). Official data in both tiers (index measures), like Q4.
+    // Percentages: the rounded index minus 100, as everywhere.
+
+    // format: +0%;-0%;0% | folder: v1.1 Section 4
+    MEASURE _Measures[S4: apartments change] =
+        VAR RiseValue = CALCULATE ( [Since base: apartments (latest)], 'Data tier'[Data tier] = "Official" )
+        VAR WageValue = CALCULATE ( [Since base: net wages (latest)], 'Data tier'[Data tier] = "Official" )
+        RETURN
+            IF ( NOT ISBLANK ( RiseValue ) && NOT ISBLANK ( WageValue ), ( ROUND ( RiseValue, 0 ) - 100 ) / 100 )
+
+    // format: +0%;-0%;0% | folder: v1.1 Section 4
+    MEASURE _Measures[S4: wages change] =
+        VAR RiseValue = CALCULATE ( [Since base: apartments (latest)], 'Data tier'[Data tier] = "Official" )
+        VAR WageValue = CALCULATE ( [Since base: net wages (latest)], 'Data tier'[Data tier] = "Official" )
+        RETURN
+            IF ( NOT ISBLANK ( RiseValue ) && NOT ISBLANK ( WageValue ), ( ROUND ( WageValue, 0 ) - 100 ) / 100 )
+
+    // format: +0%;-0%;0% | folder: v1.1 Section 4
+    MEASURE _Measures[S4: consumer prices change] =
+        VAR PriceValue = CALCULATE ( [Since base: consumer prices (latest)], 'Data tier'[Data tier] = "Official" )
+        RETURN
+            IF ( NOT ISBLANK ( [S4: apartments change] ) && NOT ISBLANK ( PriceValue ), ( ROUND ( PriceValue, 0 ) - 100 ) / 100 )
+
+    // format: | folder: v1.1 Section 4
+    MEASURE _Measures[S4: city label] =
+        // "Sarajevo (since 2016)": the base year is named only when it isn't 2010.
+        VAR BaseYear = CALCULATE ( [Price in salaries base year], 'Data tier'[Data tier] = "Official" )
+        RETURN
+            SELECTEDVALUE ( DimCity[city] ) & IF ( NOT ISBLANK ( BaseYear ) && BaseYear <> 2010, " (since " & BaseYear & ")" )
+
+    // format: | folder: v1.1 Section 4
+    MEASURE _Measures[S4: missing note] =
+        // The quiet bottom row for a capital of the group without a price index or a net wage.
+        VAR PriceStatus = CALCULATE ( SELECTEDVALUE ( Coverage[status] ), Coverage[measure] = "price" )
+        RETURN
+            IF (
+                ISBLANK ( [S4: apartments change] ),
+                SWITCH ( PriceStatus, "under review", "price under review", "not available", "no price source", "no price index or net wage" )
+            )
+
+    // format: 0.0 | folder: v1.1 Section 4
+    MEASURE _Measures[S4: apartments median] =
+        // Median rise since the base year (index, base = 100) over the group's capitals with both a price index and a wage.
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR CityRises =
+            FILTER (
+                CALCULATETABLE (
+                    ADDCOLUMNS (
+                        FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                        "@Apartments", [Since base: apartments (latest)],
+                        "@Wages", [Since base: net wages (latest)]
+                    ),
+                    'Data tier'[Data tier] = "Official"
+                ),
+                NOT ISBLANK ( [@Apartments] ) && NOT ISBLANK ( [@Wages] )
+            )
+        RETURN
+            MEDIANX ( CityRises, [@Apartments] )
+
+    // format: 0.0 | folder: v1.1 Section 4
+    MEASURE _Measures[S4: wages median] =
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR CityRises =
+            FILTER (
+                CALCULATETABLE (
+                    ADDCOLUMNS (
+                        FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                        "@Apartments", [Since base: apartments (latest)],
+                        "@Wages", [Since base: net wages (latest)]
+                    ),
+                    'Data tier'[Data tier] = "Official"
+                ),
+                NOT ISBLANK ( [@Apartments] ) && NOT ISBLANK ( [@Wages] )
+            )
+        RETURN
+            MEDIANX ( CityRises, [@Wages] )
+
+    // format: 0.0 | folder: v1.1 Section 4
+    MEASURE _Measures[S4: consumer prices median] =
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR CityRises =
+            FILTER (
+                CALCULATETABLE (
+                    ADDCOLUMNS (
+                        FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                        "@Apartments", [Since base: apartments (latest)],
+                        "@Wages", [Since base: net wages (latest)],
+                        "@Prices", [Since base: consumer prices (latest)]
+                    ),
+                    'Data tier'[Data tier] = "Official"
+                ),
+                NOT ISBLANK ( [@Apartments] ) && NOT ISBLANK ( [@Wages] ) && NOT ISBLANK ( [@Prices] )
+            )
+        RETURN
+            MEDIANX ( CityRises, [@Prices] )
+
+    // format: | folder: v1.1 Section 4
+    MEASURE _Measures[S4: conclusion] =
+        // The biggest and the smallest € price rise since the base year, each against net wages over the same years.
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR CityRises =
+            FILTER (
+                CALCULATETABLE (
+                    ADDCOLUMNS (
+                        FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                        "@Apartments", ROUND ( [Since base: apartments (latest)], 0 ) - 100,
+                        "@Wages", ROUND ( [Since base: net wages (latest)], 0 ) - 100,
+                        "@BaseYear", [Price in salaries base year]
+                    ),
+                    'Data tier'[Data tier] = "Official"
+                ),
+                NOT ISBLANK ( [@BaseYear] ) && NOT ISBLANK ( [@Apartments] ) && NOT ISBLANK ( [@Wages] )
+            )
+        VAR TopRiser = TOPN ( 1, CityRises, [@Apartments], DESC, DimCity[city], ASC )
+        VAR LowRiser = TOPN ( 1, CityRises, [@Apartments], ASC, DimCity[city], ASC )
+        VAR TopApartments = MAXX ( TopRiser, [@Apartments] )
+        VAR TopWages = MAXX ( TopRiser, [@Wages] )
+        VAR LowApartments = MAXX ( LowRiser, [@Apartments] )
+        VAR LowWages = MAXX ( LowRiser, [@Wages] )
+        VAR TopName = MAXX ( TopRiser, DimCity[city] ) & IF ( MAXX ( TopRiser, [@BaseYear] ) <> 2010, " (since " & MAXX ( TopRiser, [@BaseYear] ) & ")" )
+        VAR LowName = MAXX ( LowRiser, DimCity[city] ) & IF ( MAXX ( LowRiser, [@BaseYear] ) <> 2010, " (since " & MAXX ( LowRiser, [@BaseYear] ) & ")" )
+        VAR TopText =
+            "Biggest rise: " & TopName & ", apartments " & IF ( TopApartments < 0, UNICHAR ( 8722 ), IF ( TopApartments > 0, "+" ) ) & ABS ( TopApartments )
+                & "% vs wages " & IF ( TopWages < 0, UNICHAR ( 8722 ), IF ( TopWages > 0, "+" ) ) & ABS ( TopWages ) & "%."
+        VAR LowText =
+            " Smallest: " & LowName & ", " & IF ( LowApartments < 0, UNICHAR ( 8722 ), IF ( LowApartments > 0, "+" ) ) & ABS ( LowApartments )
+                & "% vs " & IF ( LowWages < 0, UNICHAR ( 8722 ), IF ( LowWages > 0, "+" ) ) & ABS ( LowWages ) & "%."
+        RETURN
+            SWITCH (
+                TRUE (),
+                ISEMPTY ( CityRises ), "No capital in this group has a price index and a net wage yet.",
+                COUNTROWS ( CityRises ) = 1, TopText,
+                TopText & LowText
+            )
+
+    // format: | folder: v1.1 Section 4
+    MEASURE _Measures[HTML section 4 conclusion] =
+        [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
+            & "<div style='height:46px;overflow:hidden;font-size:16px;line-height:1.45;font-weight:600;color:#1E2B24;'>" & [S4: conclusion] & "</div>"
+            & "<div style='height:35px;overflow:hidden;margin-top:6px;font-size:12px;line-height:1.45;color:#5E6B62;'>" & [How to read: prices since 2010] & "</div>"
+            & "</div>"
+
+    // format: | folder: v1.1 Section 4
+    MEASURE _Measures[HTML section 4 showing] =
+        // Section 4 reads Official data in both tiers (price indices), so it says so whatever the toggle shows.
+        [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;align-items:center;justify-content:flex-end;font-size:13px;line-height:1.25;color:#5E6B62;white-space:nowrap;background:transparent;'>"
+            & "Showing: Official data · " & [Selected group] & "</div>"
+
+    // format: | folder: v1.1 Section 4
+    MEASURE _Measures[HTML section 4 panel] =
+        // The median rise of apartment prices against net wages, then consumer prices over the same years.
+        VAR ApartmentsMedian = [S4: apartments median]
+        VAR ApartmentsRise = ROUND ( ApartmentsMedian, 0 ) - 100
+        VAR WagesRise = ROUND ( [S4: wages median], 0 ) - 100
+        VAR PricesMedian = [S4: consumer prices median]
+        VAR PricesRise = ROUND ( PricesMedian, 0 ) - 100
+        VAR EyebrowStyle = "height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;white-space:nowrap;overflow:hidden;"
+        RETURN
+            [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;padding-top:4px;background:transparent;'>"
+                & "<div style='" & EyebrowStyle & "'>" & UPPER ( [Selected group] ) & " · OFFICIAL DATA</div>"
+                & "<div style='height:49px;margin-top:8px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:40px;font-weight:600;line-height:1.1;letter-spacing:-0.3px;white-space:nowrap;'>"
+                & IF (
+                    ISBLANK ( ApartmentsMedian ),
+                    "–",
+                    "<span style='color:#1F3A2E;'>" & IF ( ApartmentsRise < 0, UNICHAR ( 8722 ), IF ( ApartmentsRise > 0, "+" ) ) & ABS ( ApartmentsRise ) & "%</span>"
+                        & "<span style='font-size:20px;color:#5E6B62;'> vs </span>"
+                        & "<span style='color:#3E6A8A;'>" & IF ( WagesRise < 0, UNICHAR ( 8722 ), IF ( WagesRise > 0, "+" ) ) & ABS ( WagesRise ) & "%</span>"
+                ) & "</div>"
+                & "<div style='height:41px;margin-top:4px;overflow:hidden;font-size:14px;line-height:1.45;color:#3E4B43;'>"
+                & "median rise since the base year: apartment prices in euros vs net wages.</div>"
+                & "<div style='height:0;border-top:1px solid #D9CFBC;margin:14px 0;'></div>"
+                & "<div style='height:28px;font-size:14px;line-height:28px;color:#3E4B43;white-space:nowrap;overflow:hidden;'>"
+                & "<span style='font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:20px;font-weight:600;line-height:1;color:#5E6B62;'>"
+                & IF ( ISBLANK ( PricesMedian ), "–", IF ( PricesRise < 0, UNICHAR ( 8722 ), IF ( PricesRise > 0, "+" ) ) & ABS ( PricesRise ) & "%" )
+                & "</span>&nbsp; consumer prices over the same years</div>"
+                & "</div>"
+
+    // format: | folder: v1.1 Section 4
+    MEASURE _Measures[HTML section 4 legend] =
+        VAR RowStyle = "display:flex;align-items:center;height:26px;font-size:12px;line-height:1.45;color:#3E4B43;white-space:nowrap;"
+        VAR MarkStyle = "flex:none;width:22px;height:14px;margin-right:8px;"
+        VAR MarkSvg = "<svg xmlns='http://www.w3.org/2000/svg' width='22' height='14' viewBox='0 0 22 14' style='" & MarkStyle & "'>"
+        RETURN
+            [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
+                & "<div style='height:16px;margin-bottom:6px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;white-space:nowrap;'>READING THE DOTS</div>"
+                & "<div style='" & RowStyle & "'>" & MarkSvg & "<circle cx='11' cy='7' r='6' fill='#1F3A2E'/></svg>apartment prices, in euros</div>"
+                & "<div style='" & RowStyle & "'>" & MarkSvg & "<circle cx='11' cy='7' r='6' fill='#3D6A8A'/></svg>net wages</div>"
+                & "<div style='" & RowStyle & "'>" & MarkSvg & "<line x1='11' y1='1' x2='11' y2='13' stroke='#5E6B62' stroke-width='2'/></svg>consumer prices</div>"
+                & "<div style='" & RowStyle & "'>" & MarkSvg & "<line x1='1' y1='7' x2='21' y2='7' stroke='#8C9A90' stroke-width='3' stroke-opacity='0.5'/></svg>the gap between apartments and wages</div>"
+                & "</div>"
+
+    // ---- v1.1 Home section 5: the last 12 months -----------------------------------------------------------
+    // One common window per group ([12-month common quarter]): per capital the € change and the change in gold
+    // (deneb/diverging-bars.json). All-data gap fills keep their annual change and are drawn hollow.
+
+    // format: +0%;-0%;0% | folder: v1.1 Section 5
+    MEASURE _Measures[S5: € change] =
+        VAR ChangeValue = [12-month change in €, common window]
+        RETURN
+            IF ( NOT ISBLANK ( ChangeValue ), ROUND ( ChangeValue * 100, 0 ) / 100 )
+
+    // format: +0%;-0%;0% | folder: v1.1 Section 5
+    MEASURE _Measures[S5: gold change] =
+        VAR ChangeValue = [12-month change in gold, common window]
+        RETURN
+            IF ( NOT ISBLANK ( ChangeValue ), ROUND ( ChangeValue * 100, 0 ) / 100 )
+
+    // format: 0 | folder: v1.1 Section 5
+    MEASURE _Measures[S5: is estimate] =
+        IF ( NOT ISBLANK ( [S5: € change] ), IF ( NOT ISBLANK ( [All-data change year] ), 1, 0 ) )
+
+    // format: | folder: v1.1 Section 5
+    MEASURE _Measures[S5: window label] =
+        // Per bar, for the tooltip: the group's common window, or the annual points of an estimate.
+        VAR ChangeYear = [All-data change year]
+        RETURN
+            IF (
+                NOT ISBLANK ( [S5: € change] ),
+                IF ( NOT ISBLANK ( ChangeYear ), ChangeYear - 1 & " → " & ChangeYear & " (estimate, annual points)", [12-month common window] )
+            )
+
+    // format: | folder: v1.1 Section 5
+    MEASURE _Measures[S5: missing note] =
+        IF (
+            ISBLANK ( [S5: € change] ),
+            IF ( [All data selected], "no 12-month change", "no 12-month change in Official data (see All data)" )
+        )
+
+    // format: | folder: v1.1 Section 5
+    MEASURE _Measures[HTML section 5 conclusion] =
+        [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
+            & "<div style='height:46px;overflow:hidden;font-size:16px;line-height:1.45;font-weight:600;color:#1E2B24;'>" & [Q5: line 2] & "</div>"
+            & "<div style='height:35px;overflow:hidden;margin-top:6px;font-size:12px;line-height:1.45;color:#5E6B62;'>" & [How to read: last 12 months] & "</div>"
+            & "</div>"
+
+    // format: | folder: v1.1 Section 5
+    MEASURE _Measures[HTML section 5 panel] =
+        // The median change in euros and in gold, gold's own price over the same window, and how many capitals.
+        VAR EurMedian = [12-month change in €, group median]
+        VAR EurRounded = ROUND ( EurMedian * 100, 0 )
+        VAR GoldRounded = ROUND ( [12-month change in gold, group median] * 100, 0 )
+        VAR GoldPrice = [12-month change in gold price, group median]
+        VAR PriceRounded = ROUND ( GoldPrice * 100 / 5, 0 ) * 5
+        VAR CityCount = [Cities with 12-month change]
+        VAR EyebrowStyle = "height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;white-space:nowrap;overflow:hidden;"
+        VAR RowStyle = "height:28px;font-size:14px;line-height:28px;color:#3E4B43;white-space:nowrap;overflow:hidden;"
+        VAR NumberStyle = "font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:20px;font-weight:600;line-height:1;color:#1F3A2E;"
+        RETURN
+            [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;padding-top:4px;background:transparent;'>"
+                & "<div style='" & EyebrowStyle & "'>" & UPPER ( [Selected group] ) & " · " & UPPER ( [Data tier phrase] ) & "</div>"
+                & "<div style='height:49px;margin-top:8px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:40px;font-weight:600;line-height:1.1;letter-spacing:-0.3px;white-space:nowrap;'>"
+                & IF (
+                    ISBLANK ( EurMedian ),
+                    "–",
+                    "<span style='color:#1F3A2E;'>" & IF ( EurRounded < 0, UNICHAR ( 8722 ), IF ( EurRounded > 0, "+" ) ) & ABS ( EurRounded ) & "%</span>"
+                        & "<span style='font-size:20px;color:#5E6B62;'> € · </span>"
+                        & "<span style='color:#A8864A;'>" & IF ( GoldRounded < 0, UNICHAR ( 8722 ), IF ( GoldRounded > 0, "+" ) ) & ABS ( GoldRounded ) & "%</span>"
+                        & "<span style='font-size:20px;color:#5E6B62;'> gold</span>"
+                ) & "</div>"
+                & "<div style='height:41px;margin-top:4px;overflow:hidden;font-size:14px;line-height:1.45;color:#3E4B43;'>"
+                & "median change of the apartment price, " & [12-month common window] & ".</div>"
+                & "<div style='height:0;border-top:1px solid #D9CFBC;margin:14px 0;'></div>"
+                & "<div style='" & RowStyle & "'><span style='" & NumberStyle & "color:#A8864A;'>"
+                & IF ( ISBLANK ( GoldPrice ), "–", "about " & IF ( PriceRounded < 0, UNICHAR ( 8722 ), IF ( PriceRounded > 0, "+" ) ) & ABS ( PriceRounded ) & "%" )
+                & "</span>&nbsp; gold itself, in euros</div>"
+                & "<div style='" & RowStyle & "margin-top:8px;'><span style='" & NumberStyle & "'>" & CityCount
+                & "</span>&nbsp; " & IF ( CityCount = 1, "capital", "capitals" ) & " with a 12-month change</div>"
+                & "</div>"
+
+    // format: | folder: v1.1 Section 5
+    MEASURE _Measures[HTML section 5 legend] =
+        VAR RowStyle = "display:flex;align-items:center;height:26px;font-size:12px;line-height:1.45;color:#3E4B43;white-space:nowrap;"
+        VAR MarkStyle = "flex:none;width:22px;height:14px;margin-right:8px;"
+        VAR MarkSvg = "<svg xmlns='http://www.w3.org/2000/svg' width='22' height='14' viewBox='0 0 22 14' style='" & MarkStyle & "'>"
+        RETURN
+            [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
+                & "<div style='height:16px;margin-bottom:6px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;white-space:nowrap;'>READING THE BARS</div>"
+                & "<div style='" & RowStyle & "'>" & MarkSvg & "<rect x='1' y='3' width='20' height='8' fill='#1F3A2E'/></svg>apartment price, in euros</div>"
+                & "<div style='" & RowStyle & "'>" & MarkSvg & "<rect x='1' y='3' width='20' height='8' fill='#B08D57'/></svg>the same price, in gold</div>"
+                & IF (
+                    [All data selected],
+                    "<div style='" & RowStyle & "'>" & MarkSvg & "<rect x='1.5' y='3.5' width='19' height='7' fill='#FFFDF8' stroke='#1F3A2E' stroke-width='1.5'/></svg>estimate, last two annual points</div>"
+                )
+                & "<div style='" & RowStyle & "'>" & MarkSvg & "<line x1='11' y1='1' x2='11' y2='13' stroke='#5E6B62' stroke-width='1.5'/></svg>0 = no change; left of it, cheaper</div>"
+                & "</div>"
+
+    // ---- v1.1 Home section 6: groups ---------------------------------------------------------------------
+    // EU / non-EU, NATO / non-NATO, uses the euro / non-euro, by membership today (deneb/bars-groups.json, rows
+    // 'Group'[Group]), and before vs after joining (Joins). Official data for all capitals, whatever the Data tier
+    // toggle and the Group filter say (as Q6): the Group filter's Edit interactions are None on this section.
+
+    // format: | folder: v1.1 Section 6
+    MEASURE _Measures[S6: block] =
+        SWITCH (
+            SELECTEDVALUE ( 'Group'[Group] ),
+            "EU", "EU membership",
+            "non-EU", "EU membership",
+            "NATO", "NATO membership",
+            "non-NATO", "NATO membership",
+            "uses the euro", "The euro",
+            "non-euro", "The euro"
+        )
+
+    // format: 0 | folder: v1.1 Section 6
+    MEASURE _Measures[S6: is member] =
+        IF ( NOT ISBLANK ( [S6: block] ), IF ( SELECTEDVALUE ( 'Group'[Group] ) IN { "EU", "NATO", "uses the euro" }, 1, 0 ) )
+
+    // format: +0%;-0%;0% | folder: v1.1 Section 6
+    MEASURE _Measures[S6: gold change] =
+        // The group's median price in gold, latest, as a change: the rounded median minus 100.
+        VAR MedianValue = CALCULATE ( [Price in gold (latest), group median], 'Data tier'[Data tier] = "Official" )
+        RETURN
+            IF ( NOT ISBLANK ( [S6: block] ) && NOT ISBLANK ( MedianValue ), ( ROUND ( MedianValue, 0 ) - 100 ) / 100 )
+
+    // format: +0%;-0%;0% | folder: v1.1 Section 6
+    MEASURE _Measures[S6: salaries change] =
+        VAR MedianValue = CALCULATE ( [Price in salaries (latest), group median], 'Data tier'[Data tier] = "Official" )
+        RETURN
+            IF ( NOT ISBLANK ( [S6: block] ) && NOT ISBLANK ( MedianValue ), ( ROUND ( MedianValue, 0 ) - 100 ) / 100 )
+
+    // format: | folder: v1.1 Section 6
+    MEASURE _Measures[S6: row label] =
+        // "EU · 4 capitals": the group and how many capitals carry its price in gold.
+        VAR CityCount = CALCULATE ( [Cities with price in gold], 'Data tier'[Data tier] = "Official" )
+        RETURN
+            IF ( NOT ISBLANK ( [S6: block] ), SELECTEDVALUE ( 'Group'[Group] ) & " · " & CityCount & IF ( CityCount = 1, " capital", " capitals" ) )
+
+    // format: | folder: v1.1 Section 6
+    MEASURE _Measures[S6: euro line] =
+        // Euro users (members and unilateral) against the rest, in percent cheaper in gold, with Q6's thresholds.
+        VAR InEuro = CALCULATE ( [Price in gold (latest), group median], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "uses the euro" )
+        VAR OutsideEuro = CALCULATE ( [Price in gold (latest), group median], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "non-euro" )
+        VAR CheaperEuro = ROUND ( 100 - InEuro, 0 )
+        VAR CheaperOutside = ROUND ( 100 - OutsideEuro, 0 )
+        VAR GapSize = ABS ( CheaperEuro - CheaperOutside )
+        VAR PairText = "(" & CheaperEuro & "% vs " & CheaperOutside & "%)"
+        RETURN
+            SWITCH (
+                TRUE (),
+                ISBLANK ( InEuro ) || ISBLANK ( OutsideEuro ), BLANK (),
+                NOT ( CheaperEuro > 0 && CheaperOutside > 0 ),
+                    "Euro capitals: price in gold " & IF ( CheaperEuro > 0, UNICHAR ( 8722 ), IF ( CheaperEuro < 0, "+" ) ) & ABS ( CheaperEuro )
+                        & "%, outside " & IF ( CheaperOutside > 0, UNICHAR ( 8722 ), IF ( CheaperOutside < 0, "+" ) ) & ABS ( CheaperOutside ) & "%.",
+                GapSize < 5, "The euro made almost no difference " & PairText & ".",
+                GapSize <= 15, "The euro made a small difference " & PairText & ".",
+                "Euro capitals got " & CheaperEuro & "% cheaper in gold, " & CheaperOutside & "% outside."
+            )
+
+    // format: | folder: v1.1 Section 6
+    MEASURE _Measures[S6: conclusion] =
+        [Q6: line 2] & IF ( NOT ISBLANK ( [S6: euro line] ), " " & [S6: euro line] )
+
+    // format: | folder: v1.1 Section 6
+    MEASURE _Measures[HTML section 6 conclusion] =
+        [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
+            & "<div style='height:46px;overflow:hidden;font-size:16px;line-height:1.45;font-weight:600;color:#1E2B24;'>" & [S6: conclusion] & "</div>"
+            & "<div style='height:35px;overflow:hidden;margin-top:6px;font-size:12px;line-height:1.45;color:#5E6B62;'>" & [How to read: groups] & "</div>"
+            & "</div>"
+
+    // format: | folder: v1.1 Section 6
+    MEASURE _Measures[HTML section 6 showing] =
+        [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;align-items:center;justify-content:flex-end;font-size:13px;line-height:1.25;color:#5E6B62;white-space:nowrap;background:transparent;'>"
+            & "Showing: Official data · every group</div>"
+
+    // format: | folder: v1.1 Section 6
+    MEASURE _Measures[HTML section 6 joins] =
+        // Before vs after joining, one block per join from 2010 on (Joins, ordered by date): the joiner's average yearly
+        // € price growth before and after, and the median of the capitals still outside over the same years.
+        VAR EyebrowStyle = "height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;white-space:nowrap;overflow:hidden;"
+        VAR TitleStyle = "height:20px;margin-top:12px;font-size:14px;font-weight:600;line-height:20px;color:#1E2B24;white-space:nowrap;overflow:hidden;"
+        VAR LineStyle = "height:18px;font-size:12px;line-height:18px;color:#3E4B43;white-space:nowrap;overflow:hidden;"
+        VAR JoinRows =
+            ADDCOLUMNS (
+                SUMMARIZE ( Joins, Joins[Join], Joins[Join date], Joins[city] ),
+                "@Before", [Join growth before],
+                "@After", [Join growth after],
+                "@OutBefore", [Non-joiners growth before],
+                "@OutAfter", [Non-joiners growth after],
+                "@Compared", [Non-joiners compared]
+            )
+        RETURN
+            [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;padding-top:4px;background:transparent;'>"
+                & "<div style='" & EyebrowStyle & "'>BEFORE VS AFTER JOINING</div>"
+                & "<div style='height:36px;margin-top:6px;font-size:12px;line-height:18px;color:#5E6B62;overflow:hidden;'>Average yearly € price growth, up to 3 years before and after; outside = capitals still outside.</div>"
+                & CONCATENATEX (
+                    JoinRows,
+                    "<div style='" & TitleStyle & "'>" & Joins[Join] & "</div>"
+                        & "<div style='" & LineStyle & "'>"
+                        & IF (
+                            ISBLANK ( [@After] ),
+                            "Too recent: no complete year after joining yet.",
+                            Joins[city] & " " & IF ( [@Before] < 0, UNICHAR ( 8722 ), "+" ) & FORMAT ( ABS ( [@Before] ), "0.0%", "en-US" )
+                                & " a year before, " & IF ( [@After] < 0, UNICHAR ( 8722 ), "+" ) & FORMAT ( ABS ( [@After] ), "0.0%", "en-US" ) & " after"
+                        )
+                        & "</div>"
+                        & IF (
+                            NOT ISBLANK ( [@OutBefore] ),
+                            "<div style='" & LineStyle & "color:#5E6B62;'>Outside (" & [@Compared] & "): " & IF ( [@OutBefore] < 0, UNICHAR ( 8722 ), "+" )
+                                & FORMAT ( ABS ( [@OutBefore] ), "0.0%", "en-US" ) & " before, " & IF ( [@OutAfter] < 0, UNICHAR ( 8722 ), "+" )
+                                & FORMAT ( ABS ( [@OutAfter] ), "0.0%", "en-US" ) & " after</div>"
+                        ),
+                    "",
+                    Joins[Join date], ASC
+                )
                 & "</div>"
 
     // ---- v1.1 page 1: gold or apartment ------------------------------------------------------------------
@@ -3365,90 +3956,44 @@ DEFINE
 
     // format: | folder: v1.1 Answers
     MEASURE _Measures[Answer: years of salary] =
-        VAR CityName = [Highlight city]
-        VAR AverageBase = CALCULATE ( [Years of average net salary per 70 m² (base year)], DimCity[city] = CityName )
-        VAR AverageLatest = CALCULATE ( [Years of average net salary per 70 m² (latest)], DimCity[city] = CityName )
-        VAR AverageBaseYear = CALCULATE ( [Average salary base year], DimCity[city] = CityName )
-        VAR MinimumBase = CALCULATE ( [Years of minimum net salary per 70 m² (base year)], DimCity[city] = CityName )
-        VAR MinimumLatest = CALCULATE ( [Years of minimum net salary per 70 m² (latest)], DimCity[city] = CityName )
-        VAR MinimumBaseYear = CALCULATE ( [Minimum salary base year], DimCity[city] = CityName )
-        VAR GroupMedian = [Years of average salary (latest), group median]
+        // Section 3's header: how many capitals of the group need fewer years of average net pay than in their first
+        // year with a € level and a wage, and the median then and now (tier and group).
+        VAR RankedCount = [S3: cities with years]
+        VAR FewerCount = [S3: cities with fewer years]
+        VAR CountText =
+            SWITCH ( TRUE (), FewerCount = RankedCount, "In all " & RankedCount, FewerCount = 0, "In none of the " & RankedCount,
+                "In " & FewerCount & " of " & RankedCount )
         RETURN
             IF (
-                ISBLANK ( AverageLatest ),
-                CityName & " has no € level or no net wage in the " & [Data tier phrase] & ", so no years of salary.",
-                CityName & ": 70 m² took " & FORMAT ( AverageBase, "0.0", "en-US" ) & " years of average net pay in "
-                    & AverageBaseYear & " and " & FORMAT ( AverageLatest, "0.0", "en-US" ) & " now"
-                    & IF (
-                        NOT ISBLANK ( MinimumLatest ),
-                        "; at the minimum wage, " & FORMAT ( MinimumBase, "0.0", "en-US" ) & " years in " & MinimumBaseYear
-                            & " and " & FORMAT ( MinimumLatest, "0.0", "en-US" ) & " now",
-                        "; no net minimum wage"
-                    )
-                    & ". Median" & [Group phrase] & ": " & FORMAT ( GroupMedian, "0.0", "en-US" ) & " years of average pay."
+                RankedCount = 0,
+                "No € level and net wage for these " & [P1: group words] & " in the " & [Data tier phrase] & ".",
+                CountText & " " & [P1: group words] & " with a € level and a wage, 70 m² now take fewer years of average net pay than then (median "
+                    & FORMAT ( [S3: years base median], "0.0", "en-US" ) & " → " & FORMAT ( [Years of average salary (latest), group median], "0.0", "en-US" ) & " years)."
             )
 
     // format: | folder: v1.1 Answers
     MEASURE _Measures[Answer: prices since 2010] =
-        VAR CityName = [Highlight city]
-        VAR BaseYear = CALCULATE ( [Price in salaries base year], DimCity[city] = CityName )
-        VAR ApartmentsRise = ROUND ( CALCULATE ( [Since base: apartments (latest)], DimCity[city] = CityName ), 0 )
-        VAR WagesRise = ROUND ( CALCULATE ( [Since base: net wages (latest)], DimCity[city] = CityName ), 0 )
-        VAR ConsumerPrices = ROUND ( CALCULATE ( [Since base: consumer prices (latest)], DimCity[city] = CityName ), 0 )
-        VAR OutpacedCount = [Cities where apartments beat wages]
-        VAR ComparedCount = [Cities with price in salaries]
+        // Section 4's header: Q4's opening and first line in one answer-first sentence (Official, the group).
+        VAR OpeningText = [Q4: opening]
+        VAR LineText = [Q4: line 1]
         RETURN
-            IF (
-                ISBLANK ( ApartmentsRise ) || ISBLANK ( WagesRise ),
-                CityName & " has no price index or no net wage to compare.",
-                CityName & ": since " & BaseYear & ", apartment prices rose "
-                    & FORMAT ( ( ApartmentsRise - 100 ) / 100, "+0%;" & UNICHAR ( 8722 ) & "0%;0%", "en-US" ) & " in euros, net wages "
-                    & FORMAT ( ( WagesRise - 100 ) / 100, "+0%;" & UNICHAR ( 8722 ) & "0%;0%", "en-US" )
-                    & IF ( NOT ISBLANK ( ConsumerPrices ), " and consumer prices "
-                        & FORMAT ( ( ConsumerPrices - 100 ) / 100, "+0%;" & UNICHAR ( 8722 ) & "0%;0%", "en-US" ) )
-                    & ". Apartments outpaced wages in " & OutpacedCount & " of " & ComparedCount & " capitals" & [Group phrase] & "."
-            )
+            IF ( ISBLANK ( OpeningText ), LineText, LEFT ( OpeningText, LEN ( OpeningText ) - 1 ) & ": " & LOWER ( LEFT ( LineText, 1 ) ) & MID ( LineText, 2, 1000 ) )
 
     // format: | folder: v1.1 Answers
     MEASURE _Measures[Answer: last 12 months] =
-        VAR CityName = [Highlight city]
-        VAR EuroChange = ROUND ( CALCULATE ( [12-month change in €], DimCity[city] = CityName ), 2 )
-        VAR GoldChange = ROUND ( CALCULATE ( [12-month change in gold], DimCity[city] = CityName ), 2 )
-        VAR SalariesChange = ROUND ( CALCULATE ( [12-month change in salaries], DimCity[city] = CityName ), 2 )
-        VAR WindowText = CALCULATE ( [12-month window], DimCity[city] = CityName )
-        VAR GroupMedian = ROUND ( [12-month change in €, group median], 2 )
-        VAR PercentFormat = "+0%;" & UNICHAR ( 8722 ) & "0%;0%"
+        // Section 5's header: Q5's opening and first line in one sentence (tier, group, the group's common window).
+        VAR OpeningText = [Q5: opening]
+        VAR LineText = [Q5: line 1]
         RETURN
-            IF (
-                ISBLANK ( EuroChange ),
-                CityName & " has no price change to show in the " & [Data tier phrase] & ".",
-                CityName & ", " & WindowText & ": apartments " & FORMAT ( EuroChange, PercentFormat, "en-US" ) & " in euros, "
-                    & FORMAT ( GoldChange, PercentFormat, "en-US" ) & " in gold"
-                    & IF ( NOT ISBLANK ( SalariesChange ), ", " & FORMAT ( SalariesChange, PercentFormat, "en-US" ) & " in salaries" )
-                    & ". Median" & [Group phrase] & ": " & FORMAT ( GroupMedian, PercentFormat, "en-US" ) & " in euros ("
-                    & [Cities with 12-month change] & " capitals)."
-            )
+            IF ( ISBLANK ( OpeningText ), LineText, LEFT ( OpeningText, LEN ( OpeningText ) - 1 ) & ": " & LOWER ( LEFT ( LineText, 1 ) ) & MID ( LineText, 2, 1000 ) )
 
     // format: | folder: v1.1 Answers
     MEASURE _Measures[Answer: groups] =
-        VAR SelectedGroup = [Selected group]
-        VAR OppositeName = [Opposite group]
-        VAR GoldGroup = [Price in gold (latest), group median]
-        VAR GoldOpposite = [Price in gold (latest), opposite group median]
-        VAR SalariesGroup = [Price in salaries (latest), group median]
-        VAR SalariesOpposite = [Price in salaries (latest), opposite group median]
-        VAR CitiesGroup = [Cities with price in gold]
-        VAR CitiesOpposite = [Cities in opposite group with price in gold]
+        // Section 6's header: Q6's opening and first line (Official, all capitals, whatever the filters say).
+        VAR OpeningText = [Q6: opening]
+        VAR LineText = [Q6: line 1]
         RETURN
-            IF (
-                SelectedGroup = "All capitals",
-                "Pick a group (EU, NATO, euro) to compare its capitals with the rest.",
-                SelectedGroup & " capitals: median price in gold " & FORMAT ( ROUND ( GoldGroup, 0 ), "0", "en-US" )
-                    & " vs " & FORMAT ( ROUND ( GoldOpposite, 0 ), "0", "en-US" ) & " for " & OppositeName
-                    & ", in salaries " & FORMAT ( ROUND ( SalariesGroup, 0 ), "0", "en-US" ) & " vs "
-                    & FORMAT ( ROUND ( SalariesOpposite, 0 ), "0", "en-US" ) & " (base year = 100). "
-                    & CitiesGroup & " and " & CitiesOpposite & " cities: a difference, not proof of cause."
-            )
+            IF ( ISBLANK ( OpeningText ), LineText, LEFT ( OpeningText, LEN ( OpeningText ) - 1 ) & ": " & LOWER ( LEFT ( LineText, 1 ) ) & MID ( LineText, 2, 1000 ) )
 
     // format: | folder: v1.1 Answers
     MEASURE _Measures[Answer: city profile] =
@@ -3513,44 +4058,78 @@ DEFINE
 
     // format: | folder: v1.1 How to read
     MEASURE _Measures[How to read: kilograms of gold] =
-        "Left dot: kg of gold for 70 m² in the first year with a € level; right dot: latest quarter. A bar pointing left: "
-            & "cheaper in gold."
+        "Left dot: first year with a € level; right dot: latest quarter; pointing left: cheaper in gold."
             & IF (
                 [All data selected],
-                " Hollow gold dots: estimates, used only where no official level exists. Diamonds: a second source's latest level, for comparison only.",
-                " Official data only: capitals without an official € level are listed at the bottom."
+                " Hollow dots: estimates, only where no official level exists. Diamonds: a second source, for comparison only.",
+                " Capitals without an official € level are listed at the bottom."
             )
+            & [S2: bases]
+
+    // format: | folder: v1.1 How to read
+    MEASURE _Measures[S2: bases] =
+        // " Bases differ: sold flats (Ljubljana, Sofia), new-builds (Belgrade, …), asking prices (estimates)." From the
+        // price badge of the Official line of each capital in the chart; All-data gap fills are asking prices.
+        VAR SelectedGroup = [Selected group]
+        VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+        VAR CityBadges =
+            FILTER (
+                ADDCOLUMNS (
+                    FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+                    "@Kg", [Kg of gold per 70 m² (latest)],
+                    "@Tier", [€ level tier],
+                    "@Badge",
+                        CALCULATE (
+                            MAX ( ApartmentPrices[price_badge] ),
+                            ApartmentPrices[line_use] = "headline",
+                            ApartmentPrices[tier] = "official",
+                            REMOVEFILTERS ( DimDate )
+                        )
+                ),
+                NOT ISBLANK ( [@Kg] )
+            )
+        VAR SoldList = CONCATENATEX ( FILTER ( CityBadges, [@Tier] = "Official" && [@Badge] = "sales" ), DimCity[city], ", ", DimCity[city], ASC )
+        VAR NewList = CONCATENATEX ( FILTER ( CityBadges, [@Tier] = "Official" && [@Badge] = "new-build sales" ), DimCity[city], ", ", DimCity[city], ASC )
+        VAR OtherList =
+            CONCATENATEX (
+                FILTER ( CityBadges, [@Tier] = "Official" && NOT ( [@Badge] IN { "sales", "new-build sales" } ) ),
+                DimCity[city] & " (" & [@Badge] & ")", ", ", DimCity[city], ASC
+            )
+        VAR HasAsking = NOT ISEMPTY ( FILTER ( CityBadges, [@Tier] = "All data" ) )
+        VAR PartsText =
+            IF ( SoldList <> "", ", sold flats (" & SoldList & ")" )
+                & IF ( NewList <> "", ", new-builds (" & NewList & ")" )
+                & IF ( OtherList <> "", ", " & OtherList )
+                & IF ( HasAsking, ", asking prices (estimates)" )
+        VAR PartCount = ( SoldList <> "" ) + ( NewList <> "" ) + ( OtherList <> "" ) + HasAsking
+        RETURN
+            IF ( PartCount > 1, " Bases differ: " & MID ( PartsText, 3, 1000 ) & "." )
 
     // format: | folder: v1.1 How to read
     MEASURE _Measures[How to read: years of salary] =
-        "Left dot: years of net pay for 70 m² in the first year with both a € level and a wage; right dot: now (latest "
-            & "wages: the last 12 published months). A bar pointing left: more affordable for locals."
-            & IF ( [All data selected], " Hollow dots: estimates.", "" )
+        "Left dot: first year with a € level and a wage; right dot: now (wages: the last 12 published months); pointing left: more affordable."
+            & IF (
+                [All data selected],
+                " Hollow dots: estimates, only where no official level exists. Diamonds: a second source, for comparison only.",
+                " Capitals without an official € level are listed at the bottom."
+            )
 
     // format: | folder: v1.1 How to read
     MEASURE _Measures[How to read: prices since 2010] =
-        VAR CityName = [Highlight city]
-        RETURN
-            "All three lines = 100 in the first year with both a price index and a net wage ("
-                & CALCULATE ( [Price in salaries base year], DimCity[city] = CityName ) & " for " & CityName
-                & "). Apartments above wages: an apartment takes more years of pay than then."
+        "Each capital from the first year with both a price index and a net wage (2010 unless named): green dot apartment prices in euros, "
+            & "blue dot net wages, grey tick consumer prices. Green right of blue: apartments rose faster than pay. Official data in both tiers."
 
     // format: | folder: v1.1 How to read
     MEASURE _Measures[How to read: last 12 months] =
-        "Change over the latest 12 months: each city" & UNICHAR ( 8217 ) & "s latest quarter against the same quarter a year "
-            & "earlier. In gold and in salaries: the apartment price measured in gold or in net pay; below zero, cheaper."
-            & IF ( [All data selected], " Hollow bars: All data, change between the last two annual points.", "" )
+        "One 12-month window for every capital: " & [12-month common window] & ", the latest quarter all of them have. Green: the "
+            & "apartment price in euros; gold: the same price measured in gold (below zero: cheaper in gold)."
+            & IF ( [All data selected], " Hollow bars: estimates, the change between the last two annual points.", "" )
 
     // format: | folder: v1.1 How to read
     MEASURE _Measures[How to read: groups] =
-        VAR SelectedGroup = [Selected group]
-        RETURN
-            IF (
-                SelectedGroup = "All capitals",
-                "Median of all capitals with data, base year = 100. Pick a group to compare it with the rest.",
-                "Median of " & SelectedGroup & " (" & [Cities in group] & " capitals) and " & [Opposite group]
-                    & ", base year = 100, by membership today. Small groups: a difference, not proof of cause."
-            )
+        "Medians of each group" & UNICHAR ( 8217 ) & "s capitals, by membership today (Official data, whatever the filters say): the change in "
+            & "gold and in salaries since the base year. Uses the euro: members and unilateral users (Montenegro, Kosovo). A few cities each: a "
+            & "difference, not proof of cause."
 
     // format: | folder: v1.1 How to read
     MEASURE _Measures[How to read: before and after joining] =
@@ -4757,7 +5336,9 @@ CALCULATETABLE (
             "12-month change in €", [12-month change in €],
             "12-month change in gold", [12-month change in gold],
             "12-month change in salaries", [12-month change in salaries],
-            "€ level tier", [€ level tier]
+            "€ level tier", [€ level tier],
+            "Dumbbell second source", [Dumbbell second source],
+            "Dumbbell second source label", [Dumbbell second source label]
     ),
     TREATAS ( { "Official" }, 'Data tier'[Data tier] )
 )
@@ -4778,7 +5359,9 @@ CALCULATETABLE (
             "12-month change in €", [12-month change in €],
             "12-month change in gold", [12-month change in gold],
             "12-month change in salaries", [12-month change in salaries],
-            "€ level tier", [€ level tier]
+            "€ level tier", [€ level tier],
+            "Dumbbell second source", [Dumbbell second source],
+            "Dumbbell second source label", [Dumbbell second source label]
     ),
     TREATAS ( { "All data" }, 'Data tier'[Data tier] )
 )
@@ -4891,6 +5474,88 @@ UNION (
     CALCULATETABLE ( ROW ( "Section 2 view", "Official · EU", "Cities with kg of gold", [Cities with kg of gold], "S2: cities with fewer kg", [S2: cities with fewer kg], "Kg of gold (base year), group median", [Kg of gold (base year), group median], "Kg of gold (latest), group median", [Kg of gold (latest), group median], "Answer: kilograms of gold", [Answer: kilograms of gold], "S2: conclusion", [S2: conclusion], "How to read: kilograms of gold", [How to read: kilograms of gold] ),
         TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "EU" }, 'Group'[Group] ) )
 )
+
+// v1.1 section 3 (years of salary). Compare with smoke-test-v1.1.md, table "v1.1 section 3".
+EVALUATE
+UNION (
+    CALCULATETABLE ( ROW ( "Section 3 view", "Official · All capitals", "S3: cities with years", [S3: cities with years], "S3: cities with fewer years", [S3: cities with fewer years], "S3: years base median", [S3: years base median], "Years of average salary (latest), group median", [Years of average salary (latest), group median], "S3: minimum base median", [S3: minimum base median], "S3: minimum latest median", [S3: minimum latest median], "Answer: years of salary", [Answer: years of salary], "S3: conclusion", [S3: conclusion], "How to read: years of salary", [How to read: years of salary] ),
+        TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "All capitals" }, 'Group'[Group] ) ),
+    CALCULATETABLE ( ROW ( "Section 3 view", "All data · All capitals", "S3: cities with years", [S3: cities with years], "S3: cities with fewer years", [S3: cities with fewer years], "S3: years base median", [S3: years base median], "Years of average salary (latest), group median", [Years of average salary (latest), group median], "S3: minimum base median", [S3: minimum base median], "S3: minimum latest median", [S3: minimum latest median], "Answer: years of salary", [Answer: years of salary], "S3: conclusion", [S3: conclusion], "How to read: years of salary", [How to read: years of salary] ),
+        TREATAS ( { "All data" }, 'Data tier'[Data tier] ), TREATAS ( { "All capitals" }, 'Group'[Group] ) ),
+    CALCULATETABLE ( ROW ( "Section 3 view", "Official · EU", "S3: cities with years", [S3: cities with years], "S3: cities with fewer years", [S3: cities with fewer years], "S3: years base median", [S3: years base median], "Years of average salary (latest), group median", [Years of average salary (latest), group median], "S3: minimum base median", [S3: minimum base median], "S3: minimum latest median", [S3: minimum latest median], "Answer: years of salary", [Answer: years of salary], "S3: conclusion", [S3: conclusion], "How to read: years of salary", [How to read: years of salary] ),
+        TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "EU" }, 'Group'[Group] ) ),
+    CALCULATETABLE ( ROW ( "Section 3 view", "All data · EU", "S3: cities with years", [S3: cities with years], "S3: cities with fewer years", [S3: cities with fewer years], "S3: years base median", [S3: years base median], "Years of average salary (latest), group median", [Years of average salary (latest), group median], "S3: minimum base median", [S3: minimum base median], "S3: minimum latest median", [S3: minimum latest median], "Answer: years of salary", [Answer: years of salary], "S3: conclusion", [S3: conclusion], "How to read: years of salary", [How to read: years of salary] ),
+        TREATAS ( { "All data" }, 'Data tier'[Data tier] ), TREATAS ( { "EU" }, 'Group'[Group] ) ),
+    CALCULATETABLE ( ROW ( "Section 3 view", "Official · non-EU", "S3: cities with years", [S3: cities with years], "S3: cities with fewer years", [S3: cities with fewer years], "S3: years base median", [S3: years base median], "Years of average salary (latest), group median", [Years of average salary (latest), group median], "S3: minimum base median", [S3: minimum base median], "S3: minimum latest median", [S3: minimum latest median], "Answer: years of salary", [Answer: years of salary], "S3: conclusion", [S3: conclusion], "How to read: years of salary", [How to read: years of salary] ),
+        TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "non-EU" }, 'Group'[Group] ) ),
+    CALCULATETABLE ( ROW ( "Section 3 view", "All data · non-EU", "S3: cities with years", [S3: cities with years], "S3: cities with fewer years", [S3: cities with fewer years], "S3: years base median", [S3: years base median], "Years of average salary (latest), group median", [Years of average salary (latest), group median], "S3: minimum base median", [S3: minimum base median], "S3: minimum latest median", [S3: minimum latest median], "Answer: years of salary", [Answer: years of salary], "S3: conclusion", [S3: conclusion], "How to read: years of salary", [How to read: years of salary] ),
+        TREATAS ( { "All data" }, 'Data tier'[Data tier] ), TREATAS ( { "non-EU" }, 'Group'[Group] ) )
+)
+
+// v1.1 section 4 (prices since 2010 vs wages and inflation (Official in both tiers)). Compare with smoke-test-v1.1.md, table "v1.1 section 4".
+EVALUATE
+UNION (
+    CALCULATETABLE ( ROW ( "Section 4 view", "Official · All capitals", "S4: apartments median", [S4: apartments median], "S4: wages median", [S4: wages median], "S4: consumer prices median", [S4: consumer prices median], "Answer: prices since 2010", [Answer: prices since 2010], "S4: conclusion", [S4: conclusion] ),
+        TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "All capitals" }, 'Group'[Group] ) ),
+    CALCULATETABLE ( ROW ( "Section 4 view", "All data · All capitals", "S4: apartments median", [S4: apartments median], "S4: wages median", [S4: wages median], "S4: consumer prices median", [S4: consumer prices median], "Answer: prices since 2010", [Answer: prices since 2010], "S4: conclusion", [S4: conclusion] ),
+        TREATAS ( { "All data" }, 'Data tier'[Data tier] ), TREATAS ( { "All capitals" }, 'Group'[Group] ) ),
+    CALCULATETABLE ( ROW ( "Section 4 view", "Official · EU", "S4: apartments median", [S4: apartments median], "S4: wages median", [S4: wages median], "S4: consumer prices median", [S4: consumer prices median], "Answer: prices since 2010", [Answer: prices since 2010], "S4: conclusion", [S4: conclusion] ),
+        TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "EU" }, 'Group'[Group] ) ),
+    CALCULATETABLE ( ROW ( "Section 4 view", "All data · EU", "S4: apartments median", [S4: apartments median], "S4: wages median", [S4: wages median], "S4: consumer prices median", [S4: consumer prices median], "Answer: prices since 2010", [Answer: prices since 2010], "S4: conclusion", [S4: conclusion] ),
+        TREATAS ( { "All data" }, 'Data tier'[Data tier] ), TREATAS ( { "EU" }, 'Group'[Group] ) ),
+    CALCULATETABLE ( ROW ( "Section 4 view", "Official · non-EU", "S4: apartments median", [S4: apartments median], "S4: wages median", [S4: wages median], "S4: consumer prices median", [S4: consumer prices median], "Answer: prices since 2010", [Answer: prices since 2010], "S4: conclusion", [S4: conclusion] ),
+        TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "non-EU" }, 'Group'[Group] ) ),
+    CALCULATETABLE ( ROW ( "Section 4 view", "All data · non-EU", "S4: apartments median", [S4: apartments median], "S4: wages median", [S4: wages median], "S4: consumer prices median", [S4: consumer prices median], "Answer: prices since 2010", [Answer: prices since 2010], "S4: conclusion", [S4: conclusion] ),
+        TREATAS ( { "All data" }, 'Data tier'[Data tier] ), TREATAS ( { "non-EU" }, 'Group'[Group] ) )
+)
+
+// v1.1 section 5 (the last 12 months, one common window per group). Compare with smoke-test-v1.1.md, table "v1.1 section 5".
+EVALUATE
+UNION (
+    CALCULATETABLE ( ROW ( "Section 5 view", "Official · All capitals", "12-month change in €, group median", [12-month change in €, group median], "12-month change in gold, group median", [12-month change in gold, group median], "Cities with 12-month change", [Cities with 12-month change], "12-month common window", [12-month common window], "Answer: last 12 months", [Answer: last 12 months], "Q5: line 2", [Q5: line 2], "How to read: last 12 months", [How to read: last 12 months] ),
+        TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "All capitals" }, 'Group'[Group] ) ),
+    CALCULATETABLE ( ROW ( "Section 5 view", "All data · All capitals", "12-month change in €, group median", [12-month change in €, group median], "12-month change in gold, group median", [12-month change in gold, group median], "Cities with 12-month change", [Cities with 12-month change], "12-month common window", [12-month common window], "Answer: last 12 months", [Answer: last 12 months], "Q5: line 2", [Q5: line 2], "How to read: last 12 months", [How to read: last 12 months] ),
+        TREATAS ( { "All data" }, 'Data tier'[Data tier] ), TREATAS ( { "All capitals" }, 'Group'[Group] ) ),
+    CALCULATETABLE ( ROW ( "Section 5 view", "Official · EU", "12-month change in €, group median", [12-month change in €, group median], "12-month change in gold, group median", [12-month change in gold, group median], "Cities with 12-month change", [Cities with 12-month change], "12-month common window", [12-month common window], "Answer: last 12 months", [Answer: last 12 months], "Q5: line 2", [Q5: line 2], "How to read: last 12 months", [How to read: last 12 months] ),
+        TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "EU" }, 'Group'[Group] ) ),
+    CALCULATETABLE ( ROW ( "Section 5 view", "All data · EU", "12-month change in €, group median", [12-month change in €, group median], "12-month change in gold, group median", [12-month change in gold, group median], "Cities with 12-month change", [Cities with 12-month change], "12-month common window", [12-month common window], "Answer: last 12 months", [Answer: last 12 months], "Q5: line 2", [Q5: line 2], "How to read: last 12 months", [How to read: last 12 months] ),
+        TREATAS ( { "All data" }, 'Data tier'[Data tier] ), TREATAS ( { "EU" }, 'Group'[Group] ) ),
+    CALCULATETABLE ( ROW ( "Section 5 view", "Official · non-EU", "12-month change in €, group median", [12-month change in €, group median], "12-month change in gold, group median", [12-month change in gold, group median], "Cities with 12-month change", [Cities with 12-month change], "12-month common window", [12-month common window], "Answer: last 12 months", [Answer: last 12 months], "Q5: line 2", [Q5: line 2], "How to read: last 12 months", [How to read: last 12 months] ),
+        TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "non-EU" }, 'Group'[Group] ) ),
+    CALCULATETABLE ( ROW ( "Section 5 view", "All data · non-EU", "12-month change in €, group median", [12-month change in €, group median], "12-month change in gold, group median", [12-month change in gold, group median], "Cities with 12-month change", [Cities with 12-month change], "12-month common window", [12-month common window], "Answer: last 12 months", [Answer: last 12 months], "Q5: line 2", [Q5: line 2], "How to read: last 12 months", [How to read: last 12 months] ),
+        TREATAS ( { "All data" }, 'Data tier'[Data tier] ), TREATAS ( { "non-EU" }, 'Group'[Group] ) )
+)
+
+// v1.1 section 6 (groups (Official, all capitals, whatever the filters)). Compare with smoke-test-v1.1.md, table "v1.1 section 6".
+EVALUATE
+UNION (
+    CALCULATETABLE ( ROW ( "Section 6 view", "Official · All capitals", "Answer: groups", [Answer: groups], "S6: conclusion", [S6: conclusion], "How to read: groups", [How to read: groups] ),
+        TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "All capitals" }, 'Group'[Group] ) ),
+    CALCULATETABLE ( ROW ( "Section 6 view", "All data · EU", "Answer: groups", [Answer: groups], "S6: conclusion", [S6: conclusion], "How to read: groups", [How to read: groups] ),
+        TREATAS ( { "All data" }, 'Data tier'[Data tier] ), TREATAS ( { "EU" }, 'Group'[Group] ) )
+)
+
+// v1.1 section 4 cities (Official · All capitals): the chart's values per capital.
+EVALUATE
+CALCULATETABLE (
+    SELECTCOLUMNS ( FILTER ( VALUES ( DimCity[city] ), NOT ISBLANK ( [S4: apartments change] ) ), "Section 4 city", DimCity[city], "S4: city label", [S4: city label], "S4: apartments change", [S4: apartments change], "S4: wages change", [S4: wages change], "S4: consumer prices change", [S4: consumer prices change] ),
+    TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "All capitals" }, 'Group'[Group] )
+)
+
+// v1.1 section 5 cities (All capitals, both tiers): the chart's values per capital, on the common window.
+EVALUATE
+UNION (
+    CALCULATETABLE (
+        SELECTCOLUMNS ( FILTER ( VALUES ( DimCity[city] ), NOT ISBLANK ( [S5: € change] ) ), "Section 5 city", "Official · " & DimCity[city], "S5: € change", [S5: € change], "S5: gold change", [S5: gold change], "S5: is estimate", [S5: is estimate] ),
+        TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "All capitals" }, 'Group'[Group] ) ),
+    CALCULATETABLE (
+        SELECTCOLUMNS ( FILTER ( VALUES ( DimCity[city] ), NOT ISBLANK ( [S5: € change] ) ), "Section 5 city", "All data · " & DimCity[city], "S5: € change", [S5: € change], "S5: gold change", [S5: gold change], "S5: is estimate", [S5: is estimate] ),
+        TREATAS ( { "All data" }, 'Data tier'[Data tier] ), TREATAS ( { "All capitals" }, 'Group'[Group] ) )
+)
+
+// v1.1 section 6 groups: the chart's rows (Official data whatever the toggle).
+EVALUATE
+SELECTCOLUMNS ( FILTER ( VALUES ( 'Group'[Group] ), NOT ISBLANK ( [S6: block] ) ), "Section 6 group", 'Group'[Group], "S6: row label", [S6: row label], "S6: gold change", [S6: gold change], "S6: salaries change", [S6: salaries change] )
 
 // v1.1 questions: the six answers in four views (tier · group). Compare with smoke-test-v1.1.md, table
 // "v1.1 questions" (texts character by character, with their estimate markup).

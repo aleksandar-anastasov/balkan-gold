@@ -1,8 +1,8 @@
 # Home: the story page
 
-Version 1.1 is one long page plus four hidden pages. Home holds the first screen, "Start with a question", one section per question (sections 1 and 2 built, sections 3–6 placeholders for now) and the footer. The hidden pages (City profile, Sources and licences, How we calculate, About this project) open from the top links and the footer. This replaces the pages 1–8 of `page-0.md` and `page-1.md`.
+Version 1.1 is one long page plus four hidden pages. Home holds the first screen, "Start with a question", one section per question (sections 1–6) and the footer. The hidden pages (City profile, Sources and licences, How we calculate, About this project) open from the top links and the footer. This replaces the pages 1–8 of `page-0.md` and `page-1.md`.
 
-Before you start, the model must be set up as in `README.md`, with this version's `dax/measures.tmdl` applied (281 measures; it also carries the `Page question` table with the shorter question titles) and refreshed.
+Before you start, the model must be set up as in `README.md`, with this version's `dax/measures.tmdl` applied (351 measures; it also carries the `Page question` table with the shorter question titles) and refreshed.
 
 Positions are x, y, width, height in pixels (**Format > General > Properties**), all in the table of section 2.
 
@@ -13,8 +13,11 @@ Previews (headless Chrome, the measures' real output; native visuals drawn as st
 - `preview/home_section1_skopje.png`: section 1 with Skopje clicked in the ranked list;
 - `preview/home_section1_all-data_eu.png`: section 1 with All data and the EU group;
 - `preview/home_section2_all-data.png`: section 2 with All data (hollow dots and diamonds);
+- `preview/home_section3_all-data.png`: section 3 (years of salary) with All data;
+- `preview/home_section4_eu.png`: section 4 (prices vs wages) for the EU group;
+- `preview/home_section5_all-data.png`: section 5 (last 12 months) with All data (hollow estimate bars);
 - `preview/home_questions_all-data.png`: the questions section (y 810 to 1510) with the toggle on All data;
-- `preview/home_phone.png`: what a phone shows (section 9).
+- `preview/home_phone.png`: what a phone shows (section 13).
 
 Side by side with the approved mockups (drawn in Inter), mockup left, preview right: `preview/home_vs_mockup.png` (first screen, `mockup_home_final.png`), `preview/home_vs_mockup_questions_official.png` and `preview/home_vs_mockup_questions_alldata.png` (questions, `mockup_questions_official.png` and `mockup_questions_alldata.png`). Redraw them with `python powerbi/preview/side_by_side.py` after `render_home.py`.
 
@@ -29,10 +32,10 @@ Run `python powerbi/preview/render_home.py` to redraw them. It stops if a mirror
          │ Question 1 … Question 6 (answers follow the controls)            │  band to 1450
   1450   │ Section 1 · Gold or apartment (810)      Showing: Official data · … │
   2260   │ Section 2 · Kilograms of gold (810)      Showing: …              │
-  3070   │ Section 3 · placeholder                                          │
-  3880   │ Section 4 · placeholder                                          │
-  4690   │ Section 5 · placeholder                                          │
-  5500   │ Section 6 · placeholder                                          │
+  3070   │ Section 3 · Years of salary (810)        Showing: …              │
+  3880   │ Section 4 · Prices since 2010 (810)      Showing: Official data · … │
+  4690   │ Section 5 · Last 12 months (810)         Showing: …              │
+  5500   │ Section 6 · Groups (810)                 Showing: Official data · every group │
   6310   │ Footer: dark forest band (380)                                   │
   6690   └──────────────────────────────────────────────────────────────┘
 ```
@@ -73,10 +76,29 @@ Final positions (x, y, w, h), top to bottom. The sections below give each visual
 | S2 panel | HTML Content | `HTML section 2 panel` | 1040 | 2396 | 344 | 216 |
 | S2 legend | HTML Content | `HTML section 2 legend` | 1040 | 2636 | 344 | 160 |
 | S2 conclusion | HTML Content | `HTML section 2 conclusion` | 56 | 2924 | 944 | 88 |
-| Section 3 | HTML Content | `HTML section placeholder`, filter Page = 3 | 56 | 3110 | 1328 | 730 |
-| Section 4 | HTML Content | `HTML section placeholder`, filter Page = 4 | 56 | 3920 | 1328 | 730 |
-| Section 5 | HTML Content | `HTML section placeholder`, filter Page = 5 | 56 | 4730 | 1328 | 730 |
-| Section 6 | HTML Content | `HTML section placeholder`, filter Page = 6 | 56 | 5540 | 1328 | 730 |
+| S3 header | HTML Content | `HTML frame header`, filter Page = 3 | 56 | 3110 | 1000 | 80 |
+| S3 showing | HTML Content | `HTML section showing` | 1040 | 3134 | 344 | 32 |
+| S3 dumbbell | Deneb | `deneb/dumbbell-years.json`, visual filter `'Dumbbell measure'` = years of average net pay | 56 | 3206 | 944 | 520 |
+| S3 panel | HTML Content | `HTML section 3 panel` | 1040 | 3206 | 344 | 216 |
+| S3 legend | HTML Content | `HTML section 3 legend` | 1040 | 3446 | 344 | 160 |
+| S3 conclusion | HTML Content | `HTML section 3 conclusion` | 56 | 3734 | 944 | 88 |
+| S4 header | HTML Content | `HTML frame header`, filter Page = 4 | 56 | 3920 | 1000 | 80 |
+| S4 showing | HTML Content | `HTML section 4 showing` | 1040 | 3944 | 344 | 32 |
+| S4 chart | Deneb | `deneb/dots-since-base.json` | 56 | 4016 | 944 | 520 |
+| S4 panel | HTML Content | `HTML section 4 panel` | 1040 | 4016 | 344 | 216 |
+| S4 legend | HTML Content | `HTML section 4 legend` | 1040 | 4256 | 344 | 160 |
+| S4 conclusion | HTML Content | `HTML section 4 conclusion` | 56 | 4544 | 944 | 88 |
+| S5 header | HTML Content | `HTML frame header`, filter Page = 5 | 56 | 4730 | 1000 | 80 |
+| S5 showing | HTML Content | `HTML section showing` | 1040 | 4754 | 344 | 32 |
+| S5 chart | Deneb | `deneb/diverging-bars.json` | 56 | 4826 | 944 | 520 |
+| S5 panel | HTML Content | `HTML section 5 panel` | 1040 | 4826 | 344 | 216 |
+| S5 legend | HTML Content | `HTML section 5 legend` | 1040 | 5066 | 344 | 160 |
+| S5 conclusion | HTML Content | `HTML section 5 conclusion` | 56 | 5354 | 944 | 88 |
+| S6 header | HTML Content | `HTML frame header`, filter Page = 6 | 56 | 5540 | 1000 | 80 |
+| S6 showing | HTML Content | `HTML section 6 showing` | 1040 | 5564 | 344 | 32 |
+| S6 chart | Deneb | `deneb/bars-groups.json` | 56 | 5636 | 944 | 520 |
+| S6 joins | HTML Content | `HTML section 6 joins` | 1040 | 5636 | 344 | 400 |
+| S6 conclusion | HTML Content | `HTML section 6 conclusion` | 56 | 6164 | 944 | 88 |
 | Footer | HTML Content | `HTML story footer`, Allow opening URLs on | 0 | 6310 | 1440 | 380 |
 | Button: Cities | Blank button | Page navigation → City profile | 1226 | 28 | 44 | 24 |
 | Button: Sources | Blank button | Page navigation → Sources and licences | 1274 | 28 | 58 | 24 |
@@ -172,8 +194,8 @@ One pair for the whole story, at the top right of the questions block (positions
 | Legend | HTML Content | `HTML section 2 legend` |
 
 - **Showing:** as in section 1.
-- **Dumbbell:** one row per capital, kg of gold for 70 m² from the base year (hollow grey dot) to the latest quarter (gold dot #B08D57, value labelled with one decimal), sorted by today's value, fewest kilograms on top. City names bold, 11 px, #1E2B24; x axis title "kg of gold". Official points solid; estimates (All-data gap fills: Skopje, Pristina, Athens, Bucharest, Tirana) hollow; second-source levels (Belgrade, Ljubljana, Sarajevo) as diamonds, All data only. Capitals of the group without a value get a quiet row at the bottom ("Skopje · no official € level (see All data)", from `Dumbbell missing note`), so they don't silently disappear. Transparent background, dashed light grid, as section 1.
-  - **Fields:** `DimCity[city]`, `In selected group`, `Dumbbell base`, `Dumbbell latest`, `Dumbbell base year`, `Dumbbell latest period`, `Dumbbell unit`, `Dumbbell change`, `Source label`, `€ level tier`, `Dumbbell confidence`, `Dumbbell second source`, `Dumbbell missing note`, `Is highlight city`.
+- **Dumbbell:** one row per capital, kg of gold for 70 m² from the base year (hollow grey dot) to the latest quarter (gold dot #B08D57, value labelled with one decimal), sorted by today's value, fewest kilograms on top. City names bold, 11 px, #1E2B24; x axis title "kg of gold". Official points solid; estimates (All-data gap fills: Skopje, Pristina, Athens, Bucharest, Tirana) hollow; second-source levels (Belgrade, Ljubljana, Sarajevo) as diamonds, All data only, converted with the same gold price as the latest dot (tooltip "Second source: Deloitte Property Index (14th edition), €5,500/m², 2024"). Capitals of the group without a value get a quiet row at the bottom ("Skopje · no official € level (see All data)", from `Dumbbell missing note`), so they don't silently disappear. Transparent background, dashed light grid, as section 1.
+  - **Fields:** `DimCity[city]`, `In selected group`, `Dumbbell base`, `Dumbbell latest`, `Dumbbell base year`, `Dumbbell latest period`, `Dumbbell unit`, `Dumbbell change`, `Source label`, `€ level tier`, `Dumbbell confidence`, `Dumbbell second source`, `Dumbbell second source label`, `Dumbbell missing note`, `Is highlight city`.
   - Leave `'Dumbbell measure'` unfiltered on this page: with nothing selected the measures show kg of gold. If section 3 later gets a `'Dumbbell measure'` slicer, set its **Edit interactions** to None on this dumbbell.
   - Deneb settings: **cross-filtering off**.
 - **Panel:** group · tier eyebrow, the median "then → now kg" in gold (40 px), one line, and "N of N need fewer kilograms than then".
@@ -189,20 +211,82 @@ One pair for the whole story, at the top right of the questions block (positions
 
   The exact strings are in `smoke-test-v1.1.md` ("v1.1 section 2").
 
-## 6. Sections 3–6 (placeholders) and footer
+## 6. Section 3: Years of salary (y 3070 to 3880)
 
-| Visual | Measure | Visual filter `'Page question'[Page]` |
+| Visual | Type | Content |
 |---|---|---|
-| Section 3 | `HTML section placeholder` | 3 |
-| Section 4 | `HTML section placeholder` | 4 |
-| Section 5 | `HTML section placeholder` | 5 |
-| Section 6 | `HTML section placeholder` | 6 |
-| Footer | `HTML story footer` | – |
+| Header | HTML Content | `HTML frame header`, visual filter `'Page question'[Page]` = 3 |
+| Showing | HTML Content | `HTML section showing` |
+| Dumbbell | Deneb | `deneb/dumbbell-years.json` |
+| Panel | HTML Content | `HTML section 3 panel` |
+| Legend | HTML Content | `HTML section 3 legend` |
+| Conclusion | HTML Content | `HTML section 3 conclusion` |
+
+- **Dumbbell:** section 2's dumbbell in years of average net pay for 70 m²: first year with a € level and a wage (hollow grey dot) → now (blue dot, wages over the last 12 published months), sorted by today's value. Estimates hollow, second-source diamonds with All data, quiet bottom rows for capitals without a value.
+  - **Fields:** as section 2 (`DimCity[city]`, `In selected group`, `Dumbbell base`, `Dumbbell latest`, `Dumbbell base year`, `Dumbbell latest period`, `Dumbbell unit`, `Dumbbell change`, `Source label`, `€ level tier`, `Dumbbell confidence`, `Dumbbell second source`, `Dumbbell second source label`, `Dumbbell missing note`, `Is highlight city`).
+  - **Visual-level filter:** `'Dumbbell measure'[Dumbbell measure]` = "years of average net pay" (Basic filtering, one value). The measures then read years instead of kilograms on this visual only.
+  - Deneb settings: **cross-filtering off**.
+- **Panel:** the median years then → now (blue, 40 px), "N of N need fewer years than then", and the same at the minimum wage.
+- **Conclusion:** fewest and most years today and the biggest fall; an All-data value is named "(estimate)" in muted gold.
+
+## 7. Section 4: Prices since 2010 vs wages and inflation (y 3880 to 4690)
+
+| Visual | Type | Content |
+|---|---|---|
+| Header | HTML Content | `HTML frame header`, visual filter `'Page question'[Page]` = 4 |
+| Showing | HTML Content | `HTML section 4 showing` (always "Official data") |
+| Chart | Deneb | `deneb/dots-since-base.json` |
+| Panel | HTML Content | `HTML section 4 panel` |
+| Legend | HTML Content | `HTML section 4 legend` |
+| Conclusion | HTML Content | `HTML section 4 conclusion` |
+
+- **Chart:** one row per capital of the group, the rise since the first year with both a price index and a net wage: apartment € index (green dot), net wages (blue dot), consumer prices (grey tick, none for Sarajevo and Podgorica: no HICP), the gap as a grey bar; sorted by the gap, apartments furthest ahead on top. Labels in %; "(since 2016)" after a capital whose base isn't 2010. Bucharest ("price under review") and Tirana ("no price source") as quiet rows.
+  - **Fields:** `DimCity[city]`, `In selected group`, `S4: city label`, `S4: apartments change`, `S4: wages change`, `S4: consumer prices change`, `S4: missing note`.
+  - Price indices are Official only, so the section is the same with All data (as Q4).
+- **Header:** Q4's opening and first line as one sentence ("Mostly not: wages rose faster in 5 of 9 capitals; about even in Zagreb.").
+
+## 8. Section 5: The last 12 months (y 4690 to 5500)
+
+| Visual | Type | Content |
+|---|---|---|
+| Header | HTML Content | `HTML frame header`, visual filter `'Page question'[Page]` = 5 |
+| Showing | HTML Content | `HTML section showing` |
+| Chart | Deneb | `deneb/diverging-bars.json` |
+| Panel | HTML Content | `HTML section 5 panel` |
+| Legend | HTML Content | `HTML section 5 legend` |
+| Conclusion | HTML Content | `HTML section 5 conclusion` |
+
+- **Chart:** per capital, two bars from 0: the apartment price change in euros (green) and in gold (gold), over the group's common window (Q2 2025 → Q2 2026 today: the latest quarter all its capitals have). Estimates (All data: Bucharest, Tirana, last two annual points) hollow. Sorted by the € change.
+  - **Fields:** `DimCity[city]`, `In selected group`, `S5: € change`, `S5: gold change`, `S5: is estimate`, `S5: window label`, `S5: missing note`, `€ level tier`.
+- **Panel:** the median "+13% € · −16% gold", the window, gold's own € price ("about +35%", rounded to 5% as in Q5) and the number of capitals.
+- **Conclusion:** Q5 line 2 (fastest, slowest, and the estimates with All data).
+
+## 9. Section 6: Groups (y 5500 to 6310)
+
+| Visual | Type | Content |
+|---|---|---|
+| Header | HTML Content | `HTML frame header`, visual filter `'Page question'[Page]` = 6 |
+| Showing | HTML Content | `HTML section 6 showing` ("Official data · every group") |
+| Chart | Deneb | `deneb/bars-groups.json` |
+| Joins | HTML Content | `HTML section 6 joins` |
+| Conclusion | HTML Content | `HTML section 6 conclusion` |
+
+- **Ignores the controls, as Q6:** Official data for all capitals. The measures force Official; for the Group filter, select the Group slicer, **Format > Edit interactions**, and set **None** on the S6 chart (its rows are the groups themselves, so the filter would otherwise leave one row).
+- **Chart:** six rows in pairs (EU / non-EU, NATO / non-NATO, uses the euro / non-euro), the median change since the base year in gold and in salaries; members solid, the rest lighter.
+  - **Fields:** `'Group'[Group]`, `'Group'[Group order]`, `S6: block`, `S6: row label`, `S6: is member`, `S6: gold change`, `S6: salaries change`.
+- **Joins:** each EU, NATO or euro join from 2010 on: average yearly € price growth up to 3 years before and after, and the capitals still outside over the same years; Bulgaria's euro entry (2026) shows "Too recent".
+- **Conclusion:** Q6 line 2 (NATO) plus the same comparison for the euro.
+
+## 10. Footer
+
+| Visual | Measure |
+|---|---|
+| Footer | `HTML story footer` |
 
 - **Footer:** **Allow opening URLs** on (GitHub and the external links). Dark forest band with the mark in reverse (ivory "2", champagne "D"), the description, a "Data as of" pill (latest gold week), then three columns showing only links whose pages exist: Explore (City profile), About the data (Sources and licences, How we calculate), Project (About this project, GitHub ↗, and the first post and 2DATAiL on LinkedIn once their URLs are set). Bottom line: ©, non-commercial note, BNR credit. No "Back to top".
 - **External URLs:** set them in the measures `Footer: first post URL` and `Footer: LinkedIn URL` (today empty, so the links are left out), regenerate the TMDL and apply it. Adding a link moves nothing: the Project column grows downwards below GitHub.
 
-## 7. Invisible buttons
+## 11. Invisible buttons
 
 Insert > Buttons > **Blank**: fill, border, text, icon and shadow off in every state; action **Page navigation**; tooltip and alt text = the visible text. Keep them above the HTML visuals in **View > Selection**.
 
@@ -220,7 +304,7 @@ Check them against `preview/home_desktop_buttons.png`. In Publish to web a butto
 
 **Tab order:** Cities, Sources, Pick your city, the Data tier toggle, the Group filter, the section 1 ranked list, then the footer buttons. Hide the HTML visuals from tab order.
 
-## 8. Hidden pages
+## 12. Hidden pages
 
 Four pages, each **hidden** (right-click the tab > Hide page) so it opens only from a button. Each has a **"← Back to the story"** button: Insert > Buttons > Blank, text "← Back to the story" (Segoe UI 13, semibold, #1F3A2E), fill off, border off, action Page navigation to Home.
 
@@ -235,15 +319,15 @@ Four pages, each **hidden** (right-click the tab > Hide page) so it opens only f
 
 Page view of the hidden pages: Fit to page (the default).
 
-## 9. Phones: no mobile layout in Publish to web
+## 13. Phones: no mobile layout in Publish to web
 
 Microsoft's Publish to web page lists "Mobile layout views" as not supported, and its mobile-layout page says browsers always show the standard view. So the public link shows this page on a phone too, scaled to the phone's width (Fit to width) and scrolling. `preview/home_phone.png` is that view at 390 px: the headline, the big numbers and the charts read; the body text (12–15 px on the canvas) comes out at 3–4 px and needs zooming in. There is no mobile layout to build for Home, and no phone edition for the launch: phone readers get the story through the LinkedIn carousel, and the dashboard link is for a larger screen.
 
-## 10. Sync
+## 14. Sync
 
-None on Home: one Data tier toggle and one Group filter filter the whole page (section 3). The section 1 ranked list keeps **Edit interactions** None on every visual but its chart and conclusion.
+None on Home: one Data tier toggle and one Group filter filter the whole page (section 3). The section 1 ranked list keeps **Edit interactions** None on every visual but its chart and conclusion. The Group filter has **Edit interactions** None on the S6 chart.
 
-## 11. Check
+## 15. Check
 
-- In DAX query view, run `measures.dax`. The "v1.1 Home" `EVALUATE` returns the strip (one row), "v1.1 questions" the six answers in four views (tier · group), "v1.1 page 1" four views of section 1, "v1.1 section 2" three views of section 2. Compare them with `smoke-test-v1.1.md`, or paste them into `qa/dax_result.tsv` and run `python qa/check_headlines.py --dax qa/dax_result.tsv`.
+- In DAX query view, run `measures.dax`. The "v1.1 Home" `EVALUATE` returns the strip (one row), "v1.1 questions" the six answers in four views (tier · group), "v1.1 page 1" four views of section 1, "v1.1 section 2" three views of section 2, "v1.1 section 3" to "v1.1 section 5" six views each (Official / All data × All capitals / EU / non-EU), "v1.1 section 6" two views (the same values: it ignores the controls), and "v1.1 section 4 cities", "v1.1 section 5 cities", "v1.1 section 6 groups" the charts' rows. Compare them with `smoke-test-v1.1.md`, or paste them into `qa/dax_result.tsv` and run `python qa/check_headlines.py --dax qa/dax_result.tsv`.
 - Switch the toggle to All data: Q2, Q3 and Q5 change and show "changed by All data"; Q1, Q4, Q6 and the strip don't; every "Showing" line reads "All data". Set the group to EU: Q3 line 2 reads "More affordable now in 1 capital, less in 2; about the same in Zagreb.", Q4 reads "Mostly yes. Prices rose faster in 2 of 4 capitals; wages in 1; about even in Zagreb.", Q5 reads "Apartments +10% in euros; gold about +35% (Q2 2025 → Q2 2026)." (the same gold figure in every group), Q6 doesn't change, section 1 shows "4 of 4", median 46, and "Median of capitals in “EU”". Clicking a capital in section 1's list must not change section 2.

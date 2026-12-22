@@ -3,7 +3,7 @@
   "data": {
     "name": "dataset"
   },
-  "description": "Pages 2 and 3. One row per city (DimCity[city]). Base year vs latest, in the unit of the 'Dumbbell measure' slicer (kg of gold, years of average or minimum net pay). Hollow dots: estimates (All data only); capitals of the group without a value get a quiet row at the bottom with 'Dumbbell missing note'; diamonds: a second source (All data, comparison only). Home section 2: kg of gold, 'Dumbbell measure' unfiltered (0).",
+  "description": "Pages 2 and 3. One row per city (DimCity[city]). Base year vs latest, in the unit of the 'Dumbbell measure' slicer (kg of gold, years of average or minimum net pay). Hollow dots: estimates (All data only); capitals of the group without a value get a quiet row at the bottom with 'Dumbbell missing note'; diamonds: a second source's latest € level converted with the latest dot's own gold price or wage, tooltip 'Dumbbell second source label' (All data, comparison only). Home section 2: kg of gold, 'Dumbbell measure' unfiltered (0).",
   "width": "container",
   "height": "container",
   "transform": [
@@ -257,10 +257,14 @@
             "title": "City"
           },
           {
+            "field": "Dumbbell second source label",
+            "title": "Second source"
+          },
+          {
             "field": "Dumbbell second source",
             "type": "quantitative",
-            "title": "Second source",
-            "format": ".2f"
+            "title": "Same unit, today's gold price",
+            "format": ".1f"
           },
           {
             "datum": "All data, comparison only",

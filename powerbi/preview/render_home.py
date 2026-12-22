@@ -7,6 +7,9 @@ Writes:
   home_section1_skopje.png  section 1 with Skopje highlighted (a click on its bar in the ranked list);
   home_section1_all-data_eu.png  section 1 with the toggle on All data and the group on EU;
   home_section2_all-data.png  section 2 with All data (hollow gap fills, second-source diamonds);
+  home_section3_all-data.png  section 3 (years of salary) with All data;
+  home_section4_eu.png      section 4 (prices since 2010 vs wages) for the EU group;
+  home_section5_all-data.png  section 5 (the last 12 months) with All data (hollow estimate bars);
   home_phone.png            what a phone shows: Publish to web has no mobile layout, so with Fit to width the page is
                             scaled to the phone's width (390 px here) and scrolls.
 
@@ -37,7 +40,6 @@ PHONE_WIDTH = 390
 SECTION_1 = 1450
 SECTION_HEIGHT = 810
 SECTION_2 = SECTION_1 + SECTION_HEIGHT
-PLACEHOLDER_TOPS = [SECTION_1 + SECTION_HEIGHT * k for k in range(2, 6)]  # sections 3-6
 FOOTER_TOP = SECTION_1 + SECTION_HEIGHT * 6
 
 # Positions (x, y, width, height), as in powerbi/home.md.
@@ -103,18 +105,6 @@ def questions(q: dict) -> str:
 
 def section_showing(q: dict) -> str:
     return RESET + f"<div style='{ROOT}display:flex;align-items:center;justify-content:flex-end;font-size:13px;line-height:1.25;color:#5E6B62;white-space:nowrap;background:transparent;'>{q['showing']}</div>"
-
-
-def section_placeholder(eyebrow: str, question: str) -> str:
-    return (RESET + f"<div style='{ROOT}display:flex;flex-direction:column;background:transparent;'>"
-            "<div style='flex:none;height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;"
-            f"color:#B08D57;white-space:nowrap;overflow:hidden;'>{eyebrow}</div>"
-            "<div style='flex:none;height:34px;margin-top:2px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:26px;font-weight:600;line-height:1.25;"
-            "letter-spacing:-0.3px;color:#1F3A2E;"
-            f"white-space:nowrap;overflow:hidden;'>{question}</div>"
-            "<div style='flex:1;margin-top:24px;box-sizing:border-box;border:1px dashed #D9CFBC;border-radius:8px;display:flex;"
-            "align-items:center;justify-content:center;font-size:14px;line-height:1.45;color:#7A857D;'>This section is being "
-            "built.</div></div>")
 
 
 def footer(gold_date, post_url: str = "", linkedin_url: str = "") -> str:
@@ -232,7 +222,7 @@ def dumbbell(rect: tuple[int, int, int, int], view: dict, tier: str) -> str:
              "Dumbbell base year": v["level_base_year"], "Dumbbell latest period": v.get("level_latest_quarter"),
              "Dumbbell unit": "kg of gold", "Dumbbell change": v["kg_latest"] / v["kg_base"] - 1, "Source label": "",
              "€ level tier": v["level_tier"], "Dumbbell confidence": "", "Dumbbell second source": v.get("second_kg"),
-             "Is highlight city": 0} for c, v in view["cities"].items()]
+             "Dumbbell second source label": v.get("second_label"), "Is highlight city": 0} for c, v in view["cities"].items()]
     rows += [{"city": c, "In selected group": 1, "Dumbbell unit": "kg of gold", "Dumbbell missing note": note}
              for c, note in view["missing"].items()]
     spec = dict(DUMBBELL, data={"values": rows})
@@ -257,6 +247,183 @@ def section_2(result: dict, tier: str, group: str) -> tuple[dict, str]:
               "showing": section_showing(ch.v11_questions(result["inputs"], result, tier, group))}
     extra = dumbbell(SECTION2["chart"], view, tier)
     return {f"s2 {name}": (SECTION2[name], fragment) for name, fragment in blocks.items()}, extra
+
+
+DENEB = r0.ROOT_DIR / "powerbi" / "deneb"
+EYEBROW = "height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;white-space:nowrap;overflow:hidden;"
+BIG = ("height:49px;margin-top:8px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:40px;"
+       "font-weight:600;line-height:1.1;letter-spacing:-0.3px;white-space:nowrap;")
+SUBLINE = "height:41px;margin-top:4px;overflow:hidden;font-size:14px;line-height:1.45;color:#3E4B43;"
+RULE = "<div style='height:0;border-top:1px solid #D9CFBC;margin:14px 0;'></div>"
+ROW = "height:28px;font-size:14px;line-height:28px;color:#3E4B43;white-space:nowrap;overflow:hidden;"
+NUMBER = "font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:20px;font-weight:600;line-height:1;color:#1F3A2E;"
+LEGEND_ROW = "display:flex;align-items:center;height:26px;font-size:12px;line-height:1.45;color:#3E4B43;white-space:nowrap;"
+LEGEND_MARK = ("<svg xmlns='http://www.w3.org/2000/svg' width='22' height='14' viewBox='0 0 22 14' "
+               "style='flex:none;width:22px;height:14px;margin-right:8px;'>")
+LEGEND_TITLE = ("<div style='height:16px;margin-bottom:6px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;"
+                "color:#B08D57;white-space:nowrap;'>{}</div>")
+
+
+def section_rects(top: int, tall_panel: bool = False) -> dict:
+    """The layout every section shares (home.md): header, showing, chart, panel and legend, conclusion."""
+    rects = {"header": (56, top + 40, 1000, 80), "showing": (1040, top + 64, 344, 32), "chart": (56, top + 136, 944, 520),
+             "panel": (1040, top + 136, 344, 216), "legend": (1040, top + 376, 344, 160), "conclusion": (56, top + 664, 944, 88)}
+    if tall_panel:
+        rects["panel"] = (1040, top + 136, 344, 400)
+        del rects["legend"]
+    return rects
+
+
+def signed(value: float) -> str:
+    return ch.signed_int(value) + "%"
+
+
+def vega(rect: tuple[int, int, int, int], spec: dict, rows: list[dict]) -> str:
+    """A Deneb visual drawn with Vega-Lite on the rows Deneb receives."""
+    spec = dict(spec, data={"values": rows})
+    x, y, w, h = rect
+    doc = ("<!DOCTYPE html><html><head><meta charset='utf-8'>"
+           "<script src='https://cdn.jsdelivr.net/npm/vega@5'></script>"
+           "<script src='https://cdn.jsdelivr.net/npm/vega-lite@5'></script>"
+           "<script src='https://cdn.jsdelivr.net/npm/vega-embed@6'></script>"
+           "<style>html,body{margin:0;height:100%;background:transparent}#v{width:100%;height:100%}</style></head>"
+           f"<body><div id='v'></div><script>vegaEmbed('#v', {json.dumps(spec)}, {{actions:false, renderer:'svg'}});"
+           "</script></body></html>")
+    return (f"<iframe style='position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{h}px;border:0;' "
+            f"allowtransparency='true' srcdoc=\"{html.escape(doc, quote=True)}\"></iframe>")
+
+
+def showing_html(text: str) -> str:
+    return RESET + f"<div style='{ROOT}display:flex;align-items:center;justify-content:flex-end;font-size:13px;line-height:1.25;color:#5E6B62;white-space:nowrap;background:transparent;'>{text}</div>"
+
+
+def section_3(result: dict, tier: str, group: str) -> tuple[dict, str]:
+    view = ch.v11_section3(result["inputs"], result, tier, group)
+    eyebrow, question = r0.frame_questions()[3]
+    tier_phrase = "OFFICIAL DATA" if tier == "Official" else "ALL DATA"
+    base = view["base_median"]
+    big = "–" if base is None else f"{ch.dax_round(base, 1):.1f} → {ch.dax_round(view['latest_median'], 1):.1f}"
+    minimum = ("–" if view["min_base"] is None else
+               f"{ch.dax_round(view['min_base'], 1):.1f} → {ch.dax_round(view['min_latest'], 1):.1f}")
+    count = "–" if not view["ranked"] else f"{view['fewer']} of {view['ranked']}"
+    panel = (RESET + f"<div style='{ROOT}padding-top:4px;background:transparent;'>"
+             f"<div style='{EYEBROW}'>{group.upper()} · {tier_phrase}</div>"
+             f"<div style='{BIG}color:#3E6A8A;'>{big}</div>"
+             f"<div style='{SUBLINE}'>median years of average net pay for 70 m², first year with a € level and a wage → now.</div>"
+             f"{RULE}<div style='{ROW}'><span style='{NUMBER}'>{count}</span>&nbsp; need fewer years than then</div>"
+             f"<div style='{ROW}margin-top:8px;'><span style='{NUMBER}'>{minimum}</span>&nbsp; at the minimum wage (median)</div></div>")
+    all_data = ("" if tier == "Official" else
+                f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<circle cx='11' cy='7' r='5' fill='#FFFDF8' stroke='#3D6A8A' stroke-width='2'/></svg>now, estimate (All data only)</div>"
+                f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<path d='M11 1 L17 7 L11 13 L5 7 Z' fill='none' stroke='#5E6B62' stroke-width='1.5'/></svg>second source, for comparison only</div>")
+    legend = (RESET + f"<div style='{ROOT}background:transparent;'>" + LEGEND_TITLE.format("READING THE DOTS")
+              + f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<circle cx='11' cy='7' r='5' fill='none' stroke='#5E6B62' stroke-width='2'/></svg>first year with a € level and a wage</div>"
+              f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<circle cx='11' cy='7' r='6' fill='#3D6A8A'/></svg>now, Official data</div>"
+              + all_data
+              + f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<line x1='1' y1='7' x2='21' y2='7' stroke='#3D6A8A' stroke-width='3' stroke-opacity='0.5'/></svg>the change between them</div></div>")
+    rects = section_rects(SECTION_1 + SECTION_HEIGHT * 2)
+    blocks = {"header": r0.frame_header(eyebrow, question, view["answer"]), "showing": showing_html(f"Showing: {'Official data' if tier == 'Official' else 'All data'} · {group}"),
+              "panel": panel, "legend": legend, "conclusion": r1.conclusion(view)}
+    rows = []
+    for c, v in view["cities"].items():
+        second = v.get("second_kg")
+        rows.append({"city": c, "In selected group": 1, "Dumbbell base": v["years_avg_base"], "Dumbbell latest": v["years_avg_latest"],
+                     "Dumbbell base year": v.get("avg_base_year"), "Dumbbell unit": "years of average net pay",
+                     "Dumbbell change": v["years_avg_latest"] / v["years_avg_base"] - 1, "€ level tier": v["level_tier"],
+                     "Dumbbell second source": None if second is None else second / v["kg_latest"] * v["years_avg_latest"],
+                     "Dumbbell second source label": v.get("second_label"), "Is highlight city": 0})
+    rows += [{"city": c, "In selected group": 1, "Dumbbell unit": "years of average net pay", "Dumbbell missing note": note}
+             for c, note in view["missing"].items()]
+    spec = json.loads((DENEB / "dumbbell-years.json").read_text(encoding="utf-8"))
+    return {f"s3 {k}": (rects[k], v) for k, v in blocks.items()}, vega(rects["chart"], spec, rows)
+
+
+def section_4(result: dict, tier: str, group: str) -> tuple[dict, str]:
+    view = ch.v11_section4(result["inputs"], result, tier, group)
+    eyebrow, question = r0.frame_questions()[4]
+    a, w, c = view["apartments_median"], view["wages_median"], view["prices_median"]
+    big = ("–" if a is None else
+           f"<span style='color:#1F3A2E;'>{signed(ch.dax_round(a) - 100)}</span><span style='font-size:20px;color:#5E6B62;'> vs </span>"
+           f"<span style='color:#3E6A8A;'>{signed(ch.dax_round(w) - 100)}</span>")
+    panel = (RESET + f"<div style='{ROOT}padding-top:4px;background:transparent;'>"
+             f"<div style='{EYEBROW}'>{group.upper()} · OFFICIAL DATA</div><div style='{BIG}'>{big}</div>"
+             f"<div style='{SUBLINE}'>median rise since the base year: apartment prices in euros vs net wages.</div>{RULE}"
+             f"<div style='{ROW}'><span style='font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:20px;font-weight:600;line-height:1;color:#5E6B62;'>"
+             f"{'–' if c is None else signed(ch.dax_round(c) - 100)}</span>&nbsp; consumer prices over the same years</div></div>")
+    legend = (RESET + f"<div style='{ROOT}background:transparent;'>" + LEGEND_TITLE.format("READING THE DOTS")
+              + f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<circle cx='11' cy='7' r='6' fill='#1F3A2E'/></svg>apartment prices, in euros</div>"
+              f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<circle cx='11' cy='7' r='6' fill='#3D6A8A'/></svg>net wages</div>"
+              f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<line x1='11' y1='1' x2='11' y2='13' stroke='#5E6B62' stroke-width='2'/></svg>consumer prices</div>"
+              f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<line x1='1' y1='7' x2='21' y2='7' stroke='#8C9A90' stroke-width='3' stroke-opacity='0.5'/></svg>the gap between apartments and wages</div></div>")
+    rects = section_rects(SECTION_1 + SECTION_HEIGHT * 3)
+    blocks = {"header": r0.frame_header(eyebrow, question, view["answer"]), "showing": showing_html(f"Showing: Official data · {group}"),
+              "panel": panel, "legend": legend, "conclusion": r1.conclusion(view)}
+    rows = [{"city": c, "In selected group": 1, "S4: city label": v["label"], "S4: apartments change": v["apartments"],
+             "S4: wages change": v["wages"], "S4: consumer prices change": v["prices"]} for c, v in view["cities"].items()]
+    rows += [{"city": c, "In selected group": 1, "S4: city label": c, "S4: missing note": note} for c, note in view["missing"].items()]
+    spec = json.loads((DENEB / "dots-since-base.json").read_text(encoding="utf-8"))
+    return {f"s4 {k}": (rects[k], v) for k, v in blocks.items()}, vega(rects["chart"], spec, rows)
+
+
+def section_5(result: dict, tier: str, group: str) -> tuple[dict, str]:
+    view = ch.v11_section5(result["inputs"], result, tier, group)
+    eyebrow, question = r0.frame_questions()[5]
+    tier_phrase = "OFFICIAL DATA" if tier == "Official" else "ALL DATA"
+    eur, gold, price = view["eur"], view["gold"], view["gold_price"]
+    big = ("–" if eur is None else
+           f"<span style='color:#1F3A2E;'>{signed(ch.dax_round(eur * 100))}</span><span style='font-size:20px;color:#5E6B62;'> € · </span>"
+           f"<span style='color:#A8864A;'>{signed(ch.dax_round(gold * 100))}</span><span style='font-size:20px;color:#5E6B62;'> gold</span>")
+    count = view["count"]
+    panel = (RESET + f"<div style='{ROOT}padding-top:4px;background:transparent;'>"
+             f"<div style='{EYEBROW}'>{group.upper()} · {tier_phrase}</div><div style='{BIG}'>{big}</div>"
+             f"<div style='{SUBLINE}'>median change of the apartment price, {view['window_label'] or ''}.</div>{RULE}"
+             f"<div style='{ROW}'><span style='{NUMBER}color:#A8864A;'>"
+             f"{'–' if price is None else 'about ' + signed(ch.dax_round(price * 100 / 5) * 5)}</span>&nbsp; gold itself, in euros</div>"
+             f"<div style='{ROW}margin-top:8px;'><span style='{NUMBER}'>{count}</span>&nbsp; {'capital' if count == 1 else 'capitals'} with a 12-month change</div></div>")
+    estimate = ("" if tier == "Official" else
+                f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<rect x='1.5' y='3.5' width='19' height='7' fill='#FFFDF8' stroke='#1F3A2E' stroke-width='1.5'/></svg>estimate, last two annual points</div>")
+    legend = (RESET + f"<div style='{ROOT}background:transparent;'>" + LEGEND_TITLE.format("READING THE BARS")
+              + f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<rect x='1' y='3' width='20' height='8' fill='#1F3A2E'/></svg>apartment price, in euros</div>"
+              f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<rect x='1' y='3' width='20' height='8' fill='#B08D57'/></svg>the same price, in gold</div>"
+              + estimate
+              + f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<line x1='11' y1='1' x2='11' y2='13' stroke='#5E6B62' stroke-width='1.5'/></svg>0 = no change; left of it, cheaper</div></div>")
+    rects = section_rects(SECTION_1 + SECTION_HEIGHT * 4)
+    blocks = {"header": r0.frame_header(eyebrow, question, view["answer"]),
+              "showing": showing_html(f"Showing: {'Official data' if tier == 'Official' else 'All data'} · {group}"),
+              "panel": panel, "legend": legend, "conclusion": r1.conclusion({**view, "conclusion": view["conclusion"] or ""})}
+    rows = [{"city": c, "In selected group": 1, "S5: € change": v["eur"], "S5: gold change": v["gold"],
+             "S5: is estimate": int(v["estimate"]), "€ level tier": "All data" if v["estimate"] else "Official"}
+            for c, v in view["cities"].items()]
+    rows += [{"city": c, "In selected group": 1, "S5: missing note": note} for c, note in view["missing"].items()]
+    spec = json.loads((DENEB / "diverging-bars.json").read_text(encoding="utf-8"))
+    return {f"s5 {k}": (rects[k], v) for k, v in blocks.items()}, vega(rects["chart"], spec, rows)
+
+
+def section_6(result: dict) -> tuple[dict, str]:
+    view = ch.v11_section6(result["inputs"], result, "Official", "All capitals")
+    eyebrow, question = r0.frame_questions()[6]
+    title = "height:20px;margin-top:12px;font-size:14px;font-weight:600;line-height:20px;color:#1E2B24;white-space:nowrap;overflow:hidden;"
+    line = "height:18px;font-size:12px;line-height:18px;color:#3E4B43;white-space:nowrap;overflow:hidden;"
+    pct1 = lambda v: (ch.MINUS if v < 0 else "+") + f"{abs(ch.dax_round(v * 100, 1)):.1f}%"  # noqa: E731
+    joins = ""
+    for j in view["joins"]:
+        joins += f"<div style='{title}'>{j['join']}</div><div style='{line}'>"
+        joins += ("Too recent: no complete year after joining yet." if j.get("after") is None else
+                  f"{j['city']} {pct1(j['before'])} a year before, {pct1(j['after'])} after") + "</div>"
+        if j.get("non_before") is not None:
+            joins += (f"<div style='{line}color:#5E6B62;'>Outside ({j['non_joiners']}): {pct1(j['non_before'])} before, "
+                      f"{pct1(j['non_after'])} after</div>")
+    panel = (RESET + f"<div style='{ROOT}padding-top:4px;background:transparent;'><div style='{EYEBROW}'>BEFORE VS AFTER JOINING</div>"
+             "<div style='height:36px;margin-top:6px;font-size:12px;line-height:18px;color:#5E6B62;overflow:hidden;'>Average yearly € price "
+             "growth, up to 3 years before and after; outside = capitals still outside.</div>" + joins + "</div>")
+    rects = section_rects(SECTION_1 + SECTION_HEIGHT * 5, tall_panel=True)
+    blocks = {"header": r0.frame_header(eyebrow, question, view["answer"]), "showing": showing_html("Showing: Official data · every group"),
+              "panel": panel, "conclusion": r1.conclusion(view)}
+    order = result["inputs"]["groups"].drop_duplicates("group").set_index("group")["group_sort"].to_dict()
+    rows = [{"Group": name, "Group order": int(order[name]), "S6: block": v["block"], "S6: row label": v["label"],
+             "S6: is member": v["member"], "S6: gold change": v["gold"], "S6: salaries change": v["salaries"]}
+            for name, v in view["groups"].items()]
+    spec = json.loads((DENEB / "bars-groups.json").read_text(encoding="utf-8"))
+    return {f"s6 {k}": (rects[k], v) for k, v in blocks.items()}, vega(rects["chart"], spec, rows)
 
 
 def map_image() -> str:
@@ -301,15 +468,17 @@ def main() -> int:
 
     first = {"brand": r0.brand(gold_date), "top links": r0.top_links(), "intro": r0.intro(), "strip": strip(home),
              "questions": questions(ch.v11_questions_view(result["inputs"], result, "Official", "All capitals"))}
-    placeholders = {f"section {n}": ((56, top + 40, 1328, 730), section_placeholder(*questions_all[n]))
-                    for n, top in zip(range(3, 7), PLACEHOLDER_TOPS)}
     blocks = {name: (FIRST_SCREEN[name], fragment) for name, fragment in first.items()}
     section, section_extra = section_1(result, gold_date, "Official", "All capitals", None)
     blocks.update(section)
     section2_blocks, section2_extra = section_2(result, "Official", "All capitals")
     blocks.update(section2_blocks)
     section_extra += section2_extra + slicers("Official", "All capitals")
-    blocks.update(placeholders)
+    for build in (lambda: section_3(result, "Official", "All capitals"), lambda: section_4(result, "Official", "All capitals"),
+                  lambda: section_5(result, "Official", "All capitals"), lambda: section_6(result)):
+        more_blocks, more_extra = build()
+        blocks.update(more_blocks)
+        section_extra += more_extra
     blocks["footer"] = (FOOTER, footer(gold_date))
     check_styles([fragment for _, fragment in blocks.values()])
 
@@ -323,7 +492,9 @@ def main() -> int:
     # The whole page, then section 1 in two more views.
     views = [("desktop", "Official", "All capitals", None), ("section1_skopje", "Official", "All capitals", "Skopje"),
              ("section1_all-data_eu", "All data", "EU", None), ("section2_all-data", "All data", "All capitals", "s2"),
-             ("questions_all-data", "All data", "All capitals", "questions")]
+             ("questions_all-data", "All data", "All capitals", "questions"),
+             ("section3_all-data", "All data", "All capitals", "s3"), ("section4_eu", "Official", "EU", "s4"),
+             ("section5_all-data", "All data", "All capitals", "s5")]
     parts = {}
     for slug, tier, group, city in views:
         if slug == "desktop":
@@ -333,8 +504,9 @@ def main() -> int:
                                          questions(ch.v11_questions_view(result["inputs"], result, tier, group)))}
             extra = slicers(tier, group)
             check_styles([fragment for _, fragment in view_blocks.values()])
-        elif city == "s2":
-            view_blocks, extra = section_2(result, tier, group)
+        elif city in ("s2", "s3", "s4", "s5"):
+            build = {"s2": section_2, "s3": section_3, "s4": section_4, "s5": section_5}[city]
+            view_blocks, extra = build(result, tier, group)
             check_styles([fragment for _, fragment in view_blocks.values()])
         else:
             view_blocks, extra = section_1(result, gold_date, tier, group, city)
@@ -356,6 +528,17 @@ def main() -> int:
                               (WIDTH, HEIGHT))
             cut += [f"questions {tier} · {group} | {line}" for line in found]
     print(f"questions in {2 * len(groups)} tier and group views: " + ("no text cut" if not cut else f"{len(cut)} problem(s)"))
+    sections_cut = []
+    for tier in ("Official", "All data"):
+        for group in groups:
+            for n, build in ((2, section_2), (3, section_3), (4, section_4), (5, section_5)):
+                view_blocks, _ = build(result, tier, group)
+                html_parts = "".join(frame(name, rect, fragment) for name, (rect, fragment) in view_blocks.items())
+                sections_cut += [f"section {n} {tier} · {group} | {line}"
+                                 for line in overflows(document(html_parts, HEIGHT, r1.STRICT_CHECK), (WIDTH, HEIGHT))]
+    print(f"sections 2-5 in {2 * len(groups)} tier and group views: " + ("no text cut" if not sections_cut
+                                                                       else f"{len(sections_cut)} problem(s)"))
+    cut += sections_cut
     failed += cut
     if failed:
         sys.exit("Render failed:\n  " + "\n  ".join(failed))
@@ -364,7 +547,9 @@ def main() -> int:
     screenshot(document(parts["desktop"] + r0.outlines(BUTTONS), HEIGHT), HERE / "home_desktop_buttons.png", HEIGHT)
     from PIL import Image  # noqa: PLC0415 (Pillow: only for cropping and scaling the previews)
     full = Image.open(HERE / "home_desktop.png")
-    for slug, top in (("section1_skopje", SECTION_1), ("section1_all-data_eu", SECTION_1), ("section2_all-data", SECTION_2)):
+    for slug, top in (("section1_skopje", SECTION_1), ("section1_all-data_eu", SECTION_1), ("section2_all-data", SECTION_2),
+                      ("section3_all-data", SECTION_1 + SECTION_HEIGHT * 2), ("section4_eu", SECTION_1 + SECTION_HEIGHT * 3),
+                      ("section5_all-data", SECTION_1 + SECTION_HEIGHT * 4)):
         target = HERE / f"home_{slug}.png"
         screenshot(document(parts[slug], HEIGHT), target, HEIGHT)
         Image.open(target).crop((0, top, WIDTH, top + SECTION_HEIGHT)).save(target)

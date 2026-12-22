@@ -1,0 +1,403 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "data": {
+    "name": "dataset"
+  },
+  "description": "Home section 3. The dumbbell of section 2 with a visual-level filter 'Dumbbell measure' = years of average net pay. One row per city (DimCity[city]): first year with a € level and a wage → now. Hollow dots: estimates (All data only); diamonds: a second source in the same unit (All data, comparison only); capitals without a value: a quiet bottom row ('Dumbbell missing note').",
+  "width": "container",
+  "height": "container",
+  "transform": [
+    {
+      "filter": "datum['In selected group'] === 1"
+    },
+    {
+      "calculate": "isValid(datum['Dumbbell latest']) ? datum['Dumbbell latest'] : 1e9",
+      "as": "Sort key"
+    }
+  ],
+  "encoding": {
+    "y": {
+      "field": "city",
+      "type": "nominal",
+      "title": null,
+      "sort": {
+        "field": "Sort key",
+        "op": "min",
+        "order": "ascending"
+      },
+      "axis": {
+        "labelFontSize": 11,
+        "labelFontWeight": "bold",
+        "labelColor": "#1E2B24"
+      }
+    }
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "rule",
+        "strokeWidth": 3,
+        "opacity": 0.5
+      },
+      "encoding": {
+        "x": {
+          "field": "Dumbbell base",
+          "type": "quantitative",
+          "title": "years of average net pay",
+          "scale": {
+            "zero": true
+          }
+        },
+        "x2": {
+          "field": "Dumbbell latest"
+        },
+        "color": {
+          "field": "Dumbbell unit",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "kg of gold",
+              "years of average net pay",
+              "years of minimum net pay"
+            ],
+            "range": [
+              "#B08D57",
+              "#3D6A8A",
+              "#3D6A8A"
+            ]
+          },
+          "legend": null
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "point",
+        "filled": false,
+        "size": 70,
+        "strokeWidth": 2,
+        "color": "#5E6B62"
+      },
+      "encoding": {
+        "x": {
+          "field": "Dumbbell base",
+          "type": "quantitative"
+        },
+        "tooltip": [
+          {
+            "field": "city",
+            "title": "City"
+          },
+          {
+            "field": "Dumbbell base year",
+            "title": "Base year"
+          },
+          {
+            "field": "Dumbbell base",
+            "type": "quantitative",
+            "title": "Base",
+            "format": ".2f"
+          },
+          {
+            "field": "Dumbbell latest period",
+            "title": "Latest"
+          },
+          {
+            "field": "Dumbbell latest",
+            "type": "quantitative",
+            "title": "Value",
+            "format": ".2f"
+          },
+          {
+            "field": "Dumbbell change",
+            "type": "quantitative",
+            "title": "Change",
+            "format": "+.0%"
+          },
+          {
+            "field": "Source label",
+            "title": "Source"
+          },
+          {
+            "field": "€ level tier",
+            "title": "Tier"
+          },
+          {
+            "field": "Dumbbell confidence",
+            "title": "Confidence"
+          }
+        ]
+      }
+    },
+    {
+      "mark": {
+        "type": "point",
+        "size": 110,
+        "strokeWidth": 2,
+        "opacity": 1
+      },
+      "encoding": {
+        "x": {
+          "field": "Dumbbell latest",
+          "type": "quantitative"
+        },
+        "color": {
+          "field": "Dumbbell unit",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "kg of gold",
+              "years of average net pay",
+              "years of minimum net pay"
+            ],
+            "range": [
+              "#B08D57",
+              "#3D6A8A",
+              "#3D6A8A"
+            ]
+          },
+          "legend": null
+        },
+        "fill": {
+          "condition": {
+            "test": "datum['€ level tier'] === 'Official'",
+            "field": "Dumbbell unit",
+            "type": "nominal",
+            "scale": {
+              "domain": [
+                "kg of gold",
+                "years of average net pay",
+                "years of minimum net pay"
+              ],
+              "range": [
+                "#B08D57",
+                "#3D6A8A",
+                "#3D6A8A"
+              ]
+            },
+            "legend": null
+          },
+          "value": "#FFFDF8"
+        },
+        "size": {
+          "condition": {
+            "test": "datum['Is highlight city'] === 1",
+            "value": 200
+          },
+          "value": 110
+        },
+        "tooltip": [
+          {
+            "field": "city",
+            "title": "City"
+          },
+          {
+            "field": "Dumbbell base year",
+            "title": "Base year"
+          },
+          {
+            "field": "Dumbbell base",
+            "type": "quantitative",
+            "title": "Base",
+            "format": ".2f"
+          },
+          {
+            "field": "Dumbbell latest period",
+            "title": "Latest"
+          },
+          {
+            "field": "Dumbbell latest",
+            "type": "quantitative",
+            "title": "Value",
+            "format": ".2f"
+          },
+          {
+            "field": "Dumbbell change",
+            "type": "quantitative",
+            "title": "Change",
+            "format": "+.0%"
+          },
+          {
+            "field": "Source label",
+            "title": "Source"
+          },
+          {
+            "field": "€ level tier",
+            "title": "Tier"
+          },
+          {
+            "field": "Dumbbell confidence",
+            "title": "Confidence"
+          }
+        ]
+      }
+    },
+    {
+      "transform": [
+        {
+          "filter": "isValid(datum['Dumbbell second source'])"
+        }
+      ],
+      "mark": {
+        "type": "point",
+        "shape": "diamond",
+        "filled": false,
+        "size": 80,
+        "strokeWidth": 1.5,
+        "color": "#1E2B24"
+      },
+      "encoding": {
+        "x": {
+          "field": "Dumbbell second source",
+          "type": "quantitative"
+        },
+        "tooltip": [
+          {
+            "field": "city",
+            "title": "City"
+          },
+          {
+            "field": "Dumbbell second source label",
+            "title": "Second source"
+          },
+          {
+            "field": "Dumbbell second source",
+            "type": "quantitative",
+            "title": "Same unit, today's gold price",
+            "format": ".1f"
+          },
+          {
+            "datum": "All data, comparison only",
+            "title": "Tier"
+          }
+        ]
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "dx": 10,
+        "fontSize": 11
+      },
+      "encoding": {
+        "x": {
+          "field": "Dumbbell latest",
+          "type": "quantitative"
+        },
+        "text": {
+          "field": "Dumbbell latest",
+          "type": "quantitative",
+          "format": ".1f"
+        },
+        "fontWeight": {
+          "condition": {
+            "test": "datum['Is highlight city'] === 1",
+            "value": "bold"
+          },
+          "value": "normal"
+        }
+      },
+      "transform": [
+        {
+          "filter": "!isValid(datum['Dumbbell base']) || datum['Dumbbell latest'] >= datum['Dumbbell base']"
+        }
+      ]
+    },
+    {
+      "mark": {
+        "type": "text",
+        "align": "right",
+        "dx": -10,
+        "fontSize": 11
+      },
+      "encoding": {
+        "x": {
+          "field": "Dumbbell latest",
+          "type": "quantitative"
+        },
+        "text": {
+          "field": "Dumbbell latest",
+          "type": "quantitative",
+          "format": ".1f"
+        },
+        "fontWeight": {
+          "condition": {
+            "test": "datum['Is highlight city'] === 1",
+            "value": "bold"
+          },
+          "value": "normal"
+        }
+      },
+      "transform": [
+        {
+          "filter": "isValid(datum['Dumbbell base']) && datum['Dumbbell latest'] < datum['Dumbbell base']"
+        }
+      ]
+    },
+    {
+      "transform": [
+        {
+          "filter": "!isValid(datum['Dumbbell latest'])"
+        }
+      ],
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "dx": 2,
+        "fontSize": 11,
+        "fontStyle": "italic",
+        "color": "#5E6B62"
+      },
+      "encoding": {
+        "x": {
+          "datum": 0,
+          "type": "quantitative"
+        },
+        "text": {
+          "field": "Dumbbell missing note",
+          "type": "nominal"
+        }
+      }
+    }
+  ],
+  "config": {
+    "font": "Segoe UI",
+    "background": "transparent",
+    "view": {
+      "stroke": null
+    },
+    "axis": {
+      "labelColor": "#5E6B62",
+      "titleColor": "#5E6B62",
+      "labelFontSize": 12,
+      "titleFontSize": 12,
+      "titleFontWeight": "normal",
+      "gridColor": "#E8E1D2",
+      "domain": false,
+      "ticks": false,
+      "labelPadding": 8
+    },
+    "legend": {
+      "labelColor": "#1E2B24",
+      "titleColor": "#5E6B62",
+      "labelFontSize": 11,
+      "orient": "top",
+      "title": null
+    },
+    "text": {
+      "font": "Segoe UI",
+      "fontSize": 11,
+      "color": "#1E2B24"
+    },
+    "axisX": {
+      "gridDash": [
+        2,
+        3
+      ]
+    },
+    "axisY": {
+      "grid": false
+    }
+  }
+}

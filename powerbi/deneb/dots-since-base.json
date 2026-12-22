@@ -1,0 +1,296 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "data": {
+    "name": "dataset"
+  },
+  "description": "Home section 4. One row per city (DimCity[city]): rise since the first year with both a price index and a net wage, Official data. Fields: DimCity[city], In selected group, S4: city label, S4: apartments change, S4: wages change, S4: consumer prices change, S4: missing note. Green dot apartments (€), blue dot net wages, grey tick consumer prices; sorted by the gap (apartments minus wages), biggest on top; capitals without values: a quiet bottom row.",
+  "width": "container",
+  "height": "container",
+  "transform": [
+    {
+      "filter": "datum['In selected group'] === 1"
+    },
+    {
+      "calculate": "isValid(datum['S4: apartments change']) ? datum['S4: apartments change'] - datum['S4: wages change'] : -1e9",
+      "as": "Sort key"
+    }
+  ],
+  "encoding": {
+    "y": {
+      "field": "S4: city label",
+      "type": "nominal",
+      "title": null,
+      "sort": {
+        "field": "Sort key",
+        "op": "min",
+        "order": "descending"
+      },
+      "axis": {
+        "labelFontSize": 11,
+        "labelFontWeight": "bold",
+        "labelColor": "#1E2B24",
+        "labelLimit": 160
+      }
+    }
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "rule",
+        "strokeWidth": 3,
+        "opacity": 0.5,
+        "color": "#8C9A90"
+      },
+      "encoding": {
+        "x": {
+          "type": "quantitative",
+          "title": "% change since the base year",
+          "axis": {
+            "format": "+.0%",
+            "labelExpr": "datum.value === 0 ? '0' : datum.label"
+          },
+          "field": "S4: wages change"
+        },
+        "x2": {
+          "field": "S4: apartments change"
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "rule",
+        "color": "#5E6B62",
+        "strokeWidth": 1,
+        "strokeDash": [
+          2,
+          3
+        ]
+      },
+      "encoding": {
+        "x": {
+          "datum": 0,
+          "type": "quantitative"
+        },
+        "y": null
+      }
+    },
+    {
+      "mark": {
+        "type": "tick",
+        "color": "#5E6B62",
+        "thickness": 2,
+        "size": 14
+      },
+      "encoding": {
+        "x": {
+          "field": "S4: consumer prices change",
+          "type": "quantitative"
+        },
+        "tooltip": [
+          {
+            "field": "S4: city label",
+            "title": "City"
+          },
+          {
+            "field": "S4: apartments change",
+            "type": "quantitative",
+            "title": "Apartment prices (€)",
+            "format": "+.0%"
+          },
+          {
+            "field": "S4: wages change",
+            "type": "quantitative",
+            "title": "Net wages",
+            "format": "+.0%"
+          },
+          {
+            "field": "S4: consumer prices change",
+            "type": "quantitative",
+            "title": "Consumer prices",
+            "format": "+.0%"
+          }
+        ]
+      }
+    },
+    {
+      "mark": {
+        "type": "point",
+        "filled": true,
+        "size": 110,
+        "opacity": 1,
+        "color": "#3D6A8A"
+      },
+      "encoding": {
+        "x": {
+          "field": "S4: wages change",
+          "type": "quantitative"
+        },
+        "tooltip": [
+          {
+            "field": "S4: city label",
+            "title": "City"
+          },
+          {
+            "field": "S4: apartments change",
+            "type": "quantitative",
+            "title": "Apartment prices (€)",
+            "format": "+.0%"
+          },
+          {
+            "field": "S4: wages change",
+            "type": "quantitative",
+            "title": "Net wages",
+            "format": "+.0%"
+          },
+          {
+            "field": "S4: consumer prices change",
+            "type": "quantitative",
+            "title": "Consumer prices",
+            "format": "+.0%"
+          }
+        ]
+      }
+    },
+    {
+      "mark": {
+        "type": "point",
+        "filled": true,
+        "size": 110,
+        "opacity": 1,
+        "color": "#1F3A2E"
+      },
+      "encoding": {
+        "x": {
+          "field": "S4: apartments change",
+          "type": "quantitative"
+        },
+        "tooltip": [
+          {
+            "field": "S4: city label",
+            "title": "City"
+          },
+          {
+            "field": "S4: apartments change",
+            "type": "quantitative",
+            "title": "Apartment prices (€)",
+            "format": "+.0%"
+          },
+          {
+            "field": "S4: wages change",
+            "type": "quantitative",
+            "title": "Net wages",
+            "format": "+.0%"
+          },
+          {
+            "field": "S4: consumer prices change",
+            "type": "quantitative",
+            "title": "Consumer prices",
+            "format": "+.0%"
+          }
+        ]
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "dy": -11,
+        "fontSize": 10,
+        "color": "#1F3A2E"
+      },
+      "encoding": {
+        "x": {
+          "field": "S4: apartments change",
+          "type": "quantitative"
+        },
+        "text": {
+          "field": "S4: apartments change",
+          "type": "quantitative",
+          "format": "+.0%"
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "dy": 13,
+        "fontSize": 10,
+        "color": "#3D6A8A"
+      },
+      "encoding": {
+        "x": {
+          "field": "S4: wages change",
+          "type": "quantitative"
+        },
+        "text": {
+          "field": "S4: wages change",
+          "type": "quantitative",
+          "format": "+.0%"
+        }
+      }
+    },
+    {
+      "transform": [
+        {
+          "filter": "!isValid(datum['S4: apartments change'])"
+        }
+      ],
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "dx": 2,
+        "fontSize": 11,
+        "fontStyle": "italic",
+        "color": "#5E6B62"
+      },
+      "encoding": {
+        "x": {
+          "datum": 0,
+          "type": "quantitative"
+        },
+        "text": {
+          "field": "S4: missing note",
+          "type": "nominal"
+        }
+      }
+    }
+  ],
+  "config": {
+    "font": "Segoe UI",
+    "background": "transparent",
+    "view": {
+      "stroke": null
+    },
+    "axis": {
+      "labelColor": "#5E6B62",
+      "titleColor": "#5E6B62",
+      "labelFontSize": 12,
+      "titleFontSize": 12,
+      "titleFontWeight": "normal",
+      "gridColor": "#E8E1D2",
+      "domain": false,
+      "ticks": false,
+      "labelPadding": 8
+    },
+    "legend": {
+      "labelColor": "#1E2B24",
+      "titleColor": "#5E6B62",
+      "labelFontSize": 11,
+      "orient": "top",
+      "title": null
+    },
+    "text": {
+      "font": "Segoe UI",
+      "fontSize": 11,
+      "color": "#1E2B24"
+    },
+    "axisX": {
+      "gridDash": [
+        2,
+        3
+      ]
+    },
+    "axisY": {
+      "grid": false
+    }
+  }
+}
