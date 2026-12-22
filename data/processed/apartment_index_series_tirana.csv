@@ -1,0 +1,2 @@
+series_key,city,title,index_base_year,coverage,price_data,first_period,last_period,source_name,source_url,retrieved_date
+BOA.HPI.TIRANA,Tirana,"Albania - House price index of dwellings sold, Tirana (survey of agents and developers)",2013,Tirana,"Bank of Albania survey on developments in the real estate market (Fisher index, in lek)",2013-Q1,2026-Q2,"Bank of Albania, Survey on developments in the real estate market",https://www.bankofalbania.org/rc/doc/Tabelat_e_vrojtimit_6M_I_2026_35728.xlsx,2026-12-22

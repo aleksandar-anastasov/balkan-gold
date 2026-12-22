@@ -3,7 +3,7 @@
   "data": {
     "name": "dataset"
   },
-  "description": "Home section 4. One row per city (DimCity[city]): rise since the first year with both a price index and a net wage, Official data. Fields: DimCity[city], In selected group, S4: city label, S4: apartments change, S4: wages change, S4: consumer prices change, S4: missing note. Green dot apartments (€), blue dot net wages, grey tick consumer prices; sorted by the gap (apartments minus wages), biggest on top; capitals without values: a quiet bottom row.",
+  "description": "Home section 4. One row per city (DimCity[city]): rise since the first year with both a price index and a net wage; rows follow the Data tier. Fields: DimCity[city], In selected group, S4: city label, S4: apartments change, S4: wages change, S4: consumer prices change, S4: missing note, S4: is estimate. Green dot apartments (€), blue dot net wages, grey tick consumer prices; sorted by the gap (apartments minus wages), biggest on top; capitals without values: a quiet bottom row; estimates (All data: an All-data index, Tirana) as a hollow green dot.",
   "width": "container",
   "height": "container",
   "transform": [
@@ -157,7 +157,8 @@
         "filled": true,
         "size": 110,
         "opacity": 1,
-        "color": "#1F3A2E"
+        "stroke": "#1F3A2E",
+        "strokeWidth": 2
       },
       "encoding": {
         "x": {
@@ -187,7 +188,14 @@
             "title": "Consumer prices",
             "format": "+.0%"
           }
-        ]
+        ],
+        "fill": {
+          "condition": {
+            "test": "datum['S4: is estimate'] === 1",
+            "value": "#FFFDF8"
+          },
+          "value": "#1F3A2E"
+        }
       }
     },
     {

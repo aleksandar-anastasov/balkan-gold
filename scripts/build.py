@@ -187,6 +187,14 @@ ALL_DATA_POINT_YEARS = {"Belgrade": None, "Ljubljana": None, "Sarajevo": None, "
 ALL_DATA_ANCHORS: dict[str, tuple[str, str]] = {}
 # Price type of the index that carries each curated All-data anchor (anchors.csv, tier all_data).
 ALL_DATA_ANCHOR_INDEX = {"Skopje": "asking", "Pristina": "sales", "Athens": "sales"}
+# All-data index lines (decision 2026-12-22): an index from a non-official source, published as an index only (no €
+# level), for a city with no Official index. Read by the index-based measures with All data selected
+# (line_use "index gap fill"). Periods may be missing (a value the source got wrong is dropped, never replaced), and
+# quarters spread from a half-year or annual value are is_estimated.
+ALL_DATA_INDEX_LINES = {
+    Line("Tirana", "sales", "primary", "all_data"): "Bank of Albania survey on developments in the real estate market",
+}
+ALL_DATA_INDEX_NOTE = "All data: {source}, index only (no € level)"
 ALL_DATA_CAP = "Low"  # raised to Medium in build_confidence.py only when an official level agrees
 ALL_DATA_NOTE = "All data: {source}, figures as published"
 
@@ -205,6 +213,7 @@ INDEX_PRICE_TYPE = {
     "ASK.IPBN02.0": "sales",       # KAS RPPI: registered transactions (Kosovo Cadastral Agency)
     "Q.RS.6.8.0.3.6.0": "sales",   # RGZ index, Belgrade: recorded sales, hedonic
     "Q.RS.N.628": "sales",         # Serbia, whole country; extends Belgrade before 2017
+    "BOA.HPI.TIRANA": "sales",     # Bank of Albania survey: prices of dwellings sold, reported by agents (All data)
 }
 
 # Currency the prices behind each index are in. Indices are converted to EUR terms on load (index / average units
@@ -213,6 +222,9 @@ INDEX_CURRENCY = {
     "Q.GR.3.8.0.0.1.0": "EUR", "Q.BG.2.1.0.1.1.0": "BGN", "Q.RO.2.8.1.1.6.0": "RON", "Q.HR.2.1.0.1.6.0": "HRK",
     "Q.SI.2.8.1.1.6.0": "EUR", "Q.MK.2.8.0.0.1.0": "MKD", "ASK.IPBN02.0": "EUR", "Q.RS.6.8.0.3.6.0": "RSD",
     "Q.RS.N.628": "RSD",
+    # BoA does not name the currency (agents answer in lek or euro, converted "into the same currency"); treated as lek
+    # (2026-12-22, to be confirmed). As euro, Tirana's price in gold would be 94 instead of 138 (Q2 2026, 2013 = 100).
+    "BOA.HPI.TIRANA": "ALL",
 }
 # Currencies replaced by the euro: after their last fx.csv month, prices carry on at the legal conversion rate.
 EURO_CONVERSION_RATES = {"HRK": 7.53450, "BGN": 1.95583}
@@ -254,7 +266,7 @@ OUTPUT_COLUMNS = ["city", "price_type", "source_role", "tier", "price_badge", "i
 # What each row is for (column line_use). The dashboard's Official view reads "headline" rows; its All-data view adds
 # "gap fill" rows, the All-data line of a city whose headline has no € level (Athens, Bucharest, Tirana). "second
 # source" rows (All data next to an Official level) are markers only, never part of a city's value.
-LINE_USES = {"headline", "gap fill", "second source", "cross-check", "other line"}
+LINE_USES = {"headline", "gap fill", "index gap fill", "second source", "cross-check", "other line"}
 
 
 def quarters_in(period: str) -> pd.PeriodIndex:
@@ -590,11 +602,11 @@ def index_only(line: Line, indices: pd.DataFrame) -> pd.DataFrame:
 def validate(line: Line, table: pd.DataFrame, *, points: bool = False) -> None:
     low, high = PLAUSIBLE_EUR_PER_M2
     check(table["quarter"].is_unique, f"{line}: duplicate quarters")
-    if line in INDEX_ONLY_LINES:
+    if line in INDEX_ONLY_LINES or line in ALL_DATA_INDEX_LINES:
         check((table["source_index"] > 0).all(), f"{line}: index values must be positive")
     else:
         check(table["eur_per_m2"].between(low, high).all(), f"{line}: EUR/m2 outside {low}-{high}")
-    if points or line in RECORDED_POINT_LINES:
+    if points or line in RECORDED_POINT_LINES or line in ALL_DATA_INDEX_LINES:
         return  # points may leave gaps: they are never interpolated
     expected = pd.period_range(table["quarter"].min(), table["quarter"].max(), freq="Q")
     missing = expected.difference(pd.PeriodIndex(table["quarter"]))
@@ -631,6 +643,8 @@ def all_data_tables(indices: pd.DataFrame) -> list[pd.DataFrame]:
     for _, anchor in load_all_data_anchors().iterrows():
         jobs.append((Line(anchor["city"], anchor["price_type"], "primary", "all_data"), "curated anchor",
                      anchor.to_frame().T))
+    for line in ALL_DATA_INDEX_LINES:
+        jobs.append((line, "index", pd.DataFrame({"city": [line.city]})))
     tables = []
     for line, kind, rows in jobs:
         status_id = f"build_{line.city}_{line.price_type}_{line.source_role}_{line.tier}"
@@ -640,6 +654,10 @@ def all_data_tables(indices: pd.DataFrame) -> list[pd.DataFrame]:
                 table = from_points(line, rows)
             elif kind == "curated anchor":
                 table = from_anchor(line, rows.iloc[0], indices)
+            elif kind == "index":
+                table = index_only(line, indices)
+                spread = line_index(line, indices)["obs_status"].isin(["A", "H"])
+                table["is_estimated"] = table["quarter"].map(spread).fillna(False).astype(bool)
             else:
                 check(len(rows) == 1, f"{line}: {len(rows)} anchor rows")
                 check(line in INDEX_PRICE_TYPE_FOR_LINE, f"{line}: anchor of price type {line.price_type} has no "
@@ -656,13 +674,15 @@ def all_data_tables(indices: pd.DataFrame) -> list[pd.DataFrame]:
         table.insert(2, "source_role", line.source_role)
         table.insert(3, "tier", line.tier)
         scopes = set(rows["dwelling_scope"]) if "dwelling_scope" in rows else set()
-        table.insert(4, "price_badge", all_data_badge(line.price_type, scopes))
+        table.insert(4, "price_badge", "survey" if kind == "index" else all_data_badge(line.price_type, scopes))
         table["confidence_cap"] = ALL_DATA_CAP
         table["crosses_series_break"] = table.get("crosses_series_break", pd.Series(False, index=table.index)) \
             .fillna(False).astype(bool)
         table["is_published"] = True
-        table["all_data_note"] = (ALL_DATA_NOTE.format(source="Deloitte Property Index") if kind != "curated anchor"
-                                  else f"All data: {rows.iloc[0]['source_name']}, one cited figure carried by the index")
+        table["all_data_note"] = (
+            ALL_DATA_INDEX_NOTE.format(source=ALL_DATA_INDEX_LINES[line]) if kind == "index" else
+            f"All data: {rows.iloc[0]['source_name']}, one cited figure carried by the index" if kind == "curated anchor"
+            else ALL_DATA_NOTE.format(source="Deloitte Property Index"))
         tables.append(table)
         log.info("%s: %d quarters %s to %s (%s)", line, len(table), table["quarter"].min(), table["quarter"].max(), kind)
     return tables
@@ -753,7 +773,8 @@ def build() -> pd.DataFrame:
     prices = add_index(prices)
     prices["eur_per_m2"] = prices["eur_per_m2"].round(2)
     prices["index_source"] = prices["index_series_key"].map(index_sources())
-    prices["status"] = ["index only" if line in INDEX_ONLY_LINES else "available" for line in line_keys(prices)]
+    prices["status"] = ["index only" if line in INDEX_ONLY_LINES or line in ALL_DATA_INDEX_LINES else "available"
+                        for line in line_keys(prices)]
     prices["note"] = ["" if line not in INDEX_ONLY_LINES else INDEX_ONLY_NOTE for line in line_keys(prices)]
     under_review = pd.Series([line in UNDER_REVIEW_LINES for line in line_keys(prices)], index=prices.index)
     prices.loc[under_review, "status"] = "under review"
@@ -815,11 +836,18 @@ def mark_line_use(prices: pd.DataFrame) -> pd.DataFrame:
     headline_level = prices[prices["is_headline"]].groupby("city")["eur_per_m2"].apply(lambda s: s.notna().any())
     has_level = prices["city"].map(headline_level).fillna(False).astype(bool)
     all_data = prices["tier"] == "all_data"
+    index_only_line = all_data & (prices["method"] == "index only")
+    headline_index = prices[prices["is_headline"]].groupby("city")["index_value"].apply(lambda s: s.notna().any())
+    has_index = prices["city"].map(headline_index).fillna(False).astype(bool)
     prices["line_use"] = "other line"
     prices.loc[prices["is_headline"], "line_use"] = "headline"
     prices.loc[(prices["tier"] == "official") & (prices["source_role"] == "crosscheck"), "line_use"] = "cross-check"
-    prices.loc[all_data & ~has_level, "line_use"] = "gap fill"
-    prices.loc[all_data & has_level, "line_use"] = "second source"
+    prices.loc[all_data & ~has_level & ~index_only_line, "line_use"] = "gap fill"
+    prices.loc[all_data & has_level & ~index_only_line, "line_use"] = "second source"
+    # An All-data index only line: read by the index-based measures with All data, where the city has no Official index.
+    prices.loc[index_only_line & ~has_index, "line_use"] = "index gap fill"
+    index_lines = prices[prices["line_use"] == "index gap fill"].groupby("city")["price_type"].nunique()
+    check((index_lines <= 1).all(), f"more than one index gap-fill line: {index_lines[index_lines > 1].to_dict()}")
     gap_lines = prices[prices["line_use"] == "gap fill"].groupby("city")["price_type"].nunique()
     check((gap_lines <= 1).all(), f"more than one gap-fill line: {gap_lines[gap_lines > 1].to_dict()}")
     check(set(prices["line_use"]) <= LINE_USES, f"unknown line_use: {set(prices['line_use']) - LINE_USES}")

@@ -176,9 +176,10 @@ One pair for the whole story, at the top right of the questions block (positions
 - **Chart:** Deneb fields as in the spec's `description`. The x axis labels every second year (2010, 2012 … 2026). Both line ends are labelled with value and quarter ("Gold 419 (Q2 2026)", "Apartment 208 (Q2 2026)"). In Deneb's settings, turn **cross-filtering off**: the chart only reads the highlight.
 - **Highlight by clicking the list.** The ranked list is a native bar chart, so a click on a bar cross-filters `HighlightCity`, and the chart, the conclusion and the how-to-read line switch to that capital. A second click clears it: the chart then shows the "Median of all capitals" (or "Median of capitals in “EU”" for a group). No highlight slicer is needed.
   - **Y axis:** `HighlightCity[city]`. **X axis:** `P1 list: price in gold`. **Tooltips:** `P1 list: base label`, `P1 list: confidence`.
+  - **Bar colour:** Format > Bars > Colour > fx > Format style **Field value**, field `P1 list: bar colour` (#B08D57; an estimate #E3D5B8, so Tirana's All-data bar reads like the hollow marks on the charts).
   - **Sort:** `P1 list: price in gold`, ascending (cheapest in gold first).
   - **Format:** bars #B08D57; data labels on, 0 decimals, Segoe UI 12 #1E2B24; Y axis labels Segoe UI 12 #1E2B24, no title; X axis off; gridlines off; title, background and border off.
-  - Bucharest (under review) and Tirana (no source) have no value, so no bar; the list note names them.
+  - Bucharest (under review) and Tirana (no source) have no value in Official data, so no bar; the list note names them. With All data, Tirana gets a pale bar (Bank of Albania survey index, 2013 average = 100, estimate).
 - **Edit interactions** (select the ranked list, **Format > Edit interactions**): **Filter** on the chart and the conclusion; **None** on every other visual of the page, section 2 included. The first screen, questions and the other sections must not react to a click in the list.
 - **Expected** (Official, all capitals, no highlight): header "In all 9 capitals, a 70 m² apartment now costs less gold than in its base year: about half as much (median −50%)."; panel "9 of 9", "−50% median change in gold since the base year"; list from Athens 30 to Sofia 74; conclusion "From 2010 to Q2 2026, the median apartment price of the 9 capitals rose 108% in euros and gold rose 319%, so the same apartment now costs about half as much gold." With Skopje clicked: "From 2010 to Q3 2026, apartment prices in Skopje rose 113% in euros and gold rose 301%, so the same apartment now costs about half as much gold."
 
@@ -194,7 +195,7 @@ One pair for the whole story, at the top right of the questions block (positions
 | Legend | HTML Content | `HTML section 2 legend` |
 
 - **Showing:** as in section 1.
-- **Dumbbell:** one row per capital, kg of gold for 70 m² from the base year (hollow grey dot) to the latest quarter (gold dot #B08D57, value labelled with one decimal), sorted by today's value, fewest kilograms on top. City names bold, 11 px, #1E2B24; x axis title "kg of gold". Official points solid; estimates (All-data gap fills: Skopje, Pristina, Athens, Bucharest, Tirana) hollow; second-source levels (Belgrade, Ljubljana, Sarajevo) as diamonds, All data only, converted with the same gold price as the latest dot (tooltip "Second source: Deloitte Property Index (14th edition), €5,500/m², 2024"). Capitals of the group without a value get a quiet row at the bottom ("Skopje · no official € level (see All data)", from `Dumbbell missing note`), so they don't silently disappear. Transparent background, dashed light grid, as section 1.
+- **Dumbbell:** one row per capital, kg of gold for 70 m² from the base year (hollow grey dot) to the latest quarter (gold dot #B08D57, value labelled with one decimal, left of the leftmost marker in the row so no dot or diamond covers it), sorted by today's value, fewest kilograms on top. City names bold, 11 px, #1E2B24; x axis title "kg of gold". Official points solid; estimates (All-data gap fills: Skopje, Pristina, Athens, Bucharest, Tirana) hollow; second-source levels (Belgrade, Ljubljana, Sarajevo) as diamonds, All data only, converted with the same gold price as the latest dot (tooltip "Second source: Deloitte Property Index (14th edition), €5,500/m², 2024"). Capitals of the group without a value get a quiet row at the bottom ("Skopje · no official € level (see All data)", from `Dumbbell missing note`), so they don't silently disappear. Transparent background, dashed light grid, as section 1.
   - **Fields:** `DimCity[city]`, `In selected group`, `Dumbbell base`, `Dumbbell latest`, `Dumbbell base year`, `Dumbbell latest period`, `Dumbbell unit`, `Dumbbell change`, `Source label`, `€ level tier`, `Dumbbell confidence`, `Dumbbell second source`, `Dumbbell second source label`, `Dumbbell missing note`, `Is highlight city`.
   - Leave `'Dumbbell measure'` unfiltered on this page: with nothing selected the measures show kg of gold. If section 3 later gets a `'Dumbbell measure'` slicer, set its **Edit interactions** to None on this dumbbell.
   - Deneb settings: **cross-filtering off**.
@@ -234,16 +235,16 @@ One pair for the whole story, at the top right of the questions block (positions
 | Visual | Type | Content |
 |---|---|---|
 | Header | HTML Content | `HTML frame header`, visual filter `'Page question'[Page]` = 4 |
-| Showing | HTML Content | `HTML section 4 showing` (always "Official data") |
+| Showing | HTML Content | `HTML section 4 showing` (the selected tier and group, like the other sections) |
 | Chart | Deneb | `deneb/dots-since-base.json` |
 | Panel | HTML Content | `HTML section 4 panel` |
 | Legend | HTML Content | `HTML section 4 legend` |
 | Conclusion | HTML Content | `HTML section 4 conclusion` |
 
-- **Chart:** one row per capital of the group, the rise since the first year with both a price index and a net wage: apartment € index (green dot), net wages (blue dot), consumer prices (grey tick, none for Sarajevo and Podgorica: no HICP), the gap as a grey bar; sorted by the gap, apartments furthest ahead on top. Labels in %; "(since 2016)" after a capital whose base isn't 2010. Bucharest ("price under review") and Tirana ("no price source") as quiet rows.
-  - **Fields:** `DimCity[city]`, `In selected group`, `S4: city label`, `S4: apartments change`, `S4: wages change`, `S4: consumer prices change`, `S4: missing note`.
-  - Price indices are Official only, so the section is the same with All data (as Q4).
-- **Header:** Q4's opening and first line as one sentence ("Mostly not: wages rose faster in 5 of 9 capitals; about even in Zagreb.").
+- **Chart:** one row per capital of the group, the rise since the first year with both a price index and a net wage: apartment € index (green dot), net wages (blue dot), consumer prices (grey tick, none for Sarajevo and Podgorica: no HICP), the gap as a grey bar; sorted by the gap, apartments furthest ahead on top. Labels in %; "(since 2016)" after a capital whose base isn't 2010. Bucharest ("price under review") and Tirana ("no price source") as quiet rows in Official data.
+  - **Fields:** `DimCity[city]`, `In selected group`, `S4: city label`, `S4: apartments change`, `S4: wages change`, `S4: consumer prices change`, `S4: missing note`, `S4: is estimate`.
+  - **With All data**, Tirana's row comes from the Bank of Albania survey index: hollow green dot, label "Tirana (since 2024, estimate)" (+35% apartments, +22% wages, +5% consumer prices). Medians and the conclusion stay Official.
+- **Header:** Q4's opening and first line as one sentence; the counts follow the tier. Official: "Mostly not: wages rose faster in 5 of 9 capitals; about even in Zagreb." All data: "About evenly: wages rose faster in 5 of 10 capitals; about even in Zagreb.", and Question 4 gets the "changed by All data" tag.
 
 ## 8. Section 5: The last 12 months (y 4690 to 5500)
 

@@ -74,7 +74,7 @@ createOrReplace
 				VAR IndexValue =
 				    CALCULATE (
 				        AVERAGE ( ApartmentPrices[index_value] ),
-				        ApartmentPrices[is_headline] = TRUE ()
+				        FILTER ( ALL ( ApartmentPrices[line_use] ), ApartmentPrices[line_use] = "headline" || ( [All data selected] && ApartmentPrices[line_use] = "index gap fill" ) )
 				    )
 				RETURN
 				    IF ( IsOneCity, IndexValue )
@@ -84,7 +84,7 @@ createOrReplace
 		measure 'Index base year' =
 				CALCULATE (
 				    SELECTEDVALUE ( ApartmentPrices[index_base_year] ),
-				    ApartmentPrices[is_headline] = TRUE (),
+				    FILTER ( ALL ( ApartmentPrices[line_use] ), ApartmentPrices[line_use] = "headline" || ( [All data selected] && ApartmentPrices[line_use] = "index gap fill" ) ),
 				    REMOVEFILTERS ( DimDate )
 				)
 			formatString: 0
@@ -193,7 +193,7 @@ createOrReplace
 				VAR IndexBase =
 				    CALCULATE (
 				        AVERAGE ( ApartmentPrices[index_value] ),
-				        ApartmentPrices[is_headline] = TRUE (),
+				        FILTER ( ALL ( ApartmentPrices[line_use] ), ApartmentPrices[line_use] = "headline" || ( [All data selected] && ApartmentPrices[line_use] = "index gap fill" ) ),
 				        REMOVEFILTERS ( DimDate ),
 				        DimDate[Year] = BaseYear
 				    )
@@ -202,7 +202,7 @@ createOrReplace
 				VAR IndexedQuarters =
 				    CALCULATETABLE (
 				        ApartmentPrices,
-				        ApartmentPrices[is_headline] = TRUE (),
+				        FILTER ( ALL ( ApartmentPrices[line_use] ), ApartmentPrices[line_use] = "headline" || ( [All data selected] && ApartmentPrices[line_use] = "index gap fill" ) ),
 				        NOT ISBLANK ( ApartmentPrices[index_value] )
 				    )
 				VAR PriceInGold =
@@ -304,7 +304,7 @@ createOrReplace
 				VAR IndexBase =
 				    CALCULATE (
 				        AVERAGE ( ApartmentPrices[index_value] ),
-				        ApartmentPrices[is_headline] = TRUE (),
+				        FILTER ( ALL ( ApartmentPrices[line_use] ), ApartmentPrices[line_use] = "headline" || ( [All data selected] && ApartmentPrices[line_use] = "index gap fill" ) ),
 				        REMOVEFILTERS ( DimDate ),
 				        DimDate[Year] = BaseYear
 				    )
@@ -317,7 +317,7 @@ createOrReplace
 				VAR IndexedQuarters =
 				    CALCULATETABLE (
 				        ApartmentPrices,
-				        ApartmentPrices[is_headline] = TRUE (),
+				        FILTER ( ALL ( ApartmentPrices[line_use] ), ApartmentPrices[line_use] = "headline" || ( [All data selected] && ApartmentPrices[line_use] = "index gap fill" ) ),
 				        NOT ISBLANK ( ApartmentPrices[index_value] )
 				    )
 				VAR PriceInSalaries =
@@ -416,7 +416,7 @@ createOrReplace
 				VAR LatestStart =
 				    CALCULATE (
 				        MAX ( ApartmentPrices[period_start] ),
-				        ApartmentPrices[is_headline] = TRUE (),
+				        FILTER ( ALL ( ApartmentPrices[line_use] ), ApartmentPrices[line_use] = "headline" || ( [All data selected] && ApartmentPrices[line_use] = "index gap fill" ) ),
 				        NOT ISBLANK ( ApartmentPrices[index_value] ),
 				        REMOVEFILTERS ( DimDate )
 				    )
@@ -458,7 +458,7 @@ createOrReplace
 				VAR LatestStart =
 				    CALCULATE (
 				        MAX ( ApartmentPrices[period_start] ),
-				        ApartmentPrices[is_headline] = TRUE (),
+				        FILTER ( ALL ( ApartmentPrices[line_use] ), ApartmentPrices[line_use] = "headline" || ( [All data selected] && ApartmentPrices[line_use] = "index gap fill" ) ),
 				        NOT ISBLANK ( ApartmentPrices[index_value] ),
 				        YEAR ( ApartmentPrices[period_start] ) <= LatestWageYear,
 				        REMOVEFILTERS ( DimDate )
@@ -1634,6 +1634,18 @@ createOrReplace
 				SELECTEDVALUE ( 'Data tier'[Data tier], "Official" ) = "All data"
 			displayFolder: v1.1 Tier and group
 
+		measure 'Index tier' =
+				// "All data" when the city's price index comes from an All-data line (line_use "index gap fill": Tirana, Bank of
+				// Albania survey), only with All data selected; "Official" otherwise. The build gives that line only to a city
+				// with no Official index, so the two never mix.
+				VAR HasAllDataIndex =
+				    NOT ISEMPTY (
+				        CALCULATETABLE ( ApartmentPrices, ApartmentPrices[line_use] = "index gap fill", REMOVEFILTERS ( DimDate ) )
+				    )
+				RETURN
+				    IF ( HASONEVALUE ( DimCity[city] ), IF ( [All data selected] && HasAllDataIndex, "All data", "Official" ) )
+			displayFolder: v1.1 Tier and group
+
 		measure 'Data tier label' =
 				IF ( [All data selected], "All data", "Official" )
 			displayFolder: v1.1 Tier and group
@@ -1727,17 +1739,25 @@ createOrReplace
 				        REMOVEFILTERS ( DimDate ),
 				        ApartmentPrices[period_start] = LatestStart
 				    )
-				VAR IndexQuarter = [Latest index quarter]
-				VAR IndexSource =
-				    CALCULATE (
-				        SELECTEDVALUE ( ApartmentPrices[index_source] ),
-				        ApartmentPrices[is_headline] = TRUE (),
-				        REMOVEFILTERS ( DimDate ),
-				        ApartmentPrices[period_start] = IndexQuarter
-				    )
 				RETURN
-				    IF ( HASONEVALUE ( DimCity[city] ), COALESCE ( LevelSource, IndexSource ) )
+				    IF ( HASONEVALUE ( DimCity[city] ), COALESCE ( LevelSource, [Index source label] ) )
 			displayFolder: v1.1 Tier and group
+
+		measure 'Index source label' =
+				// Source of the city's price index at its latest quarter: the headline line's, or with All data an All-data
+				// index (Tirana: Bank of Albania survey).
+				VAR IndexQuarter = [Latest index quarter]
+				RETURN
+				    IF (
+				        HASONEVALUE ( DimCity[city] ),
+				        CALCULATE (
+				            SELECTEDVALUE ( ApartmentPrices[index_source] ),
+				            FILTER ( ALL ( ApartmentPrices[line_use] ), ApartmentPrices[line_use] = "headline" || ( [All data selected] && ApartmentPrices[line_use] = "index gap fill" ) ),
+				            REMOVEFILTERS ( DimDate ),
+				            ApartmentPrices[period_start] = IndexQuarter
+				        )
+				    )
+			displayFolder: Prices
 
 		measure 'Second-source € per m² (latest)' =
 				// All data next to an Official level (Belgrade, Ljubljana, Sarajevo): the latest point, for markers only.
@@ -2248,6 +2268,25 @@ createOrReplace
 			formatString: 0.0
 			displayFolder: v1.1 Section 3
 
+		measure 'S3: median change' =
+				// The median of each capital's own change in years (now minus first year), over the capitals with both.
+				// Unlike "median then → median now", its sign can't contradict the count of capitals that need fewer years.
+				VAR SelectedGroup = [Selected group]
+				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
+				VAR CityChanges =
+				    FILTER (
+				        ADDCOLUMNS (
+				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
+				            "@YearsBase", [Years of average net salary per 70 m² (base year)],
+				            "@YearsLatest", [Years of average net salary per 70 m² (latest)]
+				        ),
+				        NOT ISBLANK ( [@YearsBase] ) && NOT ISBLANK ( [@YearsLatest] )
+				    )
+				RETURN
+				    MEDIANX ( CityChanges, [@YearsLatest] - [@YearsBase] )
+			formatString: 0.0
+			displayFolder: v1.1 Section 3
+
 		measure 'S3: minimum base median' =
 				VAR SelectedGroup = [Selected group]
 				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
@@ -2359,33 +2398,44 @@ createOrReplace
 			displayFolder: v1.1 Section 3
 
 		measure 'S4: apartments change' =
-				VAR RiseValue = CALCULATE ( [Since base: apartments (latest)], 'Data tier'[Data tier] = "Official" )
-				VAR WageValue = CALCULATE ( [Since base: net wages (latest)], 'Data tier'[Data tier] = "Official" )
+				// The chart rows follow the tier: with All data, a capital whose index comes from All data (Tirana) is added,
+				// drawn hollow ([S4: is estimate]). The header counts follow the tier too; medians and the conclusion stay Official.
+				VAR RiseValue = [Since base: apartments (latest)]
+				VAR WageValue = [Since base: net wages (latest)]
 				RETURN
 				    IF ( NOT ISBLANK ( RiseValue ) && NOT ISBLANK ( WageValue ), ( ROUND ( RiseValue, 0 ) - 100 ) / 100 )
 			formatString: +0%;-0%;0%
 			displayFolder: v1.1 Section 4
 
 		measure 'S4: wages change' =
-				VAR RiseValue = CALCULATE ( [Since base: apartments (latest)], 'Data tier'[Data tier] = "Official" )
-				VAR WageValue = CALCULATE ( [Since base: net wages (latest)], 'Data tier'[Data tier] = "Official" )
+				VAR RiseValue = [Since base: apartments (latest)]
+				VAR WageValue = [Since base: net wages (latest)]
 				RETURN
 				    IF ( NOT ISBLANK ( RiseValue ) && NOT ISBLANK ( WageValue ), ( ROUND ( WageValue, 0 ) - 100 ) / 100 )
 			formatString: +0%;-0%;0%
 			displayFolder: v1.1 Section 4
 
 		measure 'S4: consumer prices change' =
-				VAR PriceValue = CALCULATE ( [Since base: consumer prices (latest)], 'Data tier'[Data tier] = "Official" )
+				VAR PriceValue = [Since base: consumer prices (latest)]
 				RETURN
 				    IF ( NOT ISBLANK ( [S4: apartments change] ) && NOT ISBLANK ( PriceValue ), ( ROUND ( PriceValue, 0 ) - 100 ) / 100 )
 			formatString: +0%;-0%;0%
 			displayFolder: v1.1 Section 4
 
 		measure 'S4: city label' =
-				// "Sarajevo (since 2016)": the base year is named only when it isn't 2010.
-				VAR BaseYear = CALCULATE ( [Price in salaries base year], 'Data tier'[Data tier] = "Official" )
+				// "Sarajevo (since 2016)": the base year is named only when it isn't 2010; an All-data index adds "estimate":
+				// "Tirana (since 2024, estimate)".
+				VAR BaseYear = [Price in salaries base year]
+				VAR SinceText = IF ( NOT ISBLANK ( BaseYear ) && BaseYear <> 2010, "since " & BaseYear )
+				VAR EstimateText = IF ( [Index tier] = "All data", "estimate" )
+				VAR NoteText = SinceText & IF ( SinceText <> "" && EstimateText <> "", ", " ) & EstimateText
 				RETURN
-				    SELECTEDVALUE ( DimCity[city] ) & IF ( NOT ISBLANK ( BaseYear ) && BaseYear <> 2010, " (since " & BaseYear & ")" )
+				    SELECTEDVALUE ( DimCity[city] ) & IF ( NoteText <> "", " (" & NoteText & ")" )
+			displayFolder: v1.1 Section 4
+
+		measure 'S4: is estimate' =
+				IF ( NOT ISBLANK ( [S4: apartments change] ), IF ( [Index tier] = "All data", 1, 0 ) )
+			formatString: 0
 			displayFolder: v1.1 Section 4
 
 		measure 'S4: missing note' =
@@ -2508,9 +2558,8 @@ createOrReplace
 			displayFolder: v1.1 Section 4
 
 		measure 'HTML section 4 showing' =
-				// Section 4 reads Official data in both tiers (price indices), so it says so whatever the toggle shows.
-				[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;align-items:center;justify-content:flex-end;font-size:13px;line-height:1.25;color:#5E6B62;white-space:nowrap;background:transparent;'>"
-				    & "Showing: Official data · " & [Selected group] & "</div>"
+				// The rows follow the tier, so it reads like every other section's showing block.
+				[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;align-items:center;justify-content:flex-end;font-size:13px;line-height:1.2;color:#5E6B62;background:transparent;'><div style='min-width:0;text-align:right;white-space:normal;'>" & [Section showing] & "</div></div>"
 			displayFolder: v1.1 Section 4
 
 		measure 'HTML section 4 panel' =
@@ -2550,6 +2599,7 @@ createOrReplace
 				    [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
 				        & "<div style='height:16px;margin-bottom:6px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;white-space:nowrap;'>READING THE DOTS</div>"
 				        & "<div style='" & RowStyle & "'>" & MarkSvg & "<circle cx='11' cy='7' r='6' fill='#1F3A2E'/></svg>apartment prices, in euros</div>"
+				        & IF ( [All data selected], "<div style='" & RowStyle & "'>" & MarkSvg & "<circle cx='11' cy='7' r='5' fill='#FFFDF8' stroke='#1F3A2E' stroke-width='2'/></svg>apartment prices, estimate (All data only)</div>" )
 				        & "<div style='" & RowStyle & "'>" & MarkSvg & "<circle cx='11' cy='7' r='6' fill='#3D6A8A'/></svg>net wages</div>"
 				        & "<div style='" & RowStyle & "'>" & MarkSvg & "<line x1='11' y1='1' x2='11' y2='13' stroke='#5E6B62' stroke-width='2'/></svg>consumer prices</div>"
 				        & "<div style='" & RowStyle & "'>" & MarkSvg & "<line x1='1' y1='7' x2='21' y2='7' stroke='#8C9A90' stroke-width='3' stroke-opacity='0.5'/></svg>the gap between apartments and wages</div>"
@@ -2571,7 +2621,7 @@ createOrReplace
 			displayFolder: v1.1 Section 5
 
 		measure 'S5: is estimate' =
-				IF ( NOT ISBLANK ( [S5: € change] ), IF ( NOT ISBLANK ( [All-data change year] ), 1, 0 ) )
+				IF ( NOT ISBLANK ( [S5: € change] ), IF ( NOT ISBLANK ( [All-data change year] ) || [Index tier] = "All data", 1, 0 ) )
 			formatString: 0
 			displayFolder: v1.1 Section 5
 
@@ -2581,7 +2631,12 @@ createOrReplace
 				RETURN
 				    IF (
 				        NOT ISBLANK ( [S5: € change] ),
-				        IF ( NOT ISBLANK ( ChangeYear ), ChangeYear - 1 & " → " & ChangeYear & " (estimate, annual points)", [12-month common window] )
+				        SWITCH (
+				            TRUE (),
+				            NOT ISBLANK ( ChangeYear ), ChangeYear - 1 & " → " & ChangeYear & " (estimate, annual points)",
+				            [Index tier] = "All data", SUBSTITUTE ( [12-month window], " to ", " → " ) & " (estimate, half-yearly survey index)",
+				            [12-month common window]
+				        )
 				    )
 			displayFolder: v1.1 Section 5
 
@@ -2644,7 +2699,7 @@ createOrReplace
 				        & "<div style='" & RowStyle & "'>" & MarkSvg & "<rect x='1' y='3' width='20' height='8' fill='#B08D57'/></svg>the same price, in gold</div>"
 				        & IF (
 				            [All data selected],
-				            "<div style='" & RowStyle & "'>" & MarkSvg & "<rect x='1.5' y='3.5' width='19' height='7' fill='#FFFDF8' stroke='#1F3A2E' stroke-width='1.5'/></svg>estimate, last two annual points</div>"
+				            "<div style='" & RowStyle & "'>" & MarkSvg & "<rect x='1.5' y='3.5' width='19' height='7' fill='#FFFDF8' stroke='#1F3A2E' stroke-width='1.5'/></svg>estimate (All data), its own latest period</div>"
 				        )
 				        & "<div style='" & RowStyle & "'>" & MarkSvg & "<line x1='11' y1='1' x2='11' y2='13' stroke='#5E6B62' stroke-width='1.5'/></svg>0 = no change; left of it, cheaper</div>"
 				        & "</div>"
@@ -2722,8 +2777,8 @@ createOrReplace
 			displayFolder: v1.1 Section 6
 
 		measure 'HTML section 6 showing' =
-				[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;align-items:center;justify-content:flex-end;font-size:13px;line-height:1.25;color:#5E6B62;white-space:nowrap;background:transparent;'>"
-				    & "Showing: Official data · every group</div>"
+				[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;align-items:center;justify-content:flex-end;font-size:13px;line-height:1.2;color:#5E6B62;background:transparent;'><div style='min-width:0;text-align:right;white-space:normal;'>"
+				    & "Showing: Official data · every group</div></div>"
 			displayFolder: v1.1 Section 6
 
 		measure 'HTML section 6 joins' =
@@ -2929,8 +2984,15 @@ createOrReplace
 				RETURN
 				    IF (
 				        NOT ISBLANK ( CityName ),
-				        CALCULATE ( [Source label], DimCity[city] = CityName ),
-				        "Median of the capitals' official price indices; gold: National Bank of Romania"
+				        CALCULATE (
+				            [Index source label] & IF ( [Index tier] = "All data", " (estimate, All data)" ),
+				            DimCity[city] = CityName
+				        ),
+				        IF (
+				            [All data selected],
+				            "Median of the capitals' price indices, estimates included; gold: National Bank of Romania",
+				            "Median of the capitals' official price indices; gold: National Bank of Romania"
+				        )
 				    )
 			displayFolder: v1.1 Page 1
 
@@ -3104,9 +3166,21 @@ createOrReplace
 			displayFolder: v1.1 Page 1
 
 		measure 'P1 list: base label' =
+				// Tooltip: "2010 average = 100", or "2013 average = 100 · estimate (All data)" for an All-data index.
 				VAR CityName = SELECTEDVALUE ( HighlightCity[city] )
 				RETURN
-				    CALCULATE ( [Price in gold base label], DimCity[city] = CityName )
+				    CALCULATE (
+				        [Price in gold base label] & IF ( [Index tier] = "All data", " · estimate (All data)" ),
+				        DimCity[city] = CityName
+				    )
+			displayFolder: v1.1 Page 1
+
+		measure 'P1 list: bar colour' =
+				// Bar colour (Format > Bars > Colour > fx, field value): gold for Official, a pale gold for an estimate, so an
+				// All-data bar reads like the hollow marks on the charts (native bars cannot be hollow).
+				VAR CityName = SELECTEDVALUE ( HighlightCity[city] )
+				RETURN
+				    IF ( CALCULATE ( [Index tier], DimCity[city] = CityName ) = "All data", "#E3D5B8", "#B08D57" )
 			displayFolder: v1.1 Page 1
 
 		measure 'P1 list: confidence' =
@@ -3339,7 +3413,7 @@ createOrReplace
 		measure '12-month change tier' =
 				IF (
 				    NOT ISBLANK ( [12-month change in €] ),
-				    IF ( ISBLANK ( [All-data change year] ), "Official", "All data" )
+				    IF ( ISBLANK ( [All-data change year] ) && [Index tier] = "Official", "Official", "All data" )
 				)
 			displayFolder: v1.1 Last 12 months
 
@@ -3362,7 +3436,8 @@ createOrReplace
 
 		measure '12-month common quarter' =
 				// One 12-month window per group: it ends at the latest quarter that every capital with a quarterly 12-month
-				// change has (the earliest of their latest index quarters). All-data annual points don't set it.
+				// change has (the earliest of their latest index quarters). All-data annual points and All-data indices
+				// (half-yearly, Tirana) don't set it.
 				// REMOVEFILTERS ( DimCity ): this measure is also read per capital ([12-month change in €, common window]);
 				// there a city filter that reaches CityGroups would shrink the group to that one capital, and every capital
 				// would get its own window instead of the group's.
@@ -3374,7 +3449,7 @@ createOrReplace
 				        ADDCOLUMNS (
 				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
 				            "@Latest", [Latest index quarter],
-				            "@Quarterly", NOT ISBLANK ( [12-month change in €] ) && ISBLANK ( [All-data change year] )
+				            "@Quarterly", NOT ISBLANK ( [12-month change in €] ) && ISBLANK ( [All-data change year] ) && [Index tier] = "Official"
 				        ),
 				        [@Quarterly]
 				    )
@@ -3402,6 +3477,7 @@ createOrReplace
 				    SWITCH (
 				        TRUE (),
 				        NOT ISBLANK ( [All-data change year] ), [All-data change in €],
+				        [Index tier] = "All data", [12-month change in €],
 				        ISBLANK ( EndQuarter ) || ISBLANK ( [12-month change in €] ), BLANK (),
 				        NOT ISBLANK ( IndexEnd ) && NOT ISBLANK ( IndexStart ), IndexEnd / IndexStart - 1
 				    )
@@ -3416,6 +3492,7 @@ createOrReplace
 				    SWITCH (
 				        TRUE (),
 				        NOT ISBLANK ( [All-data change year] ), [All-data change in gold],
+				        [Index tier] = "All data", [12-month change in gold],
 				        ISBLANK ( EndQuarter ) || ISBLANK ( [12-month change in €] ), BLANK (),
 				        NOT ISBLANK ( GoldEnd ) && NOT ISBLANK ( GoldStart ), GoldEnd / GoldStart - 1
 				    )
@@ -3974,6 +4051,10 @@ createOrReplace
 				// year with a € level and a wage, and the median then and now (tier and group).
 				VAR RankedCount = [S3: cities with years]
 				VAR FewerCount = [S3: cities with fewer years]
+				VAR MedianChange = ROUND ( [S3: median change], 1 )
+				VAR ChangeText =
+				    IF ( MedianChange = 0, "median change: none",
+				        "median change: " & IF ( MedianChange > 0, "+", "−" ) & FORMAT ( ABS ( MedianChange ), "0.0", "en-US" ) & " years" )
 				VAR CountText =
 				    SWITCH ( TRUE (), FewerCount = RankedCount, "In all " & RankedCount, FewerCount = 0, "In none of the " & RankedCount,
 				        "In " & FewerCount & " of " & RankedCount )
@@ -3981,8 +4062,8 @@ createOrReplace
 				    IF (
 				        RankedCount = 0,
 				        "No € level and net wage for these " & [P1: group words] & " in the " & [Data tier phrase] & ".",
-				        CountText & " " & [P1: group words] & " with a € level and a wage, 70 m² now take fewer years of average net pay than then (median "
-				            & FORMAT ( [S3: years base median], "0.0", "en-US" ) & " → " & FORMAT ( [Years of average salary (latest), group median], "0.0", "en-US" ) & " years)."
+				        CountText & " " & [P1: group words] & " with a € level and a wage, 70 m² now take fewer years of average net pay than then ("
+				            & ChangeText & ")."
 				    )
 			displayFolder: v1.1 Answers
 
@@ -4129,13 +4210,14 @@ createOrReplace
 
 		measure 'How to read: prices since 2010' =
 				"Each capital from the first year with both a price index and a net wage (2010 unless named): green dot apartment prices in euros, "
-				    & "blue dot net wages, grey tick consumer prices. Green right of blue: apartments rose faster than pay. Official data in both tiers."
+				    & "blue dot net wages, grey tick consumer prices. Green right of blue: apartments rose faster than pay."
+				    & IF ( [All data selected], " Hollow dots: estimates (All data)." )
 			displayFolder: v1.1 How to read
 
 		measure 'How to read: last 12 months' =
 				"One 12-month window for every capital: " & [12-month common window] & ", the latest quarter all of them have. Green: the "
 				    & "apartment price in euros; gold: the same price measured in gold (below zero: cheaper in gold)."
-				    & IF ( [All data selected], " Hollow bars: estimates, the change between the last two annual points.", "" )
+				    & IF ( [All data selected], " Hollow bars: estimates from All data, each over its own period (see the tooltip).", "" )
 			displayFolder: v1.1 How to read
 
 		measure 'How to read: groups' =
@@ -4690,7 +4772,7 @@ createOrReplace
 				    COUNTROWS (
 				        FILTER (
 				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
-				            NOT ISBLANK ( CALCULATE ( [Price in salaries (latest)], 'Data tier'[Data tier] = "Official" ) )
+				            NOT ISBLANK ( [Price in salaries (latest)] )
 				        )
 				    ) + 0
 			formatString: 0
@@ -4705,7 +4787,7 @@ createOrReplace
 				    FILTER (
 				        ADDCOLUMNS (
 				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
-				            "@Rounded", ROUND ( CALCULATE ( [Price in salaries (latest)], 'Data tier'[Data tier] = "Official" ), 0 )
+				            "@Rounded", ROUND ( [Price in salaries (latest)], 0 )
 				        ),
 				        NOT ISBLANK ( [@Rounded] )
 				    )
@@ -4721,7 +4803,7 @@ createOrReplace
 				    FILTER (
 				        ADDCOLUMNS (
 				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
-				            "@Rounded", ROUND ( CALCULATE ( [Price in salaries (latest)], 'Data tier'[Data tier] = "Official" ), 0 )
+				            "@Rounded", ROUND ( [Price in salaries (latest)], 0 )
 				        ),
 				        NOT ISBLANK ( [@Rounded] )
 				    )
@@ -4737,7 +4819,7 @@ createOrReplace
 				    FILTER (
 				        ADDCOLUMNS (
 				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
-				            "@Rounded", ROUND ( CALCULATE ( [Price in salaries (latest)], 'Data tier'[Data tier] = "Official" ), 0 )
+				            "@Rounded", ROUND ( [Price in salaries (latest)], 0 )
 				        ),
 				        NOT ISBLANK ( [@Rounded] )
 				    )
@@ -4754,7 +4836,7 @@ createOrReplace
 				    FILTER (
 				        ADDCOLUMNS (
 				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
-				            "@Rounded", ROUND ( CALCULATE ( [Price in salaries (latest)], 'Data tier'[Data tier] = "Official" ), 0 )
+				            "@Rounded", ROUND ( [Price in salaries (latest)], 0 )
 				        ),
 				        NOT ISBLANK ( [@Rounded] )
 				    )
@@ -4770,12 +4852,12 @@ createOrReplace
 
 		measure 'Q3: line 2' =
 				// Counts on price in salaries (Official, the group): more affordable (−1% or more), less affordable (+1% or
-				// more), about the same (0%, named).
-				VAR TotalCount = [Q: cities with price in salaries]
-				VAR FasterCount = [Q: cities where wages rose faster]
-				VAR SlowerCount = [Q: cities where wages rose slower]
-				VAR EvenCount = [Q: cities about even count]
-				VAR EvenNames = [Q: cities about even]
+				// more), about the same (0%, named). The counts follow the tier (Q4); here they stay Official.
+				VAR TotalCount = CALCULATE ( [Q: cities with price in salaries], 'Data tier'[Data tier] = "Official" )
+				VAR FasterCount = CALCULATE ( [Q: cities where wages rose faster], 'Data tier'[Data tier] = "Official" )
+				VAR SlowerCount = CALCULATE ( [Q: cities where wages rose slower], 'Data tier'[Data tier] = "Official" )
+				VAR EvenCount = CALCULATE ( [Q: cities about even count], 'Data tier'[Data tier] = "Official" )
+				VAR EvenNames = CALCULATE ( [Q: cities about even], 'Data tier'[Data tier] = "Official" )
 				VAR MainText =
 				    IF ( FasterCount > 0, "More affordable now in " & FasterCount & IF ( FasterCount = 1, " capital", " capitals" ) )
 				        & IF (
@@ -4915,8 +4997,10 @@ createOrReplace
 
 		measure 'Q5: line 2' =
 				// The fastest and the slowest capital over the group's common window (quarterly index data), then, with All data, the capitals
-				// whose change comes from All-data annual points: "Estimates: Bucharest +15%, Tirana +5% (2024 → 2025)."
-				// in muted gold. Ties go to the first city.
+				// whose change comes from All data (annual points, or an All-data index over its own latest 12 months), in muted
+				// gold: "Estimates: Tirana +13% (Q2 2025 → Q2 2026)." A shared window is named at the end; different windows read
+				// "(latest available periods)", so the line keeps to two lines (the tooltip of section 5 names each window).
+				// Estimates never name the fastest or the slowest. Ties go to the first city.
 				VAR SelectedGroup = [Selected group]
 				VAR GroupCities = CALCULATETABLE ( VALUES ( CityGroups[city] ), CityGroups[group] = SelectedGroup )
 				VAR CityChanges =
@@ -4925,12 +5009,18 @@ createOrReplace
 				            FILTER ( ALL ( DimCity[city] ), DimCity[city] IN GroupCities ),
 				            "@Change", ROUND ( [12-month change in €, common window] * 100, 0 ),
 				            "@Raw", [12-month change in €, common window],
-				            "@Year", [All-data change year]
+				            "@Year", [All-data change year],
+				            "@Tier", [Index tier],
+				            "@Window", SUBSTITUTE ( [12-month window], " to ", " → " )
 				        ),
 				        NOT ISBLANK ( [@Raw] )
 				    )
-				VAR MeasuredCities = FILTER ( CityChanges, ISBLANK ( [@Year] ) )
-				VAR EstimatedCities = FILTER ( CityChanges, NOT ISBLANK ( [@Year] ) )
+				VAR MeasuredCities = FILTER ( CityChanges, ISBLANK ( [@Year] ) && [@Tier] = "Official" )
+				VAR EstimatedCities =
+				    ADDCOLUMNS (
+				        FILTER ( CityChanges, NOT ISBLANK ( [@Year] ) || [@Tier] = "All data" ),
+				        "@Span", IF ( NOT ISBLANK ( [@Year] ), [@Year] - 1 & " → " & [@Year], [@Window] )
+				    )
 				VAR FastestCity = TOPN ( 1, MeasuredCities, [@Raw], DESC, DimCity[city], ASC )
 				VAR SlowestCity = TOPN ( 1, MeasuredCities, [@Raw], ASC, DimCity[city], ASC )
 				VAR FastChange = MAXX ( FastestCity, [@Change] )
@@ -4944,12 +5034,11 @@ createOrReplace
 				        COUNTROWS ( MeasuredCities ) = 1, "Only " & FastText & ".",
 				        "Fastest: " & FastText & "; slowest: " & SlowText & "."
 				    )
-				VAR OneWindow = MINX ( EstimatedCities, [@Year] ) = MAXX ( EstimatedCities, [@Year] )
+				VAR OneWindow = COUNTROWS ( DISTINCT ( SELECTCOLUMNS ( EstimatedCities, "@Span", [@Span] ) ) ) = 1
 				VAR EstimateList =
 				    CONCATENATEX (
 				        EstimatedCities,
-				        DimCity[city] & " " & IF ( [@Change] < 0, UNICHAR ( 8722 ), IF ( [@Change] > 0, "+" ) ) & ABS ( [@Change] ) & "%"
-				            & IF ( NOT OneWindow, " (" & [@Year] - 1 & " → " & [@Year] & ")" ),
+				        DimCity[city] & " " & IF ( [@Change] < 0, UNICHAR ( 8722 ), IF ( [@Change] > 0, "+" ) ) & ABS ( [@Change] ) & "%",
 				        ", ",
 				        DimCity[city], ASC
 				    )
@@ -4957,7 +5046,7 @@ createOrReplace
 				    IF (
 				        NOT ISEMPTY ( EstimatedCities ),
 				        "<span style='color:#9A7B45;'>Estimates: " & EstimateList
-				            & IF ( OneWindow, " (" & MAXX ( EstimatedCities, [@Year] ) - 1 & " → " & MAXX ( EstimatedCities, [@Year] ) & ")" ) & ".</span>"
+				            & IF ( OneWindow, " (" & MAXX ( EstimatedCities, [@Span] ) & ")", " (latest available periods)" ) & ".</span>"
 				    )
 				RETURN
 				    IF ( NOT ISEMPTY ( CityChanges ), MeasuredText & IF ( MeasuredText <> "" && EstimateText <> "", " " ) & EstimateText )
@@ -5027,6 +5116,14 @@ createOrReplace
 		measure 'Q3: changed by All data' =
 				VAR ShownText = [Q3: opening] & [Q3: line 1] & [Q3: line 2]
 				VAR OfficialText = CALCULATE ( [Q3: opening] & [Q3: line 1] & [Q3: line 2], 'Data tier'[Data tier] = "Official" )
+				RETURN
+				    IF ( [All data selected] && ShownText <> OfficialText, "changed by All data" )
+			displayFolder: v1.1 Home questions
+
+		measure 'Q4: changed by All data' =
+				// Q4 counts follow the tier (an All-data index adds Tirana); the named facts (line 2) stay Official.
+				VAR ShownText = [Q4: opening] & [Q4: line 1] & [Q4: line 2]
+				VAR OfficialText = CALCULATE ( [Q4: opening] & [Q4: line 1] & [Q4: line 2], 'Data tier'[Data tier] = "Official" )
 				RETURN
 				    IF ( [All data selected] && ShownText <> OfficialText, "changed by All data" )
 			displayFolder: v1.1 Home questions
@@ -5134,7 +5231,7 @@ createOrReplace
 				        "@Opening", SWITCH ( 'Page question'[Page], 1, [Q1: opening], 2, [Q2: opening], 3, [Q3: opening], 4, [Q4: opening], 5, [Q5: opening], [Q6: opening] ),
 				        "@LineOne", SWITCH ( 'Page question'[Page], 1, [Q1: line 1], 2, [Q2: line 1], 3, [Q3: line 1], 4, [Q4: line 1], 5, [Q5: line 1], [Q6: line 1] ),
 				        "@LineTwo", SWITCH ( 'Page question'[Page], 1, [Q1: line 2], 2, [Q2: line 2], 3, [Q3: line 2], 4, [Q4: line 2], 5, [Q5: line 2], [Q6: line 2] ),
-				        "@Tag", SWITCH ( 'Page question'[Page], 2, [Q2: changed by All data], 3, [Q3: changed by All data], 5, [Q5: changed by All data] )
+				        "@Tag", SWITCH ( 'Page question'[Page], 2, [Q2: changed by All data], 3, [Q3: changed by All data], 4, [Q4: changed by All data], 5, [Q5: changed by All data] )
 				    )
 				RETURN
 				    [Home style]
@@ -5162,7 +5259,7 @@ createOrReplace
 
 		measure 'HTML section showing' =
 				// Right of each section header, where the per-section slicers used to be: what the section is showing.
-				[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;align-items:center;justify-content:flex-end;font-size:13px;line-height:1.25;color:#5E6B62;white-space:nowrap;background:transparent;'>" & [Section showing] & "</div>"
+				[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;align-items:center;justify-content:flex-end;font-size:13px;line-height:1.2;color:#5E6B62;background:transparent;'><div style='min-width:0;text-align:right;white-space:normal;'>" & [Section showing] & "</div></div>"
 			displayFolder: v1.1 Home
 
 		measure 'HTML section placeholder' =

@@ -276,44 +276,13 @@
     {
       "mark": {
         "type": "text",
-        "align": "left",
-        "dx": 10,
-        "fontSize": 11
-      },
-      "encoding": {
-        "x": {
-          "field": "Dumbbell latest",
-          "type": "quantitative"
-        },
-        "text": {
-          "field": "Dumbbell latest",
-          "type": "quantitative",
-          "format": ".1f"
-        },
-        "fontWeight": {
-          "condition": {
-            "test": "datum['Is highlight city'] === 1",
-            "value": "bold"
-          },
-          "value": "normal"
-        }
-      },
-      "transform": [
-        {
-          "filter": "!isValid(datum['Dumbbell base']) || datum['Dumbbell latest'] >= datum['Dumbbell base']"
-        }
-      ]
-    },
-    {
-      "mark": {
-        "type": "text",
         "align": "right",
         "dx": -10,
         "fontSize": 11
       },
       "encoding": {
         "x": {
-          "field": "Dumbbell latest",
+          "field": "Label x",
           "type": "quantitative"
         },
         "text": {
@@ -331,7 +300,11 @@
       },
       "transform": [
         {
-          "filter": "isValid(datum['Dumbbell base']) && datum['Dumbbell latest'] < datum['Dumbbell base']"
+          "filter": "isValid(datum['Dumbbell latest'])"
+        },
+        {
+          "calculate": "min(datum['Dumbbell latest'], isValid(datum['Dumbbell base']) ? datum['Dumbbell base'] : 1e9, isValid(datum['Dumbbell second source']) ? datum['Dumbbell second source'] : 1e9)",
+          "as": "Label x"
         }
       ]
     },

@@ -220,6 +220,8 @@ def all_data_rows(prices: pd.DataFrame) -> list[dict]:
     lines = prices[prices["tier"] == "all_data"]
     rows = []
     for (city, price_type), line in lines.groupby(["city", "price_type"]):
+        if (line["method"] == "index only").all():
+            continue  # an All-data index has no € level: rated in index_gap_fill_rows
         badge = line["price_badge"].iloc[0]
         years = set(line["period"].str[:4])
         own = comparison[(comparison["city"] == city) & comparison["year"].isin(years)
@@ -261,6 +263,29 @@ def gap_fill_rows(prices: pd.DataFrame, official_rows: list[dict], all_data: lis
         for row in combined_rows_for(city, {**by_key, **level_rows}):
             rows.append({**row, "tier": "all_data"})
     return rows
+
+
+def index_gap_fill_rows(prices: pd.DataFrame, official_rows: list[dict]) -> list[dict]:
+    """All-data view of a city whose price index comes from All data (line_use "index gap fill": Tirana, Bank of
+    Albania survey): the index is tier 4 (Low), with no Official index to compare; price in gold and in salaries are
+    the lower of it and gold or the net wage, as for the Official view. Read only when All data is selected."""
+    lines = prices[(prices["line_use"] == "index gap fill") & prices["index_value"].notna()]
+    rows = []
+    for city, line in lines.groupby("city"):
+        years = set(line["period"].str[:4])
+        last = int(line["period"].max()[:4])
+        base_year = int(line["index_base_year"].iloc[0])
+        index = {"city": city, "measure": "price index since 2010",
+                 "status": "partial" if base_year > FIRST_YEAR else "available", "confidence": "Low",
+                 "source_tier": "4 (All data)", "cap": ALL_DATA_CAP, "crosscheck": "no Official index to compare",
+                 "recency": f"latest {last}", "years_covered": f"{len(years)} years ({min(years)}-{max(years)})",
+                 "rule": f"tier 4, All data (Low), {line['price_badge'].iloc[0]} index; stays Low: no Official index "
+                         "to compare = Low"}
+        rows.append(index)
+        by_key = {(r["city"], r["measure"]): r for r in official_rows if r["city"] == city}
+        by_key[(city, "price index since 2010")] = index
+        rows += relative_index_rows(list(by_key.values()), prices, lines[lines["city"] == city])
+    return [{**row, "tier": "all_data"} for row in rows]
 
 
 # ---- annual measures ------------------------------------------------------------------------------------------
@@ -347,7 +372,7 @@ def combined_rows_for(city: str, by_key: dict) -> list[dict]:
     return combined
 
 
-def relative_index_rows(rows: list[dict], prices: pd.DataFrame) -> list[dict]:
+def relative_index_rows(rows: list[dict], prices: pd.DataFrame, lines: pd.DataFrame | None = None) -> list[dict]:
     """Price in gold / in salaries: apartment index over a gold or net-wage index, both = 100 in the base year.
 
     Base year = the first year where both series exist: the price line's first year for gold (gold starts 2010),
@@ -356,10 +381,10 @@ def relative_index_rows(rows: list[dict], prices: pd.DataFrame) -> list[dict]:
     """
     by_key = {(row["city"], row["measure"]): row for row in rows}
     salaries = read("salaries_annual.csv")
-    headline = prices[prices["is_headline"] & prices["index_value"].notna()]
+    headline = prices[prices["is_headline"] & prices["index_value"].notna()] if lines is None else lines
     base_years = headline.groupby("city")["index_base_year"].first().astype(int).to_dict()
     result = []
-    for city in CAPITALS:
+    for city in (CAPITALS if lines is None else [c for c in CAPITALS if c in base_years]):
         index = by_key[(city, "price index since 2010")]
         for measure, other_name in [("price in gold, 2010 = 100", None),
                                     ("price in salaries, 2010 = 100", "average net wage")]:
@@ -398,7 +423,8 @@ def build() -> pd.DataFrame:
     rows += combined_rows(rows) + relative_index_rows(rows, prices)
     official_rows = [{"tier": "official", **row} for row in rows]
     all_data = all_data_rows(prices)
-    rows = official_rows + all_data + gap_fill_rows(prices, official_rows, all_data)
+    rows = official_rows + all_data + gap_fill_rows(prices, official_rows, all_data) \
+        + index_gap_fill_rows(prices, official_rows)
     table = pd.DataFrame(rows)[OUTPUT_COLUMNS]
     check(not table.duplicated(["city", "measure", "tier"]).any(), "city_confidence: duplicate city, measure, tier")
     rated = table["confidence"] != ""

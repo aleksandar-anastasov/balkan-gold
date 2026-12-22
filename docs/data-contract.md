@@ -18,7 +18,7 @@ The Power Query layer reads these ten files and nothing else (`powerbi/m/`, one 
 | | `pending` | a planned source or step will fill it; `note` says which |
 | | `not available` | no source covers it (e.g. before a source's first year) |
 | | `not applicable` | the measure does not exist (no national minimum wage: Sarajevo, Pristina) |
-| | `index only` | prices only: the official index is published, but no € level with a matching basis exists (Bucharest, Athens, Pristina, Skopje). € level, cost of 70 m², kg of gold and months of salary stay blank; the index since 2010 is shown |
+| | `index only` | prices only: the official index is published, but no € level with a matching basis exists (Bucharest, Athens, Pristina, Skopje); also an All-data index (Tirana, Bank of Albania survey). € level, cost of 70 m², kg of gold and months of salary stay blank; the index since 2010 is shown |
 | | `under review` | prices only: the line is held back while a gap with other sources is reviewed (Bucharest since 2026-12-19). Rows stay, every value is null, `note` gives the reason; all price measures are blank |
 | `coverage.status` | the above, plus `partial` | some years available, others not |
 
@@ -35,7 +35,7 @@ Grain: city × price_type × source_role × tier × quarter, from 2010-Q1 (later
 | city | text | capital |
 | price_type | text | `sales` / `asking` |
 | source_role | text | `primary` / `crosscheck` |
-| tier | text | `official` / `all_data`. All-data lines (Deloitte Property Index today): figures as published, recorded points (one value per year, spread over its quarters, not interpolated) or an anchor carried by the city's official index (Skopje, Pristina, Athens: `data/curated/anchors.csv`, `tier = all_data`); `confidence_cap` Low; never headline |
+| tier | text | `official` / `all_data`. All-data lines (Deloitte Property Index today): figures as published, recorded points (one value per year, spread over its quarters, not interpolated) or an anchor carried by the city's official index (Skopje, Pristina, Athens: `data/curated/anchors.csv`, `tier = all_data`), or an All-data index alone (Tirana: Bank of Albania survey, index only, 2013 = 100, half-year values spread over their quarters, `is_estimated`); `confidence_cap` Low; never headline |
 | price_badge | text | type badge (above) |
 | is_headline | bool | the city's headline line (one Official primary line per city) |
 | status | text | `available`, `index only` or `under review` |
@@ -56,7 +56,7 @@ Grain: city × price_type × source_role × tier × quarter, from 2010-Q1 (later
 | year_quarters | integer | quarters in that year average (under 4 = year incomplete) |
 | display_basis | text | `quarterly`, `half-yearly` (Zagreb), `annual` (Zagreb MPGI cross-check), `annual average` (Sarajevo) or `recorded points` (All-data points): which value to chart |
 | note | text | reason for `index only` or `under review`; on All-data rows, the source and "figures as published" |
-| line_use | text | what the row is for: `headline` (the Official headline line; the Official view), `gap fill` (the All-data line of a city whose headline has no € level: Athens, Bucharest, Tirana; added in the All-data view), `second source` (All data next to an Official level: Belgrade, Ljubljana, Sarajevo; chart markers only, never a city's value), `cross-check` (Zagreb MPGI), `other line` |
+| line_use | text | what the row is for: `headline` (the Official headline line; the Official view), `gap fill` (the All-data line of a city whose headline has no € level: Athens, Bucharest, Tirana; added in the All-data view), `index gap fill` (an All-data index for a city with no Official index: Tirana; read by the index-based measures in the All-data view, shown as an estimate), `second source` (All data next to an Official level: Belgrade, Ljubljana, Sarajevo; chart markers only, never a city's value), `cross-check` (Zagreb MPGI), `other line` |
 
 70 m² cost = `eur_per_m2 × 70`. Index since 2010 = `index_value` (already rebased).
 
@@ -254,7 +254,7 @@ Formulas over the files above, in `powerbi/dax/measures.dax`. All are per city a
 | Home: question 1–6 | (1) gold € index and median apartment € index now (2010 = 100), as ×; (2) the city with the largest kg (base year) − kg (latest); (3) the cities with the fewest and most years of average salary (latest); (4) the city with the largest Since base: apartments (latest), with its wages; (5) median 12-month change in €, and median 12-month change in gold price to the nearest 5%; (6) median price in gold of EU and of non-EU capitals. Ties go to the city first in alphabetical order | as the measures they read |
 | P1: not ranked | capitals of the group without a price in gold, with the reason: under review, no source, or no index | every capital ranked |
 
-**Base year = the first year where both series exist**, shown in the label (`Price in gold base label`, `Price in salaries base label`, e.g. "2012 average = 100"). The base is the whole base year's average, so a single quarter of the base year can be above or below 100. Gold starts in 2010, so price in gold uses the price line's first year (2010; Sarajevo 2015, Pristina 2018). Price in salaries uses the later of that and the first year with an available net wage (Podgorica 2012, Sarajevo 2016, Pristina 2018). Both sides are in EUR: `index_value` is in EUR terms, gold and wages are EUR. Below 100 means the apartment costs less gold, or fewer salaries, than in the base year.
+**Base year = the first year where both series exist**, shown in the label (`Price in gold base label`, `Price in salaries base label`, e.g. "2012 average = 100"). The base is the whole base year's average, so a single quarter of the base year can be above or below 100. Gold starts in 2010, so price in gold uses the price line's first year (2010; Sarajevo 2015, Pristina 2018; Tirana with All data 2013). Price in salaries uses the later of that and the first year with an available net wage (Podgorica 2012, Sarajevo 2016, Pristina 2018). Both sides are in EUR: `index_value` is in EUR terms, gold and wages are EUR. Below 100 means the apartment costs less gold, or fewer salaries, than in the base year.
 
 ## Not read by Power BI
 

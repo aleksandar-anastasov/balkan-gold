@@ -104,7 +104,7 @@ def questions(q: dict) -> str:
 
 
 def section_showing(q: dict) -> str:
-    return RESET + f"<div style='{ROOT}display:flex;align-items:center;justify-content:flex-end;font-size:13px;line-height:1.25;color:#5E6B62;white-space:nowrap;background:transparent;'>{q['showing']}</div>"
+    return RESET + f"<div style='{ROOT}display:flex;align-items:center;justify-content:flex-end;font-size:13px;line-height:1.2;color:#5E6B62;background:transparent;'><div style='min-width:0;text-align:right;white-space:normal;'>{q['showing']}</div></div>"
 
 
 def footer(gold_date, post_url: str = "", linkedin_url: str = "") -> str:
@@ -294,7 +294,7 @@ def vega(rect: tuple[int, int, int, int], spec: dict, rows: list[dict]) -> str:
 
 
 def showing_html(text: str) -> str:
-    return RESET + f"<div style='{ROOT}display:flex;align-items:center;justify-content:flex-end;font-size:13px;line-height:1.25;color:#5E6B62;white-space:nowrap;background:transparent;'>{text}</div>"
+    return RESET + f"<div style='{ROOT}display:flex;align-items:center;justify-content:flex-end;font-size:13px;line-height:1.2;color:#5E6B62;background:transparent;'><div style='min-width:0;text-align:right;white-space:normal;'>{text}</div></div>"
 
 
 def section_3(result: dict, tier: str, group: str) -> tuple[dict, str]:
@@ -351,14 +351,17 @@ def section_4(result: dict, tier: str, group: str) -> tuple[dict, str]:
              f"{'–' if c is None else signed(ch.dax_round(c) - 100)}</span>&nbsp; consumer prices over the same years</div></div>")
     legend = (RESET + f"<div style='{ROOT}background:transparent;'>" + LEGEND_TITLE.format("READING THE DOTS")
               + f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<circle cx='11' cy='7' r='6' fill='#1F3A2E'/></svg>apartment prices, in euros</div>"
-              f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<circle cx='11' cy='7' r='6' fill='#3D6A8A'/></svg>net wages</div>"
+              + ("" if tier == "Official" else
+                 f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<circle cx='11' cy='7' r='5' fill='#FFFDF8' stroke='#1F3A2E' stroke-width='2'/></svg>apartment prices, estimate (All data only)</div>")
+              + f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<circle cx='11' cy='7' r='6' fill='#3D6A8A'/></svg>net wages</div>"
               f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<line x1='11' y1='1' x2='11' y2='13' stroke='#5E6B62' stroke-width='2'/></svg>consumer prices</div>"
               f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<line x1='1' y1='7' x2='21' y2='7' stroke='#8C9A90' stroke-width='3' stroke-opacity='0.5'/></svg>the gap between apartments and wages</div></div>")
     rects = section_rects(SECTION_1 + SECTION_HEIGHT * 3)
-    blocks = {"header": r0.frame_header(eyebrow, question, view["answer"]), "showing": showing_html(f"Showing: Official data · {group}"),
+    blocks = {"header": r0.frame_header(eyebrow, question, view["answer"]), "showing": showing_html(f"Showing: {'Official data' if tier == 'Official' else 'All data'} · {group}"),
               "panel": panel, "legend": legend, "conclusion": r1.conclusion(view)}
     rows = [{"city": c, "In selected group": 1, "S4: city label": v["label"], "S4: apartments change": v["apartments"],
-             "S4: wages change": v["wages"], "S4: consumer prices change": v["prices"]} for c, v in view["cities"].items()]
+             "S4: wages change": v["wages"], "S4: consumer prices change": v["prices"], "S4: is estimate": v["estimate"]}
+            for c, v in view["cities"].items()]
     rows += [{"city": c, "In selected group": 1, "S4: city label": c, "S4: missing note": note} for c, note in view["missing"].items()]
     spec = json.loads((DENEB / "dots-since-base.json").read_text(encoding="utf-8"))
     return {f"s4 {k}": (rects[k], v) for k, v in blocks.items()}, vega(rects["chart"], spec, rows)
@@ -380,7 +383,7 @@ def section_5(result: dict, tier: str, group: str) -> tuple[dict, str]:
              f"{'–' if price is None else 'about ' + signed(ch.dax_round(price * 100 / 5) * 5)}</span>&nbsp; gold itself, in euros</div>"
              f"<div style='{ROW}margin-top:8px;'><span style='{NUMBER}'>{count}</span>&nbsp; {'capital' if count == 1 else 'capitals'} with a 12-month change</div></div>")
     estimate = ("" if tier == "Official" else
-                f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<rect x='1.5' y='3.5' width='19' height='7' fill='#FFFDF8' stroke='#1F3A2E' stroke-width='1.5'/></svg>estimate, last two annual points</div>")
+                f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<rect x='1.5' y='3.5' width='19' height='7' fill='#FFFDF8' stroke='#1F3A2E' stroke-width='1.5'/></svg>estimate (All data), its own latest period</div>")
     legend = (RESET + f"<div style='{ROOT}background:transparent;'>" + LEGEND_TITLE.format("READING THE BARS")
               + f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<rect x='1' y='3' width='20' height='8' fill='#1F3A2E'/></svg>apartment price, in euros</div>"
               f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<rect x='1' y='3' width='20' height='8' fill='#B08D57'/></svg>the same price, in gold</div>"

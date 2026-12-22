@@ -97,8 +97,11 @@ Tirana,months of average net salary,all_data,partial,Low,4 (All data),Low,no Off
 Tirana,months of minimum net salary,official,not available,,,,,,,not rated: not available: price level not rated
 Tirana,months of minimum net salary,all_data,partial,Low,4 (All data),Low,no Official level to compare,latest 2025,2 years (2024-2025),"lower of price level Low, minimum wage (net) Low = Low; steps from price level"
 Tirana,"price in gold, 2010 = 100",official,not available,,,,,,,not rated: not available: price index since 2010 not rated
+Tirana,"price in gold, 2010 = 100",all_data,partial,Low,4 (All data),Low,no Official index to compare,latest 2026,14 years (2013-2026),"lower of price index since 2010 Low, gold (BNR fixing) High = Low; steps from price index since 2010; base year 2013 (first year of the price line)"
 Tirana,"price in salaries, 2010 = 100",official,not available,,,,,,,not rated: not available: price index since 2010 not rated
+Tirana,"price in salaries, 2010 = 100",all_data,partial,Low,4 (All data),Low,no Official index to compare,latest 2026,14 years (2013-2026),"lower of price index since 2010 Low, average net wage Low = Low; steps from price index since 2010; base year 2024 (first year with both the price line and the net wage)"
 Tirana,price index since 2010,official,not available,,,,,,,not rated: not available (no reusable official price source)
+Tirana,price index since 2010,all_data,partial,Low,4 (All data),Low,no Official index to compare,latest 2026,14 years (2013-2026),"tier 4, All data (Low), survey index; stays Low: no Official index to compare = Low"
 Tirana,price level,official,not available,,,,,,,not rated: not available (no reusable official price source)
 Tirana,price level,all_data,available,Low,4 (All data),Low,no Official level to compare,latest 2025,2 years (2024-2025),"tier 4, All data (Low); stays Low: no Official level to compare = Low"
 Tirana,"price level (all data, asking)",all_data,available,Low,4 (All data),Low,no Official level to compare,latest 2025,2 years (2024-2025),"tier 4, All data (Low); stays Low: no Official level to compare = Low"
