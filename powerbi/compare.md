@@ -108,7 +108,7 @@ With All data, Skopje, Bucharest, Athens, Tirana and Pristina gain kilograms and
 
 Set `[Show compare page]` to `FALSE ()` in `measures.dax`, regenerate the TMDL and apply it. Then:
 - Home's top links don't change (Questions · Cities · Sources). The footer's Explore column shows City profile, an empty line, then Questions & answers, in their usual places.
-- The footer button "Compare all capitals" (700, 6458) takes its destination from `[Nav: compare destination]` (section 11 of `home.md`), which turns blank, so it does nothing. You don't need to delete it. To tidy up, delete that button and hide or delete the page.
+- **If `[Show compare page]` = FALSE, delete the footer button "Compare all capitals" (700, 6458).** It has a fixed destination (the fx destination isn't available in this Desktop), so it would still open the hidden page from the empty footer line. Then hide or delete the page.
 
 ## 7. Check
 

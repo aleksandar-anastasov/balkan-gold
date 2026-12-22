@@ -105,7 +105,7 @@ Final positions (x, y, w, h), top to bottom. The sections below give each visual
 | Button: Sources | Blank button | Page navigation → Sources and licences | 1274 | 28 | 58 | 24 |
 | Button: Pick your city | Blank button | Page navigation → City profile | 56 | 480 | 188 | 52 |
 | Button: City profile | Blank button | Page navigation → City profile | 700 | 6430 | 78 | 24 |
-| Button: Compare all capitals | Blank button | Page navigation, Destination fx = `Nav: compare destination` | 700 | 6458 | 134 | 24 |
+| Button: Compare all capitals | Blank button | Page navigation → Compare all capitals (fixed; delete it if `[Show compare page]` = FALSE) | 700 | 6458 | 134 | 24 |
 | Button: Questions & answers | Blank button | Page navigation → FAQ | 700 | 6486 | 140 | 24 |
 | Button: Sources and licences | Blank button | Page navigation → Sources and licences | 916 | 6431 | 140 | 24 |
 | Button: How we calculate | Blank button | Page navigation → How we calculate | 916 | 6458 | 124 | 25 |
@@ -306,7 +306,7 @@ Insert > Buttons > **Blank**: fill, border, text, icon and shadow off in every s
 | Sources | top link | Sources and licences |
 | Pick your city | pill "Pick your city →" | City profile |
 | City profile | footer, Explore | City profile |
-| Compare all capitals | footer, Explore | `Nav: compare destination` (Compare all capitals) |
+| Compare all capitals | footer, Explore | Compare all capitals (fixed destination) |
 | Questions & answers | footer, Explore | FAQ |
 | Sources and licences | footer, About the data | Sources and licences |
 | How we calculate | footer, About the data | How we calculate |
@@ -314,7 +314,7 @@ Insert > Buttons > **Blank**: fill, border, text, icon and shadow off in every s
 
 Check them against `preview/home_desktop_buttons.png`. In Publish to web a button opens its page with one click; in Desktop, Ctrl+click.
 
-**Compare button (footer):** set the action to Page navigation, then **Destination > fx > Field value > `Nav: compare destination`** (a measure returning the page name, or blank when `[Show compare page]` is FALSE, which disables the button). The other buttons keep a fixed destination.
+**Compare button (footer):** a fixed destination, Compare all capitals (the fx destination isn't available in this Desktop). If `[Show compare page]` is set to FALSE, delete this button: the footer line goes empty but the button would still open the page.
 
 **Tab order:** Questions, Cities, Sources, Pick your city, the Data tier toggle, the Group filter, the section 1 ranked list, then the footer buttons. Hide the HTML visuals from tab order.
 
