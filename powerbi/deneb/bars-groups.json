@@ -3,7 +3,7 @@
   "data": {
     "name": "dataset"
   },
-  "description": "Home section 6. Rows: 'Group'[Group] (All capitals left out). Fields: 'Group'[Group], 'Group'[Group order], S6: block, S6: row label, S6: is member, S6: gold change, S6: salaries change. Median change since the base year in gold and in salaries per group: members solid, the rest lighter, in pairs (EU / non-EU, NATO / non-NATO, uses the euro / non-euro). Official data for all capitals: set the Group filter's Edit interactions to None on this visual. Fixed widths (170 + 280 + 280 + 2 × 24) keep the drawing inside the 944 × 520 visual (autosize fit does not apply to side-by-side views); a change that rounds to 0 reads \"0%\" with a short tick on the zero line.",
+  "description": "Home section 6. Rows: 'Group'[Group] (All capitals left out). Fields: 'Group'[Group], 'Group'[Group order], S6: block, S6: row label, S6: is member, S6: gold change, S6: salaries change. Median change since the base year in gold and in salaries per group: members solid, the rest lighter, in pairs (EU / non-EU, NATO / non-NATO, uses the euro / non-euro). Official data for all capitals: set the Group filter's Edit interactions to None on this visual. Fixed sizes (widths 170 + 280 + 280 + 2 × 24, height 430) keep the drawing inside the 944 × 520 visual (autosize fit does not apply to side-by-side views); a change that rounds to 0 reads \"0%\" with a short tick on the zero line.",
   "transform": [
     {
       "filter": "isValid(datum['S6: block'])"
@@ -12,7 +12,7 @@
   "hconcat": [
     {
       "width": 170,
-      "height": 330,
+      "height": 430,
       "title": {
         "text": " ",
         "fontSize": 12
@@ -45,7 +45,7 @@
     },
     {
       "width": 280,
-      "height": 330,
+      "height": 430,
       "title": {
         "text": "In gold, since the base year",
         "anchor": "start",
@@ -255,7 +255,7 @@
     },
     {
       "width": 280,
-      "height": 330,
+      "height": 430,
       "title": {
         "text": "In salaries, since the base year",
         "anchor": "start",

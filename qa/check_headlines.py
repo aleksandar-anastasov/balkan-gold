@@ -213,8 +213,9 @@ def guide_tables() -> list[dict]:
     ranking = re.search(r"Ranking \(price in gold, latest quarter\): (.*)\.", section)[1]
     add("page-a.md", "–", "ranking", ranking)
 
-    a5 = re.search(r"a value of (\d+) means the apartment now costs (\d+)% less gold", dax)
-    add("A5 how to read (example)", "Skopje", "price in gold, rounded", a5[1])
+    # The A5 example quotes Skopje's change in gold twice: "−47% in gold means … costs 47% less gold".
+    a5 = re.search(r"−(\d+)% in gold means a 70 m² apartment now costs (\d+)% less gold", dax)
+    add("A5 how to read (example)", "Skopje", "% less gold", a5[1])
     add("A5 how to read (example)", "Skopje", "% less gold", a5[2])
     return expected
 
@@ -741,6 +742,7 @@ def v11_city(data: dict, city: str, tier: str) -> dict:
                 usable = levels[levels["year"] <= pay.index.max()]
                 u = usable.iloc[-1]
                 row[f"years_{key}_latest"] = u["eur"] * 70 / pay[u["period_start"].year] / 12
+                row[f"years_{key}_latest_quarter"] = f"Q{(u['period_start'].month - 1) // 3 + 1} {u['period_start'].year}"
 
     second = own[(own["line_use"] == "second source") & (own["status"] == "available")]
     if tier == "All data" and len(second):
@@ -1541,6 +1543,164 @@ def v11_section6(data: dict, result: dict, tier: str, group: str) -> dict:
     return out
 
 
+V11_PROFILE_COLUMNS = [
+    ("Profile: sentence", "sentence", "text"), ("Profile: kg value", "kg_value", "text"), ("Profile: kg note", "kg_note", "text"),
+    ("Profile: years value", "years_value", "text"), ("Profile: years note", "years_note", "text"),
+    ("Profile: 12-month value", "change_value", "text"), ("Profile: 12-month note", "change_note", "text"),
+    ("Profile: rank value", "rank_value", "text"), ("Profile: rank note", "rank_note", "text"),
+    ("Profile: chart note", "chart_note", "text"), ("Profile: wage source", "wage_source", "text"),
+    ("Profile: confidence", "confidence", "text"),
+]
+
+
+def ordinal(n: int) -> str:
+    return {1: "1st", 2: "2nd", 3: "3rd"}.get(n, f"{n}th")
+
+
+def fraction_pct_text(value: float) -> str:
+    """A change rounded to a whole percent: "+6%", "−21%", "0%" (no sign at zero)."""
+    pct = dax_round(value * 100)
+    return f"+{pct:.0f}%" if pct > 0 else f"{MINUS}{-pct:.0f}%" if pct < 0 else "0%"
+
+
+def v11_profile(data: dict, result: dict, tier: str, city: str) -> dict:
+    """The City profile page for one capital ([Profile: …]), written independently of the DAX. The group is always
+    All capitals: the 12-month change uses the window all capitals share, ranks count every capital with a value."""
+    cities = result["cities"][tier]
+    c = cities[city]
+    one = lambda v: f"{dax_round(v, 1):.1f}"  # noqa: E731
+    estimate = c.get("level_tier") == "All data"
+    missing = "no € level yet" if tier == "All data" else "no official € level (see All data)"
+    out: dict = {"city": city, "estimate": estimate}
+
+    if c.get("kg_latest") is not None:
+        kb, kl = dax_round(c["kg_base"], 1), dax_round(c["kg_latest"], 1)
+        direction = (f"down from {one(c['kg_base'])} kg in {c['level_base_year']}" if kl < kb
+                     else f"up from {one(c['kg_base'])} kg in {c['level_base_year']}" if kl > kb
+                     else f"the same as in {c['level_base_year']}")
+        years = (f", and {one(c['years_avg_latest'])} years of average net pay ({one(c['years_avg_base'])} in {c['avg_base_year']})"
+                 if c.get("years_avg_latest") is not None else "")
+        sentence = f"A 70 m² apartment costs {one(c['kg_latest'])} kg of gold today, {direction}{years}."
+        out["sentence"] = sentence + (" <span style='color:#9A7B45;'>(estimate)</span>" if estimate else "")
+    elif c.get("price_in_gold") is not None:
+        def words(index: float) -> str:
+            change = dax_round(index) - 100
+            return f"{-change:.0f}% less than" if change < 0 else f"{change:.0f}% more than" if change > 0 else "about the same as"
+        sentence = f"In gold, a 70 m² apartment costs {words(c['price_in_gold'])} in {c['gold_base_year']}"
+        if c.get("price_in_salaries") is not None:
+            sentence += f"; in years of average net pay, {words(c['price_in_salaries'])} in {c['salary_base_year']}"
+        sentence += ". No € level with a matching basis, so no kilograms."
+        out["sentence"] = sentence + (" <span style='color:#9A7B45;'>(estimate)</span>" if c.get("index_tier") == "All data" else "")
+    elif tier == "All data":
+        out["sentence"] = f"No price data for {city} yet."
+    else:
+        out["sentence"] = f"No official price data for {city} that may be reused: switch to All data for estimates."
+
+    has_kg = c.get("kg_latest") is not None
+    out["kg_value"] = f"{one(c['kg_base'])} → {one(c['kg_latest'])}" if has_kg else "—"
+    out["kg_note"] = (f"kg of gold for 70 m², {c['level_base_year']} → {c['level_latest_quarter']}" + (" (estimate)" if estimate else "")
+                      if has_kg else missing)
+    has_years = has_kg and c.get("years_avg_latest") is not None
+    out["years_value"] = f"{one(c['years_avg_base'])} → {one(c['years_avg_latest'])}" if has_years else "—"
+    if not has_kg:
+        out["years_note"] = missing
+    elif not has_years:
+        out["years_note"] = "no wage data yet"
+    else:
+        note = f"years of average net pay for 70 m², {c['avg_base_year']} → {c['years_avg_latest_quarter']}"
+        if c.get("years_min_latest") is not None:
+            note += f" · minimum wage {one(c['years_min_base'])} → {one(c['years_min_latest'])}"
+        out["years_note"] = note + (" (estimate)" if estimate else "")
+
+    s5 = v11_section5(data, result, tier, "All capitals")
+    row5 = s5["cities"].get(city)
+    if row5 is None:
+        out["change_value"] = "—"
+        out["change_note"] = "no 12-month change" if tier == "All data" else "no 12-month change in Official data (see All data)"
+        out["change_estimate"] = False
+    else:
+        if c.get("window", "").endswith("(annual points)"):
+            year = int(c["window"].split(" to ")[1][:4])
+            window = f"{year - 1} → {year} (estimate, annual points)"
+        elif c.get("index_tier") == "All data":
+            window = c["window"].replace(" to ", " → ") + " (estimate, half-yearly survey index)"
+        else:
+            window = s5["window_label"]
+        out["change_value"] = fraction_pct_text(row5["eur"])
+        out["change_note"] = f"in euros, {fraction_pct_text(row5['gold'])} in gold · {window}"
+        out["change_estimate"] = bool(row5["estimate"])
+
+    def rank(key: str) -> tuple[int | None, int]:
+        values = {name: r[key] for name, r in cities.items() if r.get(key) is not None}
+        own = values.get(city)
+        return (None if own is None else sum(v < own for v in values.values()) + 1), len(values)
+
+    kg_rank, kg_n = rank("kg_latest")
+    years_rank, years_n = rank("years_avg_latest")
+    out["rank_value"] = ordinal(kg_rank) if kg_rank else "—"
+    out["rank_note"] = (f"not ranked: {missing}" if not kg_rank else f"least gold today, of {kg_n} capitals"
+                        + (f" · {ordinal(years_rank)} of {years_n} in years of pay" if years_rank else ""))
+
+    page = v11_page1(data, result, tier, "All capitals", city)
+    if c.get("price_in_gold") is None:
+        out["chart_note"] = f"{city} has no apartment price index in {'All data' if tier == 'All data' else 'Official data'}, so there is no line."
+        out["chart_how_to_read"] = None
+    else:
+        out["chart_note"] = page["conclusion"]
+        out["chart_how_to_read"] = (f"Both lines = 100 in {city}\u2019s {c['gold_base_year']} average. Gold above the apartment "
+                                    "line: the apartment costs less gold than then.")
+
+    salaries = read("salaries_annual.csv", None)
+    wage_rows = salaries[(salaries["city"] == city) & (salaries["status"] == "available")]
+    if len(wage_rows):
+        latest_wage = wage_rows.loc[wage_rows["year"].idxmax()]
+        calculated = str(latest_wage["is_calculated"]).lower() == "true"
+        out["wage_source"] = latest_wage["source_name"].split("; ")[-1] + ("; net calculated from gross" if calculated else "")
+    else:
+        out["wage_source"] = None
+
+    ratings = data["confidence"]
+
+    def rating(measure: str) -> str:
+        rows = ratings[(ratings["city"] == city) & (ratings["measure"] == measure)]
+        pick = rows[rows["tier"] == "all_data"] if tier == "All data" else rows.iloc[0:0]
+        pick = pick if len(pick) and pick["confidence"].notna().any() else rows[rows["tier"] == "official"]
+        value = pick["confidence"].iloc[0] if len(pick) else None
+        return value if isinstance(value, str) and value else "not rated"
+
+    out["confidence"] = (f"Price in gold: {rating('price in gold, 2010 = 100')}<br>Kg of gold: {rating('kg of gold per 70 m2')}"
+                         f"<br>Years of pay: {rating('months of average net salary')}")
+
+    # The price source, its type and basis ([Profile: price source]); for the preview, not in the EVALUATE.
+    prices = data["prices"]
+    own = prices[(prices["city"] == city) & (prices["source_role"] == "primary")]
+    uses = {"headline"} | ({"gap fill"} if tier == "All data" else set())
+    levels = own[own["line_use"].isin(uses) & (own["status"] == "available")]
+    source = None
+    if len(levels):
+        latest = levels["period_start"].max()
+        source = levels.loc[levels["period_start"] == latest, "level_source"].dropna()
+        source = source.iloc[0] if len(source) else None
+    index_uses = {"headline"} | ({"index gap fill"} if tier == "All data" else set())
+    indexed = own[own["line_use"].isin(index_uses) & own["index_value"].notna()]
+    basis, index_source = None, None
+    if len(indexed):
+        last = indexed[indexed["period_start"] == indexed["period_start"].max()].iloc[0]
+        index_source = last["index_source"]
+        source = source or index_source
+        note = last["note"] if isinstance(last["note"], str) else ""
+        basis = note.split("; index: ", 1)[1] if "; index: " in note else None
+    badge_rows = own[own["is_headline"] == True]  # noqa: E712
+    badge = "estimate (All data)" if estimate else (badge_rows["price_badge"].dropna().iloc[0] if len(badge_rows["price_badge"].dropna()) else "")
+    out["price_source"] = (f"{source}<br>Type: {badge}" + (f"; {basis}" if basis else "")
+                           + (f"<br>Index: {index_source}" if index_source and index_source != source else "")) if source else None
+    return out
+
+
+def v11_profile_rows(result: dict) -> dict[str, dict]:
+    return {f"{tier} · {city}": v11_profile(result["inputs"], result, tier, city) for tier in V11_TIERS for city in CITIES}
+
+
 V11_SECTION3_COLUMNS = [
     ("S3: cities with years", "ranked", 0), ("S3: cities with fewer years", "fewer", 0),
     ("S3: years base median", "base_median", 1), ("S3: median change", "median_change", 1), ("Years of average salary (latest), group median", "latest_median", 1),
@@ -1700,6 +1860,9 @@ def v11_tables(result: dict) -> dict[str, list[tuple[str, str, str]]]:
     tables["v1.1 section 6 groups"] = [(name, column, v11_text(values.get(key), kind))
                                        for name, values in v11_section6(data, result, "Official", "All capitals")["groups"].items()
                                        for column, key, kind in V11_SECTION6_GROUP_COLUMNS]
+    tables["v1.1 city profile"] = [(key, column, v11_text(values.get(field), kind))
+                                   for key, values in v11_profile_rows(result).items()
+                                   for column, field, kind in V11_PROFILE_COLUMNS]
     tables["v1.1 joins"] = [(j["join"], column, v11_text(j.get(key), kind))
                             for j in result["joins"] for column, key, kind in V11_JOIN_COLUMNS]
     return tables
@@ -1726,6 +1889,8 @@ def v11_compare_dax(export: pd.DataFrame, path: Path, ref: str | None) -> list[d
         kind, key_column, spec = "section 4 cities", "Section 4 city", V11_SECTION4_CITY_COLUMNS
     elif "Section 5 city" in columns:
         kind, key_column, spec = "section 5 cities", "Section 5 city", V11_SECTION5_CITY_COLUMNS
+    elif "Profile city" in columns:
+        kind, key_column, spec = "city profile", "Profile city", V11_PROFILE_COLUMNS
     elif "Section 6 group" in columns:
         kind, key_column, spec = "section 6 groups", "Section 6 group", V11_SECTION6_GROUP_COLUMNS
     elif "Data tier" in columns and "Group" in columns:
@@ -1738,7 +1903,7 @@ def v11_compare_dax(export: pd.DataFrame, path: Path, ref: str | None) -> list[d
     compared = [(column, key) for column, key, _ in spec if column in columns]
     if not compared:
         raise ExportError(f"v1.1 {kind} result without any column to compare ({sorted(columns)})")
-    if kind not in ("joins", "home", "page 1", "questions") and not kind.startswith("section"):
+    if kind not in ("joins", "home", "page 1", "questions", "city profile") and not kind.startswith("section"):
         unknown = sorted(set(export["Data tier"]) - set(V11_TIERS))
         if unknown:
             raise ExportError(f"unknown Data tier {unknown}; expected {list(V11_TIERS)}")
@@ -1772,6 +1937,8 @@ def v11_compare_dax(export: pd.DataFrame, path: Path, ref: str | None) -> list[d
             ours_row = SECTION_FUNCTIONS[number](result["inputs"], result, *view[1:])
         elif kind in ("section 4 cities", "section 5 cities"):
             ours_row = v11_section_city_rows(result, kind).get(line[key_column], {})
+        elif kind == "city profile":
+            ours_row = v11_profile_rows(result).get(line[key_column], {})
         elif kind == "section 6 groups":
             ours_row = v11_section6(result["inputs"], result, "Official", "All capitals")["groups"].get(line[key_column], {})
         elif kind == "groups":

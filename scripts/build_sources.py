@@ -27,8 +27,12 @@ CAPITALS = ["Skopje", "Belgrade", "Sofia", "Zagreb", "Ljubljana", "Bucharest", "
             "Podgorica", "Pristina"]
 CURRENCY_CITIES = {"MKD": "Skopje", "RSD": "Belgrade", "BGN": "Sofia", "HRK": "Zagreb", "RON": "Bucharest",
                    "ALL": "Tirana", "BAM": "Sarajevo"}
-USE_ORDER = ["gold price", "exchange rates", "price level", "price index", "price cross-check", "net wage",
-             "minimum wage", "inflation"]
+USE_ORDER = ["gold price", "exchange rates", "price level", "second source", "price index", "price cross-check",
+             "net wage", "minimum wage", "inflation"]
+# BIS series are credited "BIS, based on <national compiler>": the sources page names the compilers in short.
+BIS_PREFIX = "BIS, based on "
+COMPILER_SHORT = {"National Bank of the Republic of North Macedonia": "NBRM",
+                  "Serbian national sources (RGZ from 2017)": "RGZ Serbia"}
 TERMS = {"attribution required", "open licence", "cited figure"}
 # "cited figure" (decision 2026-12-21): one aggregate figure (one EUR/m2 for a city and period) cited with attribution
 # in this non-commercial project, whatever the site's terms; allowed for All-data anchors only, never Official data.
@@ -49,8 +53,11 @@ def published_uses() -> pd.DataFrame:
     prices = prices[prices["status"] != "under review"]
     primary, crosscheck = prices[prices["source_role"] == "primary"], prices[prices["source_role"] == "crosscheck"]
     frames = [
-        primary.loc[primary["eur_per_m2"].notna(), ["level_source", "city", "tier"]]
-               .rename(columns={"level_source": "source_name"}).assign(used_for="price level"),
+        primary.loc[primary["eur_per_m2"].notna(), ["level_source", "city", "tier", "line_use"]]
+               .rename(columns={"level_source": "source_name"})
+               # A second-source line is a marker next to the city's own value, never the value: named apart.
+               .assign(used_for=lambda f: f["line_use"].map({"second source": "second source"}).fillna("price level"))
+               .drop(columns="line_use"),
         primary.loc[primary["index_value"].notna(), ["index_source", "city", "tier"]]
                .rename(columns={"index_source": "source_name"}).assign(used_for="price index"),
         crosscheck.loc[crosscheck["eur_per_m2"].notna(), ["level_source", "city", "tier"]]
@@ -109,8 +116,24 @@ def build() -> pd.DataFrame:
             city_text = "all except " + " and ".join(missing)
         else:
             city_text = ", ".join(c for c in CAPITALS if c in cities)
+        used = [u for u in USE_ORDER if u in set(group["used_for"])]
+        city_sets = {u: [c for c in CAPITALS if c in set(group.loc[group["used_for"] == u, "city"])] for u in used}
+        if tier == "all_data" and len(used) > 1 and len({tuple(v) for v in city_sets.values()}) > 1:
+            # All data: say which capitals each use covers (Deloitte: levels for some, second source for others).
+            used_text = ", ".join(f"{u} ({', '.join(city_sets[u])})" for u in used)
+        else:
+            used_text = ", ".join(used)
+        names = list(group["source_name"].unique())
+        if names and all(n.startswith(BIS_PREFIX) for n in names):
+            by_city = group.assign(order=group["city"].map(CAPITALS.index)).sort_values("order")
+            compilers = []
+            for name in by_city["source_name"]:
+                short = COMPILER_SHORT.get(name[len(BIS_PREFIX):], name[len(BIS_PREFIX):])
+                if short not in compilers:
+                    compilers.append(short)
+            used_text += f" (based on {', '.join(compilers)})"
         rows.append({"publisher": publisher, "tier": tier,
-                     "used_for": ", ".join(u for u in USE_ORDER if u in set(group["used_for"])),
+                     "used_for": used_text,
                      "cities": city_text,
                      "source_names": " | ".join(sorted(group["source_name"].unique()))})
     table = publishers.merge(pd.DataFrame(rows), on="publisher", how="inner")

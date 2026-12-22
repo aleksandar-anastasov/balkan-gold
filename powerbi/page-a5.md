@@ -33,6 +33,8 @@ Use the HTML Content settings from `page-a.md`, section 3. Turn **Allow opening 
 | How to read | `HTML A5 how to read` | 976 | 104 | 440 | 642 |
 | Footer | `HTML footer A5` | 24 | 762 | 1392 | 32 |
 
+**Since the hidden-pages round (v1.1):** the sources table has two groups (Official, All data) and needs 760 px. Page A5 is replaced by the hidden page Sources and licences (`home.md` section 12, canvas 1440 × 980); on A5 itself, at 642 px, the table's last rows are cut.
+
 ## 3. What each block shows
 
 ### Sources

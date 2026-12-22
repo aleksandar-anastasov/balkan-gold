@@ -1588,59 +1588,80 @@ DEFINE
 
     // format: | folder: Page A5
     MEASURE _Measures[HTML A5 sources] =
-        // One row per publisher from the Sources table (sources.csv): linked name, use, cities, reuse terms (linked).
-        VAR CellStyle = "padding:6px 10px 6px 0;border-bottom:1px solid #EFE9DC;vertical-align:top;"
+        // One row per publisher from the Sources table (sources.csv), in two groups: Official, then All data.
+        // A publisher already listed under Official (BIS, KAS) is not repeated under All data.
+        VAR CellStyle = "padding:3px 8px 3px 0;border-bottom:1px solid #EFE9DC;vertical-align:top;"
         VAR HeadStyle = "padding:0 10px 6px 0;border-bottom:1px solid #E3DCCB;text-align:left;font-size:11px;font-weight:600;letter-spacing:1px;color:#5E6B62;"
+        VAR GroupStyle = "padding:10px 0 3px 0;border-bottom:1px solid #E3DCCB;font-size:11px;font-weight:600;letter-spacing:1px;color:#B08D57;"
+        VAR OfficialPublishers =
+            CALCULATETABLE ( VALUES ( Sources[publisher] ), Sources[tier] = "official" )
+        VAR ShownRows =
+            FILTER (
+                Sources,
+                Sources[tier] = "official"
+                    || NOT ( Sources[publisher] IN OfficialPublishers )
+            )
+        VAR FirstAllDataRow =
+            MINX ( FILTER ( ShownRows, Sources[tier] = "all_data" ), Sources[sort_order] )
         VAR SourceRows =
             CONCATENATEX (
-                FILTER ( Sources, Sources[tier] = "official" ),
-                "<tr>"
-                    & "<td style='" & CellStyle & "width:36%;'><a href='" & SUBSTITUTE ( Sources[publisher_url], "&", "&amp;" ) & "' target='_blank' style='color:#1F3A2E;font-weight:600;text-decoration:none;'>"
+                ShownRows,
+                IF (
+                    Sources[tier] = "all_data" && Sources[sort_order] = FirstAllDataRow,
+                    "<tr><td colspan='4' style='" & GroupStyle & "'>ALL DATA (ESTIMATES, CITED FIGURES)</td></tr>"
+                )
+                    & "<tr>"
+                    & "<td style='" & CellStyle & "width:30%;'><a href='" & SUBSTITUTE ( Sources[publisher_url], "&", "&amp;" ) & "' target='_blank' style='color:#1F3A2E;font-weight:600;text-decoration:none;'>"
                     & SUBSTITUTE ( Sources[publisher], "&", "&amp;" ) & "</a></td>"
-                    & "<td style='" & CellStyle & "width:24%;'>" & Sources[used_for] & "</td>"
-                    & "<td style='" & CellStyle & "width:24%;color:#5E6B62;'>" & Sources[cities] & "</td>"
-                    & "<td style='" & CellStyle & "width:16%;'><a href='" & SUBSTITUTE ( Sources[terms_url], "&", "&amp;" ) & "' target='_blank' style='color:#5E6B62;'>"
+                    & "<td style='" & CellStyle & "width:27%;'>" & Sources[used_for] & "</td>"
+                    & "<td style='" & CellStyle & "width:21%;color:#5E6B62;'>" & Sources[cities] & "</td>"
+                    & "<td style='" & CellStyle & "width:22%;'><a href='" & SUBSTITUTE ( Sources[terms_url], "&", "&amp;" ) & "' target='_blank' style='color:#5E6B62;'>"
                     & Sources[reuse_short] & "</a></td>"
                     & "</tr>",
                 "",
+                Sources[tier], DESC,
                 Sources[sort_order], ASC
             )
         RETURN
             [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
                 & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>Sources</div>"
-                & "<div style='font-size:12px;color:#5E6B62;margin:2px 0 10px;'>Official statistics only, each used under its published terms. Click a name for the data, or the terms for the licence.</div>"
-                & "<table style='width:100%;border-collapse:collapse;font-size:12px;color:#1E2B24;'>"
+                & "<div style='font-size:12px;line-height:1.45;color:#5E6B62;margin:2px 0 10px;'>Each source is used under its published terms. Official: statistics offices, central banks and the BIS. "
+                & "All data: single published figures, cited with attribution and shown as estimates. Click a name for the data, or the terms for the licence.</div>"
+                & "<table style='width:100%;border-collapse:collapse;font-size:11.5px;line-height:1.3;color:#1E2B24;'>"
                 & "<tr><th style='" & HeadStyle & "'>SOURCE</th><th style='" & HeadStyle & "'>USED FOR</th><th style='" & HeadStyle & "'>CITIES</th><th style='" & HeadStyle & "'>REUSE</th></tr>"
+                & "<tr><td colspan='4' style='" & GroupStyle & "padding-top:8px;'>OFFICIAL</td></tr>"
                 & SourceRows
                 & "</table>"
                 & "</div>"
 
     // format: | folder: Page A5
     MEASURE _Measures[HTML A5 how to read] =
-        // Fixed text for a general reader. Numbers quoted here (Skopje 53) are examples; keep them in step with page A.
-        VAR PointStyle = "margin:0 0 12px 0;font-size:13px;line-height:1.45;color:#1E2B24;"
+        // Fixed text for a general reader, in the words Home uses: changes in %, no index numbers.
+        VAR PointStyle = "margin:0 0 11px 0;font-size:13px;line-height:1.45;color:#1E2B24;"
         VAR LeadStyle = "font-weight:600;color:#1F3A2E;"
+        VAR EstimateTag = "<span style='color:#9A7B45;'>(estimate)</span>"
         RETURN
             [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
-                & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;margin-bottom:12px;'>How to read this dashboard</div>"
-                & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Two yardsticks.</span> "
-                & "“Price in gold” compares how apartment prices moved with how the gold price moved. “Price in salaries” does the same with average take-home pay. "
-                & "Both are 100 for the starting year's average: a value of 53 means the apartment now costs 47% less gold than then. "
-                & "Because the base is a whole year's average, a quarterly line can start above or below 100.</p>"
+                & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;margin-bottom:10px;'>How to read this dashboard</div>"
+                & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Price in gold, price in salaries.</span> "
+                & "How apartment prices moved compared with the gold price, or with average take-home pay. "
+                & "−47% in gold means a 70 m² apartment now costs 47% less gold than in the starting year.</p>"
                 & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Starting year.</span> "
-                & "2010 for most cities (2010 average = 100). Where a city’s data begins later, its own first year is the start, and the dashboard says so (Sarajevo, Podgorica, Pristina).</p>"
-                & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Some cities show no euro price.</span> "
-                & "Skopje, Athens and Pristina publish how prices change, but no official price per m² that matches. They take part in every comparison, without a € figure.</p>"
-                & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Bucharest and Tirana.</span> "
-                & "Bucharest’s index counts sales of existing flats, quality-adjusted (INS), not asking prices. Tirana has no official price data that may be reused.</p>"
+                & "The 2010 average for most capitals. Where data begins later (Sarajevo, Podgorica, Pristina), the capital’s first year, and the dashboard says so.</p>"
+                & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Official and All data.</span> "
+                & "Official, the default, uses official statistics only. All data fills gaps with single published figures (Deloitte, a central bank report, listing averages, a central bank survey), marked " & EstimateTag & " and rated Low. It never replaces an official value.</p>"
+                & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Capitals without an official € price.</span> "
+                & "Skopje, Athens and Pristina publish how prices change, but no matching price per m²: their € levels are estimates in All data. "
+                & "Bucharest is Official for price changes (sales of existing flats, quality-adjusted, INS), with no € level. "
+                & "Tirana has no official price data that may be reused; in All data, a Bank of Albania survey gives its price changes.</p>"
+                & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Bases differ.</span> "
+                & "Some capitals count sold flats, some new-builds, some asking prices. Each figure names its type; changes compare better than € levels.</p>"
                 & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Take-home pay.</span> "
-                & "Average net wages from national statistics offices. Sofia, Athens and Bucharest use Eurostat’s estimate for a single worker on the average wage. "
-                & "Net minimum wages are worked out from the gross minimum wage and each country’s tax rules.</p>"
+                & "Average net wages from national statistics offices; Eurostat’s single-worker estimate for Sofia, Athens and Bucharest; Tirana’s worked out from gross pay and the tax rules.</p>"
                 & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Confidence: High, Medium, Low.</span> "
-                & "High means official figures measured directly. A rating drops for estimates, listing prices, a short history, old data, or a second source that disagrees.</p>"
+                & "High means official figures measured directly. A rating drops for estimates, asking prices, a short history, old data, or a second source that disagrees.</p>"
                 & "<p style='" & PointStyle & "margin-bottom:0;'><span style='" & LeadStyle & "'>Updates.</span> "
-                & "Gold and exchange rates every week; prices, wages and inflation whenever each office publishes. All values are in euros, converted at the rate of the same period. "
-                & "The header shows the latest gold date, and each figure names its quarter.</p>"
+                & "Gold and exchange rates weekly; prices, wages and inflation when each office publishes. All values in euros, at the rate of the same period; each figure names its quarter.</p>"
                 & "</div>"
 
     // format: | folder: Page A5
@@ -5390,6 +5411,479 @@ DEFINE
             & "<div style='height:40px;margin-top:4px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:30px;font-weight:600;line-height:40px;letter-spacing:-0.3px;color:#1F3A2E;'>About this project</div></div>"
 
     // format: | folder: v1.1 Hidden pages
+    MEASURE _Measures[HTML page how we calculate content] =
+        // The methodology in plain words (docs/methodology.md is the full version). Text only: the preview renders
+        // this measure's own text (render_hidden.py), so keep it to literals, VARs and [HTML reset].
+        VAR HeadStyle = "height:22px;font-size:15px;font-weight:600;line-height:22px;color:#1F3A2E;white-space:nowrap;overflow:hidden;"
+        VAR BodyStyle = "margin-top:4px;font-size:13px;line-height:1.5;color:#3E4B43;"
+        VAR BlockStyle = "margin-bottom:22px;"
+        VAR ColumnStyle = "flex:1;min-width:0;box-sizing:border-box;"
+        VAR GapStyle = "flex:none;width:40px;"
+        RETURN
+            [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;background:transparent;'>"
+                & "<div style='" & ColumnStyle & "'>"
+                & "<div style='" & BlockStyle & "'><div style='" & HeadStyle & "'>Price in gold</div><div style='" & BodyStyle & "'>"
+                & "We follow two prices in euros: an apartment and a kilogram of gold. Price in gold is the first divided by the second, set to 100 in the base year. 60 means the same apartment now costs 40% less gold than then.</div></div>"
+                & "<div style='" & BlockStyle & "'><div style='" & HeadStyle & "'>The base year</div><div style='" & BodyStyle & "'>"
+                & "100 is the average of the base year: 2010 for most capitals, later where a series starts later (Sarajevo 2015, Pristina 2018; Tirana 2013 in All data). Because it is a yearly average, a quarterly line can start a little above or below 100.</div></div>"
+                & "<div style='" & BlockStyle & "'><div style='" & HeadStyle & "'>Kilograms of gold and years of pay</div><div style='" & BodyStyle & "'>"
+                & "Where a capital publishes an average price per m², we price a whole apartment: 70 m² × € per m², divided by the price of a kilogram of gold, or by a year of average net pay. Where only a price index exists (Skopje, Athens, Pristina, Bucharest), we show changes, not kilograms.</div></div>"
+                & "<div style='" & BlockStyle & "'><div style='" & HeadStyle & "'>Net wages</div><div style='" & BodyStyle & "'>"
+                & "Average net pay for the whole country (for Sarajevo, the Federation of BiH), as each statistics office publishes it. Where only gross pay is published (Albania), we calculate net from the tax rules for a single employee without children. Sofia, Athens and Bucharest use Eurostat’s net figure for a single worker on the average wage. The current year is the average of the last 12 published months.</div></div>"
+                & "</div><div style='" & GapStyle & "'></div><div style='" & ColumnStyle & "'>"
+                & "<div style='" & BlockStyle & "'><div style='" & HeadStyle & "'>The last 12 months</div><div style='" & BodyStyle & "'>"
+                & "Capitals publish at different times, so each group is compared over one window: the latest quarter all of its capitals have, against the same quarter a year earlier. A capital that publishes early is not measured on newer data than the rest.</div></div>"
+                & "<div style='" & BlockStyle & "'><div style='" & HeadStyle & "'>Official and All data</div><div style='" & BodyStyle & "'>"
+                & "Official, the default, uses official statistics only. All data fills gaps where no official value exists, with single cited figures from other sources: the Deloitte Property Index, listing averages, the Bank of Albania survey. They are marked as estimates (hollow marks, a lighter colour, “estimate”) and never replace an official number.</div></div>"
+                & "<div style='" & BlockStyle & "'><div style='" & HeadStyle & "'>Confidence</div><div style='" & BodyStyle & "'>"
+                & "High, Medium or Low for each capital and number. The source sets the start (official statistics start High, calculated net wages Medium), the basis can cap it (asking prices and estimates are Low at most), and it drops a level when a second source disagrees by more than 10%, when the data are out of date, or when years are missing.</div></div>"
+                & "</div><div style='" & GapStyle & "'></div><div style='" & ColumnStyle & "'>"
+                & "<div style='" & BlockStyle & "'><div style='" & HeadStyle & "'>Different bases</div><div style='" & BodyStyle & "'>"
+                & "Capitals measure prices differently: recorded sales, new-build sales, bank valuations, surveys or asking prices. Changes since the base year compare well; € levels only roughly. Each capital’s basis is named next to its source.</div></div>"
+                & "<div style='" & BlockStyle & "'><div style='" & HeadStyle & "'>Rounding</div><div style='" & BodyStyle & "'>"
+                & "A change is the rounded index minus 100, so it always matches the index: 56 reads −44%. A change that rounds to 0% counts as about the same.</div></div>"
+                & "<div style='" & BlockStyle & "'><div style='" & HeadStyle & "'>Euros</div><div style='" & BodyStyle & "'>"
+                & "Every value is in euros. Local currencies are converted at the average exchange rate of the same period; gold comes from the National Bank of Romania, converted to € per kg.</div></div>"
+                & "</div></div>"
+
+    // format: | folder: v1.1 Hidden pages
+    MEASURE _Measures[HTML page about content] =
+        // Why, what and how, in Aleksandar's words. Text only, like the page above (render_hidden.py); the LinkedIn links
+        // appear once their URLs are set in the Footer: measures.
+        VAR HeadStyle = "height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;white-space:nowrap;overflow:hidden;"
+        VAR BodyStyle = "margin-top:8px;font-size:15px;line-height:1.55;color:#3E4B43;"
+        VAR BlockStyle = "margin-bottom:28px;"
+        VAR LinkStyle = "color:#1F3A2E;font-weight:600;text-decoration:none;"
+        VAR PostLink =
+            IF ( [Footer: first post URL] <> "", " <a href='" & [Footer: first post URL] & "' target='_blank' style='" & LinkStyle & "'>Read the first post ↗</a>" )
+        VAR LinkedInLink =
+            IF (
+                [Footer: LinkedIn URL] <> "",
+                "<a href='" & [Footer: LinkedIn URL] & "' target='_blank' style='" & LinkStyle & "'>message me on LinkedIn ↗</a>",
+                "message me on LinkedIn"
+            )
+        RETURN
+            [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;max-width:760px;background:transparent;'>"
+                & "<div style='" & BlockStyle & "'><div style='" & HeadStyle & "'>WHY</div><div style='" & BodyStyle & "'>"
+                & "In December 2025 I worked out what an apartment in Skopje costs in gold. A year on, this is the follow-up: the same question for 11 Balkan capitals, and in years of net pay as well as gold." & PostLink & "</div></div>"
+                & "<div style='" & BlockStyle & "'><div style='" & HeadStyle & "'>WHAT</div><div style='" & BodyStyle & "'>"
+                & "What a 70 m² apartment costs in Skopje, Belgrade, Sofia, Zagreb, Ljubljana, Bucharest, Athens, Tirana, Sarajevo, Podgorica and Pristina: in euros, in kilograms of gold and in years of average net pay, from 2010 to today. Gold and exchange rates are refreshed every week, prices and wages when the sources publish.</div></div>"
+                & "<div style='" & BlockStyle & "'><div style='" & HeadStyle & "'>HOW</div><div style='" & BodyStyle & "'>"
+                & "Scripts fetch every number from free public sources, check it and publish it on GitHub each week, and Power BI reads the files from there. A few reviewed figures, such as tax rules and one price level for some cities, sit in documented files. The code and the data are open for anyone to check.</div></div>"
+                & "<div style='" & BlockStyle & "'><div style='" & HeadStyle & "'>NON-COMMERCIAL</div><div style='" & BodyStyle & "'>"
+                & "No ads, no paywall, no sponsors. The sources are credited on the Sources and licences page.</div></div>"
+                & "<div style='" & BlockStyle & "'><div style='" & HeadStyle & "'>CONTACT</div><div style='" & BodyStyle & "'>"
+                & "Spotted a mistake, or know a better source for your city? Please " & LinkedInLink & ". Corrections are welcome.</div></div>"
+                & "<div style='font-size:13px;line-height:1.5;color:#5E6B62;'>Aleksandar Anastasov · 2DATAiL</div>"
+                & "</div>"
+
+    // ---- v1.1 City profile (hidden page, city-profile.md) ------------------------------------------------
+    // One capital, chosen in the page's HighlightCity button slicer (single select, Skopje first). Every value is the
+    // capital's own measure read for it alone: CALCULATE ( …, DimCity[city] = CityName ). The tier follows the Data
+    // tier toggle (synced with Home); the group is always "All capitals" (no Group filter on the page), so the
+    // 12-month change uses the window all capitals share and ranks count every capital with a value.
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[Profile city] =
+        SELECTEDVALUE ( HighlightCity[city] )
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[Profile country] =
+        VAR CityName = [Profile city]
+        RETURN
+            CALCULATE ( SELECTEDVALUE ( DimCity[country] ), DimCity[city] = CityName )
+
+    // format: 0.00 | folder: v1.1 City profile
+    MEASURE _Measures[Profile: kg base] =
+        VAR CityName = [Profile city]
+        RETURN
+            CALCULATE ( [Kg of gold per 70 m² (base year)], DimCity[city] = CityName )
+
+    // format: 0.00 | folder: v1.1 City profile
+    MEASURE _Measures[Profile: kg latest] =
+        VAR CityName = [Profile city]
+        RETURN
+            CALCULATE ( [Kg of gold per 70 m² (latest)], DimCity[city] = CityName )
+
+    // format: 0.0 | folder: v1.1 City profile
+    MEASURE _Measures[Profile: years base] =
+        VAR CityName = [Profile city]
+        RETURN
+            CALCULATE ( [Years of average net salary per 70 m² (base year)], DimCity[city] = CityName )
+
+    // format: 0.0 | folder: v1.1 City profile
+    MEASURE _Measures[Profile: years latest] =
+        VAR CityName = [Profile city]
+        RETURN
+            CALCULATE ( [Years of average net salary per 70 m² (latest)], DimCity[city] = CityName )
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[Profile: is estimate] =
+        // 1 when the capital's € level comes from All data (a gap fill, shown as an estimate).
+        VAR CityName = [Profile city]
+        RETURN
+            IF ( CALCULATE ( [€ level tier], DimCity[city] = CityName ) = "All data", 1, 0 )
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[Profile: kg rank] =
+        // 1 = the least gold for 70 m² today, among the capitals with a € level in the selected tier.
+        VAR CityKg = [Profile: kg latest]
+        VAR RankedCities =
+            CALCULATETABLE (
+                FILTER ( ADDCOLUMNS ( VALUES ( DimCity[city] ), "@Kg", [Kg of gold per 70 m² (latest)] ), NOT ISBLANK ( [@Kg] ) ),
+                REMOVEFILTERS ( DimCity )
+            )
+        RETURN
+            IF ( NOT ISBLANK ( CityKg ), COUNTROWS ( FILTER ( RankedCities, [@Kg] < CityKg ) ) + 1 )
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[Profile: kg ranked] =
+        COUNTROWS (
+            CALCULATETABLE (
+                FILTER ( ADDCOLUMNS ( VALUES ( DimCity[city] ), "@Kg", [Kg of gold per 70 m² (latest)] ), NOT ISBLANK ( [@Kg] ) ),
+                REMOVEFILTERS ( DimCity )
+            )
+        )
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[Profile: years rank] =
+        // 1 = the fewest years of average net pay for 70 m² today.
+        VAR CityYears = [Profile: years latest]
+        VAR RankedCities =
+            CALCULATETABLE (
+                FILTER ( ADDCOLUMNS ( VALUES ( DimCity[city] ), "@Years", [Years of average net salary per 70 m² (latest)] ), NOT ISBLANK ( [@Years] ) ),
+                REMOVEFILTERS ( DimCity )
+            )
+        RETURN
+            IF ( NOT ISBLANK ( CityYears ), COUNTROWS ( FILTER ( RankedCities, [@Years] < CityYears ) ) + 1 )
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[Profile: years ranked] =
+        COUNTROWS (
+            CALCULATETABLE (
+                FILTER ( ADDCOLUMNS ( VALUES ( DimCity[city] ), "@Years", [Years of average net salary per 70 m² (latest)] ), NOT ISBLANK ( [@Years] ) ),
+                REMOVEFILTERS ( DimCity )
+            )
+        )
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[Profile: missing level note] =
+        // The quiet note where the capital has no € level: the same words as Home's dumbbells.
+        IF ( [All data selected], "no € level yet", "no official € level (see All data)" )
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[Profile: sentence] =
+        // The answer under the capital's name: kilograms of gold and years of pay where it has a € level; otherwise
+        // the change in gold and in pay since its base year (index only); otherwise why there is nothing.
+        VAR CityName = [Profile city]
+        VAR KgBase = [Profile: kg base]
+        VAR KgLatest = [Profile: kg latest]
+        VAR YearsBase = [Profile: years base]
+        VAR YearsLatest = [Profile: years latest]
+        VAR LevelBaseYear = CALCULATE ( [Level base year], DimCity[city] = CityName )
+        VAR SalaryBaseYear = CALCULATE ( [Average salary base year], DimCity[city] = CityName )
+        VAR KgBaseText = FORMAT ( ROUND ( KgBase, 1 ), "0.0", "en-US" )
+        VAR KgLatestText = FORMAT ( ROUND ( KgLatest, 1 ), "0.0", "en-US" )
+        VAR KgDirection =
+            SWITCH (
+                TRUE (),
+                ROUND ( KgLatest, 1 ) < ROUND ( KgBase, 1 ), "down from " & KgBaseText & " kg in " & LevelBaseYear,
+                ROUND ( KgLatest, 1 ) > ROUND ( KgBase, 1 ), "up from " & KgBaseText & " kg in " & LevelBaseYear,
+                "the same as in " & LevelBaseYear
+            )
+        VAR YearsClause =
+            IF (
+                NOT ISBLANK ( YearsLatest ),
+                ", and " & FORMAT ( ROUND ( YearsLatest, 1 ), "0.0", "en-US" ) & " years of average net pay ("
+                    & FORMAT ( ROUND ( YearsBase, 1 ), "0.0", "en-US" ) & " in " & SalaryBaseYear & ")"
+            )
+        VAR LevelSentence = "A 70 m² apartment costs " & KgLatestText & " kg of gold today, " & KgDirection & YearsClause & "."
+        VAR GoldIndex = CALCULATE ( [Price in gold (latest)], DimCity[city] = CityName )
+        VAR SalaryIndex = CALCULATE ( [Price in salaries (latest)], DimCity[city] = CityName )
+        VAR GoldBaseYear = CALCULATE ( [Index base year], DimCity[city] = CityName )
+        VAR PayBaseYear = CALCULATE ( [Price in salaries base year], DimCity[city] = CityName )
+        VAR GoldChange = ROUND ( GoldIndex, 0 ) - 100
+        VAR PayChange = ROUND ( SalaryIndex, 0 ) - 100
+        VAR GoldWords =
+            SWITCH ( TRUE (), GoldChange < 0, -GoldChange & "% less than", GoldChange > 0, GoldChange & "% more than", "about the same as" )
+        VAR PayWords =
+            SWITCH ( TRUE (), PayChange < 0, -PayChange & "% less than", PayChange > 0, PayChange & "% more than", "about the same as" )
+        VAR IndexSentence =
+            "In gold, a 70 m² apartment costs " & GoldWords & " in " & GoldBaseYear
+                & IF ( NOT ISBLANK ( SalaryIndex ), "; in years of average net pay, " & PayWords & " in " & PayBaseYear )
+                & ". No € level with a matching basis, so no kilograms."
+        VAR IndexEstimate = CALCULATE ( [Index tier], DimCity[city] = CityName ) = "All data"
+        VAR EstimateTag = " <span style='color:#9A7B45;'>(estimate)</span>"
+        RETURN
+            SWITCH (
+                TRUE (),
+                ISBLANK ( CityName ), "Pick a capital above.",
+                NOT ISBLANK ( KgLatest ), LevelSentence & IF ( [Profile: is estimate] = 1, EstimateTag ),
+                NOT ISBLANK ( GoldIndex ), IndexSentence & IF ( IndexEstimate, EstimateTag ),
+                [All data selected], "No price data for " & CityName & " yet.",
+                "No official price data for " & CityName & " that may be reused: switch to All data for estimates."
+            )
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[Profile: kg value] =
+        VAR KgBase = [Profile: kg base]
+        VAR KgLatest = [Profile: kg latest]
+        RETURN
+            IF (
+                ISBLANK ( KgLatest ),
+                "—",
+                FORMAT ( ROUND ( KgBase, 1 ), "0.0", "en-US" ) & " → " & FORMAT ( ROUND ( KgLatest, 1 ), "0.0", "en-US" )
+            )
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[Profile: kg note] =
+        VAR CityName = [Profile city]
+        VAR LatestStart = CALCULATE ( [Latest price quarter], DimCity[city] = CityName )
+        RETURN
+            IF (
+                ISBLANK ( [Profile: kg latest] ),
+                [Profile: missing level note],
+                "kg of gold for 70 m², " & CALCULATE ( [Level base year], DimCity[city] = CityName ) & " → Q"
+                    & QUARTER ( LatestStart ) & " " & YEAR ( LatestStart )
+                    & IF ( [Profile: is estimate] = 1, " (estimate)" )
+            )
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[Profile: years value] =
+        VAR YearsBase = [Profile: years base]
+        VAR YearsLatest = [Profile: years latest]
+        RETURN
+            IF (
+                ISBLANK ( YearsLatest ),
+                "—",
+                FORMAT ( ROUND ( YearsBase, 1 ), "0.0", "en-US" ) & " → " & FORMAT ( ROUND ( YearsLatest, 1 ), "0.0", "en-US" )
+            )
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[Profile: years note] =
+        VAR CityName = [Profile city]
+        VAR LatestStart = CALCULATE ( [Months of average salary quarter], DimCity[city] = CityName )
+        VAR MinimumBase = CALCULATE ( [Years of minimum net salary per 70 m² (base year)], DimCity[city] = CityName )
+        VAR MinimumLatest = CALCULATE ( [Years of minimum net salary per 70 m² (latest)], DimCity[city] = CityName )
+        RETURN
+            SWITCH (
+                TRUE (),
+                ISBLANK ( [Profile: kg latest] ), [Profile: missing level note],
+                ISBLANK ( [Profile: years latest] ), "no wage data yet",
+                "years of average net pay for 70 m², " & CALCULATE ( [Average salary base year], DimCity[city] = CityName )
+                    & " → Q" & QUARTER ( LatestStart ) & " " & YEAR ( LatestStart )
+                    & IF (
+                        NOT ISBLANK ( MinimumLatest ),
+                        " · minimum wage " & FORMAT ( ROUND ( MinimumBase, 1 ), "0.0", "en-US" ) & " → "
+                            & FORMAT ( ROUND ( MinimumLatest, 1 ), "0.0", "en-US" )
+                    )
+                    & IF ( [Profile: is estimate] = 1, " (estimate)" )
+            )
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[Profile: 12-month value] =
+        // The € change over the window all capitals share (section 5's chart value for this capital).
+        VAR CityName = [Profile city]
+        VAR ChangePct = ROUND ( CALCULATE ( [S5: € change], DimCity[city] = CityName ) * 100, 0 )
+        RETURN
+            SWITCH (
+                TRUE (),
+                ISBLANK ( CALCULATE ( [S5: € change], DimCity[city] = CityName ) ), "—",
+                ChangePct > 0, "+" & ChangePct & "%",
+                ChangePct < 0, UNICHAR ( 8722 ) & -ChangePct & "%",
+                "0%"
+            )
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[Profile: 12-month is estimate] =
+        VAR CityName = [Profile city]
+        RETURN
+            CALCULATE ( [S5: is estimate], DimCity[city] = CityName )
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[Profile: 12-month note] =
+        VAR CityName = [Profile city]
+        VAR GoldValue = CALCULATE ( [S5: gold change], DimCity[city] = CityName )
+        VAR GoldPct = ROUND ( GoldValue * 100, 0 )
+        VAR GoldText =
+            SWITCH ( TRUE (), GoldPct > 0, "+" & GoldPct & "%", GoldPct < 0, UNICHAR ( 8722 ) & -GoldPct & "%", "0%" )
+        RETURN
+            IF (
+                ISBLANK ( CALCULATE ( [S5: € change], DimCity[city] = CityName ) ),
+                CALCULATE ( [S5: missing note], DimCity[city] = CityName ),
+                "in euros, " & GoldText & " in gold · " & CALCULATE ( [S5: window label], DimCity[city] = CityName )
+            )
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[Profile: rank value] =
+        VAR KgRank = [Profile: kg rank]
+        RETURN
+            IF ( ISBLANK ( KgRank ), "—", SWITCH ( KgRank, 1, "1st", 2, "2nd", 3, "3rd", KgRank & "th" ) )
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[Profile: rank note] =
+        VAR YearsRank = [Profile: years rank]
+        RETURN
+            IF (
+                ISBLANK ( [Profile: kg rank] ),
+                "not ranked: " & [Profile: missing level note],
+                "least gold today, of " & [Profile: kg ranked] & " capitals"
+                    & IF (
+                        NOT ISBLANK ( YearsRank ),
+                        " · " & SWITCH ( YearsRank, 1, "1st", 2, "2nd", 3, "3rd", YearsRank & "th" ) & " of "
+                            & [Profile: years ranked] & " in years of pay"
+                    )
+            )
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[Profile: chart note] =
+        // Under the chart: section 1's sentence for this capital ([P1: conclusion] follows HighlightCity), or why there
+        // is no line.
+        VAR CityName = [Profile city]
+        VAR GoldIndex = CALCULATE ( [Price in gold (latest)], DimCity[city] = CityName )
+        RETURN
+            SWITCH (
+                TRUE (),
+                ISBLANK ( CityName ), "",
+                ISBLANK ( GoldIndex ), CityName & " has no apartment price index in " & IF ( [All data selected], "All data", "Official data" ) & ", so there is no line.",
+                [P1: conclusion]
+            )
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[Profile: chart how to read] =
+        VAR CityName = [Profile city]
+        VAR GoldBaseYear = CALCULATE ( [Index base year], DimCity[city] = CityName )
+        RETURN
+            IF (
+                NOT ISBLANK ( CALCULATE ( [Price in gold (latest)], DimCity[city] = CityName ) ),
+                "Both lines = 100 in " & CityName & "’s " & GoldBaseYear & " average. Gold above the apartment line: the apartment costs less gold than then."
+            )
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[Profile: price source] =
+        // The source of the price the capital shows, its type and, where it matters, its basis; then the index the
+        // chart draws, where that is another source.
+        VAR CityName = [Profile city]
+        VAR SourceText = CALCULATE ( [Source label], DimCity[city] = CityName )
+        VAR BadgeText =
+            IF (
+                [Profile: is estimate] = 1,
+                "estimate (All data)",
+                CALCULATE ( [Price badge], DimCity[city] = CityName )
+            )
+        VAR BasisText = CALCULATE ( [Index basis note], DimCity[city] = CityName )
+        // The chart's index, named where it is not the source above (a € level carried by another publisher's index).
+        VAR IndexSource = CALCULATE ( [Index source label], DimCity[city] = CityName )
+        RETURN
+            IF (
+                NOT ISBLANK ( SourceText ),
+                SourceText & "<br>Type: " & BadgeText & IF ( NOT ISBLANK ( BasisText ), "; " & BasisText )
+                    & IF ( NOT ISBLANK ( IndexSource ) && IndexSource <> SourceText, "<br>Index: " & IndexSource )
+            )
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[Profile: wage source] =
+        // The latest year's wage source; where two are joined ("…; …") the later one.
+        VAR CityName = [Profile city]
+        VAR LatestYear = CALCULATE ( MAX ( Salaries[year] ), Salaries[status] = "available", DimCity[city] = CityName )
+        VAR SourceText =
+            CALCULATE ( SELECTEDVALUE ( Salaries[source_name] ), Salaries[year] = LatestYear, Salaries[status] = "available", DimCity[city] = CityName )
+        VAR IsCalculated =
+            CALCULATE ( MAX ( Salaries[is_calculated] ), Salaries[year] = LatestYear, Salaries[status] = "available", DimCity[city] = CityName )
+        RETURN
+            IF (
+                NOT ISBLANK ( SourceText ),
+                PATHITEMREVERSE ( SUBSTITUTE ( SourceText, "; ", "|" ), 1 ) & IF ( IsCalculated = TRUE (), "; net calculated from gross" )
+            )
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[Profile: confidence] =
+        // "Price in gold: High · Kg of gold: Medium · Years of pay: Medium"; "not rated" where there is no rating.
+        VAR CityName = [Profile city]
+        VAR GoldRating = CALCULATE ( [Confidence: price in gold], DimCity[city] = CityName )
+        VAR KgRating = CALCULATE ( [Confidence: kg of gold], DimCity[city] = CityName )
+        VAR YearsRating = CALCULATE ( [Confidence: months of average salary], DimCity[city] = CityName )
+        RETURN
+            "Price in gold: " & COALESCE ( GoldRating, "not rated" ) & "<br>Kg of gold: " & COALESCE ( KgRating, "not rated" )
+                & "<br>Years of pay: " & COALESCE ( YearsRating, "not rated" )
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[HTML profile header] =
+        // Left of the page, under the city picker: the capital, its country and the answer sentence.
+        VAR CityName = [Profile city]
+        RETURN
+            [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
+                & "<div style='height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;white-space:nowrap;overflow:hidden;'>"
+                & UPPER ( COALESCE ( CityName, "City profile" ) & IF ( NOT ISBLANK ( [Profile country] ), " · " & [Profile country] ) ) & "</div>"
+                & "<div style='height:34px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:26px;font-weight:600;color:#1F3A2E;line-height:1.25;letter-spacing:-0.3px;margin-top:2px;margin-left:-1px;white-space:nowrap;overflow:hidden;'>"
+                & COALESCE ( CityName, "Pick a capital" ) & "</div>"
+                & "<div style='max-height:44px;margin-top:6px;overflow:hidden;font-size:15px;line-height:22px;color:#3E4B43;'>" & [Profile: sentence] & "</div>"
+                & "</div>"
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[HTML profile showing] =
+        [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;align-items:center;justify-content:flex-end;font-size:13px;line-height:1.2;color:#5E6B62;background:transparent;'><div style='min-width:0;text-align:right;white-space:normal;'>"
+            & IF ( [All data selected], "Showing: All data (estimates marked)", "Showing: Official data" ) & "</div></div>"
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[HTML profile numbers] =
+        // Four numbers side by side: kilograms of gold, years of pay, the last 12 months, the rank. A dash in grey where
+        // there is no value (the note says why); estimates in the estimate colour. The HTML measures of this page use
+        // only measures, literals, IF, COALESCE, UPPER and ISBLANK: render_hidden.py evaluates their own text.
+        VAR CardStyle = "flex:1;min-width:0;box-sizing:border-box;padding-right:24px;"
+        VAR RuleStyle = "border-left:1px solid #D9CFBC;padding-left:24px;"
+        VAR EyebrowStyle = "height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;white-space:nowrap;overflow:hidden;"
+        VAR BigStyle = "height:49px;margin-top:8px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:40px;font-weight:600;line-height:1.1;letter-spacing:-0.3px;white-space:nowrap;"
+        VAR NoteStyle = "height:41px;margin-top:4px;overflow:hidden;font-size:14px;line-height:1.45;color:#3E4B43;"
+        VAR LevelColour = IF ( [Profile: is estimate] = 1, "#9A7B45", "#1F3A2E" )
+        VAR ChangeColour = IF ( [Profile: 12-month is estimate] = 1, "#9A7B45", "#1F3A2E" )
+        VAR KgValue = [Profile: kg value]
+        VAR YearsValue = [Profile: years value]
+        VAR ChangeValue = [Profile: 12-month value]
+        VAR RankValue = [Profile: rank value]
+        RETURN
+            [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;background:transparent;'>"
+                & "<div style='" & CardStyle & "'><div style='" & EyebrowStyle & "'>KILOGRAMS OF GOLD</div>"
+                & "<div style='" & BigStyle & "color:" & IF ( KgValue = "—", "#B9BFB8", LevelColour ) & ";'>" & KgValue & "</div>"
+                & "<div style='" & NoteStyle & "'>" & [Profile: kg note] & "</div></div>"
+                & "<div style='" & CardStyle & RuleStyle & "'><div style='" & EyebrowStyle & "'>YEARS OF NET PAY</div>"
+                & "<div style='" & BigStyle & "color:" & IF ( YearsValue = "—", "#B9BFB8", LevelColour ) & ";'>" & YearsValue & "</div>"
+                & "<div style='" & NoteStyle & "'>" & [Profile: years note] & "</div></div>"
+                & "<div style='" & CardStyle & RuleStyle & "'><div style='" & EyebrowStyle & "'>LAST 12 MONTHS</div>"
+                & "<div style='" & BigStyle & "color:" & IF ( ChangeValue = "—", "#B9BFB8", ChangeColour ) & ";'>" & ChangeValue & "</div>"
+                & "<div style='" & NoteStyle & "'>" & [Profile: 12-month note] & "</div></div>"
+                & "<div style='" & CardStyle & RuleStyle & "'><div style='" & EyebrowStyle & "'>RANK AMONG CAPITALS</div>"
+                & "<div style='" & BigStyle & "color:" & IF ( RankValue = "—", "#B9BFB8", LevelColour ) & ";'>" & RankValue & "</div>"
+                & "<div style='" & NoteStyle & "'>" & [Profile: rank note] & "</div></div>"
+                & "</div>"
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[HTML profile chart note] =
+        [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
+            & "<div style='max-height:44px;overflow:hidden;font-size:15px;line-height:22px;font-weight:600;color:#1E2B24;'>" & [Profile: chart note] & "</div>"
+            & "<div style='height:18px;margin-top:2px;overflow:hidden;font-size:12px;line-height:18px;color:#5E6B62;white-space:nowrap;text-overflow:ellipsis;'>" & [Profile: chart how to read] & "</div>"
+            & "</div>"
+
+    // format: | folder: v1.1 City profile
+    MEASURE _Measures[HTML profile sources] =
+        // Right of the chart: where the numbers come from and how sure we are.
+        VAR EyebrowStyle = "height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;white-space:nowrap;overflow:hidden;"
+        VAR LabelStyle = "height:18px;margin-top:14px;font-size:12px;font-weight:600;line-height:18px;color:#1E2B24;white-space:nowrap;overflow:hidden;"
+        VAR TextStyle = "max-height:85px;margin-top:2px;overflow:hidden;font-size:12px;line-height:17px;color:#3E4B43;"
+        VAR PriceSource = [Profile: price source]
+        VAR WageSource = [Profile: wage source]
+        RETURN
+            [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;padding-top:4px;background:transparent;'>"
+                & "<div style='" & EyebrowStyle & "'>SOURCES AND CONFIDENCE</div>"
+                & "<div style='" & LabelStyle & "'>Apartment prices</div>"
+                & "<div style='" & TextStyle & "'>" & COALESCE ( PriceSource, "no price source" ) & "</div>"
+                & "<div style='" & LabelStyle & "'>Net wages</div>"
+                & "<div style='" & TextStyle & "'>" & COALESCE ( WageSource, "no wage source" ) & "</div>"
+                & "<div style='" & LabelStyle & "'>Confidence</div>"
+                & "<div style='" & TextStyle & "'>" & [Profile: confidence] & "</div>"
+                & "</div>"
+
+    // format: | folder: v1.1 Hidden pages
     MEASURE _Measures[HTML page stub] =
         // The content block of a page still to be written.
         [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;border:1px dashed #D9CFBC;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1.45;color:#7A857D;'>Content to follow.</div>"
@@ -5702,6 +6196,18 @@ UNION (
     CALCULATETABLE (
         SELECTCOLUMNS ( FILTER ( SUMMARIZE ( DimCity, DimCity[city], DimCity[city_sort] ), NOT ISBLANK ( [S5: € change] ) ), "Section 5 city", "All data · " & DimCity[city], "S5: € change", [S5: € change], "S5: gold change", [S5: gold change], "S5: is estimate", [S5: is estimate], "S5 check: matches common window", [S5 check: matches common window] ),
         TREATAS ( { "All data" }, 'Data tier'[Data tier] ), TREATAS ( { "All capitals" }, 'Group'[Group] ) )
+)
+
+// v1.1 city profile: the hidden page's texts for every capital in both tiers (one row per tier · capital).
+// Compare with smoke-test-v1.1.md, table "v1.1 city profile" (texts character by character).
+EVALUATE
+UNION (
+    CALCULATETABLE (
+        SELECTCOLUMNS ( VALUES ( HighlightCity[city] ), "Profile city", "Official · " & HighlightCity[city], "Profile: sentence", [Profile: sentence], "Profile: kg value", [Profile: kg value], "Profile: kg note", [Profile: kg note], "Profile: years value", [Profile: years value], "Profile: years note", [Profile: years note], "Profile: 12-month value", [Profile: 12-month value], "Profile: 12-month note", [Profile: 12-month note], "Profile: rank value", [Profile: rank value], "Profile: rank note", [Profile: rank note], "Profile: chart note", [Profile: chart note], "Profile: wage source", [Profile: wage source], "Profile: confidence", [Profile: confidence] ),
+        TREATAS ( { "Official" }, 'Data tier'[Data tier] ) ),
+    CALCULATETABLE (
+        SELECTCOLUMNS ( VALUES ( HighlightCity[city] ), "Profile city", "All data · " & HighlightCity[city], "Profile: sentence", [Profile: sentence], "Profile: kg value", [Profile: kg value], "Profile: kg note", [Profile: kg note], "Profile: years value", [Profile: years value], "Profile: years note", [Profile: years note], "Profile: 12-month value", [Profile: 12-month value], "Profile: 12-month note", [Profile: 12-month note], "Profile: rank value", [Profile: rank value], "Profile: rank note", [Profile: rank note], "Profile: chart note", [Profile: chart note], "Profile: wage source", [Profile: wage source], "Profile: confidence", [Profile: confidence] ),
+        TREATAS ( { "All data" }, 'Data tier'[Data tier] ) )
 )
 
 // v1.1 section 6 groups: the chart's rows (Official data whatever the toggle).

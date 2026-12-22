@@ -273,9 +273,9 @@ def signed(value: float) -> str:
 CHARTS: dict[str, tuple[int, int, str]] = {}
 # The drawing must stay this far inside the visual: Deneb's own container is smaller than the visual box. A chart with
 # width "container" resizes to it; a fixed-width one (section 6, side-by-side panels) does not: drawn 921 px wide in a
-# 944 px visual, it scrolled in Desktop (2026-12-22), so it must leave much more room.
+# 944 px visual, it scrolled in Desktop (2026-12-22), so it must leave more than 23 px: 40 px, with room to spare.
 DENEB_MARGIN = 8
-DENEB_FIXED_MARGIN = 64
+DENEB_FIXED_MARGIN = 40
 FIT_CHECK = ("<script>window.addEventListener('load',()=>setTimeout(()=>{{const out=[];const svg=document.querySelector('#v svg');"
              "if(!svg){{out.push('no chart drawn');}}else{{const box=svg.getBoundingClientRect();"
              "if(box.width>{w}||box.height>{h})out.push('chart '+Math.ceil(box.width)+' x '+Math.ceil(box.height)"

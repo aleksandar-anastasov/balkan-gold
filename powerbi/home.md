@@ -278,7 +278,7 @@ One pair for the whole story, at the top right of the questions block (positions
 - **Ignores the controls, as Q6:** Official data for all capitals. The measures force Official; for the Group filter, select the Group slicer, **Format > Edit interactions**, and set **None** on the S6 chart (its rows are the groups themselves, so the filter would otherwise leave one row).
 - **Chart:** six rows in pairs (EU / non-EU, NATO / non-NATO, uses the euro / non-euro), the median change since the base year in gold and in salaries; members solid, the rest lighter.
   - **Fields:** `'Group'[Group]`, `'Group'[Group order]`, `S6: block`, `S6: row label`, `S6: is member`, `S6: gold change`, `S6: salaries change`.
-  - **Fit:** the two panels sit side by side, which Vega-Lite can't fit to the visual (`autosize: fit` works only for single views), so the widths are fixed: 170 + 280 + 280 + 2 × 24, drawn 797 × 375 inside the 944 × 520 visual. `render_home.py` fails if any Deneb chart draws larger than its visual (8 px margin; 64 px for fixed-width charts).
+  - **Fit:** the two panels sit side by side, which Vega-Lite can't fit to the visual (`autosize: fit` works only for single views), so the widths are fixed: 170 + 280 + 280 + 2 × 24, height 430, so the chart fills the 944 × 520 visual down to the conclusion. `render_home.py` fails if a fixed-size chart draws closer than 40 px to its visual's edge (the 921 px drawing that scrolled in a 944 px visual was 23 px from it).
   - **Axes:** 4 ticks per panel (gold every 20%, salaries every 5% today), overlapping labels hidden, end labels flush.
 - **Joins:** each EU, NATO or euro join from 2010 on: average yearly € price growth up to 3 years before and after, and the capitals still outside over the same years; Bulgaria's euro entry (2026) shows "Too recent".
 - **Conclusion:** Q6 line 2 (NATO) plus the same comparison for the euro.
@@ -316,14 +316,16 @@ Four pages, each **hidden** (right-click the tab > Hide page) so it opens only f
 
 | Page | Canvas | Back button | Header measure | Content |
 |---|---|---|---|---|
-| `City profile` | 1440 × 810 | 56, 24, 200, 32 | `HTML page city profile` at 56, 64, 1328, 80 | `HTML page stub` at 56, 168, 1328, 600 |
-| `Sources and licences` | 1440 × 860 | 24, 16, 200, 32 | `HTML page sources` at 24, 56, 1392, 80 | today's A5 content, 44 px lower (below) |
-| `How we calculate` | 1440 × 810 | 56, 24, 200, 32 | `HTML page how we calculate` at 56, 64, 1328, 80 | `HTML page stub` at 56, 168, 1328, 600 |
-| `About this project` | 1440 × 810 | 56, 24, 200, 32 | `HTML page about` at 56, 64, 1328, 80 | `HTML page stub` at 56, 168, 1328, 600 |
+| `City profile` | 1440 × 900 | 56, 24, 200, 32 | `HTML page city profile` at 56, 64, 1328, 80 | picker, toggle, five HTML blocks and the section 1 chart: `city-profile.md` section 1 |
+| `Sources and licences` | 1440 × 980 | 24, 16, 200, 32 | `HTML page sources` at 24, 56, 1392, 80 | page A5's blocks (below) |
+| `How we calculate` | 1440 × 900 | 56, 24, 200, 32 | `HTML page how we calculate` at 56, 64, 1328, 80 | `HTML page how we calculate content` at 56, 168, 1328, 700 |
+| `About this project` | 1440 × 810 | 56, 24, 200, 32 | `HTML page about` at 56, 64, 1328, 80 | `HTML page about content` at 56, 168, 1328, 600 |
 
-**Sources and licences** takes page A5's content: duplicate page A5, rename it, set the canvas to 1440 × 860, delete A5's header and put `HTML page sources` in its place, then move the other three blocks down 44 px: `HTML A5 sources` 24, 148, 936, 642; `HTML A5 how to read` 976, 148, 440, 642; `HTML footer A5` 24, 806, 1392, 32. Page A5 itself stays as it is until version 1 is retired.
+`HTML page stub` is no longer used; leave it in the model or delete the visuals that show it.
 
-Page view of the hidden pages: Fit to page (the default).
+**Sources and licences** takes page A5's blocks: duplicate page A5, rename it, set the canvas to 1440 × 980, delete A5's header and put `HTML page sources` in its place. Then set `HTML A5 sources` to 24, 148, 936, 760; `HTML A5 how to read` to 976, 148, 440, 760; `HTML footer A5` to 24, 924, 1392, 32. The sources table now has two groups, Official and All data (estimates, cited figures), and needs the extra 118 px; both panels grow so their bottoms line up. Preview: `preview/sources.png`. Page A5 itself (version 1) shows the same new text, since it uses the same measures; its 642 px panels would cut the table, so retire A5 or give it the same sizes.
+
+Page view of the hidden pages: Fit to page (the default). Sources and licences at 980 px scales down a little on a 16:9 screen; Fit to width keeps the text larger and scrolls.
 
 ## 13. Phones: no mobile layout in Publish to web
 
@@ -335,5 +337,5 @@ None on Home: one Data tier toggle and one Group filter filter the whole page (s
 
 ## 15. Check
 
-- In DAX query view, run `measures.dax`. The "v1.1 Home" `EVALUATE` returns the strip (one row), "v1.1 questions" the six answers in four views (tier · group), "v1.1 page 1" four views of section 1, "v1.1 section 2" three views of section 2, "v1.1 section 3" to "v1.1 section 5" six views each (Official / All data × All capitals / EU / non-EU), "v1.1 section 6" two views (the same values: it ignores the controls), and "v1.1 section 4 cities", "v1.1 section 5 cities", "v1.1 section 6 groups" the charts' rows. Compare them with `smoke-test-v1.1.md`, or paste them into `qa/dax_result.tsv` and run `python qa/check_headlines.py --dax qa/dax_result.tsv`.
+- In DAX query view, run `measures.dax`. The "v1.1 Home" `EVALUATE` returns the strip (one row), "v1.1 questions" the six answers in four views (tier · group), "v1.1 page 1" four views of section 1, "v1.1 section 2" three views of section 2, "v1.1 section 3" to "v1.1 section 5" six views each (Official / All data × All capitals / EU / non-EU), "v1.1 section 6" two views (the same values: it ignores the controls), and "v1.1 section 4 cities", "v1.1 section 5 cities", "v1.1 section 6 groups" the charts' rows, and "v1.1 city profile" the City profile page for every capital in both tiers (`city-profile.md`). Compare them with `smoke-test-v1.1.md`, or paste them into `qa/dax_result.tsv` and run `python qa/check_headlines.py --dax qa/dax_result.tsv`.
 - Switch the toggle to All data: Q2, Q3 and Q5 change and show "changed by All data"; Q1, Q4, Q6 and the strip don't; every "Showing" line reads "All data". Set the group to EU: Q3 line 2 reads "More affordable now in 1 capital, less in 2; about the same in Zagreb.", Q4 reads "Mostly yes. Prices rose faster in 2 of 4 capitals; wages in 1; about even in Zagreb.", Q5 reads "Apartments +10% in euros; gold about +35% (Q2 2025 → Q2 2026)." (the same gold figure in every group), Q6 doesn't change, section 1 shows "4 of 4", median 46, and "Median of capitals in “EU”". Clicking a capital in section 1's list must not change section 2.
