@@ -273,7 +273,7 @@ Expected results of the seventeen v1.1 `EVALUATE`s at the end of `dax/measures.d
 
 | page | FAQ: gold 2010 | FAQ: gold latest week | FAQ: gold as of | FAQ: gold multiple | FAQ: median in gold | FAQ: cheaper in gold | FAQ: median apartment rise | FAQ: gold rise | FAQ: median period | FAQ: 12-month window | FAQ: Bucharest question | FAQ: Bucharest in euros | FAQ: Bucharest in gold | FAQ: Bucharest quarter | FAQ: Ljubljana € per m² | FAQ: Ljubljana quarter | FAQ: Ljubljana rank | FAQ: Ljubljana kg | FAQ: Ljubljana years | FAQ: later base cities | FAQ: estimate cities | FAQ: confidence counts | FAQ: rated capitals | FAQ: official publishers | FAQ: all-data publishers | FAQ: latest price quarter |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| FAQ | €29,700 | €109,400 | 18 Dec 2026 | 3.7 | −51% | all 10 | +106% | +319% | Q2 2026 | Q2 2025 → Q2 2026 | Why is Bucharest down in euros? | −4% | −77% | Q2 2026 | €5,633 | Q2 2026 | the highest | 3.2 | 19.6 | Sarajevo 2015 and Pristina 2018 | Athens, Bucharest, Pristina, Skopje and Tirana | 2 High, 6 Medium and 2 Low | 10 | 15 | 5 | Q3 2026 |
+| FAQ | €29,700 | €109,400 | 18 Dec 2026 | 3.7 | −51% | all 10 | +106% | +319% | Q2 2026 | Q2 2025 → Q2 2026 | Why is Bucharest down in euros? | −4% | −77% | Q2 2026 | €5,633 | Q2 2026 | the highest | 3.2 | 19.6 | Sarajevo 2015 and Pristina 2018 | Athens, Bucharest, Pristina, Skopje and Tirana | 2 High, 6 Medium and 2 Low | 10 | 14 | 5 | Q3 2026 |
 
 ## v1.1 joins
 

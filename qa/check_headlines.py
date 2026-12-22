@@ -1934,6 +1934,8 @@ def v11_faq(result: dict) -> dict:
     out["rated"] = str(sum(counts.values()))
 
     sources = read("sources.csv", None)
+    # As the Sources query in Power Query: cross-check-only publishers (MPGI) are not shown, so not counted.
+    sources = sources[sources["used_for"] != "price cross-check"]
     official = set(sources.loc[sources["tier"] == "official", "publisher"])
     out["official_publishers"] = str(len(official))
     out["all_data_publishers"] = str(len(set(sources.loc[sources["tier"] == "all_data", "publisher"]) - official))

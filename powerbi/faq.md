@@ -45,7 +45,7 @@ Every number in an answer is a measure, never typed. Values of the data of 2026-
 | | What does “(estimate)” mean? | – |
 | | Why do Skopje, Athens and Pristina have no official € price? | – |
 | | How sure are these numbers? | `FAQ: confidence counts` 2 High, 6 Medium and 2 Low, `FAQ: rated capitals` 10 |
-| | Where does the data come from? | `FAQ: official publishers` 15, `FAQ: all-data publishers` 5 |
+| | Where does the data come from? | `FAQ: official publishers` 14 (MPGI, cross-check only, is not shown or counted), `FAQ: all-data publishers` 5 |
 | Using it | How often is it updated? | `FAQ: gold as of` 18 Dec 2026, `FAQ: latest price quarter` Q3 2026 |
 | | Can I use these numbers or charts? | – |
 | | I found a mistake or know a better source. What do I do? | – |
