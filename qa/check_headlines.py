@@ -55,12 +55,45 @@ CITIES = ["Skopje", "Belgrade", "Sofia", "Zagreb", "Ljubljana", "Bucharest", "At
 MINUS = "\u2212"
 
 
+def logical_columns() -> dict[str, list[str]]:
+    """Columns Power BI types as Boolean, per processed file: the `type logical` columns of powerbi/m/*.pq."""
+    found = {}
+    for path in (ROOT / "powerbi" / "m").glob("*.pq"):
+        text = path.read_text(encoding="utf-8")
+        source = re.search(r'fnReadProcessedCsv\("([^"]+)"', text)
+        if source:
+            found[source[1]] = re.findall(r'\{"([^"]+)",\s*type logical\}', text)
+    return found
+
+
+LOGICAL_COLUMNS = logical_columns()
+
+
+def as_boolean(column: pd.Series) -> pd.Series:
+    """A flag column as Power BI loads it: TRUE, FALSE or blank (pandas' nullable boolean)."""
+    words = column.astype("string").str.strip().str.lower()
+    unknown = sorted(set(words.dropna()) - {"true", "false", ""})
+    if unknown:
+        raise ValueError(f"{column.name}: not a Boolean value: {unknown[:3]}")
+    return words.map({"true": True, "false": False}).astype("boolean")
+
+
+def is_true(column: pd.Series) -> pd.Series:
+    """Rows where a flag is TRUE (); a blank flag is not, as in a DAX filter."""
+    return column.fillna(False).astype(bool)
+
+
 def read(name: str, ref: str | None) -> pd.DataFrame:
     path = f"data/processed/{name}"
     if ref is None:
-        return pd.read_csv(ROOT / path)
-    blob = subprocess.run(["git", "-C", str(ROOT), "show", f"{ref}:{path}"], capture_output=True, check=True).stdout
-    return pd.read_csv(io.BytesIO(blob))
+        table = pd.read_csv(ROOT / path)
+    else:
+        blob = subprocess.run(["git", "-C", str(ROOT), "show", f"{ref}:{path}"], capture_output=True, check=True).stdout
+        table = pd.read_csv(io.BytesIO(blob))
+    for column in LOGICAL_COLUMNS.get(name, []):
+        if column in table.columns:
+            table[column] = as_boolean(table[column])
+    return table
 
 
 def dax_round(value: float, places: int = 0) -> float:
@@ -101,7 +134,7 @@ def recompute(ref: str | None) -> dict:
     trailing = salaries.loc[salaries["basis"].eq("trailing_12m"), "year"] if "basis" in salaries else []
     result["gold"]["trailing_wage_year"] = int(trailing.max()) if len(trailing) else None
     minimums = minimum[minimum["net_status"] == "available"].set_index(["city", "year"])["net_eur"]
-    headline = prices[prices["is_headline"].astype(str).str.lower() == "true"]
+    headline = prices[is_true(prices["is_headline"])]
 
     for city in CITIES:
         line = headline[headline["city"] == city].sort_values("period_start")
@@ -361,7 +394,7 @@ def recompute_year(year: int, ref: str | None) -> dict[str, dict]:
 
     out = {}
     for city in CITIES:
-        line = prices[(prices["city"] == city) & (prices["is_headline"].astype(str).str.lower() == "true")]
+        line = prices[(prices["city"] == city) & is_true(prices["is_headline"])]
         in_year = line[line["period_start"].dt.year == year]
         indexed = in_year[in_year["index_value"].notna()]
         row: dict = {}
@@ -649,7 +682,7 @@ def new_rows(ref: str | None) -> list[dict]:
 
     confidence = read("city_confidence.csv", ref)
     run_year = int(read("gold.csv", ref)["period_end"].max()[:4])  # the year of the latest gold week
-    official = prices[(prices["tier"] == "official") & (prices["is_headline"].astype(str) == "True")
+    official = prices[(prices["tier"] == "official") & is_true(prices["is_headline"])
                       & prices["eur_per_m2"].notna()].groupby(["city", "year"])["eur_per_m2"].mean()
     line_ratings = confidence["measure"].str.startswith("price level (all data, ")
     for row in confidence[(confidence["tier"] == "all_data") & line_ratings].itertuples():
@@ -1654,7 +1687,8 @@ def v11_profile(data: dict, result: dict, tier: str, city: str) -> dict:
     wage_rows = salaries[(salaries["city"] == city) & (salaries["status"] == "available")]
     if len(wage_rows):
         latest_wage = wage_rows.loc[wage_rows["year"].idxmax()]
-        calculated = str(latest_wage["is_calculated"]).lower() == "true"
+        # As [Profile: wage source]: any row of the latest year flagged is_calculated.
+        calculated = bool(is_true(wage_rows.loc[wage_rows["year"] == latest_wage["year"], "is_calculated"]).any())
         out["wage_source"] = latest_wage["source_name"].split("; ")[-1] + ("; net calculated from gross" if calculated else "")
     else:
         out["wage_source"] = None
@@ -1690,7 +1724,7 @@ def v11_profile(data: dict, result: dict, tier: str, city: str) -> dict:
         source = source or index_source
         note = last["note"] if isinstance(last["note"], str) else ""
         basis = note.split("; index: ", 1)[1] if "; index: " in note else None
-    badge_rows = own[own["is_headline"] == True]  # noqa: E712
+    badge_rows = own[is_true(own["is_headline"])]
     badge = "estimate (All data)" if estimate else (badge_rows["price_badge"].dropna().iloc[0] if len(badge_rows["price_badge"].dropna()) else "")
     out["price_source"] = (f"{source}<br>Type: {badge}" + (f"; {basis}" if basis else "")
                            + (f"<br>Index: {index_source}" if index_source and index_source != source else "")) if source else None

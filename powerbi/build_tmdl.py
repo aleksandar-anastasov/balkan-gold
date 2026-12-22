@@ -4,7 +4,9 @@ measures.dax is the reviewed source; the TMDL script is derived from it so the t
 Every "MEASURE _Measures[Name] =" block becomes a measure on the _Measures table, with the format string and
 display folder from the "// format: ... | folder: ..." line above it. It stops, writing nothing, if a variable
 in measures.dax or price-view.tmdl is a single word (VAR Drop) or named like a DAX function or keyword
-(VAR Value, VAR Year, ...), or if an HTML
+(VAR Value, VAR Year, ...), if a measure aggregates a Boolean column with MAX, MIN, SUM, AVERAGE and the like
+(Power BI refuses: "The function MAX cannot work with values of type Boolean"; the column types come from the
+`type logical` columns in powerbi/m/*.pq), or if an HTML
 block's root element could grow past its visual (see check_html_roots). The script is a createOrReplace of the
 _Measures table: pasted into Power BI Desktop's TMDL view and applied, it creates the table and every measure.
 dax/model-tables.tmdl (HighlightCity, the 'Index view' field parameter) is appended to the same script.
@@ -28,6 +30,12 @@ BLOCK_END = re.compile(r"^\s*(// format:|// ----|MEASURE |EVALUATE)")
 VAR_NAME = re.compile(r"\bVAR\s+([A-Za-z_][A-Za-z0-9_]*)", re.IGNORECASE)
 MODEL_TABLES = HERE / "dax" / "model-tables.tmdl"  # hand-written tables the measures read, appended to the script
 HAND_WRITTEN = [HERE / "dax" / "price-view.tmdl", MODEL_TABLES]  # checked too, not generated
+M_QUERIES = HERE / "m"  # one query per file, named as the model table: the source of each column's type
+LOGICAL_COLUMN = re.compile(r'\{"(?P<column>[^"]+)",\s*type logical\}')
+# Aggregations that take numbers, dates or text but not Booleans. The X forms are caught when their expression is
+# the bare column. COUNTROWS with a "= TRUE ()" filter is the way to ask "is any row flagged?".
+NUMERIC_AGGREGATES = "MAX|MIN|SUM|AVERAGE|MEDIAN|PRODUCT"
+ITERATOR_AGGREGATES = "MAXX|MINX|SUMX|AVERAGEX|MEDIANX|PRODUCTX"
 
 # DAX function names and keywords. A variable with one of these names fails in Power BI ("The syntax for 'Value'
 # is incorrect"; also ROWS, a reserved word with no function), so the generator refuses it. Names with a dot (STDEV.S) cannot be variable names anyway.
@@ -131,6 +139,38 @@ ROOT_STYLE = "box-sizing:border-box;height:100vh;overflow:hidden;margin:0;"
 ROOT = re.compile(r"""\[HTML reset\] & "<div(?P<attrs>[^>]*)>""")
 
 
+def logical_columns() -> dict[str, list[str]]:
+    """Boolean columns per model table, read from the Power Query files that type them."""
+    found = {}
+    for path in sorted(M_QUERIES.glob("*.pq")):
+        columns = LOGICAL_COLUMN.findall(path.read_text(encoding="utf-8"))
+        if columns:
+            found[path.stem] = columns
+    return found
+
+
+def boolean_aggregates(text: str, columns: dict[str, list[str]]) -> list[tuple[int, str]]:
+    """(line, call) for every MAX/MIN/SUM/AVERAGE/... over a Boolean column, as Power BI would reject them."""
+    hits = []
+    for table, names in columns.items():
+        for name in names:
+            column = rf"'?{re.escape(table)}'?\s*\[\s*{re.escape(name)}\s*\]"
+            patterns = [rf"\b(?:{NUMERIC_AGGREGATES})\s*\(\s*{column}\s*\)",
+                        rf"\b(?:{ITERATOR_AGGREGATES})\s*\((?:[^()]|\([^()]*\))*?,\s*{column}\s*\)"]
+            for pattern in patterns:
+                for match in re.finditer(pattern, text, re.IGNORECASE):
+                    hits.append((text.count("\n", 0, match.start()) + 1, " ".join(match.group(0).split())))
+    return sorted(hits)
+
+
+def check_boolean_aggregates(path: Path, columns: dict[str, list[str]]) -> None:
+    hits = boolean_aggregates(path.read_text(encoding="utf-8"), columns)
+    if hits:
+        listed = "\n  ".join(f"line {line}: {call}" for line, call in hits)
+        sys.exit(f"{path.name}: aggregation over a Boolean column (Power BI: \"cannot work with values of type Boolean\"). "
+                 f"Count the flagged rows instead, e.g. CALCULATE ( COUNTROWS ( T ), T[flag] = TRUE () ) > 0:\n  {listed}")
+
+
 def check_html_roots(measures: list[dict]) -> None:
     """Every HTML block (a measure named "HTML ..." that is not a fragment) must start each of its roots with
     [HTML reset], and each root must be exactly the visual's height: border-box, 100vh, overflow hidden, no margin,
@@ -181,13 +221,17 @@ def render(measures: list[dict]) -> str:
 
 
 def main() -> int:
+    columns = logical_columns()
     for path in [SOURCE, *HAND_WRITTEN]:
         check_variables(path)
+        check_boolean_aggregates(path, columns)
     measures = parse(SOURCE.read_text(encoding="utf-8"))
     check_html_roots(measures)
     TARGET.write_text(render(measures), encoding="utf-8", newline="\n")
     blocks = sum(m["name"].startswith("HTML ") and m["name"] not in HTML_FRAGMENTS for m in measures)
-    print(f"Wrote {TARGET.relative_to(HERE.parent)}: {len(measures)} measures; {blocks} HTML block roots checked")
+    flags = sum(len(names) for names in columns.values())
+    print(f"Wrote {TARGET.relative_to(HERE.parent)}: {len(measures)} measures; {blocks} HTML block roots checked; "
+          f"no aggregation over the {flags} Boolean columns")
     return 0
 
 

@@ -5788,12 +5788,19 @@ DEFINE
         VAR LatestYear = CALCULATE ( MAX ( Salaries[year] ), Salaries[status] = "available", DimCity[city] = CityName )
         VAR SourceText =
             CALCULATE ( SELECTEDVALUE ( Salaries[source_name] ), Salaries[year] = LatestYear, Salaries[status] = "available", DimCity[city] = CityName )
-        VAR IsCalculated =
-            CALCULATE ( MAX ( Salaries[is_calculated] ), Salaries[year] = LatestYear, Salaries[status] = "available", DimCity[city] = CityName )
+        // is_calculated is Boolean in the model, and MAX does not take Booleans: count the calculated rows instead.
+        VAR CalculatedRows =
+            CALCULATE (
+                COUNTROWS ( Salaries ),
+                Salaries[year] = LatestYear,
+                Salaries[status] = "available",
+                Salaries[is_calculated] = TRUE (),
+                DimCity[city] = CityName
+            )
         RETURN
             IF (
                 NOT ISBLANK ( SourceText ),
-                PATHITEMREVERSE ( SUBSTITUTE ( SourceText, "; ", "|" ), 1 ) & IF ( IsCalculated = TRUE (), "; net calculated from gross" )
+                PATHITEMREVERSE ( SUBSTITUTE ( SourceText, "; ", "|" ), 1 ) & IF ( CalculatedRows > 0, "; net calculated from gross" )
             )
 
     // format: | folder: v1.1 City profile
