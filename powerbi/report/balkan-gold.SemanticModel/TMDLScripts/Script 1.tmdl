@@ -5250,7 +5250,8 @@ createOrReplace
 			displayFolder: v1.1 Home
 
 		measure 'HTML home top links' =
-				// "Questions" is plain text (the questions are further down the same page); "Cities" and "Sources" carry buttons.
+				// "Questions · Cities · Sources", ending at x 1332; each word carries an invisible button (home.md):
+				// Questions → FAQ, Cities → City profile, Sources → Sources and licences. Compare is reached from the footer.
 				VAR LinkStyle = "display:flex;align-items:center;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:15px;font-weight:500;color:#1E3A2F;"
 				RETURN
 				    [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;line-height:1.25;display:flex;background:transparent;'>"
@@ -5383,7 +5384,10 @@ createOrReplace
 				        & "<span style='width:7px;height:7px;border-radius:50%;background:#6FCF97;margin-right:7px;flex:none;'></span>Data as of "
 				        & IF ( ISBLANK ( DataAsOf ), "pending", FORMAT ( DataAsOf, "d mmm yyyy", "en-US" ) ) & "</div></div>"
 				        & "<div style='" & ColumnStyle & "left:704px;'><div style='" & HeadStyle & "'>EXPLORE</div><div style='margin-top:16px;'>"
-				        & "<span style='" & LinkStyle & "'>City profile</span></div></div>"
+				        & "<span style='" & LinkStyle & "'>City profile</span>"
+				        // An empty line keeps "Questions & answers" in its place when the Compare page is switched off.
+				        & "<span style='" & LinkStyle & "'>" & IF ( [Show compare page], "Compare all capitals", "&nbsp;" ) & "</span>"
+				        & "<span style='" & LinkStyle & "'>Questions &amp; answers</span></div></div>"
 				        & "<div style='" & ColumnStyle & "left:924px;'><div style='" & HeadStyle & "'>ABOUT THE DATA</div><div style='margin-top:16px;'>"
 				        & "<span style='" & LinkStyle & "'>Sources and licences</span><span style='" & LinkStyle & "'>How we calculate</span></div></div>"
 				        & "<div style='" & ColumnStyle & "left:1144px;'><div style='" & HeadStyle & "'>PROJECT</div><div style='margin-top:16px;'>"
@@ -5905,6 +5909,608 @@ createOrReplace
 				        & "<div style='" & TextStyle & "'>" & [Profile: confidence] & "</div>"
 				        & "</div>"
 			displayFolder: v1.1 City profile
+
+		measure 'Show compare page' =
+				TRUE ()
+			displayFolder: v1.1 Navigation
+
+		measure 'Nav: compare destination' =
+				// The Compare buttons' action: Page navigation, Destination fx = this field. Blank disables the button.
+				IF ( [Show compare page], "Compare all capitals" )
+			displayFolder: v1.1 Navigation
+
+		measure 'HTML page compare' =
+				// Header of a hidden page, right of the "← Back to the story" button.
+				[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:12px;border-bottom:1px solid #E3DCCB;'>"
+				    & "<div style='height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;'>" & [Hidden page eyebrow] & "</div>"
+				    & "<div style='height:40px;margin-top:4px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:30px;font-weight:600;line-height:40px;letter-spacing:-0.3px;color:#1F3A2E;'>Compare all capitals</div></div>"
+			displayFolder: v1.1 Compare
+
+		measure 'Compare: answer' =
+				// "All 10 capitals got cheaper in gold since their base year; Bucharest most (−77%), Sofia least (−26%)."
+				// A change is the rounded price in gold minus 100; ties go to the first capital in city order.
+				VAR RankedCities =
+				    FILTER (
+				        ADDCOLUMNS (
+				            ALL ( DimCity[city], DimCity[city_sort] ),
+				            "@PriceGold", [Price in gold (latest)],
+				            "@IsEstimate", IF ( [Index tier] = "All data", 1, 0 )
+				        ),
+				        NOT ISBLANK ( [@PriceGold] )
+				    )
+				VAR RankedCount = COUNTROWS ( RankedCities ) + 0
+				VAR CheaperCount = COUNTROWS ( FILTER ( RankedCities, ROUND ( [@PriceGold], 0 ) < 100 ) ) + 0
+				VAR MostRow = TOPN ( 1, RankedCities, ROUND ( [@PriceGold], 0 ), ASC, DimCity[city_sort], ASC )
+				VAR LeastRow = TOPN ( 1, RankedCities, ROUND ( [@PriceGold], 0 ), DESC, DimCity[city_sort], ASC )
+				VAR EstimateTag = " <span style='color:#9A7B45;'>(estimate)</span>"
+				VAR MostName = MAXX ( MostRow, DimCity[city] ) & IF ( MAXX ( MostRow, [@IsEstimate] ) = 1, EstimateTag )
+				VAR LeastName = MAXX ( LeastRow, DimCity[city] ) & IF ( MAXX ( LeastRow, [@IsEstimate] ) = 1, EstimateTag )
+				VAR MostChange = MAXX ( MostRow, ROUND ( [@PriceGold], 0 ) ) - 100
+				VAR LeastChange = MAXX ( LeastRow, ROUND ( [@PriceGold], 0 ) ) - 100
+				VAR MostText = IF ( MostChange < 0, UNICHAR ( 8722 ) & ABS ( MostChange ), IF ( MostChange > 0, "+" & MostChange ) ) & "%"
+				VAR LeastText = IF ( LeastChange < 0, UNICHAR ( 8722 ) & ABS ( LeastChange ), IF ( LeastChange > 0, "+" & LeastChange ) ) & "%"
+				RETURN
+				    SWITCH (
+				        TRUE (),
+				        RankedCount = 0, "No capital has a price history yet.",
+				        CheaperCount = RankedCount,
+				            "All " & RankedCount & " capitals got cheaper in gold since their base year; " & MostName & " most (" & MostText & "), "
+				                & LeastName & " least (" & LeastText & ").",
+				        CheaperCount & " of " & RankedCount & " capitals got cheaper in gold since their base year; biggest drop: " & MostName
+				            & " (" & MostText & ")" & IF ( LeastChange > 0, ", biggest rise: " & LeastName & " (" & LeastText & ")" ) & "."
+				    )
+			displayFolder: v1.1 Compare
+
+		measure 'Compare: showing' =
+				// "Showing: Official data · not shown: Tirana (no source)", or "… · all 11 capitals".
+				VAR NotRanked = CALCULATE ( [P1: not ranked], TREATAS ( { "All capitals" }, 'Group'[Group] ) )
+				VAR RankedCount = CALCULATE ( [Cities with price in gold], TREATAS ( { "All capitals" }, 'Group'[Group] ) )
+				RETURN
+				    "Showing: " & IF ( [All data selected], "All data (estimates marked)", "Official data" ) & " · "
+				        & IF ( NotRanked <> "", "not shown: " & NotRanked, "all " & RankedCount & " capitals" )
+			displayFolder: v1.1 Compare
+
+		measure 'Compare chart: base' =
+				// "2010 average = 100 (later for Sarajevo and Pristina)": the chart title's base.
+				VAR LaterCities = CALCULATE ( [P1: later base cities], TREATAS ( { "All capitals" }, 'Group'[Group] ) )
+				RETURN
+				    "2010 average = 100" & IF ( LaterCities <> "", " (later for " & LaterCities & ")" )
+			displayFolder: v1.1 Compare
+
+		measure 'Compare chart: legend' =
+				// Under the chart title: which line is gold, and the dashed estimate lines with All data.
+				VAR CityName = SELECTEDVALUE ( HighlightCity[city] )
+				VAR HasLine = NOT ISBLANK ( CALCULATE ( [Price in gold (latest)], DimCity[city] = CityName ) )
+				VAR IsEstimate = CALCULATE ( [Index tier], DimCity[city] = CityName ) = "All data"
+				VAR LineText =
+				    SWITCH (
+				        TRUE (),
+				        ISBLANK ( CityName ), "Grey lines: every capital with a price history.",
+				        HasLine, "Gold line: " & CityName & IF ( IsEstimate, " (estimate)" ) & ". Grey lines: the other capitals.",
+				        CityName & " has no price history in " & [Data tier phrase] & "; grey lines: the other capitals."
+				    )
+				RETURN
+				    LineText & IF ( [All data selected], " Dashed: estimate (All data)." )
+			displayFolder: v1.1 Compare
+
+		measure 'Compare chart: price in gold' =
+				// One point per capital and quarter (rows: DimCity[city] and DimDate[QuarterStart]).
+				[Price in gold, 2010 = 100]
+			formatString: 0.0
+			displayFolder: v1.1 Compare
+
+		measure 'Compare chart: highlight' =
+				[Is highlight city]
+			formatString: 0
+			displayFolder: v1.1 Compare
+
+		measure 'Compare chart: estimate' =
+				IF ( NOT ISBLANK ( [Price in gold (latest)] ), IF ( [Index tier] = "All data", 1, 0 ) )
+			formatString: 0
+			displayFolder: v1.1 Compare
+
+		measure 'Compare chart: label' =
+				// End label of the gold line, and the tooltip's first line: "Skopje −47%".
+				VAR PriceGold = [Price in gold (latest)]
+				VAR ChangeValue = ROUND ( PriceGold, 0 ) - 100
+				RETURN
+				    IF (
+				        NOT ISBLANK ( PriceGold ),
+				        SELECTEDVALUE ( DimCity[city] ) & " "
+				            & IF ( ChangeValue < 0, UNICHAR ( 8722 ) & ABS ( ChangeValue ), IF ( ChangeValue > 0, "+" & ChangeValue ) ) & "%"
+				    )
+			displayFolder: v1.1 Compare
+
+		measure 'Compare chart: base label' =
+				// Tooltip: "2010 average = 100", or "2013 average = 100 · estimate (All data)".
+				IF (
+				    NOT ISBLANK ( [Price in gold (latest)] ),
+				    [Price in gold base label] & IF ( [Index tier] = "All data", " · estimate (All data)" )
+				)
+			displayFolder: v1.1 Compare
+
+		measure 'Compare: later first years' =
+				// Capitals whose first € level year is not 2010, in city order: "Sarajevo 2015".
+				VAR LaterCities =
+				    FILTER (
+				        ADDCOLUMNS (
+				            ALL ( DimCity[city], DimCity[city_sort] ),
+				            "@BaseYear", IF ( NOT ISBLANK ( [Kg of gold per 70 m² (latest)] ), [Level base year] )
+				        ),
+				        NOT ISBLANK ( [@BaseYear] ) && [@BaseYear] <> 2010
+				    )
+				RETURN
+				    CONCATENATEX ( LaterCities, DimCity[city] & " " & [@BaseYear], ", ", DimCity[city_sort], ASC )
+			displayFolder: v1.1 Compare
+
+		measure 'Compare: later wage years' =
+				// Capitals whose years of salary start after their first € level (no wage that year): "Sarajevo 2016, Podgorica 2012".
+				VAR LaterCities =
+				    FILTER (
+				        ADDCOLUMNS (
+				            ALL ( DimCity[city], DimCity[city_sort] ),
+				            "@LevelYear", [Level base year],
+				            "@WageYear", IF ( NOT ISBLANK ( [Years of average net salary per 70 m² (latest)] ), [Average salary base year] )
+				        ),
+				        NOT ISBLANK ( [@WageYear] ) && [@WageYear] <> [@LevelYear]
+				    )
+				RETURN
+				    CONCATENATEX ( LaterCities, DimCity[city] & " " & [@WageYear], ", ", DimCity[city_sort], ASC )
+			displayFolder: v1.1 Compare
+
+		measure 'Compare: table note' =
+				// Under the table: what "then" means, the 12-month window, and how to sort.
+				VAR LevelYears = [Compare: later first years]
+				VAR WageYears = [Compare: later wage years]
+				VAR WindowText = CALCULATE ( [12-month common window], TREATAS ( { "All capitals" }, 'Group'[Group] ) )
+				RETURN
+				    "Then: the first year with a € level, " & IF ( LevelYears <> "", "2010 unless noted (" & LevelYears & ")", "2010" )
+				        & IF ( WageYears <> "", "; for years of salary, the first year with a wage as well (" & WageYears & ")" )
+				        & ". Last 12 months: " & WindowText & ", the window all capitals share"
+				        & IF ( [All data selected], ", estimates over their own period" )
+				        & ". Click a column header to sort."
+			displayFolder: v1.1 Compare
+
+		measure 'Compare table: kg then' =
+				// The table's cells show "—" where there is no value: these measures return the number or that dash
+				// (a text), so a missing value never reads as an empty cell. Their twins without the dash are the
+				// measures they read ([Kg of gold per 70 m² (base year)] and so on).
+				VAR KgNow = [Kg of gold per 70 m² (latest)]
+				VAR KgThen = [Kg of gold per 70 m² (base year)]
+				RETURN
+				    IF ( ISBLANK ( KgNow ) || ISBLANK ( KgThen ), "—", KgThen )
+			formatString: 0.0
+			displayFolder: v1.1 Compare
+
+		measure 'Compare table: kg now' =
+				VAR KgNow = [Kg of gold per 70 m² (latest)]
+				RETURN
+				    IF ( ISBLANK ( KgNow ), "—", KgNow )
+			formatString: 0.0
+			displayFolder: v1.1 Compare
+
+		measure 'Compare table: years then' =
+				VAR YearsNow = [Years of average net salary per 70 m² (latest)]
+				VAR YearsThen = [Years of average net salary per 70 m² (base year)]
+				RETURN
+				    IF ( ISBLANK ( YearsNow ) || ISBLANK ( YearsThen ), "—", YearsThen )
+			formatString: 0.0
+			displayFolder: v1.1 Compare
+
+		measure 'Compare table: years now' =
+				VAR YearsNow = [Years of average net salary per 70 m² (latest)]
+				RETURN
+				    IF ( ISBLANK ( YearsNow ), "—", YearsNow )
+			formatString: 0.0
+			displayFolder: v1.1 Compare
+
+		measure 'Compare table: 12 months in €' =
+				VAR ChangeValue = CALCULATE ( [S5: € change], TREATAS ( { "All capitals" }, 'Group'[Group] ) )
+				RETURN
+				    IF ( ISBLANK ( ChangeValue ), "—", ChangeValue )
+			formatString: +0%;−0%;0%
+			displayFolder: v1.1 Compare
+
+		measure 'Compare table: 12 months in gold' =
+				VAR ChangeValue = CALCULATE ( [S5: gold change], TREATAS ( { "All capitals" }, 'Group'[Group] ) )
+				RETURN
+				    IF ( ISBLANK ( ChangeValue ), "—", ChangeValue )
+			formatString: +0%;−0%;0%
+			displayFolder: v1.1 Compare
+
+		measure 'Compare table: in gold since base year' =
+				// The rounded price in gold minus 100, as on Home: 53.1 reads −47%.
+				VAR PriceGold = [Price in gold (latest)]
+				RETURN
+				    IF ( ISBLANK ( PriceGold ), "—", ( ROUND ( PriceGold, 0 ) - 100 ) / 100 )
+			formatString: +0%;−0%;0%
+			displayFolder: v1.1 Compare
+
+		measure 'Compare table: confidence' =
+				VAR RatingText = [Confidence]
+				RETURN
+				    IF ( ISBLANK ( RatingText ) || RatingText = "", "—", RatingText )
+			displayFolder: v1.1 Compare
+
+		measure 'Compare table: level is estimate' =
+				IF ( NOT ISBLANK ( [Kg of gold per 70 m² (latest)] ) && [€ level tier] = "All data", 1, 0 )
+			formatString: 0
+			displayFolder: v1.1 Compare
+
+		measure 'Compare table: index is estimate' =
+				IF ( [Index tier] = "All data", 1, 0 )
+			formatString: 0
+			displayFolder: v1.1 Compare
+
+		measure 'Compare table: 12 months is estimate' =
+				COALESCE ( CALCULATE ( [S5: is estimate], TREATAS ( { "All capitals" }, 'Group'[Group] ) ), 0 )
+			formatString: 0
+			displayFolder: v1.1 Compare
+
+		measure 'Compare table: kg colour' =
+				IF ( ISBLANK ( [Kg of gold per 70 m² (latest)] ), "#A3ACA5", IF ( [Compare table: level is estimate] = 1, "#9A7B45", "#1E2B24" ) )
+			displayFolder: v1.1 Compare
+
+		measure 'Compare table: years colour' =
+				IF ( ISBLANK ( [Years of average net salary per 70 m² (latest)] ), "#A3ACA5", IF ( [Compare table: level is estimate] = 1, "#9A7B45", "#1E2B24" ) )
+			displayFolder: v1.1 Compare
+
+		measure 'Compare table: 12 months colour' =
+				IF (
+				    ISBLANK ( CALCULATE ( [S5: € change], TREATAS ( { "All capitals" }, 'Group'[Group] ) ) ),
+				    "#A3ACA5",
+				    IF ( [Compare table: 12 months is estimate] = 1, "#9A7B45", "#1E2B24" )
+				)
+			displayFolder: v1.1 Compare
+
+		measure 'Compare table: gold colour' =
+				IF ( ISBLANK ( [Price in gold (latest)] ), "#A3ACA5", IF ( [Compare table: index is estimate] = 1, "#9A7B45", "#1E2B24" ) )
+			displayFolder: v1.1 Compare
+
+		measure 'Compare table: confidence colour' =
+				IF ( [Compare table: confidence] = "—", "#A3ACA5", "#1E2B24" )
+			displayFolder: v1.1 Compare
+
+		measure 'Compare table: row background' =
+				// The capital chosen in the page's city picker, so it stands out in the table as in the chart.
+				IF ( [Is highlight city] = 1, "#F3EADB", "#FFFDF8" )
+			displayFolder: v1.1 Compare
+
+		measure 'HTML compare answer' =
+				[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
+				    & "<div style='height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;white-space:nowrap;overflow:hidden;'>IN GOLD, SINCE EACH CAPITAL’S BASE YEAR</div>"
+				    & "<div style='max-height:56px;margin-top:6px;overflow:hidden;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:20px;font-weight:600;line-height:28px;color:#1F3A2E;'>" & [Compare: answer] & "</div>"
+				    & "</div>"
+			displayFolder: v1.1 Compare
+
+		measure 'HTML compare showing' =
+				[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;align-items:center;justify-content:flex-end;font-size:13px;line-height:1.2;color:#5E6B62;background:transparent;'><div style='min-width:0;text-align:right;white-space:normal;'>" & [Compare: showing] & "</div></div>"
+			displayFolder: v1.1 Compare
+
+		measure 'HTML compare chart header' =
+				[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
+				    & "<div style='height:24px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:18px;font-weight:600;line-height:24px;color:#1F3A2E;white-space:nowrap;overflow:hidden;'>Apartment price in gold, " & [Compare chart: base] & "</div>"
+				    & "<div style='height:20px;margin-top:4px;font-size:13px;line-height:20px;color:#5E6B62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" & [Compare chart: legend] & " Below 100: the apartment costs less gold than in its base year.</div>"
+				    & "</div>"
+			displayFolder: v1.1 Compare
+
+		measure 'HTML compare table header' =
+				[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;align-items:flex-end;background:transparent;'>"
+				    & "<div style='height:24px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:18px;font-weight:600;line-height:24px;color:#1F3A2E;white-space:nowrap;'>Every capital in numbers</div>"
+				    & "</div>"
+			displayFolder: v1.1 Compare
+
+		measure 'HTML compare table note' =
+				[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
+				    & "<div style='max-height:36px;overflow:hidden;font-size:12px;line-height:18px;color:#5E6B62;'>" & [Compare: table note] & "</div>"
+				    & "</div>"
+			displayFolder: v1.1 Compare
+
+		measure 'HTML page faq' =
+				// Header of a hidden page, right of the "← Back to the story" button.
+				[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:12px;border-bottom:1px solid #E3DCCB;'>"
+				    & "<div style='height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;'>" & [Hidden page eyebrow] & "</div>"
+				    & "<div style='height:40px;margin-top:4px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:30px;font-weight:600;line-height:40px;letter-spacing:-0.3px;color:#1F3A2E;'>Questions &amp; answers</div></div>"
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ: gold 2010' =
+				VAR Gold2010 = CALCULATE ( [Gold € per kg], REMOVEFILTERS ( DimDate ), DimDate[Year] = 2010 )
+				RETURN
+				    "€" & FORMAT ( ROUND ( Gold2010, -2 ), "#,0", "en-US" )
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ: gold latest week' =
+				"€" & FORMAT ( ROUND ( [Gold € per kg (latest week)], -2 ), "#,0", "en-US" )
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ: gold as of' =
+				FORMAT ( [Gold data as of], "d mmm yyyy", "en-US" )
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ: gold multiple' =
+				VAR Gold2010 = CALCULATE ( [Gold € per kg], REMOVEFILTERS ( DimDate ), DimDate[Year] = 2010 )
+				RETURN
+				    FORMAT ( DIVIDE ( [Gold € per kg (latest week)], Gold2010 ), "0.0", "en-US" )
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ: median in gold' =
+				// The median price in gold of all capitals, as a change: "−51%".
+				VAR MedianIndex =
+				    CALCULATE (
+				        [Price in gold (latest), group median],
+				        TREATAS ( { "Official" }, 'Data tier'[Data tier] ),
+				        TREATAS ( { "All capitals" }, 'Group'[Group] )
+				    )
+				VAR ChangeValue = ROUND ( MedianIndex, 0 ) - 100
+				RETURN
+				    IF ( ChangeValue < 0, UNICHAR ( 8722 ) & ABS ( ChangeValue ), IF ( ChangeValue > 0, "+" & ChangeValue ) ) & "%"
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ: cheaper in gold' =
+				// "all 10", or "8 of 10": capitals that cost less gold than in their base year.
+				VAR CheaperCount =
+				    CALCULATE ( [Cities cheaper in gold], TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "All capitals" }, 'Group'[Group] ) )
+				VAR RankedCount =
+				    CALCULATE ( [Cities with price in gold], TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "All capitals" }, 'Group'[Group] ) )
+				RETURN
+				    IF ( CheaperCount = RankedCount, "all " & RankedCount, CheaperCount & " of " & RankedCount )
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ: median apartment rise' =
+				// The median apartment € index at the last quarter all capitals share, as a change since 2010: "+106%".
+				VAR IndexValue =
+				    CALCULATE (
+				        [P1: apartment latest],
+				        TREATAS ( { "Official" }, 'Data tier'[Data tier] ),
+				        TREATAS ( { "All capitals" }, 'Group'[Group] ),
+				        REMOVEFILTERS ( HighlightCity )
+				    )
+				VAR ChangeValue = ROUND ( IndexValue, 0 ) - 100
+				RETURN
+				    IF ( ChangeValue < 0, UNICHAR ( 8722 ) & ABS ( ChangeValue ), IF ( ChangeValue > 0, "+" & ChangeValue ) ) & "%"
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ: gold rise' =
+				// Gold in euros over the same quarters: "+319%".
+				VAR IndexValue =
+				    CALCULATE (
+				        [P1: gold latest],
+				        TREATAS ( { "Official" }, 'Data tier'[Data tier] ),
+				        TREATAS ( { "All capitals" }, 'Group'[Group] ),
+				        REMOVEFILTERS ( HighlightCity )
+				    )
+				VAR ChangeValue = ROUND ( IndexValue, 0 ) - 100
+				RETURN
+				    IF ( ChangeValue < 0, UNICHAR ( 8722 ) & ABS ( ChangeValue ), IF ( ChangeValue > 0, "+" & ChangeValue ) ) & "%"
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ: median period' =
+				CALCULATE (
+				    [P1: last quarter label],
+				    TREATAS ( { "Official" }, 'Data tier'[Data tier] ),
+				    TREATAS ( { "All capitals" }, 'Group'[Group] ),
+				    REMOVEFILTERS ( HighlightCity )
+				)
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ: 12-month window' =
+				CALCULATE ( [12-month common window], TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "All capitals" }, 'Group'[Group] ) )
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ: Bucharest question' =
+				// The question follows the data: it asks why Bucharest is down only while its € index is below 2010.
+				VAR EurIndex =
+				    CALCULATE ( [Index since 2010 (latest)], TREATAS ( { "Official" }, 'Data tier'[Data tier] ), DimCity[city] = "Bucharest" )
+				RETURN
+				    IF ( ROUND ( EurIndex, 0 ) < 100, "Why is Bucharest down in euros?", "Why has Bucharest risen so little in euros?" )
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ: Bucharest in euros' =
+				VAR EurIndex =
+				    CALCULATE ( [Index since 2010 (latest)], TREATAS ( { "Official" }, 'Data tier'[Data tier] ), DimCity[city] = "Bucharest" )
+				VAR ChangeValue = ROUND ( EurIndex, 0 ) - 100
+				RETURN
+				    IF ( ChangeValue < 0, UNICHAR ( 8722 ) & ABS ( ChangeValue ), IF ( ChangeValue > 0, "+" & ChangeValue ) ) & "%"
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ: Bucharest in gold' =
+				VAR PriceGold =
+				    CALCULATE ( [Price in gold (latest)], TREATAS ( { "Official" }, 'Data tier'[Data tier] ), DimCity[city] = "Bucharest" )
+				VAR ChangeValue = ROUND ( PriceGold, 0 ) - 100
+				RETURN
+				    IF ( ChangeValue < 0, UNICHAR ( 8722 ) & ABS ( ChangeValue ), IF ( ChangeValue > 0, "+" & ChangeValue ) ) & "%"
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ: Bucharest quarter' =
+				VAR LatestStart =
+				    CALCULATE ( [Latest index quarter], TREATAS ( { "Official" }, 'Data tier'[Data tier] ), DimCity[city] = "Bucharest" )
+				RETURN
+				    "Q" & QUARTER ( LatestStart ) & " " & YEAR ( LatestStart )
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ: Ljubljana € per m²' =
+				VAR PricePerM2 =
+				    CALCULATE ( [€ per m² (latest)], TREATAS ( { "Official" }, 'Data tier'[Data tier] ), DimCity[city] = "Ljubljana" )
+				RETURN
+				    "€" & FORMAT ( ROUND ( PricePerM2, 0 ), "#,0", "en-US" )
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ: Ljubljana quarter' =
+				VAR LatestStart =
+				    CALCULATE ( [Latest price quarter], TREATAS ( { "Official" }, 'Data tier'[Data tier] ), DimCity[city] = "Ljubljana" )
+				RETURN
+				    "Q" & QUARTER ( LatestStart ) & " " & YEAR ( LatestStart )
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ: Ljubljana rank' =
+				// "the highest", or "the 2nd highest" € per m² among the capitals with an official € level.
+				VAR LjubljanaPrice =
+				    CALCULATE ( [€ per m² (latest)], TREATAS ( { "Official" }, 'Data tier'[Data tier] ), DimCity[city] = "Ljubljana" )
+				VAR HigherCount =
+				    CALCULATE (
+				        COUNTROWS ( FILTER ( ADDCOLUMNS ( ALL ( DimCity[city] ), "@Price", [€ per m² (latest)] ), [@Price] > LjubljanaPrice ) ),
+				        TREATAS ( { "Official" }, 'Data tier'[Data tier] )
+				    ) + 0
+				VAR RankNumber = HigherCount + 1
+				RETURN
+				    IF ( RankNumber = 1, "the highest", "the " & RankNumber & SWITCH ( RankNumber, 2, "nd", 3, "rd", "th" ) & " highest" )
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ: Ljubljana kg' =
+				FORMAT (
+				    CALCULATE ( [Kg of gold per 70 m² (latest)], TREATAS ( { "Official" }, 'Data tier'[Data tier] ), DimCity[city] = "Ljubljana" ),
+				    "0.0",
+				    "en-US"
+				)
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ: Ljubljana years' =
+				FORMAT (
+				    CALCULATE ( [Years of average net salary per 70 m² (latest)], TREATAS ( { "Official" }, 'Data tier'[Data tier] ), DimCity[city] = "Ljubljana" ),
+				    "0.0",
+				    "en-US"
+				)
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ: later base cities' =
+				// Capitals whose price history starts after 2010, with the year, in city order: "Sarajevo 2015 and Pristina 2018".
+				VAR LaterCities =
+				    CALCULATETABLE (
+				        FILTER (
+				            ADDCOLUMNS (
+				                ALL ( DimCity[city], DimCity[city_sort] ),
+				                "@BaseYear", IF ( NOT ISBLANK ( [Price in gold (latest)] ), [Price in gold base year] )
+				            ),
+				            [@BaseYear] > 2010
+				        ),
+				        TREATAS ( { "Official" }, 'Data tier'[Data tier] )
+				    )
+				VAR LastSort = MAXX ( LaterCities, DimCity[city_sort] )
+				VAR LastName = MAXX ( FILTER ( LaterCities, DimCity[city_sort] = LastSort ), DimCity[city] & " " & [@BaseYear] )
+				VAR HeadNames =
+				    CONCATENATEX ( FILTER ( LaterCities, DimCity[city_sort] < LastSort ), DimCity[city] & " " & [@BaseYear], ", ", DimCity[city_sort], ASC )
+				RETURN
+				    IF ( HeadNames = "", LastName, HeadNames & " and " & LastName )
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ: confidence counts' =
+				// "2 High, 6 Medium and 2 Low": each capital's headline rating (price in gold) in Official data.
+				VAR CityRatings =
+				    CALCULATETABLE ( ADDCOLUMNS ( ALL ( DimCity[city] ), "@Rating", [Confidence] ), TREATAS ( { "Official" }, 'Data tier'[Data tier] ) )
+				VAR HighCount = COUNTROWS ( FILTER ( CityRatings, [@Rating] = "High" ) ) + 0
+				VAR MediumCount = COUNTROWS ( FILTER ( CityRatings, [@Rating] = "Medium" ) ) + 0
+				VAR LowCount = COUNTROWS ( FILTER ( CityRatings, [@Rating] = "Low" ) ) + 0
+				RETURN
+				    HighCount & " High, " & MediumCount & " Medium and " & LowCount & " Low"
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ: rated capitals' =
+				VAR CityRatings =
+				    CALCULATETABLE ( ADDCOLUMNS ( ALL ( DimCity[city] ), "@Rating", [Confidence] ), TREATAS ( { "Official" }, 'Data tier'[Data tier] ) )
+				RETURN
+				    FORMAT ( COUNTROWS ( FILTER ( CityRatings, [@Rating] IN { "High", "Medium", "Low" } ) ) + 0, "0" )
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ: official publishers' =
+				FORMAT ( COUNTROWS ( CALCULATETABLE ( VALUES ( Sources[publisher] ), Sources[tier] = "official" ) ) + 0, "0" )
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ: all-data publishers' =
+				// Publishers that appear only in All data (BIS and KAS also publish Official series, so they don't count).
+				VAR OfficialPublishers = CALCULATETABLE ( VALUES ( Sources[publisher] ), Sources[tier] = "official" )
+				VAR AllDataPublishers = CALCULATETABLE ( VALUES ( Sources[publisher] ), Sources[tier] = "all_data" )
+				RETURN
+				    FORMAT ( COUNTROWS ( EXCEPT ( AllDataPublishers, OfficialPublishers ) ) + 0, "0" )
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ: latest price quarter' =
+				// The newest quarter any capital's official price history has reached: "Q3 2026".
+				VAR LatestStart =
+				    MAXX (
+				        CALCULATETABLE ( ADDCOLUMNS ( ALL ( DimCity[city] ), "@Latest", [Latest index quarter] ), TREATAS ( { "Official" }, 'Data tier'[Data tier] ) ),
+				        [@Latest]
+				    )
+				RETURN
+				    "Q" & QUARTER ( LatestStart ) & " " & YEAR ( LatestStart )
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ: estimate cities' =
+				[Q: estimate cities]
+			displayFolder: v1.1 FAQ
+
+		measure 'FAQ style' =
+				// The accordion's stylesheet, put before [HTML reset] in [HTML page faq content]. Native <details>: a click
+				// on a question opens or closes it, no script. Only .faq scrolls (thin scrollbar), when several answers are open.
+				"<style>"
+				    & ".faq{height:100%;overflow-y:auto;box-sizing:border-box;padding-right:12px;scrollbar-width:thin;scrollbar-color:#D9CFBC transparent;}"
+				    & ".faq::-webkit-scrollbar{width:6px;}.faq::-webkit-scrollbar-thumb{background:#D9CFBC;border-radius:3px;}"
+				    & ".faq-cols{display:grid;grid-template-columns:1fr 1fr;column-gap:56px;align-items:start;}"
+				    & ".faq-group{height:16px;margin:0 0 6px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;}"
+				    & ".faq-group.next{margin-top:30px;}"
+				    & ".faq details{border-bottom:1px solid #E3DCCB;padding:10px 0;}"
+				    & ".faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:15px;font-weight:600;line-height:20px;color:#1F3A2E;}"
+				    & ".faq summary::-webkit-details-marker{display:none;}"
+				    & ".faq summary::after{content:'+';flex:none;width:14px;height:20px;overflow:hidden;text-align:center;font-size:20px;font-weight:400;line-height:20px;color:#B08D57;}"
+				    & ".faq details[open] summary::after{content:'−';}"
+				    & ".faq p{margin:6px 30px 2px 0;font-size:14px;line-height:1.5;color:#3E4B43;}"
+				    & ".faq a{color:#1F3A2E;font-weight:600;text-decoration:none;}"
+				    & "</style>"
+			displayFolder: v1.1 FAQ
+
+		measure 'HTML page faq content' =
+				// Answer first: the first sentence answers, the second adds one detail. Text, the [FAQ: …] numbers and the
+				// two URL measures only: render_hidden.py renders this measure's own text with those values.
+				VAR LinkStyle = "color:#1F3A2E;font-weight:600;text-decoration:none;"
+				VAR GitHubLink = "<a href='https://github.com/aleksandar-anastasov/balkan-gold' target='_blank' style='" & LinkStyle & "'>GitHub ↗</a>"
+				VAR LinkedInLink =
+				    IF (
+				        [Footer: LinkedIn URL] <> "",
+				        "<a href='" & [Footer: LinkedIn URL] & "' target='_blank' style='" & LinkStyle & "'>message 2DATAiL on LinkedIn ↗</a>",
+				        "message 2DATAiL on LinkedIn"
+				    )
+				RETURN
+				    [FAQ style]
+				        & [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
+				        & "<div class='faq'><div class='faq-cols'><div>"
+				        & "<div class='faq-group'>THE IDEA</div>"
+				        & "<details open><summary>Why measure apartments in gold?</summary><p>Gold is priced the same everywhere and keeps its value over time, so it is a yardstick that ignores currencies and inflation. A kilogram cost about "
+				        & [FAQ: gold 2010] & " on average in 2010 and " & [FAQ: gold latest week] & " in the week to " & [FAQ: gold as of] & ", " & [FAQ: gold multiple] & " times as much.</p></details>"
+				        & "<details><summary>Why 70 m²?</summary><p>It is a typical family apartment in these capitals: two bedrooms, a living room and a kitchen. Any size gives the same changes; 70 m² simply turns a price per m² into the cost of one home.</p></details>"
+				        & "<details><summary>Why these 11 capitals?</summary><p>They are the capitals of the Balkan countries, from Ljubljana to Athens and from Tirana to Bucharest. Capitals have the best price data; second cities may follow in a later version.</p></details>"
+				        & "<details><summary>Why since 2010?</summary><p>It is the first year most official price series cover, so most capitals can be compared over the same period. A capital whose series starts later is compared with its own first year (see “Why do some capitals start later?”).</p></details>"
+				        & "<details><summary>What does “price in gold” mean?</summary><p>How much more or less gold the same apartment costs than in its base year, as a percentage. Below 0% means gold rose faster than apartment prices; the median of the capitals today is "
+				        & [FAQ: median in gold] & ".</p></details>"
+				        & "<div class='faq-group next'>THE NUMBERS</div>"
+				        & "<details><summary>Why net pay, not gross?</summary><p>Net pay is what people take home, and it is what they save and pay rent or a mortgage from. Gross pay adds taxes and contributions that differ a lot between countries (Albania’s net is calculated from gross; Sofia, Athens and Bucharest use Eurostat’s model net pay).</p></details>"
+				        & "<details><summary>Why does gold make apartments look cheaper?</summary><p>Because gold rose faster than apartment prices: from 2010 to " & [FAQ: median period] & ", gold rose "
+				        & [FAQ: gold rise] & " in euros and the median apartment " & [FAQ: median apartment rise] & ". That is why " & [FAQ: cheaper in gold] & " capitals cost less gold now than in their base year.</p></details>"
+				        & "<details><summary>" & [FAQ: Bucharest question] & "</summary><p>Its official price series follows existing flats of the same quality, which have risen far less than asking prices: in euros it is "
+				        & [FAQ: Bucharest in euros] & " against 2010 (" & [FAQ: Bucharest quarter] & "). The leu also weakened against the euro, and in gold the same flat costs " & [FAQ: Bucharest in gold] & ".</p></details>"
+				        & "<details><summary>Why is Ljubljana so expensive?</summary><p>It has " & [FAQ: Ljubljana rank] & " price per m² of the capitals with an official level: " & [FAQ: Ljubljana € per m²]
+				        & " in " & [FAQ: Ljubljana quarter] & ", or " & [FAQ: Ljubljana kg] & " kg of gold for 70 m². In pay, the same apartment costs " & [FAQ: Ljubljana years] & " years of average net pay (see City profile).</p></details>"
+				        & "<details><summary>Why do some capitals start later?</summary><p>Their official price series begin later: " & [FAQ: later base cities]
+				        & ". Each is compared with its own first year’s average, so its change covers fewer years.</p></details>"
+				        & "<details><summary>What is “the last 12 months” exactly?</summary><p>The latest quarter that all capitals have published, against the same quarter a year earlier: now "
+				        & [FAQ: 12-month window] & ". One common window means no capital is measured on newer data than the rest.</p></details>"
+				        & "</div><div>"
+				        & "<div class='faq-group'>TRUST AND SOURCES</div>"
+				        & "<details><summary>Official or All data: what is the difference?</summary><p>Official, the default, uses official statistics only. All data adds single cited figures from other sources where no official number exists (for "
+				        & [FAQ: estimate cities] & "), and never replaces an official one.</p></details>"
+				        & "<details><summary>What does “(estimate)” mean?</summary><p>The number comes from All data: one cited figure from a non-official source, such as a listings average or the Deloitte Property Index. Estimates are drawn hollow or in a lighter gold and rated Low, or Medium when an official figure agrees within 10%.</p></details>"
+				        & "<details><summary>Why do Skopje, Athens and Pristina have no official € price?</summary><p>Their statistics publish how prices change over time, but no average € per m² on a basis we can match. So Official shows their changes, not kilograms, and All data adds a cited estimate of the level (Bucharest is the same; Tirana has no official series at all).</p></details>"
+				        & "<details><summary>How sure are these numbers?</summary><p>Each capital and number is rated High, Medium or Low: for price in gold, " & [FAQ: confidence counts] & " of the "
+				        & [FAQ: rated capitals] & " capitals rated today. Official statistics start High; asking prices and estimates are Low at most, and a rating drops when a second source disagrees by more than 10%, the data are old or years are missing (see How we calculate).</p></details>"
+				        & "<details><summary>Where does the data come from?</summary><p>From " & [FAQ: official publishers] & " official publishers, mostly national statistics offices and central banks, plus Eurostat and the BIS; gold is from the National Bank of Romania. All data adds "
+				        & [FAQ: all-data publishers] & " cited sources; each source, with its link and reuse terms, is on the Sources and licences page.</p></details>"
+				        & "<div class='faq-group next'>USING IT</div>"
+				        & "<details><summary>How often is it updated?</summary><p>Every week: gold and exchange rates weekly, apartment prices and wages whenever the sources publish. Gold is up to "
+				        & [FAQ: gold as of] & "; the newest apartment prices are for " & [FAQ: latest price quarter] & ".</p></details>"
+				        & "<details><summary>Can I use these numbers or charts?</summary><p>Yes, for non-commercial use, with a credit to 2DATAiL and to the original sources. The charts, texts and compiled data are under CC BY-NC 4.0 and the code under MIT, on "
+				        & GitHubLink & "; each source’s own terms, on the Sources and licences page, still apply to its figures.</p></details>"
+				        & "<details><summary>I found a mistake or know a better source. What do I do?</summary><p>Please " & LinkedInLink
+				        & " with the capital, the number and a link to the source. Corrections are welcome, and the data files are open on " & GitHubLink & " for anyone to check.</p></details>"
+				        & "</div></div></div></div>"
+			displayFolder: v1.1 FAQ
 
 		measure 'HTML page stub' =
 				// The content block of a page still to be written.

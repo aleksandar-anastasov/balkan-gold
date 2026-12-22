@@ -1,0 +1,9 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "2dc099e001c506912184",
+  "displayName": "Compare all capitals",
+  "displayOption": "FitToWidth",
+  "height": 1260,
+  "width": 1440,
+  "visibility": "HiddenInViewMode"
+}

@@ -1,24 +1,24 @@
 table 'Page question'
-	lineageTag: 55bb37e4-f481-44c4-9353-b622f697f77d
+	lineageTag: 5514da18-7767-4b17-8c9c-9cc1936b60aa
 
 	column Page
 		dataType: int64
 		formatString: 0
-		lineageTag: ab322634-ade6-4e91-862f-499833c705c7
+		lineageTag: 7075761b-330b-4e92-9a3a-3ee4035ae901
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Page]
 
 	column Eyebrow
 		dataType: string
-		lineageTag: b513553b-a9e9-44c1-817b-32e17d5c9660
+		lineageTag: 55acb772-2885-4497-9b37-d4adf2e7227f
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Eyebrow]
 
 	column Question
 		dataType: string
-		lineageTag: c6ada49e-0513-43e8-b6c3-94111f7682e0
+		lineageTag: cfd53ef9-7c7b-44d7-ae4d-e121d615c935
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Question]

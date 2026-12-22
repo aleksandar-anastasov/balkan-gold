@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "cf2eb8e13460707e193e",
   "position": {
-    "x": 1274,
-    "y": 28,
-    "z": 46000,
-    "height": 24,
-    "width": 58,
+    "x": 1272.1137440758296,
+    "y": 28.66350710900474,
+    "z": 52000,
+    "height": 23.203791469194314,
+    "width": 60,
     "tabOrder": 8000
   },
   "visual": {
@@ -94,7 +94,7 @@
             "tooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Sources'"
+                  "Value": "'Sources & licences'"
                 }
               }
             }

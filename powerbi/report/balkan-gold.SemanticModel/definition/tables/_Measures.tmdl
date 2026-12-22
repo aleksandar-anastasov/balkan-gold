@@ -1,5 +1,5 @@
 table _Measures
-	lineageTag: ccada850-da4b-4b1b-9079-e1931913fc3c
+	lineageTag: 45ecae7a-22ea-4195-a422-3153b67d1c89
 
 	measure '€ per m²' =
 			VAR AllData = [All data selected]
@@ -37,7 +37,7 @@ table _Measures
 			    IF ( IsOneCity, PricePerM2 )
 		formatString: € #,0
 		displayFolder: Prices
-		lineageTag: 22a978dd-e452-4e19-9631-05d9ada61e25
+		lineageTag: 3f6d497b-0b6e-4be1-96c4-3d6a7c760983
 
 	measure '€ per m² (latest)' =
 			VAR AllData = [All data selected]
@@ -59,7 +59,7 @@ table _Measures
 			    )
 		formatString: € #,0
 		displayFolder: Prices
-		lineageTag: ce598cbe-ef41-4beb-a9d7-01fa0a845f71
+		lineageTag: f5482fb7-b6fd-4078-a118-c67d99e907a2
 
 	measure 'Cost of 70 m²' =
 			VAR PricePerM2 = [€ per m²]
@@ -67,7 +67,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( PricePerM2 ), PricePerM2 * 70 )
 		formatString: € #,0
 		displayFolder: Prices
-		lineageTag: 1b05155e-fa8b-4d09-8626-4f991a35825a
+		lineageTag: 16e9d2ac-5ff9-4750-834c-a4e314c7a49d
 
 	measure 'Index since 2010' =
 			// index_value is already rebased: average of the line's first year = 100 (2010, Sarajevo 2015,
@@ -82,7 +82,7 @@ table _Measures
 			    IF ( IsOneCity, IndexValue )
 		formatString: 0.0
 		displayFolder: Prices
-		lineageTag: 7a7f8ead-d9e9-436e-afd2-eda190d1fe34
+		lineageTag: 14cba32c-0c5c-4d50-b4aa-e7c101ed4e59
 
 	measure 'Index base year' =
 			CALCULATE (
@@ -92,7 +92,7 @@ table _Measures
 			)
 		formatString: 0
 		displayFolder: Prices
-		lineageTag: 61b15e22-0591-44e0-9df3-eef6ce85b79a
+		lineageTag: 262dee98-e5ff-44b0-8150-f7f41827136e
 
 	measure 'Index base label' =
 			// "2010 average = 100", or the line's own base year where it starts later (Sarajevo, Pristina).
@@ -103,7 +103,7 @@ table _Measures
 			        BaseYear & " average = 100" & IF ( BaseYear <> 2010, " (series starts " & BaseYear & ")" )
 			    )
 		displayFolder: Prices
-		lineageTag: 3947970f-4a20-4737-9426-0dddc73db170
+		lineageTag: 09cd59fd-0976-4be5-83b4-a90b42de4bcb
 
 	measure 'Price badge' =
 			CALCULATE (
@@ -112,7 +112,7 @@ table _Measures
 			    REMOVEFILTERS ( DimDate )
 			)
 		displayFolder: Prices
-		lineageTag: 5d542663-6ed8-4b07-abbc-e6167a062496
+		lineageTag: 44af989f-6dcf-4e41-a394-81d77aae6ab5
 
 	measure 'Price status' =
 			// Text for HTML visuals where a number is blank: why it is blank.
@@ -146,7 +146,7 @@ table _Measures
 			        )
 			    )
 		displayFolder: Prices
-		lineageTag: c5501e15-acfb-43eb-b97d-cec8d8174562
+		lineageTag: c4f0b2ec-df0d-4b44-8a3e-8c97290bd361
 
 	measure 'Gold € per kg' =
 			// Monthly averages (weekly closes are left out), so a quarter is the average of its three months.
@@ -156,7 +156,7 @@ table _Measures
 			)
 		formatString: € #,0
 		displayFolder: Gold
-		lineageTag: 0e8f31d1-c7cd-4795-9a23-978d35cd3cc1
+		lineageTag: 013e61ee-0099-4a21-9d53-8d4ee93d53c5
 
 	measure 'Gold € per kg (price quarters)' =
 			// Gold over the same quarters as the city's price, so a part-year shows matching periods only.
@@ -174,26 +174,26 @@ table _Measures
 			    CALCULATE ( [Gold € per kg], TREATAS ( PriceQuarters, DimDate[QuarterStart] ) )
 		formatString: € #,0
 		displayFolder: Gold
-		lineageTag: 150b3140-1bb4-46eb-bbb1-942c3db31d6b
+		lineageTag: a902fb8e-7864-4cce-b461-6e3875bbbcc6
 
 	measure 'Kg of gold per 70 m²' = DIVIDE ( [Cost of 70 m²], [Gold € per kg (price quarters)] )
 		formatString: 0.00
 		displayFolder: Gold
-		lineageTag: da89394c-d74a-4020-84fc-444eb522ea0b
+		lineageTag: b7865355-94da-4a11-b14f-db12b97c6d15
 
 	measure 'Price in gold base year' =
 			// First year where both series exist: the price line's first year (gold starts 2010).
 			[Index base year]
 		formatString: 0
 		displayFolder: Headline
-		lineageTag: c4fc247a-2d64-467a-bc1f-2781f5f3907c
+		lineageTag: ca2d86fd-c10a-4de0-ad0a-d8621d3876b7
 
 	measure 'Price in gold base label' =
 			VAR BaseYear = [Price in gold base year]
 			RETURN
 			    IF ( NOT ISBLANK ( BaseYear ), BaseYear & " average = 100" )
 		displayFolder: Headline
-		lineageTag: dd9dfbfe-9afc-4e47-a5e9-385492c6f9c2
+		lineageTag: 9e4ec4d4-fe64-4b0a-9990-f7128bb4e6b5
 
 	measure 'Price in gold, 2010 = 100' =
 			// Apartment index in EUR terms / gold index in EUR, both = 100 in [Price in gold base year] (2010;
@@ -229,7 +229,7 @@ table _Measures
 			    IF ( IsOneCity && NOT ISBLANK ( IndexBase ) && NOT ISBLANK ( GoldBase ), PriceInGold )
 		formatString: 0.0
 		displayFolder: Headline
-		lineageTag: 8286bfd8-701a-4cbd-bdb8-63909852ee6a
+		lineageTag: 6d885f47-3363-4968-8f21-41c230408552
 
 	measure 'Average net wage' =
 			VAR IsOneCity = HASONEVALUE ( DimCity[city] )
@@ -244,12 +244,12 @@ table _Measures
 			    IF ( IsOneCity, NetWage )
 		formatString: € #,0
 		displayFolder: Salaries
-		lineageTag: 761ddc94-31eb-40b3-a992-3fa5b2dd83f0
+		lineageTag: 681bc5dc-3446-43f7-9c31-2c8edfd20eb2
 
 	measure 'Months of average net salary' = DIVIDE ( [Cost of 70 m²], [Average net wage] )
 		formatString: 0.0
 		displayFolder: Salaries
-		lineageTag: 21a53455-bc30-4088-9333-29dd7e6e59df
+		lineageTag: c4af0332-de85-4ec9-8e3c-87c38f38c466
 
 	measure 'Minimum net wage' =
 			VAR IsOneCity = HASONEVALUE ( DimCity[city] )
@@ -264,12 +264,12 @@ table _Measures
 			    IF ( IsOneCity, NetMinimum )
 		formatString: € #,0
 		displayFolder: Salaries
-		lineageTag: 9c006858-9870-47da-affe-07215cfe0ba7
+		lineageTag: c5e0260d-304f-4b1e-b159-9d029e50a214
 
 	measure 'Months of minimum net salary' = DIVIDE ( [Cost of 70 m²], [Minimum net wage] )
 		formatString: 0.0
 		displayFolder: Salaries
-		lineageTag: b15b7ce6-cccb-4211-8e48-e800d62b6707
+		lineageTag: fd881ccb-62e7-40be-8f5a-fdb6e69f9acf
 
 	measure 'Price in salaries base year' =
 			// First year where both series exist: the later of the price line's first year and the first year with
@@ -284,14 +284,14 @@ table _Measures
 			    )
 		formatString: 0
 		displayFolder: Headline
-		lineageTag: a4a1e6f3-3108-436f-b73c-36b7b8355ea4
+		lineageTag: 6eec024e-7ef0-49b6-8824-95f1bc74efc6
 
 	measure 'Price in salaries base label' =
 			VAR BaseYear = [Price in salaries base year]
 			RETURN
 			    IF ( NOT ISBLANK ( BaseYear ), BaseYear & " average = 100" )
 		displayFolder: Headline
-		lineageTag: c5027129-a4c8-4b53-957a-058d409ef666
+		lineageTag: 3eb04ace-f130-48ec-825e-3eabf825c535
 
 	measure 'Price in salaries, 2010 = 100' =
 			// Apartment index in EUR terms / average net wage index in EUR, both = 100 in [Price in salaries base year]
@@ -338,7 +338,7 @@ table _Measures
 			    IF ( IsOneCity && NOT ISBLANK ( IndexBase ) && NOT ISBLANK ( BaseWage ), PriceInSalaries )
 		formatString: 0.0
 		displayFolder: Headline
-		lineageTag: d241d6bf-a699-4553-af67-bb07e9f63811
+		lineageTag: 3339f4c5-5397-49e6-a5fd-b81cdd9b8b10
 
 	measure 'Cumulative inflation since 2010' =
 			VAR IsOneCity = HASONEVALUE ( DimCity[city] )
@@ -353,7 +353,7 @@ table _Measures
 			    IF ( IsOneCity, CumulativeIndex )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Inflation
-		lineageTag: cf8b071d-3856-4f0e-bf1d-713deb1e96c1
+		lineageTag: 68482592-69db-4412-b728-b68c2e6a68c0
 
 	measure 'Data as of' =
 			// End of the latest quarter on the city's headline price line, whatever the date filter. With All data
@@ -386,12 +386,12 @@ table _Measures
 			    IF ( IsOneCity, IF ( AllData && HasGapFill, LatestReadEnd, LatestPeriodEnd ) )
 		formatString: d mmm yyyy
 		displayFolder: Data as of
-		lineageTag: d5747795-466b-49ad-8017-366a455450e4
+		lineageTag: 4ea944d0-a77c-4fd6-845f-3f3b83eae465
 
 	measure 'Gold data as of' = CALCULATE ( MAX ( Gold[value_date] ), REMOVEFILTERS ( DimDate ) )
 		formatString: d mmm yyyy
 		displayFolder: Data as of
-		lineageTag: 7d4729f2-bd9d-4a05-a8aa-1d99cec0c9b7
+		lineageTag: 2e2cb184-d8ec-4675-9245-da85d87aef6a
 
 	measure Confidence =
 			VAR IsOneCity = HASONEVALUE ( DimCity[city] )
@@ -412,7 +412,7 @@ table _Measures
 			RETURN
 			    IF ( IsOneCity, RatingText )
 		displayFolder: Confidence
-		lineageTag: 76d7b2af-cfd0-48a4-8871-36c0d1b1b7c3
+		lineageTag: 5da5be6d-72f8-43d1-901b-031720bb70d1
 
 	measure 'Confidence rule' =
 			VAR IsOneCity = HASONEVALUE ( DimCity[city] )
@@ -433,39 +433,39 @@ table _Measures
 			RETURN
 			    IF ( IsOneCity, RuleText )
 		displayFolder: Confidence
-		lineageTag: 668c6e1d-9cbb-4153-b16f-6ff788e72da9
+		lineageTag: 6252858e-46fd-4107-a381-3c6c22500da1
 
 	measure 'Confidence: € per m²' = CALCULATE ( [Confidence], CityConfidence[measure] = "price level" )
 		displayFolder: Confidence
-		lineageTag: b86458f3-9b2b-461a-80b2-2d7bd0b3c3eb
+		lineageTag: 573420a0-1b49-4750-b5e3-05c59f5296c9
 
 	measure 'Confidence: index since 2010' = CALCULATE ( [Confidence], CityConfidence[measure] = "price index since 2010" )
 		displayFolder: Confidence
-		lineageTag: 17086ec2-fec6-430f-a3b2-c782ea18fabb
+		lineageTag: 509012af-2ff6-4b7d-80c2-ee6cd915ad60
 
 	measure 'Confidence: price in gold' = CALCULATE ( [Confidence], CityConfidence[measure] = "price in gold, 2010 = 100" )
 		displayFolder: Confidence
-		lineageTag: aa63b856-c73a-47b7-9de1-8716e2cf01a7
+		lineageTag: ec75f00d-1e10-4e6d-9eef-60901be733a2
 
 	measure 'Confidence: price in salaries' = CALCULATE ( [Confidence], CityConfidence[measure] = "price in salaries, 2010 = 100" )
 		displayFolder: Confidence
-		lineageTag: 6b5c5c36-8bd6-4f84-a283-846a5d711468
+		lineageTag: e8f34be1-3db3-4131-84cd-720b29a07033
 
 	measure 'Confidence: kg of gold' = CALCULATE ( [Confidence], CityConfidence[measure] = "kg of gold per 70 m2" )
 		displayFolder: Confidence
-		lineageTag: 6eb49c34-35d2-46fb-aaca-527a4ed5f934
+		lineageTag: 1e5f2b19-a1cd-408d-b632-307910b7ec04
 
 	measure 'Confidence: months of average salary' = CALCULATE ( [Confidence], CityConfidence[measure] = "months of average net salary" )
 		displayFolder: Confidence
-		lineageTag: dce5d874-b0de-4a08-8683-5ce8ebc1c46e
+		lineageTag: a727a14d-fcee-4fce-b72f-9137cb6ba2de
 
 	measure 'Confidence: months of minimum salary' = CALCULATE ( [Confidence], CityConfidence[measure] = "months of minimum net salary" )
 		displayFolder: Confidence
-		lineageTag: 0c6a515a-2cbe-4739-8966-74c01dc0c88a
+		lineageTag: 16aa7791-90da-48c7-be6e-e265e27c9e27
 
 	measure 'Confidence: cumulative inflation' = CALCULATE ( [Confidence], CityConfidence[measure] = "cumulative inflation since 2010" )
 		displayFolder: Confidence
-		lineageTag: c13301ff-802f-4b0c-aa03-06524ae1701d
+		lineageTag: 97b06a50-d238-4c70-8817-478b17f03dbb
 
 	measure 'Gold € per kg (latest week)' =
 			// Weekly close (last trading day of the latest week in gold.csv).
@@ -484,7 +484,7 @@ table _Measures
 			    )
 		formatString: € #,0
 		displayFolder: Gold
-		lineageTag: 6e89c6e1-e06a-4047-8cd4-aebef55acba5
+		lineageTag: 21a72605-2793-4c00-83d2-2e9b8554b19c
 
 	measure 'Latest index quarter' =
 			// Start of the latest quarter with an index value on the city's headline line.
@@ -500,7 +500,7 @@ table _Measures
 			    IF ( IsOneCity, LatestStart )
 		formatString: d mmm yyyy
 		displayFolder: Latest
-		lineageTag: 28e8d9fe-9f8c-4972-b679-5a7e10e842b6
+		lineageTag: 6103d19f-af63-42cd-9d7e-a1f91e85a548
 
 	measure 'Index since 2010 (latest)' =
 			VAR LatestStart = [Latest index quarter]
@@ -511,7 +511,7 @@ table _Measures
 			    )
 		formatString: 0.0
 		displayFolder: Latest
-		lineageTag: 3175b02d-dfde-4ab0-839c-8e961845fde4
+		lineageTag: 3a7e6926-a9da-4391-a172-59c88514bd43
 
 	measure 'Price in gold (latest)' =
 			// Gold is monthly through the current month, so the latest index quarter always has gold.
@@ -527,7 +527,7 @@ table _Measures
 			    )
 		formatString: 0.0
 		displayFolder: Latest
-		lineageTag: 3b384e02-c0a2-4abf-9dae-e1939edd6f53
+		lineageTag: d3a0e772-99b3-4f3a-948b-e9aa0d017636
 
 	measure 'Price in salaries latest quarter' =
 			// Latest index quarter whose year has an available net wage (the annual wage lags the price by up to a year).
@@ -546,7 +546,7 @@ table _Measures
 			    IF ( IsOneCity && NOT ISBLANK ( LatestWageYear ), LatestStart )
 		formatString: d mmm yyyy
 		displayFolder: Latest
-		lineageTag: aa38a77f-0556-4c47-98af-9f146c06c914
+		lineageTag: 1d8f0c45-7ec0-4d5a-8556-35c6ef830763
 
 	measure 'Price in salaries (latest)' =
 			VAR LatestStart = [Price in salaries latest quarter]
@@ -561,7 +561,7 @@ table _Measures
 			    )
 		formatString: 0.0
 		displayFolder: Latest
-		lineageTag: 14499a5e-5a27-4e50-8b29-3a5aff833a0c
+		lineageTag: 57afcb87-9b20-447d-8a5b-a64f2a58bc23
 
 	measure 'Confidence default measure' =
 			VAR GoldRating =
@@ -583,7 +583,7 @@ table _Measures
 			        "price in gold, 2010 = 100"
 			    )
 		displayFolder: Confidence
-		lineageTag: 2dd74a1e-19d6-4dd4-8356-e351663ee2ca
+		lineageTag: 24f4cabf-3900-4997-aee5-027e798942e6
 
 	measure 'Confidence badge' =
 			// H / M / L square for the confidence in context ([Confidence] default: price in gold).
@@ -597,7 +597,7 @@ table _Measures
 			        "Low", "<span title='Confidence: Low' style='" & BaseStyle & "line-height:16px;border:1px solid #5E6B62;color:#5E6B62;'>L</span>"
 			    )
 		displayFolder: Page A
-		lineageTag: 32a42ad5-b40a-41c0-b420-298524f49ef8
+		lineageTag: 4e12f19e-8959-42d8-836e-5754f2e29bd8
 
 	measure 'HTML header' =
 			VAR GoldWeek = [Gold € per kg (latest week)]
@@ -620,7 +620,7 @@ table _Measures
 			        & "<div style='display:flex;gap:8px;'>" & GoldPill & UpdatedPill & "</div>"
 			        & "</div>"
 		displayFolder: Page A
-		lineageTag: 7f513f89-7686-48b5-953f-7c7336cb8fc6
+		lineageTag: ff4ba1c5-5535-40df-8b03-90d4a0e252db
 
 	measure 'HTML KPI gold' =
 			VAR GoldWeek = [Gold € per kg (latest week)]
@@ -647,7 +647,7 @@ table _Measures
 			        & "<div style='font-size:12px;color:#5E6B62;margin-top:4px;'>" & SubText & "</div>"
 			        & "</div>"
 		displayFolder: Page A
-		lineageTag: f0935680-221d-4903-a457-2599cd38519f
+		lineageTag: a2aa8f08-1a7e-4e6c-a9f5-44e75b2e7093
 
 	measure 'HTML KPI Skopje in gold' =
 			VAR CityName = "Skopje"
@@ -684,7 +684,7 @@ table _Measures
 			        & "<div style='font-size:12px;color:#5E6B62;margin-top:4px;'>" & SubText & "</div>"
 			        & "</div>"
 		displayFolder: Page A
-		lineageTag: 47f05752-983e-43e9-ab70-a1d0c51a3596
+		lineageTag: 13c549b2-6462-435b-9afe-b278b3709dd0
 
 	measure 'HTML KPI Skopje in salaries' =
 			VAR CityName = "Skopje"
@@ -723,7 +723,7 @@ table _Measures
 			        & "<div style='font-size:12px;color:#5E6B62;margin-top:4px;'>" & SubText & "</div>"
 			        & "</div>"
 		displayFolder: Page A
-		lineageTag: ab4f5e0a-201d-4c55-a4d3-b469b2552929
+		lineageTag: ac8935e0-ec8f-4a0c-8f8a-42a178a0e1c1
 
 	measure 'HTML KPI largest change' =
 			// Largest change (either direction) of the apartment price index in EUR, latest quarter vs 2010, among the
@@ -773,7 +773,7 @@ table _Measures
 			        & "<div style='font-size:12px;color:#5E6B62;margin-top:4px;'>" & SubText & "</div>"
 			        & "</div>"
 		displayFolder: Page A
-		lineageTag: 9e759dd7-33a6-4814-bb72-eff0add42bf9
+		lineageTag: 927374fd-900f-4aa8-9042-db220ec5bdc9
 
 	measure 'HTML ranking' =
 			// All 11 cities by price in gold (latest quarter, base year = 100), lowest first; cities without a value
@@ -840,7 +840,7 @@ table _Measures
 			        & RankingRows
 			        & "</div>"
 		displayFolder: Page A
-		lineageTag: 7f6ec7a4-3c13-41c9-be26-0421a5422b95
+		lineageTag: 79969fc0-2352-407c-bd81-ed27cd006ece
 
 	measure 'HTML footer' =
 			VAR BaseStyle = "display:inline-block;box-sizing:border-box;width:18px;height:18px;line-height:18px;border-radius:4px;font-size:10px;font-weight:700;text-align:center;vertical-align:middle;"
@@ -857,7 +857,7 @@ table _Measures
 			        & "<div>Sources &amp; methodology: <a href='https://github.com/aleksandar-anastasov/balkan-gold' target='_blank' style='color:#1F3A2E;font-weight:600;text-decoration:none;'>github.com/aleksandar-anastasov/balkan-gold</a></div>"
 			        & "</div>"
 		displayFolder: Page A
-		lineageTag: 19a445aa-1078-403c-b6cf-3b89d791c094
+		lineageTag: c49223f1-9f30-4d87-83a5-c9512f31a5b8
 
 	measure 'Latest price quarter' =
 			// Start of the latest quarter with a € level on the city's headline line (blank for index-only lines).
@@ -877,7 +877,7 @@ table _Measures
 			    IF ( IsOneCity, LatestStart )
 		formatString: d mmm yyyy
 		displayFolder: Latest
-		lineageTag: 3565326f-ae74-43df-88dc-aea281c21675
+		lineageTag: cf8aac7d-ea97-46bb-bea9-ef0e19cd68e2
 
 	measure 'Kg of gold per 70 m² (latest)' =
 			VAR LatestStart = [Latest price quarter]
@@ -888,7 +888,7 @@ table _Measures
 			    )
 		formatString: 0.00
 		displayFolder: Latest
-		lineageTag: b7681c5a-b474-48f4-8aba-9cdb3e8e71d7
+		lineageTag: 9885784a-e100-4c9a-84e8-099fca125ba9
 
 	measure 'Months of average salary quarter' =
 			// Latest € quarter whose year has an available average net wage.
@@ -911,7 +911,7 @@ table _Measures
 			    IF ( IsOneCity && NOT ISBLANK ( LatestWageYear ), LatestStart )
 		formatString: d mmm yyyy
 		displayFolder: Latest
-		lineageTag: 844f21ab-333f-4edf-9f94-398f1f55401b
+		lineageTag: 2c87517f-b84a-4c96-b0a0-dd719136b688
 
 	measure 'Months of average net salary (latest)' =
 			VAR LatestStart = [Months of average salary quarter]
@@ -926,7 +926,7 @@ table _Measures
 			    )
 		formatString: 0.0
 		displayFolder: Latest
-		lineageTag: 8b6fbc45-b69e-413f-a7fc-a8a1dfd76bd8
+		lineageTag: 0ad5760f-bf1a-4c9a-834a-bdabe48ca5a4
 
 	measure 'Months of minimum salary quarter' =
 			// Latest € quarter whose year has an available net minimum wage.
@@ -949,7 +949,7 @@ table _Measures
 			    IF ( IsOneCity && NOT ISBLANK ( LatestWageYear ), LatestStart )
 		formatString: d mmm yyyy
 		displayFolder: Latest
-		lineageTag: 74e8d6da-9d30-442e-959f-d04226b54069
+		lineageTag: 15bdb999-30f9-45ef-ae6d-f2de0581bfe2
 
 	measure 'Months of minimum net salary (latest)' =
 			VAR LatestStart = [Months of minimum salary quarter]
@@ -964,7 +964,7 @@ table _Measures
 			    )
 		formatString: 0.0
 		displayFolder: Latest
-		lineageTag: bf49693d-0819-4a63-b3a7-1ebd0d87f7e1
+		lineageTag: 8b102e28-464b-40f1-bd95-b5c6366088bc
 
 	measure 'Rank in gold' =
 			// 1 = the largest fall in gold against the base year, among cities with a value. Ties share a rank.
@@ -978,7 +978,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( CityPriceGold ), COUNTROWS ( FILTER ( RankedCities, [@PriceGold] < CityPriceGold ) ) + 1 )
 		formatString: 0
 		displayFolder: Latest
-		lineageTag: a572c8b7-5b68-4624-85bf-fe49a561cb51
+		lineageTag: b609d2df-e0fc-43b1-9a26-15209c07492d
 
 	measure 'Cities ranked in gold' =
 			COUNTROWS (
@@ -989,7 +989,7 @@ table _Measures
 			)
 		formatString: 0
 		displayFolder: Latest
-		lineageTag: 45d3e48e-e20d-41b2-9d92-b7c0945255c9
+		lineageTag: bbc3dc16-90d1-4dc5-86cf-e1aa6197da3e
 
 	measure 'Rank in salaries' =
 			// 1 = the largest fall in months of average net pay against the base year.
@@ -1006,7 +1006,7 @@ table _Measures
 			    )
 		formatString: 0
 		displayFolder: Latest
-		lineageTag: 4b58a2d8-2aa1-47bc-bbaf-76427ec66fe4
+		lineageTag: e1053caa-f475-4663-8f4c-309657148ade
 
 	measure 'Cities ranked in salaries' =
 			COUNTROWS (
@@ -1017,22 +1017,22 @@ table _Measures
 			)
 		formatString: 0
 		displayFolder: Latest
-		lineageTag: 98a59ead-6a7d-477f-9bd5-91c242a1a737
+		lineageTag: b500e5b4-3d5c-4037-8283-c03cdc7cb433
 
 	measure 'Highlight city' = SELECTEDVALUE ( HighlightCity[city], "Skopje" )
 		displayFolder: Pages A3 A4
-		lineageTag: 7df63ab4-77c4-4957-be05-9ad2639e0eae
+		lineageTag: 41ffa6c6-be23-4a15-8e6a-adf864cf92bf
 
 	measure 'Index view order' =
 			// 0 in gold (also when nothing is selected), 1 in salaries, 2 in EUR.
 			SELECTEDVALUE ( 'Index view'[Index view Order], 0 )
 		formatString: 0
 		displayFolder: Pages A3 A4
-		lineageTag: 827b3e62-cfb4-4d82-8d11-b05dc5e93985
+		lineageTag: d6a5d62d-77a8-4d56-9cad-7c3495252e31
 
 	measure 'Index view name' = SWITCH ( [Index view order], 1, "in average net salaries", 2, "in EUR", "in gold" )
 		displayFolder: Pages A3 A4
-		lineageTag: b8ff78d1-ce75-4e56-af2d-fef4dad5be4d
+		lineageTag: 323b39df-4c80-485f-818d-b1a585de5212
 
 	measure 'Index view value' =
 			SWITCH (
@@ -1043,7 +1043,7 @@ table _Measures
 			)
 		formatString: 0.0
 		displayFolder: Pages A3 A4
-		lineageTag: 2b816850-4f38-4a53-86cf-47618622dca3
+		lineageTag: 0a982e2c-ef41-4849-9c96-58e20f9f040c
 
 	measure 'Index view latest' =
 			SWITCH (
@@ -1054,7 +1054,7 @@ table _Measures
 			)
 		formatString: 0.0
 		displayFolder: Pages A3 A4
-		lineageTag: 4d6582cf-249b-441e-badc-ca1a86eab14d
+		lineageTag: 53f8134e-6721-499b-8944-706eae3d85e1
 
 	measure 'Index view base year' =
 			SWITCH (
@@ -1065,7 +1065,7 @@ table _Measures
 			)
 		formatString: 0
 		displayFolder: Pages A3 A4
-		lineageTag: 4777c2fc-377c-4f0b-8de4-996673942ea1
+		lineageTag: cec6114c-80c8-4da5-958a-1ca306c033dc
 
 	measure 'HTML header pills' =
 			VAR GoldWeek = [Gold € per kg (latest week)]
@@ -1081,13 +1081,13 @@ table _Measures
 			        & "</span>"
 			        & "</div>"
 		displayFolder: Pages A3 A4
-		lineageTag: 32d93c62-b82a-4dcf-966b-72728ec986d3
+		lineageTag: a81cff6b-ab8b-4746-a255-9ef79b66ad9b
 
 	measure 'HTML footer sources' =
 			"<div>All values in EUR · Gold: National Bank of Romania, converted to € per kg</div>"
 			    & "<div>Sources &amp; methodology: <a href='https://github.com/aleksandar-anastasov/balkan-gold' target='_blank' style='color:#1F3A2E;font-weight:600;text-decoration:none;'>github.com/aleksandar-anastasov/balkan-gold</a></div>"
 		displayFolder: Pages A3 A4
-		lineageTag: b1835858-d376-4fdb-acdf-3fdba99c0a92
+		lineageTag: d64aecb9-2d0a-4c15-ba2e-88d05a0188fd
 
 	measure 'HTML header A3' =
 			[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:1px solid #E3DCCB;'>"
@@ -1098,7 +1098,7 @@ table _Measures
 			    & [HTML header pills]
 			    & "</div>"
 		displayFolder: Page A3
-		lineageTag: a4e72a6f-db90-4f17-ac2e-e20a51701fa6
+		lineageTag: 63f40861-647b-42b3-9d39-fa83705d9069
 
 	measure 'HTML A3 chart' =
 			// One line per city from its base year: grey, the highlighted city thick gold with its latest value.
@@ -1238,7 +1238,7 @@ table _Measures
 			            & "</div>"
 			    )
 		displayFolder: Page A3
-		lineageTag: 050450a8-b12f-4591-a647-c94fe89c7db8
+		lineageTag: fdc119eb-164f-415b-b79e-f37e89f29216
 
 	measure 'HTML A3 change panel' =
 			// Every city's change since its base year in the selected view, lowest first; cities without a value last.
@@ -1301,7 +1301,7 @@ table _Measures
 			        & RankingRows
 			        & "</div>"
 		displayFolder: Page A3
-		lineageTag: 405b6d0f-be5a-4980-b20c-81ddd69f7929
+		lineageTag: 6af4dac8-81db-4a30-85d5-36c3dfa923c8
 
 	measure 'HTML footer A3' =
 			[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:12px;color:#5E6B62;'>"
@@ -1311,7 +1311,7 @@ table _Measures
 			    & [HTML footer sources]
 			    & "</div>"
 		displayFolder: Page A3
-		lineageTag: df7f23fd-72e7-4f39-a423-efeeed5ae73a
+		lineageTag: 1a1860fa-dda3-4068-9028-e2ad17c22414
 
 	measure 'HTML header A4' =
 			[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:1px solid #E3DCCB;'>"
@@ -1322,7 +1322,7 @@ table _Measures
 			    & [HTML header pills]
 			    & "</div>"
 		displayFolder: Page A4
-		lineageTag: ebd4a2fb-ddd9-4e58-88ad-40442fc0e76c
+		lineageTag: 50f77290-b75f-444e-be1d-099ed3b11641
 
 	measure 'HTML A4 scatter' =
 			// x = price in gold, y = price in salaries, both latest and base year = 100. Cities with both values only.
@@ -1473,7 +1473,7 @@ table _Measures
 			        & "</div>"
 			        & "</div>"
 		displayFolder: Page A4
-		lineageTag: eac8f4ff-f5f1-4f48-aa00-f22ea9a7a9de
+		lineageTag: 40c2f8fc-25d6-4085-b035-57262c328414
 
 	measure 'HTML A4 four prices' =
 			// The highlighted city's apartment in EUR, gold and months of net pay, plus its ranks in both yardsticks.
@@ -1574,7 +1574,7 @@ table _Measures
 			            "<div style='font-size:11px;color:#5E6B62;margin-top:8px;'>" & [Wage basis note] & ".</div>" )
 			        & "</div>"
 		displayFolder: Page A4
-		lineageTag: 69137a2d-403f-4f94-b95f-49be72d2a979
+		lineageTag: 47904968-18f5-43de-9e5e-b7e3a364271b
 
 	measure 'HTML footer A4' =
 			VAR BaseStyle = "display:inline-block;box-sizing:border-box;width:18px;height:18px;line-height:18px;border-radius:4px;font-size:10px;font-weight:700;text-align:center;vertical-align:middle;"
@@ -1589,7 +1589,7 @@ table _Measures
 			        & [HTML footer sources]
 			        & "</div>"
 		displayFolder: Page A4
-		lineageTag: 43dfbe22-ed4d-4d2c-810a-bd345f224823
+		lineageTag: a1b62e8f-d44d-484d-a58c-c76362faee57
 
 	measure 'HTML header A5' =
 			[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:1px solid #E3DCCB;'>"
@@ -1600,7 +1600,7 @@ table _Measures
 			    & [HTML header pills]
 			    & "</div>"
 		displayFolder: Page A5
-		lineageTag: aea0d948-915d-4c1a-be16-9fa54d79b492
+		lineageTag: 03669380-0849-4c1c-b588-3ff7d5048c7a
 
 	measure 'HTML A5 sources' =
 			// One row per publisher from the Sources table (sources.csv), in two groups: Official, then All data.
@@ -1649,7 +1649,7 @@ table _Measures
 			        & "</table>"
 			        & "</div>"
 		displayFolder: Page A5
-		lineageTag: 2d9fdfed-7089-4653-b0db-90db3ec0d1a0
+		lineageTag: fb70ab86-00ab-48e3-9182-ab2d74a15d65
 
 	measure 'HTML A5 how to read' =
 			// Fixed text for a general reader, in the words Home uses: changes in %, no index numbers.
@@ -1680,7 +1680,7 @@ table _Measures
 			        & "Gold and exchange rates weekly; prices, wages and inflation when each office publishes. All values in euros, at the rate of the same period; each figure names its quarter.</p>"
 			        & "</div>"
 		displayFolder: Page A5
-		lineageTag: 19af716f-5898-4183-bff5-c5e0ba4897c2
+		lineageTag: 003663a7-38ad-4f02-a242-bca0dc6ab1d3
 
 	measure 'HTML footer A5' =
 			[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:12px;color:#5E6B62;'>"
@@ -1688,7 +1688,7 @@ table _Measures
 			    & [HTML footer sources]
 			    & "</div>"
 		displayFolder: Page A5
-		lineageTag: ca5e14e7-5206-48fb-ac6c-5bedc1261fd1
+		lineageTag: 57e1e898-6b2f-4235-b8f8-56dee103f8ed
 
 	measure 'Wage basis year' =
 			// Latest year whose wage is the average of the last 12 published months (a year still in progress), any city.
@@ -1701,26 +1701,26 @@ table _Measures
 			)
 		formatString: 0
 		displayFolder: Salaries
-		lineageTag: 4187dee9-d97d-4149-9c27-24d039aebcd0
+		lineageTag: 1f7c4e77-080a-465a-84ae-8386f4030e54
 
 	measure 'Wage basis note' =
 			VAR TrailingYear = [Wage basis year]
 			RETURN
 			    IF ( NOT ISBLANK ( TrailingYear ), TrailingYear & " wages: average of the latest 12 published months" )
 		displayFolder: Salaries
-		lineageTag: c635e64e-993c-488e-9a28-61c99859ca7c
+		lineageTag: 2020cc52-4acc-4e97-ad4c-ccbfed469174
 
 	measure 'All data selected' = SELECTEDVALUE ( 'Data tier'[Data tier], "Official" ) = "All data"
 		displayFolder: v1.1 Tier and group
-		lineageTag: 614a7f3f-10db-44fa-833a-25632ae083b1
+		lineageTag: 0f5297aa-fb0c-4d1f-8fa2-76281dccb4ab
 
 	measure 'Data tier label' = IF ( [All data selected], "All data", "Official" )
 		displayFolder: v1.1 Tier and group
-		lineageTag: 873817d5-57ee-4ce0-9fd5-c34abc84a609
+		lineageTag: 98a21096-3bf7-4402-bb70-b4056ad95fe1
 
 	measure 'Selected group' = SELECTEDVALUE ( 'Group'[Group], "All capitals" )
 		displayFolder: v1.1 Tier and group
-		lineageTag: 60a3feef-4fe5-4b31-93da-f6dfc9a7bb30
+		lineageTag: 4984174d-4b8d-4e82-a8d8-638990c4c5d0
 
 	measure 'Opposite group' =
 			// non-EU for EU, NATO for non-NATO, and so on; blank for All capitals.
@@ -1728,7 +1728,7 @@ table _Measures
 			RETURN
 			    CALCULATE ( SELECTEDVALUE ( CityGroups[opposite_group] ), CityGroups[group] = SelectedGroup )
 		displayFolder: v1.1 Tier and group
-		lineageTag: 7819cac1-fd40-4cd8-8a84-99100f8c5663
+		lineageTag: 4b541993-7a57-4ff6-b015-941c7e7f23ec
 
 	measure 'Cities in group' =
 			VAR SelectedGroup = [Selected group]
@@ -1736,7 +1736,7 @@ table _Measures
 			    CALCULATE ( COUNTROWS ( CityGroups ), CityGroups[group] = SelectedGroup )
 		formatString: 0
 		displayFolder: v1.1 Tier and group
-		lineageTag: 7b69184c-85b3-495b-8693-96c91cd4ed42
+		lineageTag: 6c3d3906-7c07-4c1f-94bd-0ce69dbb2c7b
 
 	measure 'In selected group' =
 			// 1 when the city in context belongs to the selected group: a visual-level filter for per-city charts.
@@ -1748,14 +1748,14 @@ table _Measures
 			    IF ( NOT ISBLANK ( CityName ), IF ( MatchCount > 0, 1, 0 ) )
 		formatString: 0
 		displayFolder: v1.1 Tier and group
-		lineageTag: d923a1e2-6b30-430f-a593-d77e1e8b8bf0
+		lineageTag: 87c34bc9-78a9-4712-bcfc-f1238c0002c9
 
 	measure 'Is highlight city' =
 			// The capital chosen in HighlightCity (on Home: a click in section 1's ranked list); none by default.
 			IF ( SELECTEDVALUE ( DimCity[city] ) = SELECTEDVALUE ( HighlightCity[city] ), 1, 0 )
 		formatString: 0
 		displayFolder: v1.1 Tier and group
-		lineageTag: f487833e-7ff0-4bdd-9c8f-f9e36cc6d094
+		lineageTag: 9a51afd6-3f2d-4907-9c66-b8962f0fc9ac
 
 	measure 'Group phrase' =
 			// " in the EU (5 capitals)", or "" for All capitals: appended to the live sentences.
@@ -1767,7 +1767,7 @@ table _Measures
 			        " in the group " & UNICHAR ( 8220 ) & SelectedGroup & UNICHAR ( 8221 ) & " (" & [Cities in group] & " capitals)"
 			    )
 		displayFolder: v1.1 Tier and group
-		lineageTag: 3b30ccbf-f7e3-433e-81d4-2c7fcd8b6375
+		lineageTag: c819e374-4d86-46c0-ad91-2b3a064ba687
 
 	measure '€ level tier' =
 			// Tier of the € level the city shows: "Official", "All data" (gap fill, All data selected), or blank.
@@ -1791,7 +1791,7 @@ table _Measures
 			        IF ( NOT ISBLANK ( OfficialRows ), "Official", IF ( AllData && NOT ISBLANK ( GapFillRows ), "All data" ) )
 			    )
 		displayFolder: v1.1 Tier and group
-		lineageTag: f00bb38e-1598-4aee-8f59-57169de2bce6
+		lineageTag: 4126a80b-1d1d-4f9f-9ffd-5a7f74db112a
 
 	measure 'Source label' =
 			// Source of the value the city shows: the € level's source at its latest quarter, else the index source.
@@ -1811,7 +1811,7 @@ table _Measures
 			RETURN
 			    IF ( HASONEVALUE ( DimCity[city] ), COALESCE ( LevelSource, [Index source label] ) )
 		displayFolder: v1.1 Tier and group
-		lineageTag: 553f3510-d1e4-4ea8-bae1-9609dbcf109d
+		lineageTag: 5e69e3cb-fb68-4e62-8f59-7401d9eda5ad
 
 	measure 'Second-source € per m² (latest)' =
 			// All data next to an Official level (Belgrade, Ljubljana, Sarajevo): the latest point, for markers only.
@@ -1833,7 +1833,7 @@ table _Measures
 			    )
 		formatString: € #,0
 		displayFolder: v1.1 Tier and group
-		lineageTag: c7ba7c3c-b943-4ee6-bdd4-b1691c9e386b
+		lineageTag: c9dc31d8-ddb3-4b61-92fb-5f5468d74ef3
 
 	measure 'Second-source year' =
 			VAR LatestStart =
@@ -1846,7 +1846,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( [Second-source € per m² (latest)] ), YEAR ( LatestStart ) )
 		formatString: 0
 		displayFolder: v1.1 Tier and group
-		lineageTag: ae1f3981-e1f8-4a0f-b6ac-6388263a03e4
+		lineageTag: d068826a-0fff-4a04-a770-cb3d7bc47f7f
 
 	measure 'Level base year' =
 			// First year with a € level on the line the city reads (tier-aware): 2010 for most, Sarajevo 2015;
@@ -1866,7 +1866,7 @@ table _Measures
 			    IF ( HASONEVALUE ( DimCity[city] ) && NOT ISBLANK ( FirstStart ), YEAR ( FirstStart ) )
 		formatString: 0
 		displayFolder: v1.1 Kilograms of gold
-		lineageTag: 63df61d0-e77f-4423-86c1-e9c4d67e89bb
+		lineageTag: ec579795-8f97-4ece-a6e3-5481fd855814
 
 	measure 'Kg of gold per 70 m² (base year)' =
 			// Average € level of the base year's quarters over gold of the same quarters.
@@ -1878,7 +1878,7 @@ table _Measures
 			    )
 		formatString: 0.00
 		displayFolder: v1.1 Kilograms of gold
-		lineageTag: e23dd18e-4a2a-4c13-8fe9-3d37386f2c32
+		lineageTag: 3cfff4f7-e7c7-4e9f-a8f4-da747343db05
 
 	measure 'Kg of gold change since base year' =
 			VAR KgBase = [Kg of gold per 70 m² (base year)]
@@ -1887,7 +1887,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( KgBase ) && NOT ISBLANK ( KgLatest ), KgLatest / KgBase - 1 )
 		formatString: +0%;-0%;0%
 		displayFolder: v1.1 Kilograms of gold
-		lineageTag: 341757b8-15b7-449c-b926-e55453216ab3
+		lineageTag: 2a065326-d166-4de6-a5a5-271e1f6beca6
 
 	measure 'Kg of gold (latest), group median' =
 			VAR SelectedGroup = [Selected group]
@@ -1904,7 +1904,7 @@ table _Measures
 			    MEDIANX ( CityValues, [@Kg] )
 		formatString: 0.00
 		displayFolder: v1.1 Kilograms of gold
-		lineageTag: b1756068-3a28-46e2-9be4-b9778e3e0cfb
+		lineageTag: 92eb2192-dd98-40dc-b305-50bf8d0ef3be
 
 	measure 'Kg of gold (base year), group median' =
 			VAR SelectedGroup = [Selected group]
@@ -1921,7 +1921,7 @@ table _Measures
 			    MEDIANX ( CityValues, [@Kg] )
 		formatString: 0.00
 		displayFolder: v1.1 Kilograms of gold
-		lineageTag: cfd8f22d-f56d-48af-8d47-e1f474372834
+		lineageTag: aa48242b-4be3-40d6-81b5-320464101897
 
 	measure 'Cities with kg of gold' =
 			VAR SelectedGroup = [Selected group]
@@ -1938,7 +1938,7 @@ table _Measures
 			    ) + 0
 		formatString: 0
 		displayFolder: v1.1 Kilograms of gold
-		lineageTag: 1b4374c0-19db-42c6-808c-f0ab55b85b8f
+		lineageTag: f078fd96-93b6-4a31-bc7c-201ccd240d02
 
 	measure 'Average salary base year' =
 			// First year with both a € level and an average net wage (tier-aware).
@@ -1957,7 +1957,7 @@ table _Measures
 			    IF ( HASONEVALUE ( DimCity[city] ), MINX ( YearsWithBoth, DimDate[Year] ) )
 		formatString: 0
 		displayFolder: v1.1 Years of salary
-		lineageTag: 57d8a11f-9f18-4996-a890-1a0906db3f78
+		lineageTag: 832d7d11-631a-4ed5-b8cf-5ca845fcf637
 
 	measure 'Minimum salary base year' =
 			// First year with both a € level and a net minimum wage (tier-aware).
@@ -1976,7 +1976,7 @@ table _Measures
 			    IF ( HASONEVALUE ( DimCity[city] ), MINX ( YearsWithBoth, DimDate[Year] ) )
 		formatString: 0
 		displayFolder: v1.1 Years of salary
-		lineageTag: da10b2c3-664e-4415-bfcb-0fe2becff32d
+		lineageTag: 8bdee89c-a9fd-430f-bbca-78ad08f3705c
 
 	measure 'Years of average net salary per 70 m² (base year)' =
 			VAR BaseYear = [Average salary base year]
@@ -1987,12 +1987,12 @@ table _Measures
 			    )
 		formatString: 0.0
 		displayFolder: v1.1 Years of salary
-		lineageTag: a4b107cd-2ad5-486a-a44c-5554375eb20a
+		lineageTag: cce09a20-d860-4c46-bcbe-75f1bf116c2b
 
 	measure 'Years of average net salary per 70 m² (latest)' = DIVIDE ( [Months of average net salary (latest)], 12 )
 		formatString: 0.0
 		displayFolder: v1.1 Years of salary
-		lineageTag: 0f0465b1-ead6-41d9-a452-adba6567625b
+		lineageTag: 33c57af9-bee9-4f9f-badf-cf946327beeb
 
 	measure 'Years of minimum net salary per 70 m² (base year)' =
 			VAR BaseYear = [Minimum salary base year]
@@ -2003,12 +2003,12 @@ table _Measures
 			    )
 		formatString: 0.0
 		displayFolder: v1.1 Years of salary
-		lineageTag: 2e10ea3f-b424-4138-878d-726f8f941a5c
+		lineageTag: 03587361-a80d-4409-8094-6ee8ff4d8d1c
 
 	measure 'Years of minimum net salary per 70 m² (latest)' = DIVIDE ( [Months of minimum net salary (latest)], 12 )
 		formatString: 0.0
 		displayFolder: v1.1 Years of salary
-		lineageTag: cff45492-0b1a-48e7-8b65-bfd368492f54
+		lineageTag: d2ca8d9f-94b3-46ea-af40-d4956c7842a0
 
 	measure 'Years of average salary (latest), group median' =
 			VAR SelectedGroup = [Selected group]
@@ -2025,7 +2025,7 @@ table _Measures
 			    MEDIANX ( CityValues, [@Years] )
 		formatString: 0.0
 		displayFolder: v1.1 Years of salary
-		lineageTag: d3eacc51-00c6-45de-bbdc-4bc7f081e20b
+		lineageTag: ccad894f-fa2a-4764-9a12-0cffad23cced
 
 	measure 'Years of minimum salary (latest), group median' =
 			VAR SelectedGroup = [Selected group]
@@ -2042,12 +2042,12 @@ table _Measures
 			    MEDIANX ( CityValues, [@Years] )
 		formatString: 0.0
 		displayFolder: v1.1 Years of salary
-		lineageTag: 1114f54a-f36d-4ffe-9cd1-1090746b5d39
+		lineageTag: d4b38a5f-422e-434f-b0c8-01776dbe2be4
 
 	measure 'Dumbbell order' = SELECTEDVALUE ( 'Dumbbell measure'[Dumbbell measure order], 0 )
 		formatString: 0
 		displayFolder: v1.1 Dumbbell
-		lineageTag: e8043ade-3df0-4ee0-b739-4122f377ece0
+		lineageTag: eb31681f-03f9-4415-b843-c9ff658ae502
 
 	measure 'Dumbbell base' =
 			SWITCH (
@@ -2058,7 +2058,7 @@ table _Measures
 			)
 		formatString: 0.00
 		displayFolder: v1.1 Dumbbell
-		lineageTag: c47a7b72-8564-4aa3-a938-c28e3c42ad6e
+		lineageTag: 7ba192e2-dd9d-4579-b245-c78c1e5d7e47
 
 	measure 'Dumbbell latest' =
 			SWITCH (
@@ -2069,12 +2069,12 @@ table _Measures
 			)
 		formatString: 0.00
 		displayFolder: v1.1 Dumbbell
-		lineageTag: 27029ff5-83d1-4a9d-8dbe-e21a50e89fd6
+		lineageTag: cbe8e11e-f595-4f16-975d-37f705b8a676
 
 	measure 'Dumbbell base year' = SWITCH ( [Dumbbell order], 1, [Average salary base year], 2, [Minimum salary base year], [Level base year] )
 		formatString: 0
 		displayFolder: v1.1 Dumbbell
-		lineageTag: 1ed976f3-c5b1-4d13-b3a0-87a2c6de05b6
+		lineageTag: 14632793-36c4-49d9-984a-e7496b0d9304
 
 	measure 'Dumbbell latest period' =
 			VAR LatestStart =
@@ -2087,11 +2087,11 @@ table _Measures
 			RETURN
 			    IF ( NOT ISBLANK ( LatestStart ), "Q" & QUARTER ( LatestStart ) & " " & YEAR ( LatestStart ) )
 		displayFolder: v1.1 Dumbbell
-		lineageTag: 22965275-427e-492a-938b-5b71b9a23dbb
+		lineageTag: 73b6052c-2409-41d8-80a5-3045a48139af
 
 	measure 'Dumbbell unit' = SWITCH ( [Dumbbell order], 1, "years of average net pay", 2, "years of minimum net pay", "kg of gold" )
 		displayFolder: v1.1 Dumbbell
-		lineageTag: 21d51f53-aed2-4867-aae1-53381b71c2c7
+		lineageTag: d7e6cfb8-bd76-4399-a2db-be77091c019d
 
 	measure 'Dumbbell change' =
 			VAR BaseValue = [Dumbbell base]
@@ -2100,7 +2100,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( BaseValue ) && NOT ISBLANK ( LatestValue ), LatestValue / BaseValue - 1 )
 		formatString: +0%;-0%;0%
 		displayFolder: v1.1 Dumbbell
-		lineageTag: e38cdbac-7450-4979-9df7-e97d3f9b1225
+		lineageTag: 572a381c-e99f-4861-ada3-dbd1f3c4c520
 
 	measure 'Dumbbell confidence' =
 			SWITCH (
@@ -2110,7 +2110,7 @@ table _Measures
 			    [Confidence: kg of gold]
 			)
 		displayFolder: v1.1 Dumbbell
-		lineageTag: d3fb25b7-3e7c-471f-a66a-2a8366f56685
+		lineageTag: 61468911-9fad-4522-a360-586943929d98
 
 	measure 'Dumbbell second source' =
 			// The latest second-source € level (All data selected) in the same unit as the latest dot, converted with the
@@ -2128,7 +2128,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( SecondEur ), DIVIDE ( SecondEur, DotEur ) * [Dumbbell latest] )
 		formatString: 0.00
 		displayFolder: v1.1 Dumbbell
-		lineageTag: 621252f8-12d6-4fd5-a085-7858b451a345
+		lineageTag: b791e380-3787-488d-a0f2-051f948c10b3
 
 	measure 'Gold € index, base = 100' =
 			// Gold €/kg in context over its base-year average: the city's price-in-gold base year, 2010 with no city.
@@ -2138,7 +2138,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( BaseYear ), DIVIDE ( [Gold € per kg], GoldBase ) * 100 )
 		formatString: 0.0
 		displayFolder: v1.1 Gold or apartment
-		lineageTag: 5fd1b259-7a68-40d9-883c-0c7e894b78a0
+		lineageTag: f64f88cb-1632-4c3f-949e-a159d8742e23
 
 	measure 'Apartment € index, group median' =
 			// Median of the group's apartment € indices in the date context (each city on its own base year).
@@ -2156,7 +2156,7 @@ table _Measures
 			    MEDIANX ( CityValues, [@Index] )
 		formatString: 0.0
 		displayFolder: v1.1 Gold or apartment
-		lineageTag: c7b644d2-690a-4b16-9ff5-a1f9446c9fa1
+		lineageTag: b50b7337-ab69-495e-88b8-a9732f83c432
 
 	measure 'Price in gold (latest), group median' =
 			VAR SelectedGroup = [Selected group]
@@ -2173,7 +2173,7 @@ table _Measures
 			    MEDIANX ( CityValues, [@PriceGold] )
 		formatString: 0.0
 		displayFolder: v1.1 Gold or apartment
-		lineageTag: fb7e8c6f-102e-44b5-afbb-160a4a72938c
+		lineageTag: d4f666f8-ea9d-476e-927b-37420510ae60
 
 	measure 'Cities with price in gold' =
 			VAR SelectedGroup = [Selected group]
@@ -2190,7 +2190,7 @@ table _Measures
 			    ) + 0
 		formatString: 0
 		displayFolder: v1.1 Gold or apartment
-		lineageTag: 791fb70d-b571-4501-a3ba-e3e3571c9578
+		lineageTag: d6acf4b4-37b8-40b4-be42-95fae9f5d0b2
 
 	measure 'Cities cheaper in gold' =
 			// Price in gold below 100 after rounding (the shown value), i.e. gold rose faster than the apartment.
@@ -2208,7 +2208,7 @@ table _Measures
 			    ) + 0
 		formatString: 0
 		displayFolder: v1.1 Gold or apartment
-		lineageTag: 37824e4a-4b6b-4663-883f-b87cfefe6957
+		lineageTag: 4e73cfe8-d31b-4c02-9919-96b472bef20a
 
 	measure 'Since base: apartments' =
 			VAR BaseYear = [Price in salaries base year]
@@ -2217,7 +2217,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( BaseYear ), DIVIDE ( [Index since 2010], IndexBase ) * 100 )
 		formatString: 0.0
 		displayFolder: v1.1 Prices since 2010
-		lineageTag: c1d61b77-283a-4b8d-ba1e-d8a726eeebac
+		lineageTag: 4025df91-517a-45f7-8d03-0d3dab4f1b2f
 
 	measure 'Since base: net wages' =
 			// Annual: every quarter of a year carries that year's wage.
@@ -2227,7 +2227,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( BaseYear ), DIVIDE ( [Average net wage], BaseWage ) * 100 )
 		formatString: 0.0
 		displayFolder: v1.1 Prices since 2010
-		lineageTag: fac99c6a-3b26-4a34-9c91-67e5523c720f
+		lineageTag: 44342284-367c-4419-aad2-6e01e010ba31
 
 	measure 'Since base: consumer prices' =
 			// HICP annual average (Eurostat), rebased to the same base year.
@@ -2241,7 +2241,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( BaseYear ) && HASONEVALUE ( DimCity[city] ), DIVIDE ( HicpYear, HicpBase ) * 100 )
 		formatString: 0.0
 		displayFolder: v1.1 Prices since 2010
-		lineageTag: 8d72d845-c363-48db-a5c4-642121ce0f20
+		lineageTag: aea8ebf6-87e5-4c2a-bf4f-0cdfe52b14ca
 
 	measure 'Since base: apartments (latest)' =
 			VAR LatestStart = [Latest index quarter]
@@ -2252,7 +2252,7 @@ table _Measures
 			    )
 		formatString: 0.0
 		displayFolder: v1.1 Prices since 2010
-		lineageTag: c9593e96-6f10-4d7e-b6d9-5089eb06d99b
+		lineageTag: 34845df2-ffd7-4541-8b6e-86a5e65f6426
 
 	measure 'Since base: net wages (latest)' =
 			VAR LatestWageYear = CALCULATE ( MAX ( Salaries[year] ), Salaries[status] = "available" )
@@ -2263,7 +2263,7 @@ table _Measures
 			    )
 		formatString: 0.0
 		displayFolder: v1.1 Prices since 2010
-		lineageTag: 0b5eeb56-56fa-4e52-898a-0c317619ccf4
+		lineageTag: 45b5a6c2-629a-4c5d-b72c-7738a4ff252d
 
 	measure 'Since base: consumer prices (latest)' =
 			VAR LatestHicpYear = CALCULATE ( MAX ( Inflation[year] ), Inflation[status] = "available" )
@@ -2274,7 +2274,7 @@ table _Measures
 			    )
 		formatString: 0.0
 		displayFolder: v1.1 Prices since 2010
-		lineageTag: 993f160a-68ac-4dc4-8d61-39e2bd3f2169
+		lineageTag: f472cdf8-e1f6-4b8f-a6ef-3c6921818a9e
 
 	measure 'Cities where apartments beat wages' =
 			// Price in salaries above 100 after rounding: apartments rose faster than net wages since the base year.
@@ -2292,7 +2292,7 @@ table _Measures
 			    ) + 0
 		formatString: 0
 		displayFolder: v1.1 Prices since 2010
-		lineageTag: 148dc590-3926-4cae-bf39-36d85a0f143a
+		lineageTag: 2374b1ff-bf96-49f7-a170-a68c866c9c96
 
 	measure 'Cities with price in salaries' =
 			VAR SelectedGroup = [Selected group]
@@ -2309,7 +2309,7 @@ table _Measures
 			    ) + 0
 		formatString: 0
 		displayFolder: v1.1 Prices since 2010
-		lineageTag: f1e641c1-f111-469d-8a15-4ac62809c7ef
+		lineageTag: 4df063eb-f0d5-4390-bca3-100e4ca88dac
 
 	measure 'All-data change year' =
 			// Latest year of the city's gap-fill line (All data selected and no Official index).
@@ -2325,7 +2325,7 @@ table _Measures
 			        YEAR ( LastStart ) )
 		formatString: 0
 		displayFolder: v1.1 Last 12 months
-		lineageTag: 1c28ef88-e1f9-4382-a20c-1288f8882699
+		lineageTag: d3bb73da-6842-476f-82dd-5abdca6754c7
 
 	measure 'All-data change in €' =
 			VAR LastYear = [All-data change year]
@@ -2347,7 +2347,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( EurLast ) && NOT ISBLANK ( EurPrevious ), EurLast / EurPrevious - 1 )
 		formatString: +0%;-0%;0%
 		displayFolder: v1.1 Last 12 months
-		lineageTag: f3b4fd77-ab53-4d32-ad37-fffd96369c5f
+		lineageTag: 766c62e6-202b-4891-a5f1-25d76fc4e09e
 
 	measure 'All-data change in gold' =
 			VAR LastYear = [All-data change year]
@@ -2358,7 +2358,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( EurChange ), ( 1 + EurChange ) / DIVIDE ( GoldLast, GoldPrevious ) - 1 )
 		formatString: +0%;-0%;0%
 		displayFolder: v1.1 Last 12 months
-		lineageTag: 11c8be18-baf3-471e-bdb1-0e1a8ef9d705
+		lineageTag: 71a59fef-7131-4c55-90b1-1a94a4504692
 
 	measure 'All-data change in salaries' =
 			VAR LastYear = [All-data change year]
@@ -2372,7 +2372,7 @@ table _Measures
 			    )
 		formatString: +0%;-0%;0%
 		displayFolder: v1.1 Last 12 months
-		lineageTag: 4bb15513-2dd4-4105-afd7-b81f46dacc27
+		lineageTag: dc61facc-ced8-4b6f-9340-a3fe58dea483
 
 	measure '12-month change in €' =
 			VAR LatestStart = [Latest index quarter]
@@ -2387,7 +2387,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( IndexChange ), IndexChange, [All-data change in €] )
 		formatString: +0%;-0%;0%
 		displayFolder: v1.1 Last 12 months
-		lineageTag: 80bcfbe4-f4cc-4f21-a0b7-35490bc9912e
+		lineageTag: 47d7abfe-4960-44bc-b9fc-3eb180bf0e55
 
 	measure '12-month change in gold' =
 			VAR LatestStart = [Latest index quarter]
@@ -2402,7 +2402,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( IndexChange ), IndexChange, [All-data change in gold] )
 		formatString: +0%;-0%;0%
 		displayFolder: v1.1 Last 12 months
-		lineageTag: 03ec03fa-5986-4ca7-8f9d-50f16a79ec2b
+		lineageTag: 66ce62d0-3618-4210-b771-d2d536081c57
 
 	measure '12-month change in salaries' =
 			VAR LatestStart = [Price in salaries latest quarter]
@@ -2417,7 +2417,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( IndexChange ), IndexChange, [All-data change in salaries] )
 		formatString: +0%;-0%;0%
 		displayFolder: v1.1 Last 12 months
-		lineageTag: 781b63df-b856-4cd0-b309-f9b0f7a0bfd0
+		lineageTag: 5c05d681-9170-4fc8-aa6b-2f595c6603e3
 
 	measure '12-month change tier' =
 			IF (
@@ -2425,7 +2425,7 @@ table _Measures
 			    IF ( ISBLANK ( [All-data change year] ) && [Index tier] = "Official", "Official", "All data" )
 			)
 		displayFolder: v1.1 Last 12 months
-		lineageTag: 03f001c4-e8e0-4a5f-8a73-306288157f65
+		lineageTag: 4c26cce8-959a-465f-9c75-2a9bbcc4abe9
 
 	measure '12-month window' =
 			// "Q3 2025 to Q3 2026", or "2024 to 2025 (annual points)" for an All-data gap fill.
@@ -2443,7 +2443,7 @@ table _Measures
 			        )
 			    )
 		displayFolder: v1.1 Last 12 months
-		lineageTag: 41a3f0ca-ab89-441c-b325-12b99fb274fc
+		lineageTag: 09ef8cfd-273b-4a12-b092-43332939a6d7
 
 	measure '12-month change in €, group median' =
 			// Median over the group's capitals, all on the group's common window (see [12-month common quarter]).
@@ -2461,7 +2461,7 @@ table _Measures
 			    MEDIANX ( CityValues, [@Change] )
 		formatString: +0%;-0%;0%
 		displayFolder: v1.1 Last 12 months
-		lineageTag: a247afde-c434-4a9e-be04-ca5406b03d6d
+		lineageTag: 6007549d-472c-489b-bdae-6cb57bbb99c5
 
 	measure '12-month change in gold, group median' =
 			// Median of the apartments' change in gold, on the group's common window.
@@ -2479,7 +2479,7 @@ table _Measures
 			    MEDIANX ( CityValues, [@Change] )
 		formatString: +0%;-0%;0%
 		displayFolder: v1.1 Last 12 months
-		lineageTag: e690be27-4e6e-4769-8ebf-a478aef50d2a
+		lineageTag: f521fac3-c485-4c3b-99b6-c6b490cda024
 
 	measure '12-month change in salaries, group median' =
 			VAR SelectedGroup = [Selected group]
@@ -2496,7 +2496,7 @@ table _Measures
 			    MEDIANX ( CityValues, [@Change] )
 		formatString: +0%;-0%;0%
 		displayFolder: v1.1 Last 12 months
-		lineageTag: f0cb4b5a-4d60-46e5-a30d-96cdf9222cff
+		lineageTag: fcb251cb-d2f8-4215-be0f-efd35f15ac7e
 
 	measure 'Cities with 12-month change' =
 			VAR SelectedGroup = [Selected group]
@@ -2513,7 +2513,7 @@ table _Measures
 			    ) + 0
 		formatString: 0
 		displayFolder: v1.1 Last 12 months
-		lineageTag: bcbff46e-3507-4e0a-bdaa-94e16849b506
+		lineageTag: c31f1f43-a4b7-4d7a-9246-b76cb87c1b9e
 
 	measure 'Price in gold, group median' =
 			VAR SelectedGroup = [Selected group]
@@ -2530,7 +2530,7 @@ table _Measures
 			    MEDIANX ( CityValues, [@PriceGold] )
 		formatString: 0.0
 		displayFolder: v1.1 Groups
-		lineageTag: 569d6fdc-93e3-4676-b6dd-c0d2cee4aa74
+		lineageTag: 096d082b-403f-4a3b-9e49-c11f6febfc03
 
 	measure 'Price in gold, opposite group median' =
 			VAR OppositeName = [Opposite group]
@@ -2547,7 +2547,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( OppositeName ), MEDIANX ( CityValues, [@PriceGold] ) )
 		formatString: 0.0
 		displayFolder: v1.1 Groups
-		lineageTag: 4b8fe7cd-355d-43f5-9232-30d4704fbaf4
+		lineageTag: 79b61649-0c59-4ede-95db-d52208721d2a
 
 	measure 'Price in salaries, group median' =
 			VAR SelectedGroup = [Selected group]
@@ -2564,7 +2564,7 @@ table _Measures
 			    MEDIANX ( CityValues, [@PriceSalaries] )
 		formatString: 0.0
 		displayFolder: v1.1 Groups
-		lineageTag: bb3464e5-631d-4193-bcf6-35d863eaf865
+		lineageTag: e112afb2-b724-46c4-944f-8cdc3c3db570
 
 	measure 'Price in salaries, opposite group median' =
 			VAR OppositeName = [Opposite group]
@@ -2581,7 +2581,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( OppositeName ), MEDIANX ( CityValues, [@PriceSalaries] ) )
 		formatString: 0.0
 		displayFolder: v1.1 Groups
-		lineageTag: 02019e29-3681-48fa-b8cb-2753d4207179
+		lineageTag: 83c6ee13-2742-49f2-a81f-fc8b854fb9f2
 
 	measure 'Price in gold (latest), opposite group median' =
 			VAR OppositeName = [Opposite group]
@@ -2598,7 +2598,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( OppositeName ), MEDIANX ( CityValues, [@PriceGold] ) )
 		formatString: 0.0
 		displayFolder: v1.1 Groups
-		lineageTag: 43e49353-e83b-4923-875a-c5bac27373be
+		lineageTag: 0314b05c-fd8a-430a-b13f-b057967cbf13
 
 	measure 'Price in salaries (latest), group median' =
 			VAR SelectedGroup = [Selected group]
@@ -2615,7 +2615,7 @@ table _Measures
 			    MEDIANX ( CityValues, [@PriceSalaries] )
 		formatString: 0.0
 		displayFolder: v1.1 Groups
-		lineageTag: 25ba1716-74b3-4410-aaf5-8a9a02cdacf4
+		lineageTag: 95ad2074-9f54-47ae-af9d-68a44838732c
 
 	measure 'Price in salaries (latest), opposite group median' =
 			VAR OppositeName = [Opposite group]
@@ -2632,7 +2632,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( OppositeName ), MEDIANX ( CityValues, [@PriceSalaries] ) )
 		formatString: 0.0
 		displayFolder: v1.1 Groups
-		lineageTag: cbfda22f-5cc7-4193-b402-f54df06a4653
+		lineageTag: 6b33e7eb-97ef-4950-b2fa-27bd868149b6
 
 	measure 'Cities in opposite group with price in gold' =
 			VAR OppositeName = [Opposite group]
@@ -2652,7 +2652,7 @@ table _Measures
 			    )
 		formatString: 0
 		displayFolder: v1.1 Groups
-		lineageTag: 0830b150-43da-40e3-accb-29934291f162
+		lineageTag: a625c5d1-5b08-40bf-bb6a-4c9200dbb088
 
 	measure 'Group gap in gold' =
 			// Selected group's median price in gold minus its opposite's (index points, latest values).
@@ -2662,7 +2662,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( GroupMedian ) && NOT ISBLANK ( OppositeMedian ), GroupMedian - OppositeMedian )
 		formatString: +0.0;-0.0;0.0
 		displayFolder: v1.1 Groups
-		lineageTag: 162fda26-8c66-4d72-ba1e-7f6a069bc572
+		lineageTag: 455e59a9-265d-40f8-a1af-1229db4ebcd6
 
 	measure 'Group gap in salaries' =
 			VAR GroupMedian = [Price in salaries (latest), group median]
@@ -2671,7 +2671,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( GroupMedian ) && NOT ISBLANK ( OppositeMedian ), GroupMedian - OppositeMedian )
 		formatString: +0.0;-0.0;0.0
 		displayFolder: v1.1 Groups
-		lineageTag: 74411aa7-c295-423f-ad7f-38cbf4b47ee4
+		lineageTag: 523d824e-e8f5-4e99-8e2f-855050db10be
 
 	measure 'Join last complete year' =
 			// Last year whose fourth quarter has an index value on the joining city's headline line.
@@ -2690,7 +2690,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( LastQ4Start ), YEAR ( LastQ4Start ) )
 		formatString: 0
 		displayFolder: v1.1 Before and after joining
-		lineageTag: 83156be0-dbdd-48f3-8155-ba9af711a974
+		lineageTag: dd595777-2c43-4c78-9471-b4ea9779bac6
 
 	measure 'Join before start year' =
 			VAR JoinCity = SELECTEDVALUE ( Joins[city] )
@@ -2700,7 +2700,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( JoinYear ) && NOT ISBLANK ( FirstYear ), MAX ( JoinYear - 3, FirstYear ) )
 		formatString: 0
 		displayFolder: v1.1 Before and after joining
-		lineageTag: e76c0658-b704-416c-bbb3-3742ffdf5887
+		lineageTag: 3a4de970-36c1-49c4-b422-889d4173205b
 
 	measure 'Join after end year' =
 			// Blank when the join year itself is not complete yet (too recent).
@@ -2710,7 +2710,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( JoinYear ) && LastComplete > JoinYear, MIN ( JoinYear + 3, LastComplete ) )
 		formatString: 0
 		displayFolder: v1.1 Before and after joining
-		lineageTag: 19bb9cad-70a4-4cb4-962c-6b94c90328db
+		lineageTag: bed4555b-5393-4915-b01d-0b9d44658542
 
 	measure 'Join growth before' =
 			VAR JoinCity = SELECTEDVALUE ( Joins[city] )
@@ -2728,7 +2728,7 @@ table _Measures
 			    )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: v1.1 Before and after joining
-		lineageTag: d19f7d29-1580-4efc-a896-97dba53c297f
+		lineageTag: 04a18894-8d6e-4763-9600-23ddaa972d17
 
 	measure 'Join growth after' =
 			VAR JoinCity = SELECTEDVALUE ( Joins[city] )
@@ -2745,7 +2745,7 @@ table _Measures
 			    )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: v1.1 Before and after joining
-		lineageTag: 55c8f4f1-055a-4787-9e8f-61ef71160ba7
+		lineageTag: b4d24695-8b1f-42ee-9640-13e7d55e7ca3
 
 	measure 'Non-joiners compared' =
 			// Capitals outside the group today with an index value in the start, join and end years.
@@ -2769,7 +2769,7 @@ table _Measures
 			    )
 		formatString: 0
 		displayFolder: v1.1 Before and after joining
-		lineageTag: 9fa7cf34-5854-4146-b748-d2bf3084d654
+		lineageTag: 07f8a9d7-7dd1-4b94-8412-8f68402f0b1c
 
 	measure 'Non-joiners growth before' =
 			VAR JoinGroup = SELECTEDVALUE ( Joins[Group] )
@@ -2795,7 +2795,7 @@ table _Measures
 			    )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: v1.1 Before and after joining
-		lineageTag: 0e0d2a3d-6f9a-41e7-984c-251796fa2e98
+		lineageTag: 42bd9cce-1e35-4c20-9aa4-9d612b4fb6ce
 
 	measure 'Non-joiners growth after' =
 			VAR JoinGroup = SELECTEDVALUE ( Joins[Group] )
@@ -2821,7 +2821,7 @@ table _Measures
 			    )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: v1.1 Before and after joining
-		lineageTag: 981fff03-64fe-4b7d-8857-0f887c7ef5c4
+		lineageTag: aecfc76d-975e-4ec2-980c-5696ecf32281
 
 	measure 'Join note' =
 			VAR JoinYear = SELECTEDVALUE ( Joins[Join year] )
@@ -2838,7 +2838,7 @@ table _Measures
 			            & "a difference, not proof of cause"
 			    )
 		displayFolder: v1.1 Before and after joining
-		lineageTag: 731c96ab-89cc-423f-a1cb-ddbdc7fe915a
+		lineageTag: 0df05f04-30a8-4565-8549-7de9f90d159e
 
 	measure 'Join in selected group' =
 			// 1 when the join belongs to the selected group's membership (EU and non-EU show EU joins); All capitals: 1.
@@ -2853,7 +2853,7 @@ table _Measures
 			    )
 		formatString: 0
 		displayFolder: v1.1 Before and after joining
-		lineageTag: 4d32ae19-2b6d-4510-ad70-65909ae4c099
+		lineageTag: 3e231440-e982-4c27-a676-9ebbad7dbce4
 
 	measure 'Chart: city apartment index' =
 			VAR CityName = [Highlight city]
@@ -2861,7 +2861,7 @@ table _Measures
 			    CALCULATE ( [Index since 2010], DimCity[city] = CityName )
 		formatString: 0.0
 		displayFolder: v1.1 Charts
-		lineageTag: 8729658e-9d39-4bbd-9a38-bf20fa1b12ab
+		lineageTag: f0c9e8b4-3714-4cd3-b8df-e5f58f73b2ff
 
 	measure 'Chart: city gold index' =
 			// Gold rebased to the highlight city's base year, drawn only over the city's indexed quarters.
@@ -2871,7 +2871,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( CityIndex ), CALCULATE ( [Gold € index, base = 100], DimCity[city] = CityName ) )
 		formatString: 0.0
 		displayFolder: v1.1 Charts
-		lineageTag: d3496389-0a36-461f-84d7-8091dfc5e459
+		lineageTag: 664fd59e-a250-4593-9fc1-4a6ebd6f37a3
 
 	measure 'Chart: city price in gold' =
 			VAR CityName = [Highlight city]
@@ -2879,7 +2879,7 @@ table _Measures
 			    CALCULATE ( [Price in gold, 2010 = 100], DimCity[city] = CityName )
 		formatString: 0.0
 		displayFolder: v1.1 Charts
-		lineageTag: 3aaef79e-5405-4336-b335-bd4e920714a3
+		lineageTag: e33ef3c5-7e5a-42c5-94d7-08aa5963a473
 
 	measure 'Chart: city apartments since base' =
 			VAR CityName = [Highlight city]
@@ -2887,7 +2887,7 @@ table _Measures
 			    CALCULATE ( [Since base: apartments], DimCity[city] = CityName )
 		formatString: 0.0
 		displayFolder: v1.1 Charts
-		lineageTag: d9ae724e-792b-4c65-82a7-a342ed091b52
+		lineageTag: a213fdd3-80cc-4646-9ecc-9e5e48630bf5
 
 	measure 'Chart: city net wages since base' =
 			VAR CityName = [Highlight city]
@@ -2896,7 +2896,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( CityIndex ), CALCULATE ( [Since base: net wages], DimCity[city] = CityName ) )
 		formatString: 0.0
 		displayFolder: v1.1 Charts
-		lineageTag: e5471d55-6eb2-451c-9c7a-393dfb22a317
+		lineageTag: d2b5e218-ce7e-42eb-94a5-cab66f8fe543
 
 	measure 'Chart: city consumer prices since base' =
 			VAR CityName = [Highlight city]
@@ -2905,7 +2905,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( CityIndex ), CALCULATE ( [Since base: consumer prices], DimCity[city] = CityName ) )
 		formatString: 0.0
 		displayFolder: v1.1 Charts
-		lineageTag: de5ff73b-bced-4e8e-babc-6acf7fb9ee9b
+		lineageTag: 4a68cd27-dcca-4fc7-9b93-ca0394a04aa2
 
 	measure 'Chart: group median' =
 			// Follows the 'Index view' slicer: in gold (default), in salaries, in EUR.
@@ -2917,7 +2917,7 @@ table _Measures
 			)
 		formatString: 0.0
 		displayFolder: v1.1 Charts
-		lineageTag: cfb0ed43-672e-44e2-a551-c0dbd15f483e
+		lineageTag: 0a19dbd8-d5ff-4e01-a95e-ed65c2a60076
 
 	measure 'Chart: opposite group median' =
 			VAR OppositeName = [Opposite group]
@@ -2939,33 +2939,33 @@ table _Measures
 			    )
 		formatString: 0.0
 		displayFolder: v1.1 Charts
-		lineageTag: 539a6aaf-40c1-4033-be7b-c1a5fc054cc8
+		lineageTag: 9ccf3733-e7c9-4216-83ca-53bdd9b05d63
 
 	measure 'Chart: city name' = [Highlight city]
 		displayFolder: v1.1 Charts
-		lineageTag: 3c7734d4-61b0-4b1f-9138-42e1461611e6
+		lineageTag: b0025307-ef63-46ce-a6aa-3b28edfd3206
 
 	measure 'Chart: city source' =
 			VAR CityName = [Highlight city]
 			RETURN
 			    CALCULATE ( [Source label], DimCity[city] = CityName )
 		displayFolder: v1.1 Charts
-		lineageTag: eadf7b23-8c79-4fad-9569-cfd10eccb06f
+		lineageTag: da696d1f-aa99-4c5e-b516-ccfec88ad050
 
 	measure 'Chart: city confidence' =
 			VAR CityName = [Highlight city]
 			RETURN
 			    CALCULATE ( [Confidence], DimCity[city] = CityName )
 		displayFolder: v1.1 Charts
-		lineageTag: dab1f47c-5851-48ee-9931-73ca1c8abea4
+		lineageTag: 234c52b1-1b37-4a22-b284-3902e961192c
 
 	measure 'Chart: group name' = [Selected group]
 		displayFolder: v1.1 Charts
-		lineageTag: 45bf2410-1e87-47bf-a36e-af31b106ac1f
+		lineageTag: bcb6f112-58d6-4f35-8504-5e5bdc77f355
 
 	measure 'Chart: opposite group name' = [Opposite group]
 		displayFolder: v1.1 Charts
-		lineageTag: 7c9f3f74-588d-41ae-b381-60421cbcc579
+		lineageTag: 16d63ebc-67f2-4eb7-a777-2e5ae012ff81
 
 	measure 'Answer: gold or apartment' =
 			VAR RankedCount = [Cities with price in gold]
@@ -2997,7 +2997,7 @@ table _Measures
 			            & IF ( NOT ISBLANK ( FractionWords ), ": " & FractionWords ) & " (median " & ChangeText & ")."
 			    )
 		displayFolder: v1.1 Answers
-		lineageTag: fbc7326b-dd65-48ca-a24e-280952047fc6
+		lineageTag: 27ddb718-cbe4-4997-b840-ebfe8a024331
 
 	measure 'Answer: kilograms of gold' =
 			// Section 2's header: how many capitals of the group need fewer kilograms of gold than in their first year
@@ -3016,7 +3016,7 @@ table _Measures
 			            & FORMAT ( [Kg of gold (latest), group median], "0.0", "en-US" ) & " kg)."
 			    )
 		displayFolder: v1.1 Answers
-		lineageTag: 6806d806-1954-412d-8a91-0f62b61614c5
+		lineageTag: 538c1634-4770-4c70-8317-902f8995b1cd
 
 	measure 'Answer: years of salary' =
 			// Section 3's header: how many capitals of the group need fewer years of average net pay than in their first
@@ -3038,7 +3038,7 @@ table _Measures
 			            & ChangeText & ")."
 			    )
 		displayFolder: v1.1 Answers
-		lineageTag: 0c1fd34b-fe4d-484f-9d6f-58e3f04949a8
+		lineageTag: f18f31ce-b765-49cb-88c9-d4194d067634
 
 	measure 'Answer: prices since 2010' =
 			// Section 4's header: Q4's opening and first line in one answer-first sentence (Official, the group).
@@ -3047,7 +3047,7 @@ table _Measures
 			RETURN
 			    IF ( ISBLANK ( OpeningText ), LineText, LEFT ( OpeningText, LEN ( OpeningText ) - 1 ) & ": " & LOWER ( LEFT ( LineText, 1 ) ) & MID ( LineText, 2, 1000 ) )
 		displayFolder: v1.1 Answers
-		lineageTag: 9e96dc07-e727-44e7-8dbe-63364faa171e
+		lineageTag: 8e1c186d-49df-43c3-92cb-919c256870e1
 
 	measure 'Answer: last 12 months' =
 			// Section 5's header: Q5's opening and first line in one sentence (tier, group, the group's common window).
@@ -3056,7 +3056,7 @@ table _Measures
 			RETURN
 			    IF ( ISBLANK ( OpeningText ), LineText, LEFT ( OpeningText, LEN ( OpeningText ) - 1 ) & ": " & LOWER ( LEFT ( LineText, 1 ) ) & MID ( LineText, 2, 1000 ) )
 		displayFolder: v1.1 Answers
-		lineageTag: 140578d6-c0bc-42d4-8a1f-47acb3d5a5a4
+		lineageTag: c41f9e2c-4596-43db-9446-2ab475c696ad
 
 	measure 'Answer: groups' =
 			// Section 6's header: Q6's opening and first line (Official, all capitals, whatever the filters say).
@@ -3065,7 +3065,7 @@ table _Measures
 			RETURN
 			    IF ( ISBLANK ( OpeningText ), LineText, LEFT ( OpeningText, LEN ( OpeningText ) - 1 ) & ": " & LOWER ( LEFT ( LineText, 1 ) ) & MID ( LineText, 2, 1000 ) )
 		displayFolder: v1.1 Answers
-		lineageTag: cc9e2cbb-e2fa-4888-afb1-0e602c34fe6a
+		lineageTag: 37d322dd-3d56-43f6-9e0c-07ff63e8e2f0
 
 	measure 'Answer: city profile' =
 			VAR CityName = [Highlight city]
@@ -3095,7 +3095,7 @@ table _Measures
 			        )
 			        & IF ( NOT ISBLANK ( RatingText ), "Confidence: " & RatingText & "." )
 		displayFolder: v1.1 Answers
-		lineageTag: fbf46748-8eb3-448c-b55f-afa1154629bf
+		lineageTag: 4b96de34-d561-4dd4-8e03-aadddb7c8d44
 
 	measure 'Answer: sources' =
 			VAR AllData = [All data selected]
@@ -3108,7 +3108,7 @@ table _Measures
 			    SourceCount & " sources" & IF ( AllData, " (Official and All data)", ", all official statistics" )
 			        & ", each used under its published terms. Every number carries its source, a data-as-of date and a confidence rating."
 		displayFolder: v1.1 Answers
-		lineageTag: 812378fc-7b2f-4f91-8f17-2bd08ec61aa3
+		lineageTag: 7de94525-4a2b-4c21-a6ef-abb24951cd5d
 
 	measure 'How to read: gold or apartment' =
 			// Under the page 1 chart: the median of the group by default, the highlighted capital when one is chosen.
@@ -3127,7 +3127,7 @@ table _Measures
 			            & ". Gold above the apartment line: the apartment costs less gold than then. Pick a capital to see its own lines."
 			    )
 		displayFolder: v1.1 How to read
-		lineageTag: 18f9b811-9e04-4280-9389-c8e55a09a43e
+		lineageTag: c529ce98-4f02-423b-a4c4-a53f49e86702
 
 	measure 'How to read: kilograms of gold' =
 			"Left dot: first year with a € level; right dot: latest quarter; pointing left: cheaper in gold."
@@ -3138,7 +3138,7 @@ table _Measures
 			    )
 			    & [S2: bases]
 		displayFolder: v1.1 How to read
-		lineageTag: e6aee18d-6061-4ebc-8c13-3cacd3641041
+		lineageTag: 0aae8950-d32d-441e-8b05-ee85380a7494
 
 	measure 'How to read: years of salary' =
 			"Left dot: first year with a € level and a wage; right dot: now (wages: the last 12 published months); pointing left: more affordable."
@@ -3148,51 +3148,51 @@ table _Measures
 			        " Capitals without an official € level are listed at the bottom."
 			    )
 		displayFolder: v1.1 How to read
-		lineageTag: e09d5324-6c3b-4773-972c-7bfd07fb61d4
+		lineageTag: 73696781-07fc-45de-b6ce-dcb61f711db0
 
 	measure 'How to read: prices since 2010' =
 			"Each capital from the first year with both a price history and a net wage (2010 unless named): green dot apartment prices in euros, "
 			    & "blue dot net wages, grey tick consumer prices. Green right of blue: apartments rose faster than pay."
 			    & IF ( [All data selected], " Hollow dots: estimates (All data)." )
 		displayFolder: v1.1 How to read
-		lineageTag: c8af5625-7046-4023-b49b-2485e5de1c53
+		lineageTag: a19b1886-5f2c-4ba3-87f1-f43ef6ee8bf8
 
 	measure 'How to read: last 12 months' =
 			"One 12-month window for every capital: " & [12-month common window] & ", the latest quarter all of them have. Green: the "
 			    & "apartment price in euros; gold: the same price measured in gold (below zero: cheaper in gold)."
 			    & IF ( [All data selected], " Hollow bars: estimates (All data), each over its own period (see the tooltip).", "" )
 		displayFolder: v1.1 How to read
-		lineageTag: 3e5f4a7d-6d52-4cda-82df-dec2cba17de9
+		lineageTag: c37cba50-9216-4046-b796-9b43069f5424
 
 	measure 'How to read: groups' =
 			"Medians of each group" & UNICHAR ( 8217 ) & "s capitals, by membership today (Official data, whatever the filters say): the change in "
 			    & "gold and in salaries since the base year. Uses the euro: members and unilateral users (Montenegro, Kosovo). A few cities each: a "
 			    & "difference, not proof of cause."
 		displayFolder: v1.1 How to read
-		lineageTag: c5d54aff-b2fe-439d-b092-2238b1c9ecfc
+		lineageTag: 393c1fe9-01cf-473f-b68d-8d32da2f645b
 
 	measure 'How to read: before and after joining' =
 			"Average yearly change of apartment prices in euros, up to 3 complete years before and after the join year, next "
 			    & "to the median of capitals still outside. A few cities each: a difference, not proof of cause."
 		displayFolder: v1.1 How to read
-		lineageTag: 68ea1baa-a991-4b80-8ee9-f1aa703c345b
+		lineageTag: 6a5c12fd-20f9-438a-ba47-a4404a6ad67e
 
 	measure 'How to read: city profile' =
 			"Latest values for " & [Highlight city] & ". Hover a value for its source, data tier and confidence."
 			    & IF ( [All data selected], " All-data values are marked and rated Low unless an official level agrees.", "" )
 		displayFolder: v1.1 How to read
-		lineageTag: 822b06a1-0726-4c71-a2f3-8a7359385b78
+		lineageTag: ae37b875-5a1a-4537-9ecf-715603b694b3
 
 	measure 'Data tier phrase' =
 			// For sentences: "Official data" or "All data" (never "All data data").
 			IF ( [All data selected], "All data", "Official data" )
 		displayFolder: v1.1 Tier and group
-		lineageTag: d0538cb5-d1a8-4912-927c-7331dbfc7a65
+		lineageTag: 355c0f5c-ea22-4cf6-a39a-82665652a22f
 
 	measure 'Page number' = SELECTEDVALUE ( 'Page question'[Page], 0 )
 		formatString: 0
 		displayFolder: v1.1 Frame
-		lineageTag: 5270093a-13f4-4871-9fc7-0a8b478ae728
+		lineageTag: 8fd4b13c-26eb-4c48-bf93-5207ae7da635
 
 	measure 'Page answer' =
 			SWITCH (
@@ -3208,7 +3208,7 @@ table _Measures
 			    "What one 70 m² apartment costs in 11 Balkan capitals, measured in gold, euros and years of net pay."
 			)
 		displayFolder: v1.1 Frame
-		lineageTag: f6573aa9-f1aa-4b35-a9fa-6865a59f3a96
+		lineageTag: aa21ede2-625a-4673-a381-bf3e13e318b5
 
 	measure 'HTML frame header' =
 			VAR EyebrowText = SELECTEDVALUE ( 'Page question'[Eyebrow], "BALKAN CAPITALS · 2010 TO TODAY" )
@@ -3223,7 +3223,7 @@ table _Measures
 			        & "<div style='max-height:21px;font-size:14px;color:#5E6B62;line-height:1.45;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" & [Page answer] & "</div>"
 			        & "</div></div>"
 		displayFolder: v1.1 Frame
-		lineageTag: 33829f4a-5c2b-45f9-bfd2-8579197f0416
+		lineageTag: 101c61e7-857d-4af6-a5bd-de5958b3670c
 
 	measure 'HTML frame footer' =
 			VAR DataAsOf = [Gold data as of]
@@ -3238,7 +3238,7 @@ table _Measures
 			        & "<div>Sources &amp; methodology: <a href='https://github.com/aleksandar-anastasov/balkan-gold' target='_blank' style='" & LinkStyle & "'>github.com/aleksandar-anastasov/balkan-gold</a></div>"
 			        & "</div>"
 		displayFolder: v1.1 Frame
-		lineageTag: 2a6c0457-08cf-4fd9-bb21-393e8e3ed0e7
+		lineageTag: 09506faa-84aa-45a2-9873-9326d351333d
 
 	measure 'Home: kg drop city' =
 			// The capital whose 70 m² lost the most kilograms of gold between its first year with a € level and now.
@@ -3257,7 +3257,7 @@ table _Measures
 			RETURN
 			    MAXX ( TOPN ( 1, CityDrops, [@KgBase] - [@KgLatest], DESC, DimCity[city], ASC ), DimCity[city] )
 		displayFolder: v1.1 Home
-		lineageTag: 3a29098c-6bd6-49a6-805b-2c944b4c1f11
+		lineageTag: 5f8679f7-8d4d-4b1a-9a08-15659477760d
 
 	measure 'Home: kg drop base' =
 			VAR CityName = [Home: kg drop city]
@@ -3265,7 +3265,7 @@ table _Measures
 			    CALCULATE ( [Kg of gold per 70 m² (base year)], DimCity[city] = CityName, 'Data tier'[Data tier] = "Official" )
 		formatString: 0.00
 		displayFolder: v1.1 Home
-		lineageTag: 4ed886fa-b430-472e-96aa-682c75beb092
+		lineageTag: 79253eed-6071-4a0a-9af9-678f2d839f8a
 
 	measure 'Home: kg drop latest' =
 			VAR CityName = [Home: kg drop city]
@@ -3273,7 +3273,7 @@ table _Measures
 			    CALCULATE ( [Kg of gold per 70 m² (latest)], DimCity[city] = CityName, 'Data tier'[Data tier] = "Official" )
 		formatString: 0.00
 		displayFolder: v1.1 Home
-		lineageTag: fc3e6149-a708-463b-86d6-1f6a468518ad
+		lineageTag: 13130672-9d5c-48ca-87ec-32acd18873f9
 
 	measure 'Home: kg drop base year' =
 			VAR CityName = [Home: kg drop city]
@@ -3281,7 +3281,7 @@ table _Measures
 			    CALCULATE ( [Level base year], DimCity[city] = CityName, 'Data tier'[Data tier] = "Official" )
 		formatString: 0
 		displayFolder: v1.1 Home
-		lineageTag: 73068e6d-f5bf-4a10-973f-2a26adff8d23
+		lineageTag: 0a98eb3a-3209-4e01-99ce-be36502b8d76
 
 	measure 'Home: price rise city' =
 			// The capital with the biggest rise of its apartment € index since its base year, on page 4's base (the first
@@ -3297,7 +3297,7 @@ table _Measures
 			RETURN
 			    MAXX ( TOPN ( 1, CityRises, [@Apartments], DESC, DimCity[city], ASC ), DimCity[city] )
 		displayFolder: v1.1 Home
-		lineageTag: a429e12e-f4b2-4f56-90c2-f2db28e5b27d
+		lineageTag: f28643db-ad27-4264-91f9-613daa2b9d9d
 
 	measure 'Home: price rise apartments' =
 			VAR CityName = [Home: price rise city]
@@ -3305,7 +3305,7 @@ table _Measures
 			    CALCULATE ( [Since base: apartments (latest)], DimCity[city] = CityName, 'Data tier'[Data tier] = "Official" )
 		formatString: 0.0
 		displayFolder: v1.1 Home
-		lineageTag: 633af73d-031e-4a76-befd-b6dcea3860a5
+		lineageTag: 553f526d-6690-4933-8c50-6b737f5c531a
 
 	measure 'Home: price rise wages' =
 			VAR CityName = [Home: price rise city]
@@ -3313,7 +3313,7 @@ table _Measures
 			    CALCULATE ( [Since base: net wages (latest)], DimCity[city] = CityName, 'Data tier'[Data tier] = "Official" )
 		formatString: 0.0
 		displayFolder: v1.1 Home
-		lineageTag: 79230026-fe38-47be-9529-b5e30e62d247
+		lineageTag: 950f8349-0968-41c5-8516-745e1a2fae44
 
 	measure 'Home: price rise base year' =
 			VAR CityName = [Home: price rise city]
@@ -3321,7 +3321,7 @@ table _Measures
 			    CALCULATE ( [Price in salaries base year], DimCity[city] = CityName, 'Data tier'[Data tier] = "Official" )
 		formatString: 0
 		displayFolder: v1.1 Home
-		lineageTag: b0536208-ddaf-4926-a214-36bf3aa4c24b
+		lineageTag: 1048d5cf-1af2-44ed-859d-914bbaca4bf9
 
 	measure 'Home style' =
 			// CSS only (no JavaScript): a gentle fade-in on load that grows very slightly, off for reduced motion. Publish
@@ -3330,7 +3330,7 @@ table _Measures
 			    & "@keyframes bhUp{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}"
 			    & "@media (prefers-reduced-motion:reduce){.bh-up{animation:none}}</style>"
 		displayFolder: v1.1 Home
-		lineageTag: 9473f22d-fc27-4ac9-9eac-081a8dd5f5d8
+		lineageTag: dde4cceb-0905-415c-b466-c4357e387149
 
 	measure 'HTML home intro' =
 			// The pill opens City profile (invisible button); the plain text beside it points down the page, since Power
@@ -3345,10 +3345,11 @@ table _Measures
 			    & "<div style='box-sizing:border-box;width:300px;margin-left:24px;display:flex;align-items:center;font-size:16px;line-height:1.25;color:#5E6B62;white-space:nowrap;'>or scroll down for the answers ↓</div>"
 			    & "</div></div></div>"
 		displayFolder: v1.1 Home
-		lineageTag: 18711c50-c189-4852-8a3b-e4b7afb7f8e1
+		lineageTag: 36faf021-a75e-4b76-a5d1-37576cf09b21
 
 	measure 'HTML home top links' =
-			// "Questions" is plain text (the questions are further down the same page); "Cities" and "Sources" carry buttons.
+			// "Questions · Cities · Sources", ending at x 1332; each word carries an invisible button (home.md):
+			// Questions → FAQ, Cities → City profile, Sources → Sources and licences. Compare is reached from the footer.
 			VAR LinkStyle = "display:flex;align-items:center;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:15px;font-weight:500;color:#1E3A2F;"
 			RETURN
 			    [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;line-height:1.25;display:flex;background:transparent;'>"
@@ -3357,7 +3358,7 @@ table _Measures
 			        & "<div style='width:58px;margin-left:4px;" & LinkStyle & "'>Sources</div>"
 			        & "</div>"
 		displayFolder: v1.1 Home
-		lineageTag: 6129e08d-d150-4df7-9f96-5596abc40996
+		lineageTag: 5f1ac2bc-348f-4a9f-bd8a-53159c0d9ae1
 
 	measure 'HTML home strip' =
 			// Three medians, no boxes: a big number in its measure's colour (gold, forest, blue), one plain line, a cue to the
@@ -3380,7 +3381,7 @@ table _Measures
 			        & "<div style='" & LineStyle & "'>" & [Home: strip line 3] & "</div><div style='" & CueStyle & "'>↓ Last 12 months</div><div style='" & NoteStyle & "'>" & [Home: strip note 3] & "</div></div>"
 			        & "</div></div>"
 		displayFolder: v1.1 Home
-		lineageTag: 9f785b66-509d-4b0e-b8af-0da466fde5e7
+		lineageTag: dd84b89b-6361-415c-b8f1-8dde93659f27
 
 	measure 'HTML reset' =
 			// Put first in every HTML block: the HTML Content visual draws in a frame whose page has no margin reset and a
@@ -3388,7 +3389,7 @@ table _Measures
 			// margin or overflow would show a scrollbar; this removes both. Not a visual on its own.
 			"<style>html,body{margin:0;padding:0;overflow:hidden}#htmlViewer{overflow:hidden}</style>"
 		displayFolder: Page A
-		lineageTag: 06fc5e19-8690-4da3-8bc4-50c7bfc5b088
+		lineageTag: 5c3f0f6d-379f-499c-b98e-d141ef9a54a1
 
 	measure 'Years of average salary (base year), group median' =
 			VAR SelectedGroup = [Selected group]
@@ -3405,7 +3406,7 @@ table _Measures
 			    MEDIANX ( CityValues, [@Value] )
 		formatString: 0.0
 		displayFolder: v1.1 Years of salary
-		lineageTag: 9452ac88-ef22-44a6-b1e7-a61dfa41bba5
+		lineageTag: 5f6793ad-c509-443d-9d3f-9a16a5eb5fda
 
 	measure 'Cities with years of average salary' =
 			VAR SelectedGroup = [Selected group]
@@ -3422,13 +3423,13 @@ table _Measures
 			    COUNTROWS ( CityValues ) + 0
 		formatString: 0
 		displayFolder: v1.1 Years of salary
-		lineageTag: dda264e2-d9a8-4a78-9a5b-0e18da3f19f3
+		lineageTag: 9c74902a-e55f-43e5-9c4c-e150b733426c
 
 	measure 'Page 1 city' =
 			// The highlighted capital, or blank when none is chosen.
 			SELECTEDVALUE ( HighlightCity[city] )
 		displayFolder: v1.1 Page 1
-		lineageTag: d644dae1-c88d-4d46-aa48-83996ff4a6e5
+		lineageTag: 525417c8-67ec-4ca3-8bf8-7d110a4bb993
 
 	measure 'Page 1 median last quarter' =
 			// The median line ends at the last quarter every indexed capital of the group has reached, so its last
@@ -3447,7 +3448,7 @@ table _Measures
 			    MINX ( LastQuarters, [@Last] )
 		formatString: dd mmm yyyy
 		displayFolder: v1.1 Page 1
-		lineageTag: 081882a3-42e3-4d74-8f56-db66a4f653e7
+		lineageTag: 5e458bb3-6b10-41e5-bdf3-c05c0f640706
 
 	measure 'P1 chart: apartment' =
 			// Apartment € index (base-year average = 100): the highlighted capital's, or the group median.
@@ -3461,7 +3462,7 @@ table _Measures
 			    )
 		formatString: 0.0
 		displayFolder: v1.1 Page 1
-		lineageTag: f86226dc-7ecc-42c9-bf57-613ea0976e7d
+		lineageTag: cc472953-86bb-46d7-b9fa-cdbdc1155ca7
 
 	measure 'P1 chart: gold' =
 			// Gold € index over the same quarters: on the capital's base year, or 2010 for the median.
@@ -3478,7 +3479,7 @@ table _Measures
 			    )
 		formatString: 0.0
 		displayFolder: v1.1 Page 1
-		lineageTag: d75eb364-0612-4d19-991d-7cc395b78c36
+		lineageTag: f75f8739-e712-4491-a8fb-a3003d793137
 
 	measure 'P1: base year' =
 			// The capital's base year (blank if it has no index value, e.g. under review), or 2010 for the median.
@@ -3492,7 +3493,7 @@ table _Measures
 			    )
 		formatString: 0
 		displayFolder: v1.1 Page 1
-		lineageTag: bb4f4aca-495a-4290-ac33-14e336bb74bc
+		lineageTag: dcabcaed-4cb2-46cd-b58a-eb0d665dad32
 
 	measure 'P1 chart: series' =
 			// Names the apartment line: "Skopje", "Median of all capitals" or "Median of capitals in “EU”".
@@ -3505,11 +3506,11 @@ table _Measures
 			        "Median of " & [P1: group words]
 			    )
 		displayFolder: v1.1 Page 1
-		lineageTag: 2f790fec-b967-407f-be6f-edafdd57c6ee
+		lineageTag: 7102fa7c-9a2a-441e-a7f4-effda98883d8
 
 	measure 'P1 chart: title' = "Apartment € index vs gold € index · " & [P1 chart: series] & " · " & [P1: base year] & " average = 100"
 		displayFolder: v1.1 Page 1
-		lineageTag: 369ba39b-1d3d-4001-90cc-558410f0f9ea
+		lineageTag: 628d19e5-b831-4a91-a25f-b69bcdc7770c
 
 	measure 'P1 chart: source' =
 			VAR CityName = [Page 1 city]
@@ -3528,14 +3529,14 @@ table _Measures
 			        )
 			    )
 		displayFolder: v1.1 Page 1
-		lineageTag: 1d6d6c77-2d19-4d16-a1c2-aeb136c2db59
+		lineageTag: 7e528d39-df93-42c1-b971-08afebbc78d8
 
 	measure 'P1 chart: confidence' =
 			VAR CityName = [Page 1 city]
 			RETURN
 			    IF ( NOT ISBLANK ( CityName ), CALCULATE ( [Confidence], DimCity[city] = CityName ), "Per capital: see page 7" )
 		displayFolder: v1.1 Page 1
-		lineageTag: c00ba16e-1014-4270-98a9-9ad743d86370
+		lineageTag: bec1a3fc-a097-4d8e-bc7a-99ddc74c2e1d
 
 	measure 'P1: last quarter' =
 			VAR CityName = [Page 1 city]
@@ -3543,14 +3544,14 @@ table _Measures
 			    IF ( NOT ISBLANK ( CityName ), CALCULATE ( [Latest index quarter], DimCity[city] = CityName ), [Page 1 median last quarter] )
 		formatString: dd mmm yyyy
 		displayFolder: v1.1 Page 1
-		lineageTag: 99ee4640-a78e-4a60-aa69-94fd330d6cbb
+		lineageTag: 7a78853a-651c-4e22-a0a5-8bc4c3f8436d
 
 	measure 'P1: last quarter label' =
 			VAR LastStart = [P1: last quarter]
 			RETURN
 			    IF ( NOT ISBLANK ( LastStart ), "Q" & QUARTER ( LastStart ) & " " & YEAR ( LastStart ) )
 		displayFolder: v1.1 Page 1
-		lineageTag: 8073f5a6-43e6-4103-86a0-bfa424a97341
+		lineageTag: f8b6a9c3-d000-4d26-ae0d-1f5c0591c20f
 
 	measure 'P1: apartment latest' =
 			VAR LastStart = [P1: last quarter]
@@ -3558,7 +3559,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( LastStart ), CALCULATE ( [P1 chart: apartment], REMOVEFILTERS ( DimDate ), DimDate[QuarterStart] = LastStart ) )
 		formatString: 0.0
 		displayFolder: v1.1 Page 1
-		lineageTag: 56fd0cd4-db3d-4d54-8248-3cefede26d3f
+		lineageTag: a6000e09-adba-4c14-b09d-02fa45a9880c
 
 	measure 'P1: gold latest' =
 			VAR LastStart = [P1: last quarter]
@@ -3566,7 +3567,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( LastStart ), CALCULATE ( [P1 chart: gold], REMOVEFILTERS ( DimDate ), DimDate[QuarterStart] = LastStart ) )
 		formatString: 0.0
 		displayFolder: v1.1 Page 1
-		lineageTag: 47957117-6e4d-4d90-b5fb-1a94438c1c06
+		lineageTag: c2e6952f-f612-4c9e-bdb4-1fa592016a06
 
 	measure 'P1: later base cities' =
 			// Capitals of the group in the median whose index starts after 2010, in city order: "Sarajevo and Pristina".
@@ -3587,7 +3588,7 @@ table _Measures
 			RETURN
 			    IF ( HeadNames = "", LastName, HeadNames & " and " & LastName )
 		displayFolder: v1.1 Page 1
-		lineageTag: 8717c8d4-637a-477c-b1fa-6d6acf517ee8
+		lineageTag: 42352c0b-d127-4412-a4aa-739a54a973ce
 
 	measure 'P1: group words' =
 			// "capitals" or "capitals in “EU”", for the page 1 sentences.
@@ -3595,7 +3596,7 @@ table _Measures
 			RETURN
 			    IF ( SelectedGroup = "All capitals", "capitals", "capitals in " & UNICHAR ( 8220 ) & SelectedGroup & UNICHAR ( 8221 ) )
 		displayFolder: v1.1 Page 1
-		lineageTag: b313326f-5dca-49d0-90cd-2a4223e4b7bd
+		lineageTag: d5aa0ea8-6fd9-4c1f-bec4-b18094210af8
 
 	measure 'P1: conclusion' =
 			// The live sentence under the chart. Changes are the rounded index minus 100, as everywhere; the ratio words
@@ -3641,7 +3642,7 @@ table _Measures
 			            & ApartmentMove & " in euros and gold " & GoldMove & EndingText
 			    )
 		displayFolder: v1.1 Page 1
-		lineageTag: 16dd5508-a98d-4883-b8e5-67990a7aef1d
+		lineageTag: a0a77742-1db4-47de-89da-39cd3549baeb
 
 	measure 'HTML page 1 conclusion' =
 			// Under the chart: the live conclusion, then the how-to-read line. Transparent, on the page ground.
@@ -3650,7 +3651,7 @@ table _Measures
 			    & "<div style='height:35px;overflow:hidden;margin-top:6px;font-size:12px;line-height:1.45;color:#5E6B62;'>" & [How to read: gold or apartment] & "</div>"
 			    & "</div>"
 		displayFolder: v1.1 Page 1
-		lineageTag: 515ca711-e319-4ac5-a152-b59baee229b7
+		lineageTag: 9b9b408c-fdd3-4e5e-942d-4f3d2601b3a1
 
 	measure 'HTML page 1 panel' =
 			// Above the ranked list: for the selected group, how many capitals cost less gold than in their base year and
@@ -3674,7 +3675,7 @@ table _Measures
 			        & "<div style='" & EyebrowStyle & "margin-top:14px;'>PRICE IN GOLD BY CAPITAL</div>"
 			        & "</div>"
 		displayFolder: v1.1 Page 1
-		lineageTag: 7f833dbb-8300-4202-ba08-60de830e0637
+		lineageTag: 9312da48-972d-4529-85d5-2bf87e2dccc5
 
 	measure 'P1: not ranked' =
 			// Capitals of the group without a price in gold, and why: "Bucharest (under review), Tirana (no source)".
@@ -3697,7 +3698,7 @@ table _Measures
 			        DimCity[city_sort], ASC
 			    )
 		displayFolder: v1.1 Page 1
-		lineageTag: 03003d6b-cbe8-4380-a79f-0e9ed332c551
+		lineageTag: 082e2fac-cb24-4089-be39-8d970f0a46bd
 
 	measure 'P1 list: price in gold' =
 			// The ranked list (native bar chart on HighlightCity[city]): the capital's price in gold now, blank outside the
@@ -3709,7 +3710,7 @@ table _Measures
 			    IF ( InGroup, CALCULATE ( [Price in gold (latest)], DimCity[city] = CityName ) )
 		formatString: 0
 		displayFolder: v1.1 Page 1
-		lineageTag: f493ccce-303c-43fc-8964-708be3bb0358
+		lineageTag: 5ca0d870-bb79-439c-94dd-fdc7a6e8e322
 
 	measure 'P1 list: base label' =
 			// Tooltip: "2010 average = 100", or "2013 average = 100 · estimate (All data)" for an All-data index.
@@ -3721,14 +3722,14 @@ table _Measures
 			        DimCity[city] = CityName
 			    )
 		displayFolder: v1.1 Page 1
-		lineageTag: c2aa2d11-d65c-443d-b9fd-2992e5ae7a04
+		lineageTag: 58401997-d400-4063-a6f2-31d6ea4b436e
 
 	measure 'P1 list: confidence' =
 			VAR CityName = SELECTEDVALUE ( HighlightCity[city] )
 			RETURN
 			    CALCULATE ( [Confidence], DimCity[city] = CityName )
 		displayFolder: v1.1 Page 1
-		lineageTag: 18a42f3c-f272-4e2c-ae59-03498bbaa07e
+		lineageTag: 890d91c2-8189-441b-a423-9792b1ad3ac5
 
 	measure 'HTML page 1 list note' =
 			// Under the ranked list: how to use it, which capitals are not ranked and why, and how to read the values.
@@ -3740,7 +3741,7 @@ table _Measures
 			        & "<div style='margin-top:4px;'>Below 100: the apartment costs less gold than in its base year.</div>"
 			        & "</div>"
 		displayFolder: v1.1 Page 1
-		lineageTag: 55b2f0b6-3c07-46f1-b442-a42465fdcbfe
+		lineageTag: cfaa6733-058e-44fe-9e2e-a38f0aaaef64
 
 	measure '12-month change in gold price' =
 			// Gold's own € price over the city's 12-month window (its latest index quarter against a year earlier), where
@@ -3757,7 +3758,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( IndexLatest ) && NOT ISBLANK ( IndexYearEarlier ), DIVIDE ( GoldLatest, GoldYearEarlier ) - 1 )
 		formatString: +0%;-0%;0%
 		displayFolder: v1.1 Last 12 months
-		lineageTag: 521ab696-b1d8-48e4-80d4-39caf0a39c7c
+		lineageTag: 7d4d3ede-4924-4a71-a09b-b4dfe8aa8d5d
 
 	measure '12-month change in gold price, group median' =
 			// Gold's own € price over the group's common window: one value for the group, the same for every capital.
@@ -3768,22 +3769,22 @@ table _Measures
 			    IF ( NOT ISBLANK ( EndQuarter ), DIVIDE ( GoldEnd, GoldStart ) - 1 )
 		formatString: +0%;-0%;0%
 		displayFolder: v1.1 Last 12 months
-		lineageTag: 043bd942-7615-4641-821f-df3c6f3bcb0d
+		lineageTag: 41c146eb-b6e1-4e06-a4e6-a3387744722a
 
 	measure 'Home: kg base median' = CALCULATE ( [Kg of gold (base year), group median], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "All capitals" )
 		formatString: 0.00
 		displayFolder: v1.1 Home
-		lineageTag: 80003fce-56da-4917-9925-c34050b85baf
+		lineageTag: 61ff2bc8-9c8c-42da-8b73-201512228a31
 
 	measure 'Home: kg latest median' = CALCULATE ( [Kg of gold (latest), group median], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "All capitals" )
 		formatString: 0.00
 		displayFolder: v1.1 Home
-		lineageTag: 8e59f924-0028-4286-a140-ab90290e3715
+		lineageTag: 611ad699-aa0c-42c2-9574-84c541eb1069
 
 	measure 'Home: kg cities' = CALCULATE ( [Cities with kg of gold], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "All capitals" )
 		formatString: 0
 		displayFolder: v1.1 Home
-		lineageTag: 9b5f8fbb-b953-4805-8a46-25f69bddbd7b
+		lineageTag: 94d7fd9d-ff80-4151-bd35-99944a0d18f1
 
 	measure 'Home: kg later base' =
 			// Capitals in the kg median whose first € level is after 2010, in city order: "Sarajevo from 2015".
@@ -3801,22 +3802,22 @@ table _Measures
 			RETURN
 			    CONCATENATEX ( LaterCities, DimCity[city] & " from " & [@BaseYear], ", ", DimCity[city_sort], ASC )
 		displayFolder: v1.1 Home
-		lineageTag: aea5f45a-558a-4dca-8470-9f08c61bb215
+		lineageTag: 80a90258-7ed0-4664-89d5-06220705037c
 
 	measure 'Home: years base median' = CALCULATE ( [Years of average salary (base year), group median], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "All capitals" )
 		formatString: 0.0
 		displayFolder: v1.1 Home
-		lineageTag: 39c6ce27-3c16-47c4-8836-b02013f6fbe0
+		lineageTag: 4c0f61e5-80b0-4a53-b88c-f3d358db4e94
 
 	measure 'Home: years latest median' = CALCULATE ( [Years of average salary (latest), group median], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "All capitals" )
 		formatString: 0.0
 		displayFolder: v1.1 Home
-		lineageTag: 4412b012-41fe-467b-a819-808b82c3bbdf
+		lineageTag: d15e9d25-9547-4866-8048-25414c3c8cc1
 
 	measure 'Home: years cities' = CALCULATE ( [Cities with years of average salary], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "All capitals" )
 		formatString: 0
 		displayFolder: v1.1 Home
-		lineageTag: af279bdd-1157-439a-92a3-fda5b89a6d8f
+		lineageTag: e4d9fcb3-9ab3-4f18-8ebc-f8d5c3e0cd87
 
 	measure 'Home: years later base' =
 			// Capitals in the years median whose first year with a € level and a wage is after 2010, in city order.
@@ -3835,27 +3836,27 @@ table _Measures
 			RETURN
 			    CONCATENATEX ( LaterCities, DimCity[city] & " from " & [@BaseYear], ", ", DimCity[city_sort], ASC )
 		displayFolder: v1.1 Home
-		lineageTag: 8a9392d9-22ba-4274-bf4d-b38a300a4e96
+		lineageTag: 1307fc5a-0d46-4d35-9817-9748ed0ea320
 
 	measure 'Home: 12-month € median' = CALCULATE ( [12-month change in €, group median], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "All capitals" )
 		formatString: +0%;-0%;0%
 		displayFolder: v1.1 Home
-		lineageTag: 7dbc32ef-0dba-481b-814c-f3f80eab1ef6
+		lineageTag: 887f466b-d562-4c61-ac16-e2dd8990358e
 
 	measure 'Home: 12-month gold median' = CALCULATE ( [12-month change in gold, group median], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "All capitals" )
 		formatString: +0%;-0%;0%
 		displayFolder: v1.1 Home
-		lineageTag: e36582ce-e950-4b8e-99c1-0e1b4bc8f56c
+		lineageTag: 72fc3944-c1c3-4cc0-8485-f534724fc2d0
 
 	measure 'Home: 12-month gold price median' = CALCULATE ( [12-month change in gold price, group median], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "All capitals" )
 		formatString: +0%;-0%;0%
 		displayFolder: v1.1 Home
-		lineageTag: cf8cc64a-689f-4f4a-b8f2-acf53687ebaf
+		lineageTag: 89e0e626-cb03-4182-ae24-5f68ce46d0ee
 
 	measure 'Home: 12-month cities' = CALCULATE ( [Cities with 12-month change], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "All capitals" )
 		formatString: 0
 		displayFolder: v1.1 Home
-		lineageTag: 952222d4-a825-4123-ae77-c04eb22447f1
+		lineageTag: 62f49ddb-9b4b-4088-80f9-aa7ab5ecc0dc
 
 	measure 'Home: strip number 1' =
 			VAR KgBase = [Home: kg base median]
@@ -3866,7 +3867,7 @@ table _Measures
 			        FORMAT ( KgBase, "0.0", "en-US" ) & " → " & FORMAT ( [Home: kg latest median], "0.0", "en-US" ) & " kg"
 			    )
 		displayFolder: v1.1 Home
-		lineageTag: 8a27e033-918a-4f6c-aaf3-dc4a9d06cf66
+		lineageTag: bc1ca4cb-01b7-4201-aaf2-8fed19e989b7
 
 	measure 'Home: strip line 1' =
 			// "of gold buy 70 m²: about half as much as in 2010". Ratio words: halves, thirds and quarters within 0.04,
@@ -3890,7 +3891,7 @@ table _Measures
 			RETURN
 			    IF ( ISBLANK ( KgBase ), "No capital has a € level yet.", "of gold buy 70 m²: " & WordsText & " in 2010" )
 		displayFolder: v1.1 Home
-		lineageTag: 6c0ee8fd-c11a-4bd8-b994-4ff3162b1b91
+		lineageTag: 8e641483-3cb9-41ed-87a0-c22eda0ff7cb
 
 	measure 'Home: strip note 1' =
 			VAR LaterNames = [Home: kg later base]
@@ -3900,7 +3901,7 @@ table _Measures
 			        "Median of " & [Home: kg cities] & " capitals with a € level" & IF ( LaterNames <> "", " · " & LaterNames )
 			    )
 		displayFolder: v1.1 Home
-		lineageTag: f1870417-a606-4496-856c-32bd07e81886
+		lineageTag: 5c300dff-34f3-4ab5-bffc-edef3efc8137
 
 	measure 'Home: strip number 2' =
 			VAR YearsBase = [Home: years base median]
@@ -3911,7 +3912,7 @@ table _Measures
 			        FORMAT ( YearsBase, "0.0", "en-US" ) & " → " & FORMAT ( [Home: years latest median], "0.0", "en-US" ) & " years"
 			    )
 		displayFolder: v1.1 Home
-		lineageTag: 990641d2-5f7e-4bbc-ae21-f516a23790a0
+		lineageTag: 1ce9a52e-d604-4c76-869e-6896bf50c67a
 
 	measure 'Home: strip line 2' =
 			// More or less affordable: the change of the median years, within 2% "about as affordable", within 15% "slightly".
@@ -3929,7 +3930,7 @@ table _Measures
 			RETURN
 			    IF ( ISBLANK ( YearsBase ), "No capital has a € level and a net wage yet.", "of average net pay buy 70 m²: " & VerdictText )
 		displayFolder: v1.1 Home
-		lineageTag: cfb82647-af37-44be-9808-3ac67845a000
+		lineageTag: abea2d4c-3b8e-40b3-bd32-b31765ee6dcd
 
 	measure 'Home: strip note 2' =
 			VAR LaterNames = [Home: years later base]
@@ -3939,7 +3940,7 @@ table _Measures
 			        "Median of " & [Home: years cities] & " capitals with a € level" & IF ( LaterNames <> "", " · " & LaterNames )
 			    )
 		displayFolder: v1.1 Home
-		lineageTag: b2b62137-f265-4470-a2fa-f9d3132bb38a
+		lineageTag: 53fba6b5-a679-4383-bc32-fa41d7d8fffa
 
 	measure 'Home: strip number 3' =
 			VAR EurChange = ROUND ( [Home: 12-month € median] * 100, 0 )
@@ -3952,7 +3953,7 @@ table _Measures
 			            & IF ( GoldChange < 0, UNICHAR ( 8722 ), IF ( GoldChange > 0, "+" ) ) & ABS ( GoldChange ) & "% gold"
 			    )
 		displayFolder: v1.1 Home
-		lineageTag: 960aaf08-3437-4e1b-a205-8dd8719d3fe1
+		lineageTag: ea11a35e-635b-4a45-ab96-7c25f34d2586
 
 	measure 'Home: strip line 3' =
 			VAR EurChange = ROUND ( [Home: 12-month € median] * 100, 0 )
@@ -3967,7 +3968,7 @@ table _Measures
 			        "last 12 months: apartments " & EurWords & " in euros" & JoinerText & GoldWords & " in gold"
 			    )
 		displayFolder: v1.1 Home
-		lineageTag: a8c3d28a-025f-4271-96c2-f67e0adffcfa
+		lineageTag: c251620f-dba3-4686-9443-a302248326c7
 
 	measure 'Home: strip note 3' =
 			IF (
@@ -3976,7 +3977,7 @@ table _Measures
 			        & CALCULATE ( [12-month common window], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "All capitals" )
 			)
 		displayFolder: v1.1 Home
-		lineageTag: 62cea9bc-5e26-40e4-b8cf-1b1388e24808
+		lineageTag: 6769a207-33ac-443d-9fea-766cd982b427
 
 	measure 'Home: updated label' =
 			// "Updated 18 Dec 2026": the latest gold week, the newest data on the page.
@@ -3984,7 +3985,7 @@ table _Measures
 			RETURN
 			    "Updated " & IF ( ISBLANK ( DataAsOf ), "pending", FORMAT ( DataAsOf, "d mmm yyyy", "en-US" ) )
 		displayFolder: v1.1 Home
-		lineageTag: d1fb1ae3-3701-482b-bc00-aee3185351f4
+		lineageTag: 51b6423a-5e23-4cbc-9bc9-f9174d1dd3ae
 
 	measure 'HTML home brand' =
 			// Top left: the 2DATAiL mark (powerbi/assets/2datail_mark.svg, its three shapes as drawn), the wordmark, and a
@@ -4000,7 +4001,7 @@ table _Measures
 			    & "<span style='width:7px;height:7px;border-radius:50%;background:#2E8B57;margin-right:7px;flex:none;'></span>" & [Home: updated label] & "</div>"
 			    & "</div>"
 		displayFolder: v1.1 Home
-		lineageTag: 72107666-0849-4a39-a162-61d379b653f7
+		lineageTag: b850c798-9136-4cbd-8d39-efcddf48502a
 
 	measure 'HTML home questions' =
 			// "Start with a question": the six questions with their answers, which follow the Data tier toggle and the
@@ -4046,7 +4047,7 @@ table _Measures
 			        )
 			        & "</div></div>"
 		displayFolder: v1.1 Home
-		lineageTag: 8f4f5778-022b-4e1c-a103-1c2931d61eaa
+		lineageTag: f0f3f2c2-1a1d-42c7-a2ed-231a4f46016e
 
 	measure 'HTML section placeholder' =
 			// Sections 2-6 until they are built: the question as the title and an empty block of the planned height. One
@@ -4060,19 +4061,19 @@ table _Measures
 			        & "<div style='flex:1;margin-top:24px;box-sizing:border-box;border:1px dashed #D9CFBC;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1.45;color:#7A857D;'>This section is being built.</div>"
 			        & "</div>"
 		displayFolder: v1.1 Home
-		lineageTag: 70ee648f-9a9e-4606-b6bf-c2b9996fdaeb
+		lineageTag: 6ccf7522-414d-4733-9b88-fe041e5ca2fd
 
 	measure 'Footer: first post URL' =
 			// The December 2025 Skopje post on LinkedIn. Empty: the footer leaves the link out.
 			"https://www.linkedin.com/feed/update/urn:li:activity:7410694876192870400/"
 		displayFolder: v1.1 Home
-		lineageTag: 253d1fa9-14eb-42cb-a7a8-c262731a34b8
+		lineageTag: faf91e4f-c094-4ccb-a6e1-ca722714e2d5
 
 	measure 'Footer: LinkedIn URL' =
 			// 2DATAiL's public company page on LinkedIn. Empty: the footer leaves the link out.
 			"https://www.linkedin.com/company/2datail/"
 		displayFolder: v1.1 Home
-		lineageTag: 2d19a35b-bd13-4acd-b5fc-4eabacc27c32
+		lineageTag: 3cd2e42e-5fd2-4f5e-b416-bc5a0e3ea19b
 
 	measure 'HTML story footer' =
 			// The dark band at the bottom of Home, full width. Links to hidden pages are drawn here and carry invisible
@@ -4102,7 +4103,10 @@ table _Measures
 			        & "<span style='width:7px;height:7px;border-radius:50%;background:#6FCF97;margin-right:7px;flex:none;'></span>Data as of "
 			        & IF ( ISBLANK ( DataAsOf ), "pending", FORMAT ( DataAsOf, "d mmm yyyy", "en-US" ) ) & "</div></div>"
 			        & "<div style='" & ColumnStyle & "left:704px;'><div style='" & HeadStyle & "'>EXPLORE</div><div style='margin-top:16px;'>"
-			        & "<span style='" & LinkStyle & "'>City profile</span></div></div>"
+			        & "<span style='" & LinkStyle & "'>City profile</span>"
+			        // An empty line keeps "Questions & answers" in its place when the Compare page is switched off.
+			        & "<span style='" & LinkStyle & "'>" & IF ( [Show compare page], "Compare all capitals", "&nbsp;" ) & "</span>"
+			        & "<span style='" & LinkStyle & "'>Questions &amp; answers</span></div></div>"
 			        & "<div style='" & ColumnStyle & "left:924px;'><div style='" & HeadStyle & "'>ABOUT THE DATA</div><div style='margin-top:16px;'>"
 			        & "<span style='" & LinkStyle & "'>Sources and licences</span><span style='" & LinkStyle & "'>How we calculate</span></div></div>"
 			        & "<div style='" & ColumnStyle & "left:1144px;'><div style='" & HeadStyle & "'>PROJECT</div><div style='margin-top:16px;'>"
@@ -4114,11 +4118,11 @@ table _Measures
 			        & "© " & YEAR ( TODAY () ) & " 2DATAiL · Non-commercial project · All values in EUR · Gold: National Bank of Romania, converted to € per kg"
 			        & "</div></div>"
 		displayFolder: v1.1 Home
-		lineageTag: c920eb91-40c6-43ea-a49e-eb02c9369ac8
+		lineageTag: 6ef64253-426b-461e-95b2-75bcc385a3e9
 
 	measure 'Hidden page eyebrow' = "BALKAN APARTMENTS · 2010 TO TODAY"
 		displayFolder: v1.1 Hidden pages
-		lineageTag: a7bfa54d-53e3-4caf-a596-9b8779270ac2
+		lineageTag: 80b08ac0-2a2f-4600-b9b0-8af0fb6566c6
 
 	measure 'HTML page city profile' =
 			// Header of a hidden page, right of the "← Back to the story" button.
@@ -4126,7 +4130,7 @@ table _Measures
 			    & "<div style='height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;'>" & [Hidden page eyebrow] & "</div>"
 			    & "<div style='height:40px;margin-top:4px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:30px;font-weight:600;line-height:40px;letter-spacing:-0.3px;color:#1F3A2E;'>City profile</div></div>"
 		displayFolder: v1.1 Hidden pages
-		lineageTag: c251bc0c-f495-4d46-89b4-30ba7cdefde3
+		lineageTag: 8ad0de4f-67ef-43fa-b57e-85ef0eb7f517
 
 	measure 'HTML page sources' =
 			// Header of a hidden page, right of the "← Back to the story" button.
@@ -4134,7 +4138,7 @@ table _Measures
 			    & "<div style='height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;'>" & [Hidden page eyebrow] & "</div>"
 			    & "<div style='height:40px;margin-top:4px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:30px;font-weight:600;line-height:40px;letter-spacing:-0.3px;color:#1F3A2E;'>Sources and licences</div></div>"
 		displayFolder: v1.1 Hidden pages
-		lineageTag: 098fd067-491a-4b29-ba06-9053e7a10418
+		lineageTag: 11957538-60ca-455b-9521-62708d6a97e0
 
 	measure 'HTML page how we calculate' =
 			// Header of a hidden page, right of the "← Back to the story" button.
@@ -4142,7 +4146,7 @@ table _Measures
 			    & "<div style='height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;'>" & [Hidden page eyebrow] & "</div>"
 			    & "<div style='height:40px;margin-top:4px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:30px;font-weight:600;line-height:40px;letter-spacing:-0.3px;color:#1F3A2E;'>How we calculate</div></div>"
 		displayFolder: v1.1 Hidden pages
-		lineageTag: aa8c830e-20ee-4fe4-9255-f8d466c8ec7c
+		lineageTag: 52c4b4d4-18fe-4b5d-bfbb-c4603bf6eb72
 
 	measure 'HTML page about' =
 			// Header of a hidden page, right of the "← Back to the story" button.
@@ -4150,13 +4154,13 @@ table _Measures
 			    & "<div style='height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;'>" & [Hidden page eyebrow] & "</div>"
 			    & "<div style='height:40px;margin-top:4px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:30px;font-weight:600;line-height:40px;letter-spacing:-0.3px;color:#1F3A2E;'>About this project</div></div>"
 		displayFolder: v1.1 Hidden pages
-		lineageTag: 2dce5816-22bd-47ee-ba12-45d4ab932104
+		lineageTag: 67c0528d-b56f-467c-9f1e-c6efa2094523
 
 	measure 'HTML page stub' =
 			// The content block of a page still to be written.
 			[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;border:1px dashed #D9CFBC;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1.45;color:#7A857D;'>Content to follow.</div>"
 		displayFolder: v1.1 Hidden pages
-		lineageTag: 1031f84a-ace4-4201-a66c-88395a5eb7b1
+		lineageTag: b4c7caa9-7e62-4d64-8482-53626e4ca5e8
 
 	measure 'S2: cities with fewer kg' =
 			// Capitals of the group whose latest kg of gold for 70 m² is below the base year's (two decimals, as shown).
@@ -4175,7 +4179,7 @@ table _Measures
 			    ) + 0
 		formatString: 0
 		displayFolder: v1.1 Section 2
-		lineageTag: 17ebb6df-a92b-488f-85ac-6fd3bf4b1d58
+		lineageTag: 04141577-4b52-44bd-a9ae-deb90012977a
 
 	measure 'S2: conclusion' =
 			// The biggest drop (in kg), then the capitals needing the least and the most gold today. Ties: first city.
@@ -4209,7 +4213,7 @@ table _Measures
 			            & ", " & FORMAT ( MAXX ( MostCity, [@KgLatest] ), "0.0", "en-US" ) & " kg."
 			    )
 		displayFolder: v1.1 Section 2
-		lineageTag: f9d0a17a-4d98-48e2-b711-c9d79a910246
+		lineageTag: 41053e3b-6f7b-48c9-86b1-3128c01611cb
 
 	measure 'HTML section 2 conclusion' =
 			[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
@@ -4217,7 +4221,7 @@ table _Measures
 			    & "<div style='height:35px;overflow:hidden;margin-top:6px;font-size:12px;line-height:1.45;color:#5E6B62;'>" & [How to read: kilograms of gold] & "</div>"
 			    & "</div>"
 		displayFolder: v1.1 Section 2
-		lineageTag: 1ae1cab9-8be2-4a1c-be03-45fb0ab6b126
+		lineageTag: 21c390e9-0d1f-43ab-a54a-3ad1667747b2
 
 	measure 'HTML section 2 panel' =
 			// Right of the dumbbell: the median then and now, and how many capitals need fewer kilograms than then.
@@ -4237,7 +4241,7 @@ table _Measures
 			        & IF ( RankedCount = 0, "–", [S2: cities with fewer kg] & " of " & RankedCount ) & "</span>&nbsp; need fewer kilograms than then</div>"
 			        & "</div>"
 		displayFolder: v1.1 Section 2
-		lineageTag: a8cb7157-bfb0-47c8-a20b-84560b223608
+		lineageTag: 777fa2a1-735b-46ef-bde9-5091bfff965b
 
 	measure 'HTML section 2 legend' =
 			// What each marker means; the All-data rows only when All data is selected.
@@ -4257,7 +4261,7 @@ table _Measures
 			        & "<div style='" & RowStyle & "'>" & MarkSvg & "<line x1='1' y1='7' x2='21' y2='7' stroke='#B08D57' stroke-width='3' stroke-opacity='0.5'/></svg>the change between them</div>"
 			        & "</div>"
 		displayFolder: v1.1 Section 2
-		lineageTag: 617308ae-1350-4c05-b917-97e803a16625
+		lineageTag: 6f800d89-a959-42d3-bb3c-7e11bccd0850
 
 	measure 'Q: estimate cities' =
 			// The capitals that All data adds (gap-fill € levels), in alphabetical order: "Athens, Bucharest, Pristina, Skopje and Tirana".
@@ -4278,13 +4282,13 @@ table _Measures
 			        CONCATENATEX ( OtherCities, ApartmentPrices[city], ", ", ApartmentPrices[city], ASC ) & " and " & LastCity
 			    )
 		displayFolder: v1.1 Home questions
-		lineageTag: 1e7c12ef-9e38-4c79-ba97-b9c8496da0bb
+		lineageTag: 62bb5bef-6fb5-4638-ab30-6b11bb1d9ff4
 
 	measure 'Section showing' =
 			// Under each section header, since the controls above the questions scroll out of view.
 			"Showing: " & [Data tier phrase] & " · " & [Selected group]
 		displayFolder: v1.1 Home questions
-		lineageTag: 2cb50217-ef5f-433e-b086-154ca9882c0a
+		lineageTag: a8055d41-cb29-4f17-99d7-160c84db7c1e
 
 	measure 'Q1: opening' =
 			VAR GoldIndex = CALCULATE ( [P1: gold latest], 'Data tier'[Data tier] = "Official", REMOVEFILTERS ( HighlightCity ) )
@@ -4298,7 +4302,7 @@ table _Measures
 			        "About the same."
 			    )
 		displayFolder: v1.1 Home questions
-		lineageTag: d0c2b675-7bd3-4c92-bd6e-292b05a5bc05
+		lineageTag: 4c66af92-54f8-47b7-aa20-0ecf0a4361b5
 
 	measure 'Q1: line 1' =
 			VAR GoldIndex = CALCULATE ( [P1: gold latest], 'Data tier'[Data tier] = "Official", REMOVEFILTERS ( HighlightCity ) )
@@ -4311,7 +4315,7 @@ table _Measures
 			            & UNICHAR ( 215 ) & FORMAT ( ApartmentIndex / 100, "0.0", "en-US" ) & " since 2010."
 			    )
 		displayFolder: v1.1 Home questions
-		lineageTag: 84b840cc-8d79-4401-9792-766e1856cacf
+		lineageTag: c45a167d-256f-41d2-8550-a3907f5d2472
 
 	measure 'Q1: line 2' =
 			// The biggest and the smallest change in price in gold (Official, selected group); ties go to the first city.
@@ -4347,7 +4351,7 @@ table _Measures
 			        FirstPart & "<br>" & SecondPart
 			    )
 		displayFolder: v1.1 Home questions
-		lineageTag: 8114e914-327a-4edc-a9da-80690255c51f
+		lineageTag: b3bce2cc-1add-4925-a396-808ce7d8964f
 
 	measure 'Q2: opening' =
 			VAR SelectedGroup = [Selected group]
@@ -4367,7 +4371,7 @@ table _Measures
 			        "From " & FORMAT ( LeastValue, "0.0", "en-US" ) & " to " & FORMAT ( MostValue, "0.0", "en-US" ) & " kg."
 			    )
 		displayFolder: v1.1 Home questions
-		lineageTag: 16886be4-1486-4289-aba6-d6191e9b8254
+		lineageTag: e1c41634-914b-4f4d-b998-3929c7212853
 
 	measure 'Q2: line 1' =
 			// The capitals needing the least and the most gold today; an All-data level is marked "(estimate)".
@@ -4398,7 +4402,7 @@ table _Measures
 			        LeastPart & ", " & MostPart & "."
 			    )
 		displayFolder: v1.1 Home questions
-		lineageTag: c564d2f0-57a5-4d83-94ea-c752c9e36984
+		lineageTag: 63ab4876-ce68-4a52-bc9d-bdc9e7bf1027
 
 	measure 'Q2: line 2' =
 			// The biggest drop in kg since the capital's first year with a € level (absolute kg; ties: first city).
@@ -4424,7 +4428,7 @@ table _Measures
 			            & IF ( MAXX ( BiggestDrop, [@Tier] ) = "All data", " <span style='color:#9A7B45;'>(estimate)</span>" ) & "."
 			    )
 		displayFolder: v1.1 Home questions
-		lineageTag: a9fd2c65-7ef6-4e87-8e4f-2405316f2bba
+		lineageTag: c5f9c6be-b7c2-4e14-b370-e9a3f98e937b
 
 	measure 'Q3: opening' =
 			VAR SelectedGroup = [Selected group]
@@ -4444,7 +4448,7 @@ table _Measures
 			        "From " & LeastValue & " to " & MostValue & " years."
 			    )
 		displayFolder: v1.1 Home questions
-		lineageTag: 4a61b0fe-1a82-431c-9433-a43a79488b5b
+		lineageTag: b3dae2bb-0c9f-443e-bd9f-9c62b4435e97
 
 	measure 'Q3: line 1' =
 			// The fewest and the most years of average net pay for 70 m² today; an All-data level is marked "(estimate)".
@@ -4475,7 +4479,7 @@ table _Measures
 			        LeastPart & ", " & MostPart & "."
 			    )
 		displayFolder: v1.1 Home questions
-		lineageTag: 012d96c8-5539-418d-93ce-f06abe828166
+		lineageTag: ff5e6ede-d7ab-41dd-92d2-607303bfd92e
 
 	measure 'Q: cities with price in salaries' =
 			// Official data, selected group: capitals with a price in salaries (index ÷ net wage index).
@@ -4490,7 +4494,7 @@ table _Measures
 			    ) + 0
 		formatString: 0
 		displayFolder: v1.1 Home questions
-		lineageTag: 37a417ed-2ee4-43b6-9da6-840c23ac7c72
+		lineageTag: 31e3f117-b262-4d99-a399-05c7dd52eb4f
 
 	measure 'Q: cities where wages rose faster' =
 			// Price in salaries below its base year after rounding (a change of −1% or more): wages rose faster than
@@ -4509,7 +4513,7 @@ table _Measures
 			    COUNTROWS ( FILTER ( CitySalaries, [@Rounded] < 100 ) ) + 0
 		formatString: 0
 		displayFolder: v1.1 Home questions
-		lineageTag: 3195e82d-bd0b-4aa8-a4cc-6ea24d2549c8
+		lineageTag: e889dc1b-04fc-40cb-95fe-96d4eff0375f
 
 	measure 'Q: cities where wages rose slower' =
 			VAR SelectedGroup = [Selected group]
@@ -4526,7 +4530,7 @@ table _Measures
 			    COUNTROWS ( FILTER ( CitySalaries, [@Rounded] > 100 ) ) + 0
 		formatString: 0
 		displayFolder: v1.1 Home questions
-		lineageTag: f99a8d2e-98e9-4369-8b69-c13471b9b5fb
+		lineageTag: 262356be-02da-4316-9c4c-d27d9756c8c8
 
 	measure 'Q: cities about even count' =
 			VAR SelectedGroup = [Selected group]
@@ -4543,7 +4547,7 @@ table _Measures
 			    COUNTROWS ( FILTER ( CitySalaries, [@Rounded] = 100 ) ) + 0
 		formatString: 0
 		displayFolder: v1.1 Home questions
-		lineageTag: 4e836695-d952-4097-b6fe-9b7652be240d
+		lineageTag: 985c7a79-acd4-453c-917e-245bb1d02c06
 
 	measure 'Q: cities about even' =
 			// The capitals whose price in salaries rounds to its base year (0%): "Zagreb", "Skopje and Zagreb", "A, B and C".
@@ -4566,7 +4570,7 @@ table _Measures
 			        IF ( ISEMPTY ( OtherCities ), LastCity, CONCATENATEX ( OtherCities, DimCity[city], ", ", DimCity[city], ASC ) & " and " & LastCity )
 			    )
 		displayFolder: v1.1 Home questions
-		lineageTag: 5ac663b9-efb9-4e65-a4db-7b4a3d55e004
+		lineageTag: c463fdb3-59ac-4cd6-85fd-97e1505b3bf5
 
 	measure 'Q3: line 2' =
 			// Counts on price in salaries (Official, the group): more affordable (−1% or more), less affordable (+1% or
@@ -4593,7 +4597,7 @@ table _Measures
 			        MainText & "; about the same in " & EvenNames & "."
 			    )
 		displayFolder: v1.1 Home questions
-		lineageTag: 67ead3cb-8cac-4dc5-9923-5306e1abc3d0
+		lineageTag: bd2dd2af-381d-41eb-9d1a-445e94127c59
 
 	measure 'Q4: opening' =
 			// Among the capitals with a clear direction (about even left out): wages rose faster in 60% or more
@@ -4611,7 +4615,7 @@ table _Measures
 			        "About evenly."
 			    )
 		displayFolder: v1.1 Home questions
-		lineageTag: 28533590-06e4-4a1f-8787-f02ad2fcf9bf
+		lineageTag: cb490452-394e-42bb-9838-e681b4d61239
 
 	measure 'Q4: line 1' =
 			// Counts the side the opening names: "Mostly yes." → "Prices rose faster in 2 of 4 capitals; wages in 1; …",
@@ -4637,7 +4641,7 @@ table _Measures
 			        "Wages rose faster in " & FasterCount & " of " & TotalCount & " capitals" & EvenText & "."
 			    )
 		displayFolder: v1.1 Home questions
-		lineageTag: 1bbea96b-0399-4d14-8e87-2644da2f66df
+		lineageTag: 23e82343-b06d-45ed-82cd-3f0457b16af7
 
 	measure 'Q4: line 2' =
 			// The biggest and the smallest € price rise since the price-in-salaries base year, against net wages over the
@@ -4679,7 +4683,7 @@ table _Measures
 			        TopText & "<br>" & LowText
 			    )
 		displayFolder: v1.1 Home questions
-		lineageTag: c2f56ae5-1981-449d-bd02-d79d9870e4d6
+		lineageTag: a232c1c9-0798-4129-aeec-be58220d612f
 
 	measure 'Q5: opening' =
 			// The median € change and the median change in gold (apartments priced in gold), each rounded to a whole percent.
@@ -4697,7 +4701,7 @@ table _Measures
 			        )
 			    )
 		displayFolder: v1.1 Home questions
-		lineageTag: 012a0169-3f08-45c4-9969-2f564a23072c
+		lineageTag: d99bc4bb-e0b5-4df8-823d-2c20d338092c
 
 	measure 'Q5: line 1' =
 			// Gold's own price over the group's common window, rounded to the nearest 5% ("about"), and the window.
@@ -4717,7 +4721,7 @@ table _Measures
 			            ) & "."
 			    )
 		displayFolder: v1.1 Home questions
-		lineageTag: 74683ee0-ac89-4938-8ecc-31f165f3158c
+		lineageTag: 45e1c548-e6e9-41cb-9078-c1bc185dd586
 
 	measure 'Q5: line 2' =
 			// The fastest and the slowest capital over the group's common window (quarterly index data), then, with All data, the capitals
@@ -4775,7 +4779,7 @@ table _Measures
 			RETURN
 			    IF ( NOT ISEMPTY ( CityChanges ), MeasuredText & IF ( MeasuredText <> "" && EstimateText <> "", " " ) & EstimateText )
 		displayFolder: v1.1 Home questions
-		lineageTag: dbb345c7-43fe-40ab-bdc7-b5dde6b12815
+		lineageTag: 864edd51-f890-49ff-b160-dc83199c2f70
 
 	measure 'Q6: opening' =
 			// How far apart EU and non-EU capitals are, in percent cheaper in gold: under 5 "Hardly.", 5 to 15
@@ -4792,7 +4796,7 @@ table _Measures
 			        "Yes."
 			    )
 		displayFolder: v1.1 Home questions
-		lineageTag: 03a84854-6d12-4396-80ee-f25551c32b79
+		lineageTag: f3186deb-9a64-42c2-bea0-a526c5a5c624
 
 	measure 'Q6: line 1' =
 			VAR InEU = CALCULATE ( [Price in gold (latest), group median], 'Data tier'[Data tier] = "Official", 'Group'[Group] = "EU" )
@@ -4809,7 +4813,7 @@ table _Measures
 			            & "%, outside " & IF ( CheaperOutside > 0, UNICHAR ( 8722 ), IF ( CheaperOutside < 0, "+" ) ) & ABS ( CheaperOutside ) & "%."
 			    )
 		displayFolder: v1.1 Home questions
-		lineageTag: 2fc97621-d1c7-4613-9d62-efdfe3496f17
+		lineageTag: 28f15cb0-8ea7-4679-8796-d506af900bdf
 
 	measure 'Q6: line 2' =
 			// NATO against non-NATO capitals, in percent cheaper in gold, with the same thresholds as the opening.
@@ -4831,7 +4835,7 @@ table _Measures
 			        "NATO capitals got " & CheaperNATO & "% cheaper in gold, " & CheaperOutside & "% outside."
 			    )
 		displayFolder: v1.1 Home questions
-		lineageTag: 564f041e-aebe-4d19-81bb-a5c4bc899a7a
+		lineageTag: ef391b71-ea57-4349-a890-ab8c07d90675
 
 	measure 'Q2: changed by All data' =
 			// Shown next to "Question 2" only when All data is on and the answer differs from the Official one.
@@ -4840,7 +4844,7 @@ table _Measures
 			RETURN
 			    IF ( [All data selected] && ShownText <> OfficialText, "changed by All data" )
 		displayFolder: v1.1 Home questions
-		lineageTag: bb9afcde-fe7c-4812-af65-98671e3a9d08
+		lineageTag: 1768b0c7-0b64-427e-8d82-6b197ccb98ea
 
 	measure 'Q3: changed by All data' =
 			VAR ShownText = [Q3: opening] & [Q3: line 1] & [Q3: line 2]
@@ -4848,7 +4852,7 @@ table _Measures
 			RETURN
 			    IF ( [All data selected] && ShownText <> OfficialText, "changed by All data" )
 		displayFolder: v1.1 Home questions
-		lineageTag: 5718655f-08a7-48b7-ab94-f8610a3d0e2e
+		lineageTag: 49f5de55-b27c-45c7-96f6-e6f7feeb8eb8
 
 	measure 'Q5: changed by All data' =
 			VAR ShownText = [Q5: opening] & [Q5: line 1] & [Q5: line 2]
@@ -4856,13 +4860,13 @@ table _Measures
 			RETURN
 			    IF ( [All data selected] && ShownText <> OfficialText, "changed by All data" )
 		displayFolder: v1.1 Home questions
-		lineageTag: 7ed6b534-e982-4316-b9f5-8ea453abf32f
+		lineageTag: c6933139-1128-4040-9e6c-44e433f71599
 
 	measure 'HTML section showing' =
 			// Right of each section header, where the per-section slicers used to be: what the section is showing.
 			[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;align-items:center;justify-content:flex-end;font-size:13px;line-height:1.2;color:#5E6B62;background:transparent;'><div style='min-width:0;text-align:right;white-space:normal;'>" & [Section showing] & "</div></div>"
 		displayFolder: v1.1 Home
-		lineageTag: a7c76fbe-1229-4681-91e3-36977d597b13
+		lineageTag: 083d06ab-3d88-4e41-b721-2c50789c7c54
 
 	measure '12-month common quarter' =
 			// One 12-month window per group: it ends at the latest quarter that every capital with a quarterly 12-month
@@ -4891,7 +4895,7 @@ table _Measures
 			    MINX ( QuarterlyCities, [@Latest] )
 		formatString: dd mmm yyyy
 		displayFolder: v1.1 Last 12 months
-		lineageTag: a011b518-c9a8-41e3-a574-d8f17663132b
+		lineageTag: bd78df39-2881-4a8a-907b-96dc11b2a201
 
 	measure '12-month common window' =
 			// "Q2 2025 → Q2 2026": the group's common window, named in Q5 and in the strip's small print.
@@ -4902,7 +4906,7 @@ table _Measures
 			        "Q" & QUARTER ( EndQuarter ) & " " & ( YEAR ( EndQuarter ) - 1 ) & " → Q" & QUARTER ( EndQuarter ) & " " & YEAR ( EndQuarter )
 			    )
 		displayFolder: v1.1 Last 12 months
-		lineageTag: cbf215db-4d27-4d55-a360-aa75b2f91387
+		lineageTag: 412ac86e-15e4-4998-b90c-6dd2ab00a0a4
 
 	measure '12-month change in €, common window' =
 			// The city's € change over its group's common window; an All-data gap fill keeps its annual change.
@@ -4919,7 +4923,7 @@ table _Measures
 			    )
 		formatString: +0%;-0%;0%
 		displayFolder: v1.1 Last 12 months
-		lineageTag: f4e4c228-8141-4f1c-9ef2-fb0a8a4c7693
+		lineageTag: 0e740f39-1819-401e-9005-cd0c4a7af65c
 
 	measure '12-month change in gold, common window' =
 			VAR EndQuarter = [12-month common quarter]
@@ -4935,7 +4939,7 @@ table _Measures
 			    )
 		formatString: +0%;-0%;0%
 		displayFolder: v1.1 Last 12 months
-		lineageTag: 717bd650-8d0c-4fc9-a3ca-0188c5bfd745
+		lineageTag: 95227fd6-ece6-41c9-9801-dd082955c2c7
 
 	measure 'Dumbbell missing note' =
 			// The quiet bottom row for a capital of the group without a value, so it doesn't silently disappear.
@@ -4948,7 +4952,7 @@ table _Measures
 			    )
 			)
 		displayFolder: v1.1 Dumbbell
-		lineageTag: cf44daec-3d33-43e7-9ea4-3873f181ce95
+		lineageTag: 2ee93c04-7628-4faf-859d-32910c74fdf5
 
 	measure 'Dumbbell second source label' =
 			// Tooltip of the diamond: "Deloitte Property Index (14th edition), €5,500/m², 2024". Annual points show the year.
@@ -4976,7 +4980,7 @@ table _Measures
 			RETURN
 			    IF ( NOT ISBLANK ( SecondEur ), ShortName & ", €" & FORMAT ( SecondEur, "#,0", "en-US" ) & "/m², " & PeriodText )
 		displayFolder: v1.1 Dumbbell
-		lineageTag: 20446df5-a5a5-45de-b4a3-e50f22c5b3c6
+		lineageTag: e1fb8768-f723-409f-b59b-928a1da7882b
 
 	measure 'S3: cities with years' =
 			VAR SelectedGroup = [Selected group]
@@ -4990,7 +4994,7 @@ table _Measures
 			    ) + 0
 		formatString: 0
 		displayFolder: v1.1 Section 3
-		lineageTag: 761ca2ee-a01c-4396-b608-39370d276352
+		lineageTag: 4bc8973e-cdb9-49f0-a25f-d29aaa9bfc83
 
 	measure 'S3: cities with fewer years' =
 			// Fewer years of average net pay than in the first year, compared at one decimal (as shown).
@@ -5010,7 +5014,7 @@ table _Measures
 			    ) + 0
 		formatString: 0
 		displayFolder: v1.1 Section 3
-		lineageTag: 75a643c8-4d04-47d2-ab28-092234a47973
+		lineageTag: bac506cd-0a28-4f8c-9f9d-fc92af272a44
 
 	measure 'S3: years base median' =
 			VAR SelectedGroup = [Selected group]
@@ -5024,7 +5028,7 @@ table _Measures
 			    MEDIANX ( CityValues, [@Years] )
 		formatString: 0.0
 		displayFolder: v1.1 Section 3
-		lineageTag: b62aec3d-c1f5-4fa3-9f96-610a37b9ef9d
+		lineageTag: 0e41e359-28ef-4a37-ab81-87a996d9d3da
 
 	measure 'S3: minimum base median' =
 			VAR SelectedGroup = [Selected group]
@@ -5038,7 +5042,7 @@ table _Measures
 			    MEDIANX ( CityValues, [@Years] )
 		formatString: 0.0
 		displayFolder: v1.1 Section 3
-		lineageTag: 11e3f9c4-0c54-48b2-8c80-db4b5a0c86b3
+		lineageTag: bb3c64c3-b8fe-454f-986e-762499cbee6a
 
 	measure 'S3: minimum latest median' =
 			VAR SelectedGroup = [Selected group]
@@ -5052,7 +5056,7 @@ table _Measures
 			    MEDIANX ( CityValues, [@Years] )
 		formatString: 0.0
 		displayFolder: v1.1 Section 3
-		lineageTag: a6925b27-a9a2-47e9-8e7d-1a74ca58e706
+		lineageTag: 7891e734-4011-4a02-bdde-4ef2c7dbf88a
 
 	measure 'S3: conclusion' =
 			// The fewest and the most years today, then the biggest fall; an All-data level is marked "(estimate)".
@@ -5088,7 +5092,7 @@ table _Measures
 			            & IF ( FallSize > 0, "Biggest fall: " & FallPart & ".", "No capital needs fewer years than then." )
 			    )
 		displayFolder: v1.1 Section 3
-		lineageTag: 9d104380-a7b1-486d-be28-7fb92e6bb30c
+		lineageTag: 765f09ee-33d6-47f1-8ff8-fc37791dd860
 
 	measure 'HTML section 3 conclusion' =
 			[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
@@ -5096,7 +5100,7 @@ table _Measures
 			    & "<div style='height:35px;overflow:hidden;margin-top:6px;font-size:12px;line-height:1.45;color:#5E6B62;'>" & [How to read: years of salary] & "</div>"
 			    & "</div>"
 		displayFolder: v1.1 Section 3
-		lineageTag: 0f76c585-6f09-4a26-a749-141d5333e538
+		lineageTag: 0910189d-3925-40f9-ad4e-e93956b09e2b
 
 	measure 'HTML section 3 panel' =
 			// Right of the dumbbell: the median years then and now, how many capitals need fewer, and the minimum wage.
@@ -5121,7 +5125,7 @@ table _Measures
 			        & "</span>&nbsp; at the minimum wage (median)</div>"
 			        & "</div>"
 		displayFolder: v1.1 Section 3
-		lineageTag: bb196702-0a55-4d7d-b4f4-9e05bd92674d
+		lineageTag: c4682014-7357-49d6-aa99-ec357d4cc103
 
 	measure 'HTML section 3 legend' =
 			VAR RowStyle = "display:flex;align-items:center;height:26px;font-size:12px;line-height:1.45;color:#3E4B43;white-space:nowrap;"
@@ -5140,7 +5144,7 @@ table _Measures
 			        & "<div style='" & RowStyle & "'>" & MarkSvg & "<line x1='1' y1='7' x2='21' y2='7' stroke='#3D6A8A' stroke-width='3' stroke-opacity='0.5'/></svg>the change between them</div>"
 			        & "</div>"
 		displayFolder: v1.1 Section 3
-		lineageTag: e00b0497-c818-492a-b58b-df4e5139abc0
+		lineageTag: b902573e-62f5-4c5a-9541-afa99e64e323
 
 	measure 'S4: apartments change' =
 			// The chart rows follow the tier: with All data, a capital whose index comes from All data (Tirana) is added,
@@ -5151,7 +5155,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( RiseValue ) && NOT ISBLANK ( WageValue ), ( ROUND ( RiseValue, 0 ) - 100 ) / 100 )
 		formatString: +0%;-0%;0%
 		displayFolder: v1.1 Section 4
-		lineageTag: bf2a3e9e-c62c-4222-9f59-8e03cf29dbef
+		lineageTag: 9ad2f3f5-ab08-4e03-bfbc-83fc9c4c7a38
 
 	measure 'S4: wages change' =
 			VAR RiseValue = [Since base: apartments (latest)]
@@ -5160,7 +5164,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( RiseValue ) && NOT ISBLANK ( WageValue ), ( ROUND ( WageValue, 0 ) - 100 ) / 100 )
 		formatString: +0%;-0%;0%
 		displayFolder: v1.1 Section 4
-		lineageTag: 8566bea7-a1fb-41a7-93b4-87b3884e9b52
+		lineageTag: e753c4ca-4c0e-4290-8045-03567da3dbe1
 
 	measure 'S4: consumer prices change' =
 			VAR PriceValue = [Since base: consumer prices (latest)]
@@ -5168,7 +5172,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( [S4: apartments change] ) && NOT ISBLANK ( PriceValue ), ( ROUND ( PriceValue, 0 ) - 100 ) / 100 )
 		formatString: +0%;-0%;0%
 		displayFolder: v1.1 Section 4
-		lineageTag: 45e19f11-de12-4e3d-9eb4-b53a1d72c305
+		lineageTag: ca58cb21-8c72-4904-a7bb-37f929dda81d
 
 	measure 'S4: city label' =
 			// "Sarajevo (since 2016)": the base year is named only when it isn't 2010; an All-data index ends in
@@ -5184,7 +5188,7 @@ table _Measures
 			            IF ( SinceText <> "", " (" & SinceText & ")" )
 			        )
 		displayFolder: v1.1 Section 4
-		lineageTag: 031b7ade-e566-463b-9aa4-f7b4a3c6c127
+		lineageTag: 15d4cf95-5d67-43e9-816f-9b90032dfef6
 
 	measure 'S4: missing note' =
 			// The quiet bottom row for a capital of the group without a price index or a net wage.
@@ -5195,7 +5199,7 @@ table _Measures
 			        SWITCH ( PriceStatus, "under review", "price under review", "not available", "no price source", "no price history or net wage" )
 			    )
 		displayFolder: v1.1 Section 4
-		lineageTag: 54404680-34b7-4688-a2ae-4e3972b00988
+		lineageTag: 46646828-3610-4f96-a69d-b675815bfca7
 
 	measure 'S4: apartments median' =
 			// Median rise since the base year (index, base = 100) over the group's capitals with both a price index and a wage.
@@ -5217,7 +5221,7 @@ table _Measures
 			    MEDIANX ( CityRises, [@Apartments] )
 		formatString: 0.0
 		displayFolder: v1.1 Section 4
-		lineageTag: d8e4a2cd-18e4-49f4-bd9f-c6082eaa2cd8
+		lineageTag: c10ca518-0fec-4355-a215-57c427c85f2f
 
 	measure 'S4: wages median' =
 			VAR SelectedGroup = [Selected group]
@@ -5238,7 +5242,7 @@ table _Measures
 			    MEDIANX ( CityRises, [@Wages] )
 		formatString: 0.0
 		displayFolder: v1.1 Section 4
-		lineageTag: 528c39ee-1d5e-4ac3-9f00-3bd912e308ec
+		lineageTag: 4a3e964c-f16b-40f4-80c8-c1952e2cf904
 
 	measure 'S4: consumer prices median' =
 			VAR SelectedGroup = [Selected group]
@@ -5260,7 +5264,7 @@ table _Measures
 			    MEDIANX ( CityRises, [@Prices] )
 		formatString: 0.0
 		displayFolder: v1.1 Section 4
-		lineageTag: 2fa45b34-4d0b-43b1-8393-c0acd8535dd6
+		lineageTag: 6706a2fd-beb3-4bc8-a5bb-a7514668c98a
 
 	measure 'S4: conclusion' =
 			// The biggest and the smallest € price rise since the base year, each against net wages over the same years.
@@ -5301,7 +5305,7 @@ table _Measures
 			        TopText & LowText
 			    )
 		displayFolder: v1.1 Section 4
-		lineageTag: 6976d397-0400-4dfc-9edd-5830c20b77b0
+		lineageTag: 65ec1f21-5dfc-4dbf-b105-b57bab5a4cc9
 
 	measure 'HTML section 4 conclusion' =
 			[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
@@ -5309,13 +5313,13 @@ table _Measures
 			    & "<div style='height:35px;overflow:hidden;margin-top:6px;font-size:12px;line-height:1.45;color:#5E6B62;'>" & [How to read: prices since 2010] & "</div>"
 			    & "</div>"
 		displayFolder: v1.1 Section 4
-		lineageTag: 9b10223a-1d02-412f-9394-3c728ca81f2f
+		lineageTag: e3aa1d44-a9da-4352-9886-25ea9f66f571
 
 	measure 'HTML section 4 showing' =
 			// The rows follow the tier, so it reads like every other section's showing block.
 			[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;align-items:center;justify-content:flex-end;font-size:13px;line-height:1.2;color:#5E6B62;background:transparent;'><div style='min-width:0;text-align:right;white-space:normal;'>" & [Section showing] & "</div></div>"
 		displayFolder: v1.1 Section 4
-		lineageTag: b84f12df-53d4-441e-b06b-6e3870a618dc
+		lineageTag: 560ccc9d-6642-430d-9fc3-f2ae2c117824
 
 	measure 'HTML section 4 panel' =
 			// The median rise of apartment prices against net wages, then consumer prices over the same years.
@@ -5345,7 +5349,7 @@ table _Measures
 			        & "</span>&nbsp; consumer prices over the same years</div>"
 			        & "</div>"
 		displayFolder: v1.1 Section 4
-		lineageTag: 8ef3feda-ea51-4adc-a83c-ee72b6be3c33
+		lineageTag: 4ad9807b-554e-41be-8998-b3d82f0b0748
 
 	measure 'HTML section 4 legend' =
 			VAR RowStyle = "display:flex;align-items:center;height:26px;font-size:12px;line-height:1.45;color:#3E4B43;white-space:nowrap;"
@@ -5361,7 +5365,7 @@ table _Measures
 			        & "<div style='" & RowStyle & "'>" & MarkSvg & "<line x1='1' y1='7' x2='21' y2='7' stroke='#8C9A90' stroke-width='3' stroke-opacity='0.5'/></svg>the gap between apartments and wages</div>"
 			        & "</div>"
 		displayFolder: v1.1 Section 4
-		lineageTag: 476b8f1c-8177-4adf-8814-0eccba84c715
+		lineageTag: 20957255-171f-4db0-8784-0834b1bf2922
 
 	measure 'S5: € change' =
 			VAR ChangeValue = [12-month change in €, common window]
@@ -5369,7 +5373,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( ChangeValue ), ROUND ( ChangeValue * 100, 0 ) / 100 )
 		formatString: +0%;-0%;0%
 		displayFolder: v1.1 Section 5
-		lineageTag: 1987e42e-0e9a-4258-8af0-1e27f25881f4
+		lineageTag: 47609bd8-4c5f-4086-9d2f-8ee7ab3f9115
 
 	measure 'S5: gold change' =
 			VAR ChangeValue = [12-month change in gold, common window]
@@ -5377,12 +5381,12 @@ table _Measures
 			    IF ( NOT ISBLANK ( ChangeValue ), ROUND ( ChangeValue * 100, 0 ) / 100 )
 		formatString: +0%;-0%;0%
 		displayFolder: v1.1 Section 5
-		lineageTag: 7d18d5b2-5522-400f-bae9-bde3d19ea76b
+		lineageTag: aaff3944-e547-42d4-9acd-6bf21d466053
 
 	measure 'S5: is estimate' = IF ( NOT ISBLANK ( [S5: € change] ), IF ( NOT ISBLANK ( [All-data change year] ) || [Index tier] = "All data", 1, 0 ) )
 		formatString: 0
 		displayFolder: v1.1 Section 5
-		lineageTag: 7256b8d4-4f38-4228-97f8-a73ae1576e2f
+		lineageTag: a01b01d1-47e3-4890-9c3e-e250ca71190c
 
 	measure 'S5: window label' =
 			// Per bar, for the tooltip: the group's common window, or the annual points of an estimate.
@@ -5398,7 +5402,7 @@ table _Measures
 			        )
 			    )
 		displayFolder: v1.1 Section 5
-		lineageTag: 8715b12c-d300-4cd3-a485-6934012cfb64
+		lineageTag: a30767d4-4dd1-4409-9405-47ad2499123a
 
 	measure 'S5: missing note' =
 			IF (
@@ -5406,7 +5410,7 @@ table _Measures
 			    IF ( [All data selected], "no 12-month change", "no 12-month change in Official data (see All data)" )
 			)
 		displayFolder: v1.1 Section 5
-		lineageTag: badf3934-0363-4c2f-b9c5-be8b6b9170cd
+		lineageTag: 36b864a3-44e6-4e71-8b22-0c52d5b77499
 
 	measure 'HTML section 5 conclusion' =
 			[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
@@ -5414,7 +5418,7 @@ table _Measures
 			    & "<div style='height:35px;overflow:hidden;margin-top:6px;font-size:12px;line-height:1.45;color:#5E6B62;'>" & [How to read: last 12 months] & "</div>"
 			    & "</div>"
 		displayFolder: v1.1 Section 5
-		lineageTag: 932e364c-f3ea-45e1-b1a9-1906421c4e45
+		lineageTag: f3783338-cf41-4d16-96c3-ef4978fc9f5e
 
 	measure 'HTML section 5 panel' =
 			// The median change in euros and in gold, gold's own price over the same window, and how many capitals.
@@ -5449,7 +5453,7 @@ table _Measures
 			        & "</span>&nbsp; " & IF ( CityCount = 1, "capital", "capitals" ) & " with a 12-month change</div>"
 			        & "</div>"
 		displayFolder: v1.1 Section 5
-		lineageTag: eb93b122-2494-4bfc-9342-f7176800e134
+		lineageTag: 129e9f39-28c6-4b8a-b5d2-0aef88cc18aa
 
 	measure 'HTML section 5 legend' =
 			VAR RowStyle = "display:flex;align-items:center;height:26px;font-size:12px;line-height:1.45;color:#3E4B43;white-space:nowrap;"
@@ -5467,7 +5471,7 @@ table _Measures
 			        & "<div style='" & RowStyle & "'>" & MarkSvg & "<line x1='11' y1='1' x2='11' y2='13' stroke='#5E6B62' stroke-width='1.5'/></svg>0 = no change; left of it, cheaper</div>"
 			        & "</div>"
 		displayFolder: v1.1 Section 5
-		lineageTag: d132876c-c98a-4f40-8481-12819b7fbe5b
+		lineageTag: f2ba2826-d0d4-40ca-86a4-63815a3dca74
 
 	measure 'S6: block' =
 			SWITCH (
@@ -5480,12 +5484,12 @@ table _Measures
 			    "non-euro", "The euro"
 			)
 		displayFolder: v1.1 Section 6
-		lineageTag: 2ad7eaba-0da8-497d-bcc2-f785a7ab7040
+		lineageTag: 1f156c59-b3b0-4bbc-843e-d59e089e24c5
 
 	measure 'S6: is member' = IF ( NOT ISBLANK ( [S6: block] ), IF ( SELECTEDVALUE ( 'Group'[Group] ) IN { "EU", "NATO", "uses the euro" }, 1, 0 ) )
 		formatString: 0
 		displayFolder: v1.1 Section 6
-		lineageTag: c5575289-b9a6-4eea-ab7e-aa7ad46ad70c
+		lineageTag: 0fc18da9-006f-43fb-8653-d981a8c9180c
 
 	measure 'S6: gold change' =
 			// The group's median price in gold, latest, as a change: the rounded median minus 100.
@@ -5494,7 +5498,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( [S6: block] ) && NOT ISBLANK ( MedianValue ), ( ROUND ( MedianValue, 0 ) - 100 ) / 100 )
 		formatString: +0%;-0%;0%
 		displayFolder: v1.1 Section 6
-		lineageTag: bdc3daaa-2533-4933-b98f-55d9ebe03f52
+		lineageTag: b06ad903-dae1-4f7d-89d9-d6007791ac5b
 
 	measure 'S6: salaries change' =
 			VAR MedianValue = CALCULATE ( [Price in salaries (latest), group median], 'Data tier'[Data tier] = "Official" )
@@ -5502,7 +5506,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( [S6: block] ) && NOT ISBLANK ( MedianValue ), ( ROUND ( MedianValue, 0 ) - 100 ) / 100 )
 		formatString: +0%;-0%;0%
 		displayFolder: v1.1 Section 6
-		lineageTag: 08a06291-0e72-416e-8d18-16a43166b8a3
+		lineageTag: 926e6a0e-0dd1-4c04-89af-ef9a5d56b098
 
 	measure 'S6: row label' =
 			// "EU · 4 capitals": the group and how many capitals carry its price in gold.
@@ -5510,7 +5514,7 @@ table _Measures
 			RETURN
 			    IF ( NOT ISBLANK ( [S6: block] ), SELECTEDVALUE ( 'Group'[Group] ) & " · " & CityCount & IF ( CityCount = 1, " capital", " capitals" ) )
 		displayFolder: v1.1 Section 6
-		lineageTag: 2b1ce784-82be-4de7-8b4d-f069094b8f14
+		lineageTag: b8740c91-6b4a-4b2d-84d3-321d9070381f
 
 	measure 'S6: euro line' =
 			// Euro users (members and unilateral) against the rest, in percent cheaper in gold, with Q6's thresholds.
@@ -5532,11 +5536,11 @@ table _Measures
 			        "Euro capitals got " & CheaperEuro & "% cheaper in gold, " & CheaperOutside & "% outside."
 			    )
 		displayFolder: v1.1 Section 6
-		lineageTag: 5ac10611-57b3-4b4a-b01d-d43aa0194e96
+		lineageTag: ca7ac283-eec3-410a-86ae-97f74c4f5b2c
 
 	measure 'S6: conclusion' = [Q6: line 2] & IF ( NOT ISBLANK ( [S6: euro line] ), " " & [S6: euro line] )
 		displayFolder: v1.1 Section 6
-		lineageTag: c2bb252d-432b-4138-8e71-e8ba9103d4a5
+		lineageTag: 1e666a97-c6c6-4c9f-9cbc-7e06d3081d43
 
 	measure 'HTML section 6 conclusion' =
 			[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
@@ -5544,13 +5548,13 @@ table _Measures
 			    & "<div style='height:35px;overflow:hidden;margin-top:6px;font-size:12px;line-height:1.45;color:#5E6B62;'>" & [How to read: groups] & "</div>"
 			    & "</div>"
 		displayFolder: v1.1 Section 6
-		lineageTag: 1d38c509-c3d6-4f25-bb2b-6dc523b518ca
+		lineageTag: aadef1e8-8d7e-401d-a2f1-5930dba68fa7
 
 	measure 'HTML section 6 showing' =
 			[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;align-items:center;justify-content:flex-end;font-size:13px;line-height:1.2;color:#5E6B62;background:transparent;'><div style='min-width:0;text-align:right;white-space:normal;'>"
 			    & "Showing: Official data · every group</div></div>"
 		displayFolder: v1.1 Section 6
-		lineageTag: af6e5c23-038e-49f4-af47-13c3540d218e
+		lineageTag: 32df2f82-af96-413c-8ad3-2581f83a8d08
 
 	measure 'HTML section 6 joins' =
 			// Before vs after joining, one block per join from 2010 on (Joins, ordered by date): the joiner's average yearly
@@ -5593,7 +5597,7 @@ table _Measures
 			        )
 			        & "</div>"
 		displayFolder: v1.1 Section 6
-		lineageTag: 3d09e593-2a2f-4ef4-96c6-ab99eed5c2dc
+		lineageTag: 41b760ff-79bc-4005-b9b0-bbdcb2a36ff6
 
 	measure 'S2: bases' =
 			// " Bases differ: sold flats (Ljubljana, Sofia), new-builds (Belgrade, …), asking prices (estimates)." From the
@@ -5633,7 +5637,7 @@ table _Measures
 			RETURN
 			    IF ( PartCount > 1, " Bases differ: " & MID ( PartsText, 3, 1000 ) & "." )
 		displayFolder: v1.1 How to read
-		lineageTag: 6e52c90f-4366-4be9-8ddb-cd3553adf7ff
+		lineageTag: 6c8cffa1-b6e5-42bf-ab8a-e78fe5b58469
 
 	measure 'Index tier' =
 			// "All data" when the city's price index comes from an All-data line (line_use "index gap fill": Tirana, Bank of
@@ -5646,7 +5650,7 @@ table _Measures
 			RETURN
 			    IF ( HASONEVALUE ( DimCity[city] ), IF ( [All data selected] && HasAllDataIndex, "All data", "Official" ) )
 		displayFolder: v1.1 Tier and group
-		lineageTag: 084dd595-d11e-4170-9b1c-edbba750f31b
+		lineageTag: 07f03bb1-3db5-4b71-bc55-f3ea08a663a1
 
 	measure 'Index basis note' =
 			// The basis of the city's price index where readers could take it for asking prices (Bucharest: "sales of
@@ -5667,7 +5671,7 @@ table _Measures
 			RETURN
 			    IF ( MarkerPosition > 0, MID ( NoteText, MarkerPosition + 9, 200 ) )
 		displayFolder: Sources
-		lineageTag: d38e289a-d7a6-4b8f-9831-78689d6d986e
+		lineageTag: 57dd5518-5346-45ef-9e66-62dbfcd833c7
 
 	measure 'Index source label' =
 			// Source of the city's price index at its latest quarter: the headline line's, or with All data an All-data
@@ -5684,7 +5688,7 @@ table _Measures
 			        )
 			    )
 		displayFolder: Prices
-		lineageTag: 14db4826-c067-46dd-a7ab-36b77a47ff84
+		lineageTag: 60ba0498-9611-48ad-bb38-8af3eca164d4
 
 	measure 'S3: median change' =
 			// The median of each capital's own change in years (now minus first year), over the capitals with both.
@@ -5704,12 +5708,12 @@ table _Measures
 			    MEDIANX ( CityChanges, [@YearsLatest] - [@YearsBase] )
 		formatString: 0.0
 		displayFolder: v1.1 Section 3
-		lineageTag: d08c83cf-66a0-46d6-b2cd-193fe5053ca0
+		lineageTag: 7e2d6790-38c9-426b-ad6b-39964e81fa7c
 
 	measure 'S4: is estimate' = IF ( NOT ISBLANK ( [S4: apartments change] ), IF ( [Index tier] = "All data", 1, 0 ) )
 		formatString: 0
 		displayFolder: v1.1 Section 4
-		lineageTag: fa5c362e-652d-4fa6-a2ee-d9586fa3b432
+		lineageTag: fc7f000f-0cf7-49ab-8b99-20ebe4510f5d
 
 	measure 'S5 check: matches common window' =
 			// Smoke test only: 1 when the chart's values for the capital in context equal its common-window change read
@@ -5729,7 +5733,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( ChartEur ), IF ( EurMatches && GoldMatches, 1, 0 ) )
 		formatString: 0
 		displayFolder: v1.1 Section 5
-		lineageTag: 0c02c1b5-5616-4e46-a540-71284358903f
+		lineageTag: ec497704-869a-48dc-8768-0d740a6232a7
 
 	measure 'P1 list: bar colour' =
 			// Bar colour (Format > Bars > Colour > fx, field value): gold for Official, a pale gold for an estimate, so an
@@ -5738,7 +5742,7 @@ table _Measures
 			RETURN
 			    IF ( CALCULATE ( [Index tier], DimCity[city] = CityName ) = "All data", "#E3D5B8", "#B08D57" )
 		displayFolder: v1.1 Page 1
-		lineageTag: dbcedaee-640e-47d9-b04a-12a240996341
+		lineageTag: 82759a8e-0970-419c-b2af-4c50b36202fb
 
 	measure 'Q4: changed by All data' =
 			// Q4 counts follow the tier (an All-data index adds Tirana); the named facts (line 2) stay Official.
@@ -5747,7 +5751,7 @@ table _Measures
 			RETURN
 			    IF ( [All data selected] && ShownText <> OfficialText, "changed by All data" )
 		displayFolder: v1.1 Home questions
-		lineageTag: 6880e39d-ea54-4e55-b43b-cc224262e9c0
+		lineageTag: 6e1166ab-e911-4daa-a237-82b16ddb6e19
 
 	measure 'HTML page how we calculate content' =
 			// The methodology in plain words (docs/methodology.md is the full version). Text only: the preview renders
@@ -5784,7 +5788,7 @@ table _Measures
 			        & "Every value is in euros. Local currencies are converted at the average exchange rate of the same period; gold comes from the National Bank of Romania, converted to € per kg.</div></div>"
 			        & "</div></div>"
 		displayFolder: v1.1 Hidden pages
-		lineageTag: aa56cca3-10f4-4e04-a4ca-26f34b9211be
+		lineageTag: f533132c-96ab-4a82-a47e-b4e71a7713df
 
 	measure 'HTML page about content' =
 			// Why, what and how, in Aleksandar's words. Text only, like the page above (render_hidden.py); the two LinkedIn
@@ -5816,18 +5820,18 @@ table _Measures
 			        & "<div style='font-size:13px;line-height:1.5;color:#5E6B62;'>Aleksandar Anastasov · 2DATAiL</div>"
 			        & "</div>"
 		displayFolder: v1.1 Hidden pages
-		lineageTag: 0308ea5c-a374-4af0-baf3-b0145363207e
+		lineageTag: 4b7fe104-83fa-47c5-9bbb-5a7c94469ad9
 
 	measure 'Profile city' = SELECTEDVALUE ( HighlightCity[city] )
 		displayFolder: v1.1 City profile
-		lineageTag: 82275409-d3c7-4015-8d35-e137ed2566fc
+		lineageTag: 12a96485-0d93-4c4c-89c3-b6c7433cdd4c
 
 	measure 'Profile country' =
 			VAR CityName = [Profile city]
 			RETURN
 			    CALCULATE ( SELECTEDVALUE ( DimCity[country] ), DimCity[city] = CityName )
 		displayFolder: v1.1 City profile
-		lineageTag: 251e4fb9-8c21-425a-8118-69e7ace1c47c
+		lineageTag: f7419180-9ec5-4678-b17c-bcf9d66b0fa8
 
 	measure 'Profile: kg base' =
 			VAR CityName = [Profile city]
@@ -5835,7 +5839,7 @@ table _Measures
 			    CALCULATE ( [Kg of gold per 70 m² (base year)], DimCity[city] = CityName )
 		formatString: 0.00
 		displayFolder: v1.1 City profile
-		lineageTag: 1bb86f1d-d536-4834-ab2c-e2916d892a14
+		lineageTag: b586b76f-b9b7-474d-934c-4be1ddcea96f
 
 	measure 'Profile: kg latest' =
 			VAR CityName = [Profile city]
@@ -5843,7 +5847,7 @@ table _Measures
 			    CALCULATE ( [Kg of gold per 70 m² (latest)], DimCity[city] = CityName )
 		formatString: 0.00
 		displayFolder: v1.1 City profile
-		lineageTag: c95d1891-aa5c-4ea1-914f-be59aaddaac7
+		lineageTag: bb88f554-daa5-43ac-bf48-da15140fea1c
 
 	measure 'Profile: years base' =
 			VAR CityName = [Profile city]
@@ -5851,7 +5855,7 @@ table _Measures
 			    CALCULATE ( [Years of average net salary per 70 m² (base year)], DimCity[city] = CityName )
 		formatString: 0.0
 		displayFolder: v1.1 City profile
-		lineageTag: 9c05dbf9-76e5-4bf1-a5b7-6061969e0107
+		lineageTag: c889f0e1-02d1-4843-8e3a-debc822fe5ae
 
 	measure 'Profile: years latest' =
 			VAR CityName = [Profile city]
@@ -5859,7 +5863,7 @@ table _Measures
 			    CALCULATE ( [Years of average net salary per 70 m² (latest)], DimCity[city] = CityName )
 		formatString: 0.0
 		displayFolder: v1.1 City profile
-		lineageTag: 2c7a0d09-5c48-4137-8fe6-7625a891d5e2
+		lineageTag: 0984aaf5-5281-4bfe-b3cc-1c71b2add549
 
 	measure 'Profile: is estimate' =
 			// 1 when the capital's € level comes from All data (a gap fill, shown as an estimate).
@@ -5867,7 +5871,7 @@ table _Measures
 			RETURN
 			    IF ( CALCULATE ( [€ level tier], DimCity[city] = CityName ) = "All data", 1, 0 )
 		displayFolder: v1.1 City profile
-		lineageTag: 4de8bed6-0ffc-4810-8271-3245433ae1b0
+		lineageTag: 5e2b3346-bd14-4e6c-900d-79323c867f2c
 
 	measure 'Profile: kg rank' =
 			// 1 = the least gold for 70 m² today, among the capitals with a € level in the selected tier.
@@ -5880,7 +5884,7 @@ table _Measures
 			RETURN
 			    IF ( NOT ISBLANK ( CityKg ), COUNTROWS ( FILTER ( RankedCities, [@Kg] < CityKg ) ) + 1 )
 		displayFolder: v1.1 City profile
-		lineageTag: e73b20b6-2177-424f-bb6e-084614194a8e
+		lineageTag: d9c9e7bf-e371-4ce5-9e07-cb1f3ea02d3a
 
 	measure 'Profile: kg ranked' =
 			COUNTROWS (
@@ -5890,7 +5894,7 @@ table _Measures
 			    )
 			)
 		displayFolder: v1.1 City profile
-		lineageTag: d3cb5eab-9e08-420e-a6a2-bf74ee516445
+		lineageTag: 92733f24-02c6-4e1f-8066-d4fed0d2916e
 
 	measure 'Profile: years rank' =
 			// 1 = the fewest years of average net pay for 70 m² today.
@@ -5903,7 +5907,7 @@ table _Measures
 			RETURN
 			    IF ( NOT ISBLANK ( CityYears ), COUNTROWS ( FILTER ( RankedCities, [@Years] < CityYears ) ) + 1 )
 		displayFolder: v1.1 City profile
-		lineageTag: 2751b34d-e64b-4b2e-8808-f251905f1655
+		lineageTag: f2526644-c4bb-4714-ab9b-2d5f7945ea7b
 
 	measure 'Profile: years ranked' =
 			COUNTROWS (
@@ -5913,13 +5917,13 @@ table _Measures
 			    )
 			)
 		displayFolder: v1.1 City profile
-		lineageTag: 691436f9-e544-403e-a2c0-c7c0c06e6670
+		lineageTag: 0fc18bca-dd07-4c61-9334-76f4a8d18c22
 
 	measure 'Profile: missing level note' =
 			// The quiet note where the capital has no € level: the same words as Home's dumbbells.
 			IF ( [All data selected], "no € level yet", "no official € level (see All data)" )
 		displayFolder: v1.1 City profile
-		lineageTag: 00de2561-de87-495a-8e78-d5a14a4e54d2
+		lineageTag: b25657f9-bb3e-4410-8c03-ec64a3da19ea
 
 	measure 'Profile: sentence' =
 			// The answer under the capital's name: kilograms of gold and years of pay where it has a € level; otherwise
@@ -5973,7 +5977,7 @@ table _Measures
 			        "No official price data for " & CityName & " that may be reused: switch to All data for estimates."
 			    )
 		displayFolder: v1.1 City profile
-		lineageTag: 8d433808-87b7-45ab-9304-6bcc5265b5a7
+		lineageTag: 951993a8-dcde-4e16-8754-1cdf50d6f5fa
 
 	measure 'Profile: kg value' =
 			VAR KgBase = [Profile: kg base]
@@ -5985,7 +5989,7 @@ table _Measures
 			        FORMAT ( ROUND ( KgBase, 1 ), "0.0", "en-US" ) & " → " & FORMAT ( ROUND ( KgLatest, 1 ), "0.0", "en-US" )
 			    )
 		displayFolder: v1.1 City profile
-		lineageTag: 846e265a-3b44-43a6-a716-48f816094ace
+		lineageTag: 7525106c-4383-4ea9-ae4a-de1b222c548b
 
 	measure 'Profile: kg note' =
 			VAR CityName = [Profile city]
@@ -5999,7 +6003,7 @@ table _Measures
 			            & IF ( [Profile: is estimate] = 1, " (estimate)" )
 			    )
 		displayFolder: v1.1 City profile
-		lineageTag: 3d60dfe3-7f44-4a8d-a5d7-b1e1a4b2bfa1
+		lineageTag: bf767226-e80b-499b-a001-c409b0965c5f
 
 	measure 'Profile: years value' =
 			VAR YearsBase = [Profile: years base]
@@ -6011,7 +6015,7 @@ table _Measures
 			        FORMAT ( ROUND ( YearsBase, 1 ), "0.0", "en-US" ) & " → " & FORMAT ( ROUND ( YearsLatest, 1 ), "0.0", "en-US" )
 			    )
 		displayFolder: v1.1 City profile
-		lineageTag: 2208dd45-2251-4642-89d4-103c8dddeff2
+		lineageTag: d6aa941f-d8a7-4b15-8b74-eb1d0ea612aa
 
 	measure 'Profile: years note' =
 			VAR CityName = [Profile city]
@@ -6033,7 +6037,7 @@ table _Measures
 			            & IF ( [Profile: is estimate] = 1, " (estimate)" )
 			    )
 		displayFolder: v1.1 City profile
-		lineageTag: 96ea4ed9-a06e-4b81-b3f4-0c1771784dbe
+		lineageTag: fbe70a3e-12e9-49d7-9847-b42962a63d2b
 
 	measure 'Profile: 12-month value' =
 			// The € change over the window all capitals share (section 5's chart value for this capital).
@@ -6048,14 +6052,14 @@ table _Measures
 			        "0%"
 			    )
 		displayFolder: v1.1 City profile
-		lineageTag: 9791ef6c-a079-497c-8f30-c37213789d10
+		lineageTag: 38b502ae-f640-4f49-9075-b99547bce029
 
 	measure 'Profile: 12-month is estimate' =
 			VAR CityName = [Profile city]
 			RETURN
 			    CALCULATE ( [S5: is estimate], DimCity[city] = CityName )
 		displayFolder: v1.1 City profile
-		lineageTag: 031e76c9-d9d7-47a6-9eb9-cfafdb5af408
+		lineageTag: ac51672d-44d6-4652-82b0-b6b7b7221dd3
 
 	measure 'Profile: 12-month note' =
 			VAR CityName = [Profile city]
@@ -6070,14 +6074,14 @@ table _Measures
 			        "in euros, " & GoldText & " in gold · " & CALCULATE ( [S5: window label], DimCity[city] = CityName )
 			    )
 		displayFolder: v1.1 City profile
-		lineageTag: ce645739-28d9-49f3-bc05-276e9f1495d7
+		lineageTag: ae695a3d-c3b9-4c00-8d11-540d8251ca96
 
 	measure 'Profile: rank value' =
 			VAR KgRank = [Profile: kg rank]
 			RETURN
 			    IF ( ISBLANK ( KgRank ), "—", SWITCH ( KgRank, 1, "1st", 2, "2nd", 3, "3rd", KgRank & "th" ) )
 		displayFolder: v1.1 City profile
-		lineageTag: 78f6f534-7700-4f2e-824f-97567992794e
+		lineageTag: bf1d5987-bf7c-4f3c-8495-938938bcb860
 
 	measure 'Profile: rank note' =
 			VAR YearsRank = [Profile: years rank]
@@ -6093,7 +6097,7 @@ table _Measures
 			            )
 			    )
 		displayFolder: v1.1 City profile
-		lineageTag: b4c72801-c487-4ceb-ac89-8bfaec85d9c2
+		lineageTag: 7005b6ef-886d-449d-83e0-aeb939d38a42
 
 	measure 'Profile: chart note' =
 			// Under the chart: section 1's sentence for this capital ([P1: conclusion] follows HighlightCity), or why there
@@ -6108,7 +6112,7 @@ table _Measures
 			        [P1: conclusion]
 			    )
 		displayFolder: v1.1 City profile
-		lineageTag: a6fd68f0-24b9-454c-932d-2028a1d7cd96
+		lineageTag: 47bdb2e6-ff99-4379-a191-81b19a40b2df
 
 	measure 'Profile: chart how to read' =
 			VAR CityName = [Profile city]
@@ -6119,7 +6123,7 @@ table _Measures
 			        "Both lines = 100 in " & CityName & "’s " & GoldBaseYear & " average. Gold above the apartment line: the apartment costs less gold than then."
 			    )
 		displayFolder: v1.1 City profile
-		lineageTag: e9501901-268f-49b7-8676-439cc3d9f719
+		lineageTag: 04ee2162-28d3-4949-b770-4ab0dbc2918f
 
 	measure 'Profile: price source' =
 			// The source of the price the capital shows, its type and, where it matters, its basis; then the index the
@@ -6142,7 +6146,7 @@ table _Measures
 			            & IF ( NOT ISBLANK ( IndexSource ) && IndexSource <> SourceText, "<br>Index: " & IndexSource )
 			    )
 		displayFolder: v1.1 City profile
-		lineageTag: 1007e0e8-59da-45c4-8423-e14b7dc2b197
+		lineageTag: ed70e170-157a-4150-a4ef-fd2f74b02cea
 
 	measure 'Profile: wage source' =
 			// The latest year's wage source; where two are joined ("…; …") the later one.
@@ -6165,7 +6169,7 @@ table _Measures
 			        PATHITEMREVERSE ( SUBSTITUTE ( SourceText, "; ", "|" ), 1 ) & IF ( CalculatedRows > 0, "; net calculated from gross" )
 			    )
 		displayFolder: v1.1 City profile
-		lineageTag: 209dcbe3-08e2-4ae3-ab93-aaf5e0a9e5d3
+		lineageTag: 5d58a787-8adb-4d90-96f9-1efea7f11866
 
 	measure 'Profile: confidence' =
 			// "Price in gold: High · Kg of gold: Medium · Years of pay: Medium"; "not rated" where there is no rating.
@@ -6177,7 +6181,7 @@ table _Measures
 			    "Price in gold: " & COALESCE ( GoldRating, "not rated" ) & "<br>Kg of gold: " & COALESCE ( KgRating, "not rated" )
 			        & "<br>Years of pay: " & COALESCE ( YearsRating, "not rated" )
 		displayFolder: v1.1 City profile
-		lineageTag: dd6254cc-900d-4f02-99a7-46b45f9b1c2d
+		lineageTag: 99480fa5-f960-48bf-9b27-cb93d0a3473f
 
 	measure 'HTML profile header' =
 			// Left of the page, under the city picker: the capital, its country and the answer sentence.
@@ -6191,13 +6195,13 @@ table _Measures
 			        & "<div style='max-height:44px;margin-top:6px;overflow:hidden;font-size:15px;line-height:22px;color:#3E4B43;'>" & [Profile: sentence] & "</div>"
 			        & "</div>"
 		displayFolder: v1.1 City profile
-		lineageTag: 32826dcd-bb03-46d1-868f-fdc0906ef27b
+		lineageTag: 9be19631-1d72-4fb4-b27d-27ec84f297c5
 
 	measure 'HTML profile showing' =
 			[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;align-items:center;justify-content:flex-end;font-size:13px;line-height:1.2;color:#5E6B62;background:transparent;'><div style='min-width:0;text-align:right;white-space:normal;'>"
 			    & IF ( [All data selected], "Showing: All data (estimates marked)", "Showing: Official data" ) & "</div></div>"
 		displayFolder: v1.1 City profile
-		lineageTag: b702645b-d694-424b-8033-3dcf8702ea6f
+		lineageTag: 3dcea527-f09c-4ec2-81da-10dea06b6c17
 
 	measure 'HTML profile numbers' =
 			// Four numbers side by side: kilograms of gold, years of pay, the last 12 months, the rank. A dash in grey where
@@ -6230,7 +6234,7 @@ table _Measures
 			        & "<div style='" & NoteStyle & "'>" & [Profile: rank note] & "</div></div>"
 			        & "</div>"
 		displayFolder: v1.1 City profile
-		lineageTag: ffa0574d-1138-4ca7-88d1-38353f643a46
+		lineageTag: 5c40ad37-000d-4d02-b0eb-fd14b747c1a2
 
 	measure 'HTML profile chart note' =
 			[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
@@ -6238,7 +6242,7 @@ table _Measures
 			    & "<div style='height:18px;margin-top:2px;overflow:hidden;font-size:12px;line-height:18px;color:#5E6B62;white-space:nowrap;text-overflow:ellipsis;'>" & [Profile: chart how to read] & "</div>"
 			    & "</div>"
 		displayFolder: v1.1 City profile
-		lineageTag: 10a34d75-bf8a-47e3-ab61-9432fb9f0895
+		lineageTag: f1febae5-5725-4fef-9834-c7184f0eb3d6
 
 	measure 'HTML profile sources' =
 			// Right of the chart: where the numbers come from and how sure we are.
@@ -6258,12 +6262,664 @@ table _Measures
 			        & "<div style='" & TextStyle & "'>" & [Profile: confidence] & "</div>"
 			        & "</div>"
 		displayFolder: v1.1 City profile
-		lineageTag: 75064d23-ab8b-4cf0-a3d5-f4064cabb22b
+		lineageTag: f00adb3f-2049-4d60-bf2b-7e81394ca6e6
+
+	measure 'Show compare page' = TRUE ()
+		displayFolder: v1.1 Navigation
+		lineageTag: 2fbe2a15-e403-4ef6-9566-04a721924139
+
+	measure 'Nav: compare destination' =
+			// The Compare buttons' action: Page navigation, Destination fx = this field. Blank disables the button.
+			IF ( [Show compare page], "Compare all capitals" )
+		displayFolder: v1.1 Navigation
+		lineageTag: 8c3fe373-df43-4602-9d04-8bb4c7a2fde3
+
+	measure 'HTML page compare' =
+			// Header of a hidden page, right of the "← Back to the story" button.
+			[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:12px;border-bottom:1px solid #E3DCCB;'>"
+			    & "<div style='height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;'>" & [Hidden page eyebrow] & "</div>"
+			    & "<div style='height:40px;margin-top:4px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:30px;font-weight:600;line-height:40px;letter-spacing:-0.3px;color:#1F3A2E;'>Compare all capitals</div></div>"
+		displayFolder: v1.1 Compare
+		lineageTag: 8694a032-9cae-4f2a-a897-2b4c6a278fc7
+
+	measure 'Compare: answer' =
+			// "All 10 capitals got cheaper in gold since their base year; Bucharest most (−77%), Sofia least (−26%)."
+			// A change is the rounded price in gold minus 100; ties go to the first capital in city order.
+			VAR RankedCities =
+			    FILTER (
+			        ADDCOLUMNS (
+			            ALL ( DimCity[city], DimCity[city_sort] ),
+			            "@PriceGold", [Price in gold (latest)],
+			            "@IsEstimate", IF ( [Index tier] = "All data", 1, 0 )
+			        ),
+			        NOT ISBLANK ( [@PriceGold] )
+			    )
+			VAR RankedCount = COUNTROWS ( RankedCities ) + 0
+			VAR CheaperCount = COUNTROWS ( FILTER ( RankedCities, ROUND ( [@PriceGold], 0 ) < 100 ) ) + 0
+			VAR MostRow = TOPN ( 1, RankedCities, ROUND ( [@PriceGold], 0 ), ASC, DimCity[city_sort], ASC )
+			VAR LeastRow = TOPN ( 1, RankedCities, ROUND ( [@PriceGold], 0 ), DESC, DimCity[city_sort], ASC )
+			VAR EstimateTag = " <span style='color:#9A7B45;'>(estimate)</span>"
+			VAR MostName = MAXX ( MostRow, DimCity[city] ) & IF ( MAXX ( MostRow, [@IsEstimate] ) = 1, EstimateTag )
+			VAR LeastName = MAXX ( LeastRow, DimCity[city] ) & IF ( MAXX ( LeastRow, [@IsEstimate] ) = 1, EstimateTag )
+			VAR MostChange = MAXX ( MostRow, ROUND ( [@PriceGold], 0 ) ) - 100
+			VAR LeastChange = MAXX ( LeastRow, ROUND ( [@PriceGold], 0 ) ) - 100
+			VAR MostText = IF ( MostChange < 0, UNICHAR ( 8722 ) & ABS ( MostChange ), IF ( MostChange > 0, "+" & MostChange ) ) & "%"
+			VAR LeastText = IF ( LeastChange < 0, UNICHAR ( 8722 ) & ABS ( LeastChange ), IF ( LeastChange > 0, "+" & LeastChange ) ) & "%"
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        RankedCount = 0, "No capital has a price history yet.",
+			        CheaperCount = RankedCount,
+			            "All " & RankedCount & " capitals got cheaper in gold since their base year; " & MostName & " most (" & MostText & "), "
+			                & LeastName & " least (" & LeastText & ").",
+			        CheaperCount & " of " & RankedCount & " capitals got cheaper in gold since their base year; biggest drop: " & MostName
+			            & " (" & MostText & ")" & IF ( LeastChange > 0, ", biggest rise: " & LeastName & " (" & LeastText & ")" ) & "."
+			    )
+		displayFolder: v1.1 Compare
+		lineageTag: 4a4b6d74-9156-4285-9fc8-2d90c5251daf
+
+	measure 'Compare: showing' =
+			// "Showing: Official data · not shown: Tirana (no source)", or "… · all 11 capitals".
+			VAR NotRanked = CALCULATE ( [P1: not ranked], TREATAS ( { "All capitals" }, 'Group'[Group] ) )
+			VAR RankedCount = CALCULATE ( [Cities with price in gold], TREATAS ( { "All capitals" }, 'Group'[Group] ) )
+			RETURN
+			    "Showing: " & IF ( [All data selected], "All data (estimates marked)", "Official data" ) & " · "
+			        & IF ( NotRanked <> "", "not shown: " & NotRanked, "all " & RankedCount & " capitals" )
+		displayFolder: v1.1 Compare
+		lineageTag: 3c25b330-9b5f-49d5-8129-877b6852d9d9
+
+	measure 'Compare chart: base' =
+			// "2010 average = 100 (later for Sarajevo and Pristina)": the chart title's base.
+			VAR LaterCities = CALCULATE ( [P1: later base cities], TREATAS ( { "All capitals" }, 'Group'[Group] ) )
+			RETURN
+			    "2010 average = 100" & IF ( LaterCities <> "", " (later for " & LaterCities & ")" )
+		displayFolder: v1.1 Compare
+		lineageTag: 92cf0608-173c-47b1-a76e-3d60b3453edb
+
+	measure 'Compare chart: legend' =
+			// Under the chart title: which line is gold, and the dashed estimate lines with All data.
+			VAR CityName = SELECTEDVALUE ( HighlightCity[city] )
+			VAR HasLine = NOT ISBLANK ( CALCULATE ( [Price in gold (latest)], DimCity[city] = CityName ) )
+			VAR IsEstimate = CALCULATE ( [Index tier], DimCity[city] = CityName ) = "All data"
+			VAR LineText =
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( CityName ), "Grey lines: every capital with a price history.",
+			        HasLine, "Gold line: " & CityName & IF ( IsEstimate, " (estimate)" ) & ". Grey lines: the other capitals.",
+			        CityName & " has no price history in " & [Data tier phrase] & "; grey lines: the other capitals."
+			    )
+			RETURN
+			    LineText & IF ( [All data selected], " Dashed: estimate (All data)." )
+		displayFolder: v1.1 Compare
+		lineageTag: 5bdc4722-b63f-4c2a-bce9-abb654d87f09
+
+	measure 'Compare chart: price in gold' =
+			// One point per capital and quarter (rows: DimCity[city] and DimDate[QuarterStart]).
+			[Price in gold, 2010 = 100]
+		formatString: 0.0
+		displayFolder: v1.1 Compare
+		lineageTag: 4e33712b-d4eb-44d9-877c-35fd205be51c
+
+	measure 'Compare chart: highlight' = [Is highlight city]
+		formatString: 0
+		displayFolder: v1.1 Compare
+		lineageTag: 77a14014-fe02-437e-80ba-467615712b1f
+
+	measure 'Compare chart: estimate' = IF ( NOT ISBLANK ( [Price in gold (latest)] ), IF ( [Index tier] = "All data", 1, 0 ) )
+		formatString: 0
+		displayFolder: v1.1 Compare
+		lineageTag: 276e2737-85c3-46e1-9f68-5e828420b302
+
+	measure 'Compare chart: label' =
+			// End label of the gold line, and the tooltip's first line: "Skopje −47%".
+			VAR PriceGold = [Price in gold (latest)]
+			VAR ChangeValue = ROUND ( PriceGold, 0 ) - 100
+			RETURN
+			    IF (
+			        NOT ISBLANK ( PriceGold ),
+			        SELECTEDVALUE ( DimCity[city] ) & " "
+			            & IF ( ChangeValue < 0, UNICHAR ( 8722 ) & ABS ( ChangeValue ), IF ( ChangeValue > 0, "+" & ChangeValue ) ) & "%"
+			    )
+		displayFolder: v1.1 Compare
+		lineageTag: e32dd45b-913a-4b4a-adcc-b2d6e15f7f7e
+
+	measure 'Compare chart: base label' =
+			// Tooltip: "2010 average = 100", or "2013 average = 100 · estimate (All data)".
+			IF (
+			    NOT ISBLANK ( [Price in gold (latest)] ),
+			    [Price in gold base label] & IF ( [Index tier] = "All data", " · estimate (All data)" )
+			)
+		displayFolder: v1.1 Compare
+		lineageTag: bb1e3208-6adf-4baa-a45a-47ffeb1336e3
+
+	measure 'Compare: later first years' =
+			// Capitals whose first € level year is not 2010, in city order: "Sarajevo 2015".
+			VAR LaterCities =
+			    FILTER (
+			        ADDCOLUMNS (
+			            ALL ( DimCity[city], DimCity[city_sort] ),
+			            "@BaseYear", IF ( NOT ISBLANK ( [Kg of gold per 70 m² (latest)] ), [Level base year] )
+			        ),
+			        NOT ISBLANK ( [@BaseYear] ) && [@BaseYear] <> 2010
+			    )
+			RETURN
+			    CONCATENATEX ( LaterCities, DimCity[city] & " " & [@BaseYear], ", ", DimCity[city_sort], ASC )
+		displayFolder: v1.1 Compare
+		lineageTag: 5bab9a37-33ae-40f0-9f5f-c7e7c0a28638
+
+	measure 'Compare: later wage years' =
+			// Capitals whose years of salary start after their first € level (no wage that year): "Sarajevo 2016, Podgorica 2012".
+			VAR LaterCities =
+			    FILTER (
+			        ADDCOLUMNS (
+			            ALL ( DimCity[city], DimCity[city_sort] ),
+			            "@LevelYear", [Level base year],
+			            "@WageYear", IF ( NOT ISBLANK ( [Years of average net salary per 70 m² (latest)] ), [Average salary base year] )
+			        ),
+			        NOT ISBLANK ( [@WageYear] ) && [@WageYear] <> [@LevelYear]
+			    )
+			RETURN
+			    CONCATENATEX ( LaterCities, DimCity[city] & " " & [@WageYear], ", ", DimCity[city_sort], ASC )
+		displayFolder: v1.1 Compare
+		lineageTag: b070f007-c889-4529-b989-78e6e0c4e8d9
+
+	measure 'Compare: table note' =
+			// Under the table: what "then" means, the 12-month window, and how to sort.
+			VAR LevelYears = [Compare: later first years]
+			VAR WageYears = [Compare: later wage years]
+			VAR WindowText = CALCULATE ( [12-month common window], TREATAS ( { "All capitals" }, 'Group'[Group] ) )
+			RETURN
+			    "Then: the first year with a € level, " & IF ( LevelYears <> "", "2010 unless noted (" & LevelYears & ")", "2010" )
+			        & IF ( WageYears <> "", "; for years of salary, the first year with a wage as well (" & WageYears & ")" )
+			        & ". Last 12 months: " & WindowText & ", the window all capitals share"
+			        & IF ( [All data selected], ", estimates over their own period" )
+			        & ". Click a column header to sort."
+		displayFolder: v1.1 Compare
+		lineageTag: 282d2bed-095c-4943-8a6b-416d0fa9c5b3
+
+	measure 'Compare table: kg then' =
+			// The table's cells show "—" where there is no value: these measures return the number or that dash
+			// (a text), so a missing value never reads as an empty cell. Their twins without the dash are the
+			// measures they read ([Kg of gold per 70 m² (base year)] and so on).
+			VAR KgNow = [Kg of gold per 70 m² (latest)]
+			VAR KgThen = [Kg of gold per 70 m² (base year)]
+			RETURN
+			    IF ( ISBLANK ( KgNow ) || ISBLANK ( KgThen ), "—", KgThen )
+		formatString: 0.0
+		displayFolder: v1.1 Compare
+		lineageTag: a2dd3b24-0a47-4df0-bd07-7c7d2f23605b
+
+	measure 'Compare table: kg now' =
+			VAR KgNow = [Kg of gold per 70 m² (latest)]
+			RETURN
+			    IF ( ISBLANK ( KgNow ), "—", KgNow )
+		formatString: 0.0
+		displayFolder: v1.1 Compare
+		lineageTag: a02b387b-b6f7-4ac3-8025-8b8d93697e05
+
+	measure 'Compare table: years then' =
+			VAR YearsNow = [Years of average net salary per 70 m² (latest)]
+			VAR YearsThen = [Years of average net salary per 70 m² (base year)]
+			RETURN
+			    IF ( ISBLANK ( YearsNow ) || ISBLANK ( YearsThen ), "—", YearsThen )
+		formatString: 0.0
+		displayFolder: v1.1 Compare
+		lineageTag: 7495f83b-f622-492c-aef4-b969030c9c6e
+
+	measure 'Compare table: years now' =
+			VAR YearsNow = [Years of average net salary per 70 m² (latest)]
+			RETURN
+			    IF ( ISBLANK ( YearsNow ), "—", YearsNow )
+		formatString: 0.0
+		displayFolder: v1.1 Compare
+		lineageTag: 7b15ff09-c87f-4824-b21e-ada6958c0948
+
+	measure 'Compare table: 12 months in €' =
+			VAR ChangeValue = CALCULATE ( [S5: € change], TREATAS ( { "All capitals" }, 'Group'[Group] ) )
+			RETURN
+			    IF ( ISBLANK ( ChangeValue ), "—", ChangeValue )
+		formatString: +0%;−0%;0%
+		displayFolder: v1.1 Compare
+		lineageTag: f722fc89-e4de-41ad-a110-a73afb78f52d
+
+	measure 'Compare table: 12 months in gold' =
+			VAR ChangeValue = CALCULATE ( [S5: gold change], TREATAS ( { "All capitals" }, 'Group'[Group] ) )
+			RETURN
+			    IF ( ISBLANK ( ChangeValue ), "—", ChangeValue )
+		formatString: +0%;−0%;0%
+		displayFolder: v1.1 Compare
+		lineageTag: 386cface-25e0-4dee-9194-24d2bdcacf2d
+
+	measure 'Compare table: in gold since base year' =
+			// The rounded price in gold minus 100, as on Home: 53.1 reads −47%.
+			VAR PriceGold = [Price in gold (latest)]
+			RETURN
+			    IF ( ISBLANK ( PriceGold ), "—", ( ROUND ( PriceGold, 0 ) - 100 ) / 100 )
+		formatString: +0%;−0%;0%
+		displayFolder: v1.1 Compare
+		lineageTag: 6379d767-a3da-4b86-b521-1c14053a2c77
+
+	measure 'Compare table: confidence' =
+			VAR RatingText = [Confidence]
+			RETURN
+			    IF ( ISBLANK ( RatingText ) || RatingText = "", "—", RatingText )
+		displayFolder: v1.1 Compare
+		lineageTag: c7db5bfb-ddb9-4957-8979-0b5683072f66
+
+	measure 'Compare table: level is estimate' = IF ( NOT ISBLANK ( [Kg of gold per 70 m² (latest)] ) && [€ level tier] = "All data", 1, 0 )
+		formatString: 0
+		displayFolder: v1.1 Compare
+		lineageTag: a45c92f4-0448-42e6-9601-99f82bd1f58b
+
+	measure 'Compare table: index is estimate' = IF ( [Index tier] = "All data", 1, 0 )
+		formatString: 0
+		displayFolder: v1.1 Compare
+		lineageTag: ecf0daae-027e-4930-89d7-7fe8b7c0f916
+
+	measure 'Compare table: 12 months is estimate' = COALESCE ( CALCULATE ( [S5: is estimate], TREATAS ( { "All capitals" }, 'Group'[Group] ) ), 0 )
+		formatString: 0
+		displayFolder: v1.1 Compare
+		lineageTag: 6020bcd1-4e3f-4f3d-afed-788787f1bef9
+
+	measure 'Compare table: kg colour' = IF ( ISBLANK ( [Kg of gold per 70 m² (latest)] ), "#A3ACA5", IF ( [Compare table: level is estimate] = 1, "#9A7B45", "#1E2B24" ) )
+		displayFolder: v1.1 Compare
+		lineageTag: 8e0a1ff6-7f05-4da8-a995-a750db418d9b
+
+	measure 'Compare table: years colour' = IF ( ISBLANK ( [Years of average net salary per 70 m² (latest)] ), "#A3ACA5", IF ( [Compare table: level is estimate] = 1, "#9A7B45", "#1E2B24" ) )
+		displayFolder: v1.1 Compare
+		lineageTag: 8353daff-d7ee-41f3-bbae-8cc937f6297b
+
+	measure 'Compare table: 12 months colour' =
+			IF (
+			    ISBLANK ( CALCULATE ( [S5: € change], TREATAS ( { "All capitals" }, 'Group'[Group] ) ) ),
+			    "#A3ACA5",
+			    IF ( [Compare table: 12 months is estimate] = 1, "#9A7B45", "#1E2B24" )
+			)
+		displayFolder: v1.1 Compare
+		lineageTag: 5a16ef13-49f2-4125-95ae-520432b1fca4
+
+	measure 'Compare table: gold colour' = IF ( ISBLANK ( [Price in gold (latest)] ), "#A3ACA5", IF ( [Compare table: index is estimate] = 1, "#9A7B45", "#1E2B24" ) )
+		displayFolder: v1.1 Compare
+		lineageTag: 95ac169f-efda-4204-aa90-8fc6497c0000
+
+	measure 'Compare table: confidence colour' = IF ( [Compare table: confidence] = "—", "#A3ACA5", "#1E2B24" )
+		displayFolder: v1.1 Compare
+		lineageTag: dadcd019-4008-45b7-9a4f-c7f06279bf19
+
+	measure 'Compare table: row background' =
+			// The capital chosen in the page's city picker, so it stands out in the table as in the chart.
+			IF ( [Is highlight city] = 1, "#F3EADB", "#FFFDF8" )
+		displayFolder: v1.1 Compare
+		lineageTag: d396f793-dbe7-4cd0-b008-48454dc24495
+
+	measure 'HTML compare answer' =
+			[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
+			    & "<div style='height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;white-space:nowrap;overflow:hidden;'>IN GOLD, SINCE EACH CAPITAL’S BASE YEAR</div>"
+			    & "<div style='max-height:56px;margin-top:6px;overflow:hidden;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:20px;font-weight:600;line-height:28px;color:#1F3A2E;'>" & [Compare: answer] & "</div>"
+			    & "</div>"
+		displayFolder: v1.1 Compare
+		lineageTag: 6ce57fd3-6f6f-49e4-b6b9-64f4f7b80af6
+
+	measure 'HTML compare showing' = [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;align-items:center;justify-content:flex-end;font-size:13px;line-height:1.2;color:#5E6B62;background:transparent;'><div style='min-width:0;text-align:right;white-space:normal;'>" & [Compare: showing] & "</div></div>"
+		displayFolder: v1.1 Compare
+		lineageTag: f19aaf18-f263-4aef-9b0e-9282cfe43b79
+
+	measure 'HTML compare chart header' =
+			[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
+			    & "<div style='height:24px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:18px;font-weight:600;line-height:24px;color:#1F3A2E;white-space:nowrap;overflow:hidden;'>Apartment price in gold, " & [Compare chart: base] & "</div>"
+			    & "<div style='height:20px;margin-top:4px;font-size:13px;line-height:20px;color:#5E6B62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" & [Compare chart: legend] & " Below 100: the apartment costs less gold than in its base year.</div>"
+			    & "</div>"
+		displayFolder: v1.1 Compare
+		lineageTag: c029edab-cd72-463e-9974-ee37212f2c74
+
+	measure 'HTML compare table header' =
+			[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;align-items:flex-end;background:transparent;'>"
+			    & "<div style='height:24px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:18px;font-weight:600;line-height:24px;color:#1F3A2E;white-space:nowrap;'>Every capital in numbers</div>"
+			    & "</div>"
+		displayFolder: v1.1 Compare
+		lineageTag: 99deec29-805b-47f8-8f39-291bf8d73384
+
+	measure 'HTML compare table note' =
+			[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
+			    & "<div style='max-height:36px;overflow:hidden;font-size:12px;line-height:18px;color:#5E6B62;'>" & [Compare: table note] & "</div>"
+			    & "</div>"
+		displayFolder: v1.1 Compare
+		lineageTag: cc4a0664-8fcf-4d82-bc51-46751f99efce
+
+	measure 'HTML page faq' =
+			// Header of a hidden page, right of the "← Back to the story" button.
+			[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:12px;border-bottom:1px solid #E3DCCB;'>"
+			    & "<div style='height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;'>" & [Hidden page eyebrow] & "</div>"
+			    & "<div style='height:40px;margin-top:4px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:30px;font-weight:600;line-height:40px;letter-spacing:-0.3px;color:#1F3A2E;'>Questions &amp; answers</div></div>"
+		displayFolder: v1.1 FAQ
+		lineageTag: a09b62ab-6949-469a-866b-df4c399b6a11
+
+	measure 'FAQ: gold 2010' =
+			VAR Gold2010 = CALCULATE ( [Gold € per kg], REMOVEFILTERS ( DimDate ), DimDate[Year] = 2010 )
+			RETURN
+			    "€" & FORMAT ( ROUND ( Gold2010, -2 ), "#,0", "en-US" )
+		displayFolder: v1.1 FAQ
+		lineageTag: d9845fd5-77eb-417a-8847-0dd190a09a8a
+
+	measure 'FAQ: gold latest week' = "€" & FORMAT ( ROUND ( [Gold € per kg (latest week)], -2 ), "#,0", "en-US" )
+		displayFolder: v1.1 FAQ
+		lineageTag: abd95c1c-05dd-4dac-947b-b6cccc3be152
+
+	measure 'FAQ: gold as of' = FORMAT ( [Gold data as of], "d mmm yyyy", "en-US" )
+		displayFolder: v1.1 FAQ
+		lineageTag: ed0aef5f-189f-455a-b3ab-fe021c3034a7
+
+	measure 'FAQ: gold multiple' =
+			VAR Gold2010 = CALCULATE ( [Gold € per kg], REMOVEFILTERS ( DimDate ), DimDate[Year] = 2010 )
+			RETURN
+			    FORMAT ( DIVIDE ( [Gold € per kg (latest week)], Gold2010 ), "0.0", "en-US" )
+		displayFolder: v1.1 FAQ
+		lineageTag: 941ab321-c9a5-4675-8627-25bef706f1bd
+
+	measure 'FAQ: median in gold' =
+			// The median price in gold of all capitals, as a change: "−51%".
+			VAR MedianIndex =
+			    CALCULATE (
+			        [Price in gold (latest), group median],
+			        TREATAS ( { "Official" }, 'Data tier'[Data tier] ),
+			        TREATAS ( { "All capitals" }, 'Group'[Group] )
+			    )
+			VAR ChangeValue = ROUND ( MedianIndex, 0 ) - 100
+			RETURN
+			    IF ( ChangeValue < 0, UNICHAR ( 8722 ) & ABS ( ChangeValue ), IF ( ChangeValue > 0, "+" & ChangeValue ) ) & "%"
+		displayFolder: v1.1 FAQ
+		lineageTag: e5c00caf-2efe-4e8c-9988-c004a860f743
+
+	measure 'FAQ: cheaper in gold' =
+			// "all 10", or "8 of 10": capitals that cost less gold than in their base year.
+			VAR CheaperCount =
+			    CALCULATE ( [Cities cheaper in gold], TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "All capitals" }, 'Group'[Group] ) )
+			VAR RankedCount =
+			    CALCULATE ( [Cities with price in gold], TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "All capitals" }, 'Group'[Group] ) )
+			RETURN
+			    IF ( CheaperCount = RankedCount, "all " & RankedCount, CheaperCount & " of " & RankedCount )
+		displayFolder: v1.1 FAQ
+		lineageTag: bca13168-c475-4d1b-99cd-eb579a4b373b
+
+	measure 'FAQ: median apartment rise' =
+			// The median apartment € index at the last quarter all capitals share, as a change since 2010: "+106%".
+			VAR IndexValue =
+			    CALCULATE (
+			        [P1: apartment latest],
+			        TREATAS ( { "Official" }, 'Data tier'[Data tier] ),
+			        TREATAS ( { "All capitals" }, 'Group'[Group] ),
+			        REMOVEFILTERS ( HighlightCity )
+			    )
+			VAR ChangeValue = ROUND ( IndexValue, 0 ) - 100
+			RETURN
+			    IF ( ChangeValue < 0, UNICHAR ( 8722 ) & ABS ( ChangeValue ), IF ( ChangeValue > 0, "+" & ChangeValue ) ) & "%"
+		displayFolder: v1.1 FAQ
+		lineageTag: 0e96e306-00d5-4f57-9108-dd40d02cf5fe
+
+	measure 'FAQ: gold rise' =
+			// Gold in euros over the same quarters: "+319%".
+			VAR IndexValue =
+			    CALCULATE (
+			        [P1: gold latest],
+			        TREATAS ( { "Official" }, 'Data tier'[Data tier] ),
+			        TREATAS ( { "All capitals" }, 'Group'[Group] ),
+			        REMOVEFILTERS ( HighlightCity )
+			    )
+			VAR ChangeValue = ROUND ( IndexValue, 0 ) - 100
+			RETURN
+			    IF ( ChangeValue < 0, UNICHAR ( 8722 ) & ABS ( ChangeValue ), IF ( ChangeValue > 0, "+" & ChangeValue ) ) & "%"
+		displayFolder: v1.1 FAQ
+		lineageTag: 5628f020-2e89-4493-8732-73233c8ca5d5
+
+	measure 'FAQ: median period' =
+			CALCULATE (
+			    [P1: last quarter label],
+			    TREATAS ( { "Official" }, 'Data tier'[Data tier] ),
+			    TREATAS ( { "All capitals" }, 'Group'[Group] ),
+			    REMOVEFILTERS ( HighlightCity )
+			)
+		displayFolder: v1.1 FAQ
+		lineageTag: 4e5e5a66-1904-47c4-ba4c-eefc6563651b
+
+	measure 'FAQ: 12-month window' = CALCULATE ( [12-month common window], TREATAS ( { "Official" }, 'Data tier'[Data tier] ), TREATAS ( { "All capitals" }, 'Group'[Group] ) )
+		displayFolder: v1.1 FAQ
+		lineageTag: e3eb8bd9-9114-449d-9243-0874092ec92c
+
+	measure 'FAQ: Bucharest question' =
+			// The question follows the data: it asks why Bucharest is down only while its € index is below 2010.
+			VAR EurIndex =
+			    CALCULATE ( [Index since 2010 (latest)], TREATAS ( { "Official" }, 'Data tier'[Data tier] ), DimCity[city] = "Bucharest" )
+			RETURN
+			    IF ( ROUND ( EurIndex, 0 ) < 100, "Why is Bucharest down in euros?", "Why has Bucharest risen so little in euros?" )
+		displayFolder: v1.1 FAQ
+		lineageTag: 10c7b1e5-5ffc-4106-a2fb-7dbab298ef53
+
+	measure 'FAQ: Bucharest in euros' =
+			VAR EurIndex =
+			    CALCULATE ( [Index since 2010 (latest)], TREATAS ( { "Official" }, 'Data tier'[Data tier] ), DimCity[city] = "Bucharest" )
+			VAR ChangeValue = ROUND ( EurIndex, 0 ) - 100
+			RETURN
+			    IF ( ChangeValue < 0, UNICHAR ( 8722 ) & ABS ( ChangeValue ), IF ( ChangeValue > 0, "+" & ChangeValue ) ) & "%"
+		displayFolder: v1.1 FAQ
+		lineageTag: d3f9f235-ca18-4faa-9062-3c4371b99acd
+
+	measure 'FAQ: Bucharest in gold' =
+			VAR PriceGold =
+			    CALCULATE ( [Price in gold (latest)], TREATAS ( { "Official" }, 'Data tier'[Data tier] ), DimCity[city] = "Bucharest" )
+			VAR ChangeValue = ROUND ( PriceGold, 0 ) - 100
+			RETURN
+			    IF ( ChangeValue < 0, UNICHAR ( 8722 ) & ABS ( ChangeValue ), IF ( ChangeValue > 0, "+" & ChangeValue ) ) & "%"
+		displayFolder: v1.1 FAQ
+		lineageTag: 91b0e90f-f6f5-4e31-88f5-c57bef843f2b
+
+	measure 'FAQ: Bucharest quarter' =
+			VAR LatestStart =
+			    CALCULATE ( [Latest index quarter], TREATAS ( { "Official" }, 'Data tier'[Data tier] ), DimCity[city] = "Bucharest" )
+			RETURN
+			    "Q" & QUARTER ( LatestStart ) & " " & YEAR ( LatestStart )
+		displayFolder: v1.1 FAQ
+		lineageTag: 4929731d-a68b-4367-936b-6c4575980d72
+
+	measure 'FAQ: Ljubljana € per m²' =
+			VAR PricePerM2 =
+			    CALCULATE ( [€ per m² (latest)], TREATAS ( { "Official" }, 'Data tier'[Data tier] ), DimCity[city] = "Ljubljana" )
+			RETURN
+			    "€" & FORMAT ( ROUND ( PricePerM2, 0 ), "#,0", "en-US" )
+		displayFolder: v1.1 FAQ
+		lineageTag: 702617c2-d3f3-4277-940c-c4f8f68665ba
+
+	measure 'FAQ: Ljubljana quarter' =
+			VAR LatestStart =
+			    CALCULATE ( [Latest price quarter], TREATAS ( { "Official" }, 'Data tier'[Data tier] ), DimCity[city] = "Ljubljana" )
+			RETURN
+			    "Q" & QUARTER ( LatestStart ) & " " & YEAR ( LatestStart )
+		displayFolder: v1.1 FAQ
+		lineageTag: f763144c-3179-478f-9e5c-27989e1fac9b
+
+	measure 'FAQ: Ljubljana rank' =
+			// "the highest", or "the 2nd highest" € per m² among the capitals with an official € level.
+			VAR LjubljanaPrice =
+			    CALCULATE ( [€ per m² (latest)], TREATAS ( { "Official" }, 'Data tier'[Data tier] ), DimCity[city] = "Ljubljana" )
+			VAR HigherCount =
+			    CALCULATE (
+			        COUNTROWS ( FILTER ( ADDCOLUMNS ( ALL ( DimCity[city] ), "@Price", [€ per m² (latest)] ), [@Price] > LjubljanaPrice ) ),
+			        TREATAS ( { "Official" }, 'Data tier'[Data tier] )
+			    ) + 0
+			VAR RankNumber = HigherCount + 1
+			RETURN
+			    IF ( RankNumber = 1, "the highest", "the " & RankNumber & SWITCH ( RankNumber, 2, "nd", 3, "rd", "th" ) & " highest" )
+		displayFolder: v1.1 FAQ
+		lineageTag: dc30605e-2b3d-4d60-91d3-560999ffb683
+
+	measure 'FAQ: Ljubljana kg' =
+			FORMAT (
+			    CALCULATE ( [Kg of gold per 70 m² (latest)], TREATAS ( { "Official" }, 'Data tier'[Data tier] ), DimCity[city] = "Ljubljana" ),
+			    "0.0",
+			    "en-US"
+			)
+		displayFolder: v1.1 FAQ
+		lineageTag: e9e87607-88a2-4365-aa1b-8c3c0b38ef08
+
+	measure 'FAQ: Ljubljana years' =
+			FORMAT (
+			    CALCULATE ( [Years of average net salary per 70 m² (latest)], TREATAS ( { "Official" }, 'Data tier'[Data tier] ), DimCity[city] = "Ljubljana" ),
+			    "0.0",
+			    "en-US"
+			)
+		displayFolder: v1.1 FAQ
+		lineageTag: 4aa4f814-312a-4453-9865-3b5cad94b97f
+
+	measure 'FAQ: later base cities' =
+			// Capitals whose price history starts after 2010, with the year, in city order: "Sarajevo 2015 and Pristina 2018".
+			VAR LaterCities =
+			    CALCULATETABLE (
+			        FILTER (
+			            ADDCOLUMNS (
+			                ALL ( DimCity[city], DimCity[city_sort] ),
+			                "@BaseYear", IF ( NOT ISBLANK ( [Price in gold (latest)] ), [Price in gold base year] )
+			            ),
+			            [@BaseYear] > 2010
+			        ),
+			        TREATAS ( { "Official" }, 'Data tier'[Data tier] )
+			    )
+			VAR LastSort = MAXX ( LaterCities, DimCity[city_sort] )
+			VAR LastName = MAXX ( FILTER ( LaterCities, DimCity[city_sort] = LastSort ), DimCity[city] & " " & [@BaseYear] )
+			VAR HeadNames =
+			    CONCATENATEX ( FILTER ( LaterCities, DimCity[city_sort] < LastSort ), DimCity[city] & " " & [@BaseYear], ", ", DimCity[city_sort], ASC )
+			RETURN
+			    IF ( HeadNames = "", LastName, HeadNames & " and " & LastName )
+		displayFolder: v1.1 FAQ
+		lineageTag: 461ccaa0-d8b4-4639-9130-660169a2111c
+
+	measure 'FAQ: confidence counts' =
+			// "2 High, 6 Medium and 2 Low": each capital's headline rating (price in gold) in Official data.
+			VAR CityRatings =
+			    CALCULATETABLE ( ADDCOLUMNS ( ALL ( DimCity[city] ), "@Rating", [Confidence] ), TREATAS ( { "Official" }, 'Data tier'[Data tier] ) )
+			VAR HighCount = COUNTROWS ( FILTER ( CityRatings, [@Rating] = "High" ) ) + 0
+			VAR MediumCount = COUNTROWS ( FILTER ( CityRatings, [@Rating] = "Medium" ) ) + 0
+			VAR LowCount = COUNTROWS ( FILTER ( CityRatings, [@Rating] = "Low" ) ) + 0
+			RETURN
+			    HighCount & " High, " & MediumCount & " Medium and " & LowCount & " Low"
+		displayFolder: v1.1 FAQ
+		lineageTag: a8833204-a5de-469f-90d7-97287b9fe83c
+
+	measure 'FAQ: rated capitals' =
+			VAR CityRatings =
+			    CALCULATETABLE ( ADDCOLUMNS ( ALL ( DimCity[city] ), "@Rating", [Confidence] ), TREATAS ( { "Official" }, 'Data tier'[Data tier] ) )
+			RETURN
+			    FORMAT ( COUNTROWS ( FILTER ( CityRatings, [@Rating] IN { "High", "Medium", "Low" } ) ) + 0, "0" )
+		displayFolder: v1.1 FAQ
+		lineageTag: e61dd70a-b4c7-4087-a1d9-469b7139d508
+
+	measure 'FAQ: official publishers' = FORMAT ( COUNTROWS ( CALCULATETABLE ( VALUES ( Sources[publisher] ), Sources[tier] = "official" ) ) + 0, "0" )
+		displayFolder: v1.1 FAQ
+		lineageTag: 9abcd423-61a1-48f2-aada-d51a3d8850de
+
+	measure 'FAQ: all-data publishers' =
+			// Publishers that appear only in All data (BIS and KAS also publish Official series, so they don't count).
+			VAR OfficialPublishers = CALCULATETABLE ( VALUES ( Sources[publisher] ), Sources[tier] = "official" )
+			VAR AllDataPublishers = CALCULATETABLE ( VALUES ( Sources[publisher] ), Sources[tier] = "all_data" )
+			RETURN
+			    FORMAT ( COUNTROWS ( EXCEPT ( AllDataPublishers, OfficialPublishers ) ) + 0, "0" )
+		displayFolder: v1.1 FAQ
+		lineageTag: 8943563e-577d-4fb7-8466-294e8775ef77
+
+	measure 'FAQ: latest price quarter' =
+			// The newest quarter any capital's official price history has reached: "Q3 2026".
+			VAR LatestStart =
+			    MAXX (
+			        CALCULATETABLE ( ADDCOLUMNS ( ALL ( DimCity[city] ), "@Latest", [Latest index quarter] ), TREATAS ( { "Official" }, 'Data tier'[Data tier] ) ),
+			        [@Latest]
+			    )
+			RETURN
+			    "Q" & QUARTER ( LatestStart ) & " " & YEAR ( LatestStart )
+		displayFolder: v1.1 FAQ
+		lineageTag: 7571b368-6266-49a8-9c04-4da483d1fb5d
+
+	measure 'FAQ: estimate cities' = [Q: estimate cities]
+		displayFolder: v1.1 FAQ
+		lineageTag: 106abe56-1de8-4ac7-8867-11032150bb98
+
+	measure 'FAQ style' =
+			// The accordion's stylesheet, put before [HTML reset] in [HTML page faq content]. Native <details>: a click
+			// on a question opens or closes it, no script. Only .faq scrolls (thin scrollbar), when several answers are open.
+			"<style>"
+			    & ".faq{height:100%;overflow-y:auto;box-sizing:border-box;padding-right:12px;scrollbar-width:thin;scrollbar-color:#D9CFBC transparent;}"
+			    & ".faq::-webkit-scrollbar{width:6px;}.faq::-webkit-scrollbar-thumb{background:#D9CFBC;border-radius:3px;}"
+			    & ".faq-cols{display:grid;grid-template-columns:1fr 1fr;column-gap:56px;align-items:start;}"
+			    & ".faq-group{height:16px;margin:0 0 6px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;}"
+			    & ".faq-group.next{margin-top:30px;}"
+			    & ".faq details{border-bottom:1px solid #E3DCCB;padding:10px 0;}"
+			    & ".faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:15px;font-weight:600;line-height:20px;color:#1F3A2E;}"
+			    & ".faq summary::-webkit-details-marker{display:none;}"
+			    & ".faq summary::after{content:'+';flex:none;width:14px;height:20px;overflow:hidden;text-align:center;font-size:20px;font-weight:400;line-height:20px;color:#B08D57;}"
+			    & ".faq details[open] summary::after{content:'−';}"
+			    & ".faq p{margin:6px 30px 2px 0;font-size:14px;line-height:1.5;color:#3E4B43;}"
+			    & ".faq a{color:#1F3A2E;font-weight:600;text-decoration:none;}"
+			    & "</style>"
+		displayFolder: v1.1 FAQ
+		lineageTag: 03ad1f1a-7ab6-4ae4-88bd-921f708f09c6
+
+	measure 'HTML page faq content' =
+			// Answer first: the first sentence answers, the second adds one detail. Text, the [FAQ: …] numbers and the
+			// two URL measures only: render_hidden.py renders this measure's own text with those values.
+			VAR LinkStyle = "color:#1F3A2E;font-weight:600;text-decoration:none;"
+			VAR GitHubLink = "<a href='https://github.com/aleksandar-anastasov/balkan-gold' target='_blank' style='" & LinkStyle & "'>GitHub ↗</a>"
+			VAR LinkedInLink =
+			    IF (
+			        [Footer: LinkedIn URL] <> "",
+			        "<a href='" & [Footer: LinkedIn URL] & "' target='_blank' style='" & LinkStyle & "'>message 2DATAiL on LinkedIn ↗</a>",
+			        "message 2DATAiL on LinkedIn"
+			    )
+			RETURN
+			    [FAQ style]
+			        & [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
+			        & "<div class='faq'><div class='faq-cols'><div>"
+			        & "<div class='faq-group'>THE IDEA</div>"
+			        & "<details open><summary>Why measure apartments in gold?</summary><p>Gold is priced the same everywhere and keeps its value over time, so it is a yardstick that ignores currencies and inflation. A kilogram cost about "
+			        & [FAQ: gold 2010] & " on average in 2010 and " & [FAQ: gold latest week] & " in the week to " & [FAQ: gold as of] & ", " & [FAQ: gold multiple] & " times as much.</p></details>"
+			        & "<details><summary>Why 70 m²?</summary><p>It is a typical family apartment in these capitals: two bedrooms, a living room and a kitchen. Any size gives the same changes; 70 m² simply turns a price per m² into the cost of one home.</p></details>"
+			        & "<details><summary>Why these 11 capitals?</summary><p>They are the capitals of the Balkan countries, from Ljubljana to Athens and from Tirana to Bucharest. Capitals have the best price data; second cities may follow in a later version.</p></details>"
+			        & "<details><summary>Why since 2010?</summary><p>It is the first year most official price series cover, so most capitals can be compared over the same period. A capital whose series starts later is compared with its own first year (see “Why do some capitals start later?”).</p></details>"
+			        & "<details><summary>What does “price in gold” mean?</summary><p>How much more or less gold the same apartment costs than in its base year, as a percentage. Below 0% means gold rose faster than apartment prices; the median of the capitals today is "
+			        & [FAQ: median in gold] & ".</p></details>"
+			        & "<div class='faq-group next'>THE NUMBERS</div>"
+			        & "<details><summary>Why net pay, not gross?</summary><p>Net pay is what people take home, and it is what they save and pay rent or a mortgage from. Gross pay adds taxes and contributions that differ a lot between countries (Albania’s net is calculated from gross; Sofia, Athens and Bucharest use Eurostat’s model net pay).</p></details>"
+			        & "<details><summary>Why does gold make apartments look cheaper?</summary><p>Because gold rose faster than apartment prices: from 2010 to " & [FAQ: median period] & ", gold rose "
+			        & [FAQ: gold rise] & " in euros and the median apartment " & [FAQ: median apartment rise] & ". That is why " & [FAQ: cheaper in gold] & " capitals cost less gold now than in their base year.</p></details>"
+			        & "<details><summary>" & [FAQ: Bucharest question] & "</summary><p>Its official price series follows existing flats of the same quality, which have risen far less than asking prices: in euros it is "
+			        & [FAQ: Bucharest in euros] & " against 2010 (" & [FAQ: Bucharest quarter] & "). The leu also weakened against the euro, and in gold the same flat costs " & [FAQ: Bucharest in gold] & ".</p></details>"
+			        & "<details><summary>Why is Ljubljana so expensive?</summary><p>It has " & [FAQ: Ljubljana rank] & " price per m² of the capitals with an official level: " & [FAQ: Ljubljana € per m²]
+			        & " in " & [FAQ: Ljubljana quarter] & ", or " & [FAQ: Ljubljana kg] & " kg of gold for 70 m². In pay, the same apartment costs " & [FAQ: Ljubljana years] & " years of average net pay (see City profile).</p></details>"
+			        & "<details><summary>Why do some capitals start later?</summary><p>Their official price series begin later: " & [FAQ: later base cities]
+			        & ". Each is compared with its own first year’s average, so its change covers fewer years.</p></details>"
+			        & "<details><summary>What is “the last 12 months” exactly?</summary><p>The latest quarter that all capitals have published, against the same quarter a year earlier: now "
+			        & [FAQ: 12-month window] & ". One common window means no capital is measured on newer data than the rest.</p></details>"
+			        & "</div><div>"
+			        & "<div class='faq-group'>TRUST AND SOURCES</div>"
+			        & "<details><summary>Official or All data: what is the difference?</summary><p>Official, the default, uses official statistics only. All data adds single cited figures from other sources where no official number exists (for "
+			        & [FAQ: estimate cities] & "), and never replaces an official one.</p></details>"
+			        & "<details><summary>What does “(estimate)” mean?</summary><p>The number comes from All data: one cited figure from a non-official source, such as a listings average or the Deloitte Property Index. Estimates are drawn hollow or in a lighter gold and rated Low, or Medium when an official figure agrees within 10%.</p></details>"
+			        & "<details><summary>Why do Skopje, Athens and Pristina have no official € price?</summary><p>Their statistics publish how prices change over time, but no average € per m² on a basis we can match. So Official shows their changes, not kilograms, and All data adds a cited estimate of the level (Bucharest is the same; Tirana has no official series at all).</p></details>"
+			        & "<details><summary>How sure are these numbers?</summary><p>Each capital and number is rated High, Medium or Low: for price in gold, " & [FAQ: confidence counts] & " of the "
+			        & [FAQ: rated capitals] & " capitals rated today. Official statistics start High; asking prices and estimates are Low at most, and a rating drops when a second source disagrees by more than 10%, the data are old or years are missing (see How we calculate).</p></details>"
+			        & "<details><summary>Where does the data come from?</summary><p>From " & [FAQ: official publishers] & " official publishers, mostly national statistics offices and central banks, plus Eurostat and the BIS; gold is from the National Bank of Romania. All data adds "
+			        & [FAQ: all-data publishers] & " cited sources; each source, with its link and reuse terms, is on the Sources and licences page.</p></details>"
+			        & "<div class='faq-group next'>USING IT</div>"
+			        & "<details><summary>How often is it updated?</summary><p>Every week: gold and exchange rates weekly, apartment prices and wages whenever the sources publish. Gold is up to "
+			        & [FAQ: gold as of] & "; the newest apartment prices are for " & [FAQ: latest price quarter] & ".</p></details>"
+			        & "<details><summary>Can I use these numbers or charts?</summary><p>Yes, for non-commercial use, with a credit to 2DATAiL and to the original sources. The charts, texts and compiled data are under CC BY-NC 4.0 and the code under MIT, on "
+			        & GitHubLink & "; each source’s own terms, on the Sources and licences page, still apply to its figures.</p></details>"
+			        & "<details><summary>I found a mistake or know a better source. What do I do?</summary><p>Please " & LinkedInLink
+			        & " with the capital, the number and a link to the source. Corrections are welcome, and the data files are open on " & GitHubLink & " for anyone to check.</p></details>"
+			        & "</div></div></div></div>"
+		displayFolder: v1.1 FAQ
+		lineageTag: 6044f036-d51f-44e2-b201-69e6c708330e
 
 	column Value
 		dataType: string
 		isHidden
-		lineageTag: ec07cf64-b84e-4281-9f79-8aca23b2e16d
+		lineageTag: 207a7787-fa85-4c62-add0-8f4b2abcdd49
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Value]

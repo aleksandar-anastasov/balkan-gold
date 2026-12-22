@@ -1,0 +1,473 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "3729765587c9d29054c1",
+  "position": {
+    "x": 56,
+    "y": 372,
+    "z": 1000,
+    "height": 360,
+    "width": 1328,
+    "tabOrder": 4007
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimCity"
+                    }
+                  },
+                  "Property": "city"
+                }
+              },
+              "queryRef": "DimCity.city",
+              "nativeQueryRef": "city"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimDate"
+                    }
+                  },
+                  "Property": "QuarterStart"
+                }
+              },
+              "queryRef": "DimDate.QuarterStart",
+              "nativeQueryRef": "QuarterStart"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Compare chart: price in gold"
+                }
+              },
+              "queryRef": "_Measures.Compare chart: price in gold",
+              "nativeQueryRef": "Compare chart: price in gold"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Compare chart: highlight"
+                }
+              },
+              "queryRef": "_Measures.Compare chart: highlight",
+              "nativeQueryRef": "Compare chart: highlight"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Compare chart: estimate"
+                }
+              },
+              "queryRef": "_Measures.Compare chart: estimate",
+              "nativeQueryRef": "Compare chart: estimate"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Compare chart: label"
+                }
+              },
+              "queryRef": "_Measures.Compare chart: label",
+              "nativeQueryRef": "Compare chart: label"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Compare chart: base label"
+                }
+              },
+              "queryRef": "_Measures.Compare chart: base label",
+              "nativeQueryRef": "Compare chart: base label"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Index source label"
+                }
+              },
+              "queryRef": "_Measures.Index source label",
+              "nativeQueryRef": "Index source label"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Confidence"
+                }
+              },
+              "queryRef": "_Measures.Confidence",
+              "nativeQueryRef": "Confidence"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "vega": [
+        {
+          "properties": {
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'vegaLite'"
+                }
+              }
+            },
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\",\n  \"description\": \"Compare all capitals. Rows: DimCity[city], DimDate[QuarterStart]. Values: Compare chart: price in gold, Compare chart: highlight, Compare chart: estimate, Compare chart: label, Compare chart: base label, Index source label, Confidence. Price in gold per capital and quarter (base-year average = 100): the capital chosen in the page''s picker in gold with its end label (on a halo in the page ground), the others grey; dashed lines are estimates (All data); the dashed gold rule is the base-year average.\",\n  \"data\": {\n    \"name\": \"dataset\"\n  },\n  \"width\": \"container\",\n  \"height\": \"container\",\n  \"padding\": {\n    \"left\": 4,\n    \"top\": 8,\n    \"right\": 12,\n    \"bottom\": 4\n  },\n  \"autosize\": {\n    \"type\": \"fit\",\n    \"contains\": \"padding\"\n  },\n  \"transform\": [\n    {\n      \"filter\": \"isValid(datum[''Compare chart: price in gold''])\"\n    },\n    {\n      \"joinaggregate\": [\n        {\n          \"op\": \"max\",\n          \"field\": \"QuarterStart\",\n          \"as\": \"LastQuarter\"\n        }\n      ],\n      \"groupby\": [\n        \"city\"\n      ]\n    }\n  ],\n  \"encoding\": {\n    \"x\": {\n      \"field\": \"QuarterStart\",\n      \"type\": \"temporal\",\n      \"title\": null,\n      \"scale\": {\n        \"padding\": 0\n      },\n      \"axis\": {\n        \"format\": \"%Y\",\n        \"tickCount\": {\n          \"interval\": \"year\",\n          \"step\": 2\n        },\n        \"labelOverlap\": true,\n        \"grid\": false\n      }\n    },\n    \"y\": {\n      \"field\": \"Compare chart: price in gold\",\n      \"type\": \"quantitative\",\n      \"scale\": {\n        \"zero\": false,\n        \"nice\": true\n      },\n      \"title\": \"Base-year average = 100\"\n    }\n  },\n  \"layer\": [\n    {\n      \"mark\": {\n        \"type\": \"rule\",\n        \"color\": \"#B08D57\",\n        \"strokeDash\": [\n          4,\n          4\n        ],\n        \"strokeWidth\": 1\n      },\n      \"encoding\": {\n        \"x\": null,\n        \"y\": {\n          \"datum\": 100\n        }\n      }\n    },\n    {\n      \"transform\": [\n        {\n          \"filter\": \"datum[''Compare chart: highlight''] != 1\"\n        }\n      ],\n      \"mark\": {\n        \"type\": \"line\",\n        \"color\": \"#B9BFB7\",\n        \"strokeWidth\": 1.3,\n        \"interpolate\": \"monotone\"\n      },\n      \"encoding\": {\n        \"detail\": {\n          \"field\": \"city\"\n        },\n        \"strokeDash\": {\n          \"field\": \"Compare chart: estimate\",\n          \"type\": \"nominal\",\n          \"scale\": {\n            \"domain\": [\n              0,\n              1\n            ],\n            \"range\": [\n              [\n                1,\n                0\n              ],\n              [\n                4,\n                3\n              ]\n            ]\n          },\n          \"legend\": null\n        }\n      }\n    },\n    {\n      \"transform\": [\n        {\n          \"filter\": \"datum[''Compare chart: highlight''] == 1\"\n        }\n      ],\n      \"mark\": {\n        \"type\": \"line\",\n        \"color\": \"#B08D57\",\n        \"strokeWidth\": 3,\n        \"interpolate\": \"monotone\"\n      },\n      \"encoding\": {\n        \"strokeDash\": {\n          \"field\": \"Compare chart: estimate\",\n          \"type\": \"nominal\",\n          \"scale\": {\n            \"domain\": [\n              0,\n              1\n            ],\n            \"range\": [\n              [\n                1,\n                0\n              ],\n              [\n                6,\n                4\n              ]\n            ]\n          },\n          \"legend\": null\n        }\n      }\n    },\n    {\n      \"transform\": [\n        {\n          \"filter\": \"datum[''Compare chart: highlight''] == 1 && time(datum.QuarterStart) == time(datum.LastQuarter)\"\n        }\n      ],\n      \"mark\": {\n        \"type\": \"circle\",\n        \"color\": \"#B08D57\",\n        \"size\": 46,\n        \"opacity\": 1\n      }\n    },\n    {\n      \"transform\": [\n        {\n          \"filter\": \"datum[''Compare chart: highlight''] == 1 && time(datum.QuarterStart) == time(datum.LastQuarter)\"\n        }\n      ],\n      \"mark\": {\n        \"type\": \"text\",\n        \"align\": \"right\",\n        \"baseline\": \"bottom\",\n        \"dx\": -4,\n        \"dy\": -8,\n        \"fontSize\": 13,\n        \"fontWeight\": 600,\n        \"color\": \"#F5F1E8\",\n        \"stroke\": \"#F5F1E8\",\n        \"strokeWidth\": 5,\n        \"strokeJoin\": \"round\",\n        \"strokeOpacity\": 0.95\n      },\n      \"encoding\": {\n        \"text\": {\n          \"field\": \"Compare chart: label\"\n        }\n      }\n    },\n    {\n      \"transform\": [\n        {\n          \"filter\": \"datum[''Compare chart: highlight''] == 1 && time(datum.QuarterStart) == time(datum.LastQuarter)\"\n        }\n      ],\n      \"mark\": {\n        \"type\": \"text\",\n        \"align\": \"right\",\n        \"baseline\": \"bottom\",\n        \"dx\": -4,\n        \"dy\": -8,\n        \"fontSize\": 13,\n        \"fontWeight\": 600,\n        \"color\": \"#1F3A2E\"\n      },\n      \"encoding\": {\n        \"text\": {\n          \"field\": \"Compare chart: label\"\n        }\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"point\",\n        \"size\": 60,\n        \"opacity\": 0,\n        \"filled\": true\n      },\n      \"encoding\": {\n        \"tooltip\": [\n          {\n            \"field\": \"city\",\n            \"title\": \"Capital\"\n          },\n          {\n            \"field\": \"QuarterStart\",\n            \"type\": \"temporal\",\n            \"title\": \"Quarter\",\n            \"format\": \"%Y Q%q\"\n          },\n          {\n            \"field\": \"Compare chart: price in gold\",\n            \"type\": \"quantitative\",\n            \"title\": \"Price in gold\",\n            \"format\": \".0f\"\n          },\n          {\n            \"field\": \"Compare chart: label\",\n            \"title\": \"Change since base year\"\n          },\n          {\n            \"field\": \"Compare chart: base label\",\n            \"title\": \"Base\"\n          },\n          {\n            \"field\": \"Index source label\",\n            \"title\": \"Source\"\n          },\n          {\n            \"field\": \"Confidence\",\n            \"title\": \"Confidence\"\n          }\n        ]\n      }\n    }\n  ],\n  \"config\": {\n    \"font\": \"Segoe UI\",\n    \"background\": \"transparent\",\n    \"view\": {\n      \"stroke\": null\n    },\n    \"axis\": {\n      \"labelColor\": \"#5E6B62\",\n      \"titleColor\": \"#5E6B62\",\n      \"labelFontSize\": 12,\n      \"titleFontSize\": 12,\n      \"titleFontWeight\": \"normal\",\n      \"gridColor\": \"#E8E1D2\",\n      \"domain\": false,\n      \"ticks\": false,\n      \"labelPadding\": 8\n    },\n    \"axisY\": {\n      \"gridDash\": [\n        2,\n        3\n      ]\n    },\n    \"text\": {\n      \"font\": \"Segoe UI\"\n    }\n  }\n}'"
+                }
+              }
+            },
+            "jsonConfig": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{}'"
+                }
+              }
+            },
+            "enableTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableContextMenu": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableContextMenuSelector": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableHighlight": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "enableSelection": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "selectionMaxDataPoints": {
+              "expr": {
+                "Literal": {
+                  "Value": "50D"
+                }
+              }
+            },
+            "selectionMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'simple'"
+                }
+              }
+            },
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'6.4.3'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "stateManagement": [
+        {
+          "properties": {
+            "denebMetaVersion": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2'"
+                }
+              }
+            },
+            "viewportHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "330D"
+                }
+              }
+            },
+            "viewportWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "1296D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "developer": [
+        {
+          "properties": {
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2.0.1.0'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'CMP Deneb chart'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "100D"
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Line chart: price in gold for every capital since its base year, base-year average = 100; the chosen capital in gold.'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "b9290e41984335351e4a",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DimCity"
+              }
+            },
+            "Property": "city"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "156fd44f8318b64c78ea",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DimDate"
+              }
+            },
+            "Property": "QuarterStart"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "fa0cea220190aad47089",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Compare chart: price in gold"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "8b852eff0d6c439aeb00",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Compare chart: highlight"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "3687d5c982608002a9a0",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Compare chart: estimate"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "8f717f6e08d4e7adbb85",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Compare chart: label"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "fc305737db01111b0a27",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Compare chart: base label"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "b50d57858cd3ba88e022",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Index source label"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "0a245af978baca05bcd3",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Confidence"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

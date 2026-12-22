@@ -1,9 +1,9 @@
 table Joins
-	lineageTag: 8d9a8ccf-1eb5-4dea-8b7a-4774811204d1
+	lineageTag: 38c81bac-3d4a-4081-866d-341049542017
 
 	column Join
 		dataType: string
-		lineageTag: db1dacbd-e8b6-456d-be30-546e4264b031
+		lineageTag: 14f3dc02-6af2-4080-aa84-ab943ffe0740
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Join]
@@ -11,21 +11,21 @@ table Joins
 
 	column city
 		dataType: string
-		lineageTag: 706021fb-5544-4681-b5ee-4069ed32690f
+		lineageTag: e8b6f15e-8935-48b0-90ba-d8726edc4b82
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [city]
 
 	column Group
 		dataType: string
-		lineageTag: 7537d70e-e07a-4ac8-afa2-0495867e1883
+		lineageTag: 4363466c-fdb0-423e-8678-25a83edea07d
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Group]
 
 	column 'Membership group'
 		dataType: string
-		lineageTag: bf1ee2e1-15c5-4ad6-8bd1-d4ef069fb7c9
+		lineageTag: ca09e174-b4c7-4c06-8565-4ba64354bb2e
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Membership group]
@@ -33,7 +33,7 @@ table Joins
 	column 'Join year'
 		dataType: int64
 		formatString: 0
-		lineageTag: 740261b3-7ffd-4e86-85a3-424dc0345f41
+		lineageTag: 0adb6aa5-0186-4a70-b030-9c5affc4ef41
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Join year]
@@ -41,7 +41,7 @@ table Joins
 	column 'Join date'
 		dataType: dateTime
 		formatString: d mmm yyyy
-		lineageTag: 5417fd73-b8fe-4e5f-83ab-9c322512e6da
+		lineageTag: b312985f-ad8f-44eb-80b7-f37ecc10d24b
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Join date]

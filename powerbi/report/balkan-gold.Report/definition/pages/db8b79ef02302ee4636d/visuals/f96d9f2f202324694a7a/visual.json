@@ -91,6 +91,13 @@
                   "Value": "2L"
                 }
               }
+            },
+            "bottomMargin": {
+              "expr": {
+                "Literal": {
+                  "Value": "4L"
+                }
+              }
             }
           },
           "selector": {

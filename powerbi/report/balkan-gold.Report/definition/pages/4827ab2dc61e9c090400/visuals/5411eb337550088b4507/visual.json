@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "5411eb337550088b4507",
   "position": {
-    "x": 1226,
-    "y": 28,
-    "z": 47000,
-    "height": 24,
-    "width": 44,
+    "x": 1224,
+    "y": 28.354858466803634,
+    "z": 53000,
+    "height": 23.781494197964339,
+    "width": 46,
     "tabOrder": 9000
   },
   "visual": {
@@ -94,7 +94,7 @@
             "tooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Cities'"
+                  "Value": "'City profile'"
                 }
               }
             }
