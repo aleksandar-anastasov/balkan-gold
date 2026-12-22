@@ -317,15 +317,15 @@ Four pages, each **hidden** (right-click the tab > Hide page) so it opens only f
 | Page | Canvas | Back button | Header measure | Content |
 |---|---|---|---|---|
 | `City profile` | 1440 × 900 | 56, 24, 200, 32 | `HTML page city profile` at 56, 64, 1328, 80 | picker, toggle, five HTML blocks and the section 1 chart: `city-profile.md` section 1 |
-| `Sources and licences` | 1440 × 980 | 24, 16, 200, 32 | `HTML page sources` at 24, 56, 1392, 80 | page A5's blocks (below) |
+| `Sources and licences` | 1440 × 900 | 24, 16, 200, 32 | `HTML page sources` at 24, 56, 1392, 80 | page A5's blocks (below) |
 | `How we calculate` | 1440 × 900 | 56, 24, 200, 32 | `HTML page how we calculate` at 56, 64, 1328, 80 | `HTML page how we calculate content` at 56, 168, 1328, 700 |
-| `About this project` | 1440 × 810 | 56, 24, 200, 32 | `HTML page about` at 56, 64, 1328, 80 | `HTML page about content` at 56, 168, 1328, 600 |
+| `About this project` | 1440 × 900 | 56, 24, 200, 32 | `HTML page about` at 56, 64, 1328, 80 | `HTML page about content` at 56, 168, 1328, 600 |
 
 `HTML page stub` is no longer used; leave it in the model or delete the visuals that show it.
 
-**Sources and licences** takes page A5's blocks: duplicate page A5, rename it, set the canvas to 1440 × 980, delete A5's header and put `HTML page sources` in its place. Then set `HTML A5 sources` to 24, 148, 936, 760; `HTML A5 how to read` to 976, 148, 440, 760; `HTML footer A5` to 24, 924, 1392, 32. The sources table now has two groups, Official and All data (estimates, cited figures), and needs the extra 118 px; both panels grow so their bottoms line up. Preview: `preview/sources.png`. Page A5 itself (version 1) shows the same new text, since it uses the same measures; its 642 px panels would cut the table, so retire A5 or give it the same sizes.
+**Sources and licences** takes page A5's blocks: duplicate page A5, rename it, set the canvas to 1440 × 900, delete A5's header and put `HTML page sources` in its place. Then set `HTML A5 sources` to 24, 148, 936, 710; `HTML A5 how to read` to 976, 148, 440, 710; `HTML footer A5` to 24, 866, 1392, 32 (at the bottom). The sources table has two groups, Official and All data (estimates, cited figures), in 11 px type so it fits 710 px; `render_hidden.py` fails if a new source row would make either panel taller than 710 px. Preview: `preview/sources.png`. Page A5 itself (version 1) shows the same text, since it uses the same measures; its 642 px panels cut the table, so retire A5 or give it the same sizes.
 
-Page view of the hidden pages: Fit to page (the default). Sources and licences at 980 px scales down a little on a 16:9 screen; Fit to width keeps the text larger and scrolls.
+All four hidden pages are 1440 × 900, page view **Fit to page**.
 
 ## 13. Phones: no mobile layout in Publish to web
 

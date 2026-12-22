@@ -1570,8 +1570,8 @@ createOrReplace
 				// One row per publisher from the Sources table (sources.csv), in two groups: Official, then All data.
 				// A publisher already listed under Official (BIS, KAS) is not repeated under All data.
 				VAR CellStyle = "padding:3px 8px 3px 0;border-bottom:1px solid #EFE9DC;vertical-align:top;"
-				VAR HeadStyle = "padding:0 10px 6px 0;border-bottom:1px solid #E3DCCB;text-align:left;font-size:11px;font-weight:600;letter-spacing:1px;color:#5E6B62;"
-				VAR GroupStyle = "padding:10px 0 3px 0;border-bottom:1px solid #E3DCCB;font-size:11px;font-weight:600;letter-spacing:1px;color:#B08D57;"
+				VAR HeadStyle = "padding:0 10px 6px 0;border-bottom:1px solid #E3DCCB;text-align:left;font-size:10px;font-weight:600;letter-spacing:1px;color:#5E6B62;"
+				VAR GroupStyle = "padding:10px 0 3px 0;border-bottom:1px solid #E3DCCB;font-size:10px;font-weight:600;letter-spacing:1px;color:#B08D57;"
 				VAR OfficialPublishers =
 				    CALCULATETABLE ( VALUES ( Sources[publisher] ), Sources[tier] = "official" )
 				VAR ShownRows =
@@ -1603,10 +1603,10 @@ createOrReplace
 				    )
 				RETURN
 				    [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;padding:16px 20px;background:#FFFDF8;border:1px solid #E3DCCB;border-radius:8px;'>"
-				        & "<div style='font-size:16px;font-weight:600;color:#1F3A2E;'>Sources</div>"
-				        & "<div style='font-size:12px;line-height:1.45;color:#5E6B62;margin:2px 0 10px;'>Each source is used under its published terms. Official: statistics offices, central banks and the BIS. "
+				        & "<div style='font-size:14px;font-weight:600;color:#1F3A2E;'>Sources</div>"
+				        & "<div style='font-size:11px;line-height:1.45;color:#5E6B62;margin:2px 0 10px;'>Each source is used under its published terms. Official: statistics offices, central banks and the BIS. "
 				        & "All data: single published figures, cited with attribution and shown as estimates. Click a name for the data, or the terms for the licence.</div>"
-				        & "<table style='width:100%;border-collapse:collapse;font-size:11.5px;line-height:1.3;color:#1E2B24;'>"
+				        & "<table style='width:100%;border-collapse:collapse;font-size:11px;line-height:1.3;color:#1E2B24;'>"
 				        & "<tr><th style='" & HeadStyle & "'>SOURCE</th><th style='" & HeadStyle & "'>USED FOR</th><th style='" & HeadStyle & "'>CITIES</th><th style='" & HeadStyle & "'>REUSE</th></tr>"
 				        & "<tr><td colspan='4' style='" & GroupStyle & "padding-top:8px;'>OFFICIAL</td></tr>"
 				        & SourceRows
@@ -1616,7 +1616,7 @@ createOrReplace
 
 		measure 'HTML A5 how to read' =
 				// Fixed text for a general reader, in the words Home uses: changes in %, no index numbers.
-				VAR PointStyle = "margin:0 0 11px 0;font-size:13px;line-height:1.45;color:#1E2B24;"
+				VAR PointStyle = "margin:0 0 11px 0;font-size:12px;line-height:1.45;color:#1E2B24;"
 				VAR LeadStyle = "font-weight:600;color:#1F3A2E;"
 				VAR EstimateTag = "<span style='color:#9A7B45;'>(estimate)</span>"
 				RETURN

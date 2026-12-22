@@ -77,7 +77,7 @@ Fixed text in three columns, a summary of `docs/methodology.md` in plain words: 
 
 ## 3. About this project
 
-**Page:** `About this project`, hidden, canvas **1440 × 810**, Fit to page.
+**Page:** `About this project`, hidden, canvas **1440 × 900**, Fit to page.
 
 | Visual | Type | Content | x | y | w | h |
 |---|---|---|---|---|---|---|
