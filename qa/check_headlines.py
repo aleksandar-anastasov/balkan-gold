@@ -1423,7 +1423,7 @@ def change_text(change: float | None) -> str:
     """Section 3's header: the median of each capital's change in years ([S3: median change])."""
     rounded = dax_round(change, 1)
     if rounded == 0:
-        return "median change: none"
+        return "median change: about the same"
     return f"median change: {'+' if rounded > 0 else '−'}{abs(rounded):.1f} years"
 
 

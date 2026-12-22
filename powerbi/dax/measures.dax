@@ -4103,7 +4103,7 @@ DEFINE
         VAR FewerCount = [S3: cities with fewer years]
         VAR MedianChange = ROUND ( [S3: median change], 1 )
         VAR ChangeText =
-            IF ( MedianChange = 0, "median change: none",
+            IF ( MedianChange = 0, "median change: about the same",
                 "median change: " & IF ( MedianChange > 0, "+", "−" ) & FORMAT ( ABS ( MedianChange ), "0.0", "en-US" ) & " years" )
         VAR CountText =
             SWITCH ( TRUE (), FewerCount = RankedCount, "In all " & RankedCount, FewerCount = 0, "In none of the " & RankedCount,

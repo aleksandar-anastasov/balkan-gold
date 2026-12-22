@@ -131,18 +131,18 @@ def build() -> str:
                 checks.add(f"S{n} {label} · {column}", column, filters(tier, group), view.get(key), kind)
 
     # Section 5: every capital in the chart on the group's common window, in the chart's own context (city and
-    # city_sort, as DimCity[city] is sorted by city_sort).
+    # city_sort, as DimCity[city] is sorted by city_sort). "+ 0": COUNTROWS of no rows is blank, and the check wants 0.
     cities5 = ch.v11_section_city_rows(result, "section 5 cities")
     for tier in ch.V11_TIERS:
         count = sum(key.startswith(f"{tier} · ") for key in cities5)
         rows = "SUMMARIZE ( DimCity, DimCity[city], DimCity[city_sort] )"
         context = ", ".join(filters(tier, "All capitals"))
         checks.add_expression(f"S5 chart {tier} · capitals with a bar",
-                              f"CALCULATE ( COUNTROWS ( FILTER ( {rows}, NOT ISBLANK ( [S5: € change] ) ) ), {context} )",
+                              f"CALCULATE ( COUNTROWS ( FILTER ( {rows}, NOT ISBLANK ( [S5: € change] ) ) ), {context} ) + 0",
                               count, 0)
         checks.add_expression(f"S5 chart {tier} · capitals off the common window",
                               f"CALCULATE ( COUNTROWS ( FILTER ( {rows}, NOT ISBLANK ( [S5: € change] ) "
-                              f"&& [S5 check: matches common window] <> 1 ) ), {context} )",
+                              f"&& [S5 check: matches common window] <> 1 ) ), {context} ) + 0",
                               0, 0)
 
     profiles = ch.v11_profile_rows(result)
