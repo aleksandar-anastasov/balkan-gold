@@ -6505,8 +6505,8 @@ createOrReplace
 				        & "<div class='faq-group next'>USING IT</div>"
 				        & "<details><summary>How often is it updated?</summary><p>Every week: gold and exchange rates weekly, apartment prices and wages whenever the sources publish. Gold is up to "
 				        & [FAQ: gold as of] & "; the newest apartment prices are for " & [FAQ: latest price quarter] & ".</p></details>"
-				        & "<details><summary>Can I use these numbers or charts?</summary><p>Yes, for non-commercial use, with a credit to 2DATAiL and to the original sources. The sources’ own terms are on the Sources and licences page, and the data files and code are on "
-				        & GitHubLink & ".</p></details>"
+				        & "<details><summary>Can I use these numbers or charts?</summary><p>Yes, for non-commercial use, with a credit to 2DATAiL and to the original sources. The charts, texts and compiled data are under CC BY-NC 4.0 and the code under MIT, on "
+				        & GitHubLink & "; each source’s own terms, on the Sources and licences page, still apply to its figures.</p></details>"
 				        & "<details><summary>I found a mistake or know a better source. What do I do?</summary><p>Please " & LinkedInLink
 				        & " with the capital, the number and a link to the source. Corrections are welcome, and the data files are open on " & GitHubLink & " for anyone to check.</p></details>"
 				        & "</div></div></div></div>"

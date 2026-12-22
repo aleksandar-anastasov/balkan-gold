@@ -22,4 +22,10 @@ A GitHub Actions workflow runs once a week. It fetches the gold price and exchan
 | `qa/` | Cross-check reports. |
 | `linkedin/` | Launch post drafts. |
 
+## Licence and reuse
+
+- **Code** (scripts, QA, DAX and TMDL, Power Query, Deneb specs): MIT, see [LICENSE](LICENSE).
+- **Content** (the dashboard's charts and texts, the docs, and the compiled datasets in `data/processed/` and `data/curated/`): CC BY-NC 4.0, see [LICENSE-content.md](LICENSE-content.md). Credit "2DATAiL (Aleksandar Anastasov), Balkan apartments vs gold" and the original sources; no commercial use.
+- **Source data** stays under each publisher's own terms ([docs/sources.md](docs/sources.md) and the dashboard's Sources and licences page). Deloitte Property Index figures: non-commercial, no modification. Raw files in `data/raw/` are the publishers' copies.
+
 This is an independent analysis, not financial advice.

@@ -50,7 +50,7 @@ Every number in an answer is a measure, never typed. Values of the data of 2026-
 | | Can I use these numbers or charts? | – |
 | | I found a mistake or know a better source. What do I do? | – |
 
-**Before launch, your call:** "Can I use these numbers or charts?" answers "Yes, for non-commercial use, with a credit to 2DATAiL and to the original sources." The repository has no LICENSE file yet, so that answer is the only statement of terms. Either add a licence that says the same (for example CC BY-NC 4.0 for the data and charts) or change the answer.
+**Licence:** "Can I use these numbers or charts?" matches the repository's licences: non-commercial use with a credit to 2DATAiL and the original sources; charts, texts and compiled data under CC BY-NC 4.0 (`LICENSE-content.md`), code under MIT (`LICENSE`); each source's own terms still apply to its figures.
 
 ## 4. Check
 
