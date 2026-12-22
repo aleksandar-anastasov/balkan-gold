@@ -30,6 +30,7 @@ import json
 import subprocess
 import sys
 import tempfile
+from datetime import date
 from pathlib import Path
 
 import render_page0 as r0
@@ -124,7 +125,7 @@ def footer(gold_date, post_url: str | None = None, linkedin_url: str | None = No
     link = ("display:block;height:28px;font-size:14px;line-height:28px;color:#F5F1E8;text-decoration:none;"
             "white-space:nowrap;")
     column = "position:absolute;top:56px;width:200px;"
-    post = f"<a href='{post_url}' target='_blank' style='{link}'>First post ↗</a>" if post_url else ""
+    post = f"<a href='{post_url}' target='_blank' style='{link}'>The first post (Dec 2025) ↗</a>" if post_url else ""
     linkedin = f"<a href='{linkedin_url}' target='_blank' style='{link}'>2DATAiL on LinkedIn ↗</a>" if linkedin_url else ""
     return (RESET + f"<div style='{ROOT}position:relative;background:#1F3A2E;color:#F5F1E8;'>"
             "<div style='position:absolute;left:56px;top:56px;width:460px;'>"
@@ -136,9 +137,8 @@ def footer(gold_date, post_url: str | None = None, linkedin_url: str | None = No
             "<rect x='372' y='222' width='12' height='48' fill='#1F3A2E'/></svg>"
             "<div style='flex:none;margin-left:10px;font-size:18px;font-weight:700;line-height:24px;letter-spacing:0.3px;"
             "white-space:nowrap;'><span style='color:#F5F1E8;'>2DATA</span><span style='color:#C9A96E;'>iL</span></div></div>"
-            "<div style='height:63px;margin-top:16px;overflow:hidden;font-size:14px;line-height:1.5;color:#C8CFC6;'>What one "
-            "70 m² apartment costs in 11 Balkan capitals, in gold, in euros and in years of net pay, since 2010. Official "
-            "statistics, refreshed every week.</div>"
+            "<div style='height:63px;margin-top:16px;overflow:hidden;font-size:14px;line-height:1.5;color:#C8CFC6;'>What a 70 m² "
+            "apartment really costs in 11 Balkan capitals, in gold, euros and years of salary. Updated every week.</div>"
             "<div style='display:inline-flex;align-items:center;box-sizing:border-box;height:26px;margin-top:20px;"
             "padding:0 12px 0 10px;border:1px solid rgba(245,241,232,0.35);border-radius:13px;font-size:12px;"
             "line-height:16px;white-space:nowrap;'><span style='width:7px;height:7px;border-radius:50%;background:#6FCF97;"
@@ -149,11 +149,11 @@ def footer(gold_date, post_url: str | None = None, linkedin_url: str | None = No
             f"<span style='{link}'>Sources and licences</span><span style='{link}'>How we calculate</span></div></div>"
             f"<div style='{column}left:1144px;'><div style='{head}'>PROJECT</div><div style='margin-top:16px;'>"
             f"<span style='{link}'>About this project</span>"
-            f"<a href='https://github.com/aleksandar-anastasov/balkan-gold' target='_blank' style='{link}'>GitHub ↗</a>"
+            f"<a href='https://github.com/aleksandar-anastasov/balkan-gold' target='_blank' style='{link}'>Code and data on GitHub ↗</a>"
             f"{post}{linkedin}</div></div>"
             "<div style='position:absolute;left:56px;right:56px;top:300px;box-sizing:border-box;height:52px;padding-top:16px;"
             "border-top:1px solid rgba(245,241,232,0.2);font-size:12px;line-height:1.5;color:#AEB8AE;white-space:nowrap;'>"
-            "© 2026 2DATAiL · Non-commercial project: no ads, paywall or sponsorship · Gold: National Bank of Romania, "
+            f"© {date.today().year} 2DATAiL · Non-commercial project · All values in EUR · Gold: National Bank of Romania, "
             "converted to € per kg</div></div>")
 
 

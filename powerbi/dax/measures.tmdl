@@ -5360,7 +5360,7 @@ createOrReplace
 				VAR ColumnStyle = "position:absolute;top:56px;width:200px;"
 				VAR PostLink =
 				    IF ( [Footer: first post URL] <> "",
-				        "<a href='" & [Footer: first post URL] & "' target='_blank' style='" & LinkStyle & "'>First post ↗</a>" )
+				        "<a href='" & [Footer: first post URL] & "' target='_blank' style='" & LinkStyle & "'>The first post (Dec 2025) ↗</a>" )
 				VAR LinkedInLink =
 				    IF ( [Footer: LinkedIn URL] <> "",
 				        "<a href='" & [Footer: LinkedIn URL] & "' target='_blank' style='" & LinkStyle & "'>2DATAiL on LinkedIn ↗</a>" )
@@ -5374,7 +5374,7 @@ createOrReplace
 				        & "<rect x='372' y='222' width='12' height='48' fill='#1F3A2E'/></svg>"
 				        & "<div style='flex:none;margin-left:10px;font-size:18px;font-weight:700;line-height:24px;letter-spacing:0.3px;white-space:nowrap;'>"
 				        & "<span style='color:#F5F1E8;'>2DATA</span><span style='color:#C9A96E;'>iL</span></div></div>"
-				        & "<div style='height:63px;margin-top:16px;overflow:hidden;font-size:14px;line-height:1.5;color:#C8CFC6;'>What one 70 m² apartment costs in 11 Balkan capitals, in gold, in euros and in years of net pay, since 2010. Official statistics, refreshed every week.</div>"
+				        & "<div style='height:63px;margin-top:16px;overflow:hidden;font-size:14px;line-height:1.5;color:#C8CFC6;'>What a 70 m² apartment really costs in 11 Balkan capitals, in gold, euros and years of salary. Updated every week.</div>"
 				        & "<div style='display:inline-flex;align-items:center;box-sizing:border-box;height:26px;margin-top:20px;padding:0 12px 0 10px;border:1px solid rgba(245,241,232,0.35);border-radius:13px;font-size:12px;line-height:16px;white-space:nowrap;'>"
 				        & "<span style='width:7px;height:7px;border-radius:50%;background:#6FCF97;margin-right:7px;flex:none;'></span>Data as of "
 				        & IF ( ISBLANK ( DataAsOf ), "pending", FORMAT ( DataAsOf, "d mmm yyyy", "en-US" ) ) & "</div></div>"
@@ -5384,10 +5384,11 @@ createOrReplace
 				        & "<span style='" & LinkStyle & "'>Sources and licences</span><span style='" & LinkStyle & "'>How we calculate</span></div></div>"
 				        & "<div style='" & ColumnStyle & "left:1144px;'><div style='" & HeadStyle & "'>PROJECT</div><div style='margin-top:16px;'>"
 				        & "<span style='" & LinkStyle & "'>About this project</span>"
-				        & "<a href='https://github.com/aleksandar-anastasov/balkan-gold' target='_blank' style='" & LinkStyle & "'>GitHub ↗</a>"
+				        & "<a href='https://github.com/aleksandar-anastasov/balkan-gold' target='_blank' style='" & LinkStyle & "'>Code and data on GitHub ↗</a>"
 				        & PostLink & LinkedInLink & "</div></div>"
 				        & "<div style='position:absolute;left:56px;right:56px;top:300px;box-sizing:border-box;height:52px;padding-top:16px;border-top:1px solid rgba(245,241,232,0.2);font-size:12px;line-height:1.5;color:#AEB8AE;white-space:nowrap;'>"
-				        & "© 2026 2DATAiL · Non-commercial project: no ads, paywall or sponsorship · Gold: National Bank of Romania, converted to € per kg"
+				        // The year follows the refresh date, so the line updates on its own.
+				        & "© " & YEAR ( TODAY () ) & " 2DATAiL · Non-commercial project · All values in EUR · Gold: National Bank of Romania, converted to € per kg"
 				        & "</div></div>"
 			displayFolder: v1.1 Home
 
