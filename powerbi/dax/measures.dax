@@ -5237,14 +5237,13 @@ DEFINE
 
     // format: | folder: v1.1 Home
     MEASURE _Measures[HTML home top links] =
-        // "Compare · Cities · FAQ · Sources", ending at x 1332; each carries an invisible button (home.md). Fixed slot
-        // widths: with [Show compare page] = FALSE the Compare slot stays empty and the others keep their places.
+        // "Questions · Cities · Sources", ending at x 1332; each word carries an invisible button (home.md):
+        // Questions → FAQ, Cities → City profile, Sources → Sources and licences. Compare is reached from the footer.
         VAR LinkStyle = "display:flex;align-items:center;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:15px;font-weight:500;color:#1E3A2F;"
         RETURN
             [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;line-height:1.25;display:flex;background:transparent;'>"
-                & "<div style='width:66px;" & LinkStyle & "'>" & IF ( [Show compare page], "Compare" ) & "</div>"
+                & "<div style='width:72px;" & LinkStyle & "'>Questions</div>"
                 & "<div style='width:44px;margin-left:4px;" & LinkStyle & "'>Cities</div>"
-                & "<div style='width:32px;margin-left:4px;" & LinkStyle & "'>FAQ</div>"
                 & "<div style='width:58px;margin-left:4px;" & LinkStyle & "'>Sources</div>"
                 & "</div>"
 

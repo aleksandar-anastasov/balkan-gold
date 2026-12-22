@@ -1,6 +1,6 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "description": "Compare all capitals. Rows: DimCity[city], DimDate[QuarterStart]. Values: Compare chart: price in gold, Compare chart: highlight, Compare chart: estimate, Compare chart: label, Compare chart: base label, Index source label, Confidence. Price in gold per capital and quarter (base-year average = 100): the capital chosen in the page's picker in gold with its end label, the others grey; dashed lines are estimates (All data); the dashed gold rule is the base-year average.",
+  "description": "Compare all capitals. Rows: DimCity[city], DimDate[QuarterStart]. Values: Compare chart: price in gold, Compare chart: highlight, Compare chart: estimate, Compare chart: label, Compare chart: base label, Index source label, Confidence. Price in gold per capital and quarter (base-year average = 100): the capital chosen in the page's picker in gold with its end label (on a halo in the page ground), the others grey; dashed lines are estimates (All data); the dashed gold rule is the base-year average.",
   "data": {
     "name": "dataset"
   },
@@ -165,6 +165,32 @@
         "color": "#B08D57",
         "size": 46,
         "opacity": 1
+      }
+    },
+    {
+      "transform": [
+        {
+          "filter": "datum['Compare chart: highlight'] == 1 && time(datum.QuarterStart) == time(datum.LastQuarter)"
+        }
+      ],
+      "mark": {
+        "type": "text",
+        "align": "right",
+        "baseline": "bottom",
+        "dx": -4,
+        "dy": -8,
+        "fontSize": 13,
+        "fontWeight": 600,
+        "color": "#F5F1E8",
+        "stroke": "#F5F1E8",
+        "strokeWidth": 5,
+        "strokeJoin": "round",
+        "strokeOpacity": 0.95
+      },
+      "encoding": {
+        "text": {
+          "field": "Compare chart: label"
+        }
       }
     },
     {

@@ -1,6 +1,6 @@
 # Home: the story page
 
-Version 1.1 is one long page plus six hidden pages. Home holds the first screen, "Start with a question", one section per question (sections 1–6) and the footer. The hidden pages (City profile, Compare all capitals, Questions & answers, Sources and licences, How we calculate, About this project) open from the top links and the footer. This replaces the pages 1–8 of `page-0.md` and `page-1.md`.
+Version 1.1 is one long page plus six hidden pages. Home holds the first screen, "Start with a question", one section per question (sections 1–6) and the footer. The hidden pages (City profile, Compare all capitals, Questions & answers, Sources and licences, How we calculate, About this project) open from the top links (Questions → FAQ, Cities, Sources) and the footer (all six; Compare all capitals only there). This replaces the pages 1–8 of `page-0.md` and `page-1.md`.
 
 Before you start, the model must be set up as in `README.md`, with this version's `dax/measures.tmdl` applied (351 measures; it also carries the `Page question` table with the shorter question titles) and refreshed.
 
@@ -25,7 +25,7 @@ Run `python powerbi/preview/render_home.py` to redraw them. It stops if a mirror
 
 ```
  y     0 ┌──────────────────────────────────────────────────────────────┐
-         │ [2D] 2DATAiL (● Updated …)          Compare Cities FAQ Sources │  first screen
+         │ [2D] 2DATAiL (● Updated …)               Questions Cities Sources │  first screen
    180   │ eyebrow, headline, subline, (Pick your city →) or scroll down ↓   │  map image on the right
    626   │ 3.1 → 1.6 kg  │ 15.5 → 14.1 years │ +13% € · −16% gold          │  strip (always Official)
    860   │ Start with a question          [Official|All data] [Group ▾]     │  the one toggle and filter
@@ -57,7 +57,7 @@ Final positions (x, y, w, h), top to bottom. The sections below give each visual
 | Map | Image | `assets/bg_home.png`, scaling Fit, at the back (its bottom 53 px sit under the band) | 0 | 0 | 1440 | 863 |
 | Band | Rectangle | fill #FBF8F2, no border, behind the questions | 0 | 810 | 1440 | 640 |
 | Brand | HTML Content | `HTML home brand` | 56 | 24 | 360 | 32 |
-| Top links | HTML Content | `HTML home top links` | 1120 | 28 | 212 | 24 |
+| Top links | HTML Content | `HTML home top links` | 1150 | 28 | 182 | 24 |
 | Intro | HTML Content | `HTML home intro` | 56 | 180 | 760 | 360 |
 | Strip | HTML Content | `HTML home strip` | 56 | 626 | 1328 | 176 |
 | Questions | HTML Content | `HTML home questions` | 56 | 860 | 1328 | 572 |
@@ -100,9 +100,8 @@ Final positions (x, y, w, h), top to bottom. The sections below give each visual
 | S6 joins | HTML Content | `HTML section 6 joins` | 1040 | 5636 | 344 | 400 |
 | S6 conclusion | HTML Content | `HTML section 6 conclusion` | 56 | 6164 | 944 | 88 |
 | Footer | HTML Content | `HTML story footer`, Allow opening URLs on | 0 | 6340 | 1440 | 350 |
-| Button: Compare | Blank button | Page navigation, Destination fx = `Nav: compare destination` | 1120 | 28 | 66 | 24 |
-| Button: Cities | Blank button | Page navigation → City profile | 1190 | 28 | 44 | 24 |
-| Button: FAQ | Blank button | Page navigation → FAQ | 1238 | 28 | 32 | 24 |
+| Button: Questions | Blank button | Page navigation → FAQ | 1150 | 28 | 72 | 24 |
+| Button: Cities | Blank button | Page navigation → City profile | 1226 | 28 | 44 | 24 |
 | Button: Sources | Blank button | Page navigation → Sources and licences | 1274 | 28 | 58 | 24 |
 | Button: Pick your city | Blank button | Page navigation → City profile | 56 | 480 | 188 | 52 |
 | Button: City profile | Blank button | Page navigation → City profile | 700 | 6430 | 78 | 24 |
@@ -128,7 +127,7 @@ HTML Content visuals, settings as in `page-a.md` section 3 (title, background, b
 | Strip | `HTML home strip` |
 | Questions | `HTML home questions` |
 
-- **Top links:** "Compare Cities FAQ Sources" in one style (15 px, forest), ending at x 1332, each with a button (section 11). Fixed slots (66, 44, 32 and 58 px, 4 px apart): with `[Show compare page]` = FALSE the Compare slot stays empty and Cities, FAQ and Sources stay where their buttons are.
+- **Top links:** "Questions Cities Sources" in one style (15 px, forest), as in the mockup, ending at x 1332, each with a button (section 11): Questions → FAQ, Cities → City profile, Sources → Sources and licences. Slots 72, 44 and 58 px, 4 px apart. Compare all capitals is reached from the footer only, so `[Show compare page]` affects only the footer link.
 - **Intro:** as built, with a new call to action. The pill "Pick your city →" opens City profile (invisible button, section 7). Beside it, plain text "or scroll down for the answers ↓" (muted, not underlined, no button): Power BI can't scroll within a page, so it points down instead.
 - **Strip:** big numbers coloured by yardstick (kg in gold #A8864A, years in forest #1E3A2F, the 12-month figure in blue #3E6A8A) and a muted cue under each column: "↓ Kilograms of gold", "↓ Years of salary", "↓ Last 12 months" (no buttons), in the mockup's place under the line, with the small print below them. Short dividers (2 px #EAE1D2) between the columns, as in the mockup. Three medians over the capitals with data, Official data, all capitals. Each has a big number, one line whose words are live (ratio words, more or less affordable, rose or fell), and small print with the count and the later base years. Expected (data of 2026-12-20):
   1. **3.1 → 1.6 kg**: "of gold buy 70 m²: about half as much as in 2010". Small print: "Median of 6 capitals with a € level · Sarajevo from 2015".
@@ -302,9 +301,8 @@ Insert > Buttons > **Blank**: fill, border, text, icon and shadow off in every s
 
 | Button | Over | Destination |
 |---|---|---|
-| Compare | top link | `Nav: compare destination` (Compare all capitals) |
+| Questions | top link | FAQ |
 | Cities | top link | City profile |
-| FAQ | top link | FAQ |
 | Sources | top link | Sources and licences |
 | Pick your city | pill "Pick your city →" | City profile |
 | City profile | footer, Explore | City profile |
@@ -316,9 +314,9 @@ Insert > Buttons > **Blank**: fill, border, text, icon and shadow off in every s
 
 Check them against `preview/home_desktop_buttons.png`. In Publish to web a button opens its page with one click; in Desktop, Ctrl+click.
 
-**Compare buttons:** set the action to Page navigation, then **Destination > fx > Field value > `Nav: compare destination`** (a measure returning the page name, or blank when `[Show compare page]` is FALSE, which disables the button). The other buttons keep a fixed destination.
+**Compare button (footer):** set the action to Page navigation, then **Destination > fx > Field value > `Nav: compare destination`** (a measure returning the page name, or blank when `[Show compare page]` is FALSE, which disables the button). The other buttons keep a fixed destination.
 
-**Tab order:** Compare, Cities, FAQ, Sources, Pick your city, the Data tier toggle, the Group filter, the section 1 ranked list, then the footer buttons. Hide the HTML visuals from tab order.
+**Tab order:** Questions, Cities, Sources, Pick your city, the Data tier toggle, the Group filter, the section 1 ranked list, then the footer buttons. Hide the HTML visuals from tab order.
 
 ## 12. Hidden pages
 

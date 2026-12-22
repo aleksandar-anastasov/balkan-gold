@@ -65,9 +65,8 @@ def brand(gold_date) -> str:
 def top_links() -> str:
     link = "display:flex;align-items:center;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:15px;font-weight:500;color:#1E3A2F;"
     return (RESET + f"<div style='{ROOT}line-height:1.25;display:flex;background:transparent;'>"
-            f"<div style='width:66px;{link}'>Compare</div>"
+            f"<div style='width:72px;{link}'>Questions</div>"
             f"<div style='width:44px;margin-left:4px;{link}'>Cities</div>"
-            f"<div style='width:32px;margin-left:4px;{link}'>FAQ</div>"
             f"<div style='width:58px;margin-left:4px;{link}'>Sources</div></div>")
 
 

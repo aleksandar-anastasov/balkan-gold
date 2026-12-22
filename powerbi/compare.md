@@ -1,6 +1,6 @@
 # Compare all capitals: build guide (v1.1)
 
-A hidden page with every capital at once: the price in gold of each since its base year (a chart) and the key numbers side by side (a table readers can sort). It opens from Home's top link "Compare" and the footer's "Compare all capitals". Every measure is in `dax/measures.dax` (folder "v1.1 Compare"); paste `dax/measures.tmdl` once and all of them exist. Previews: `preview/compare_official.png` (Official, Skopje chosen) and `preview/compare_all-data_bucharest.png` (All data, Bucharest chosen), drawn by `preview/render_hidden.py`. The render fails if any block is taller than its visual or cuts a line, for every capital chosen (and none) in both tiers, or if the chart draws outside its visual.
+A hidden page with every capital at once: the price in gold of each since its base year (a chart) and the key numbers side by side (a table readers can sort). It opens from the footer's "Compare all capitals" on Home (not from the top links). Every measure is in `dax/measures.dax` (folder "v1.1 Compare"); paste `dax/measures.tmdl` once and all of them exist. Previews: `preview/compare_official.png` (Official, Skopje chosen) and `preview/compare_all-data_bucharest.png` (All data, Bucharest chosen), drawn by `preview/render_hidden.py`. The render fails if any block is taller than its visual or cuts a line, for every capital chosen (and none) in both tiers, or if the chart draws outside its visual.
 
 **Launch switch:** `[Show compare page]` (TRUE now). If Compare isn't verified by 24 Dec evening, set it to FALSE: see section 6.
 
@@ -37,7 +37,7 @@ HTML Content settings as everywhere else (`page-a.md` section 3). No group filte
 
 - **Fields (Values):** `DimCity[city]`, `DimDate[QuarterStart]` (the plain column, not the date hierarchy), `Compare chart: price in gold`, `Compare chart: highlight`, `Compare chart: estimate`, `Compare chart: label`, `Compare chart: base label`, `Index source label`, `Confidence`. The spec's `description` lists the same.
 - **Deneb settings:** Vega-Lite, paste `deneb/lines-compare.json`, **cross-filtering off**, tooltips on. Title, background, border off.
-- **What it draws:** one line per capital with a price history, the base-year average = 100 (dashed gold rule). The capital chosen in the picker is a 3 px gold line with a dot and an end label ("Skopje −47%"); the others are thin grey lines. Dashed lines are estimates (All data: Tirana's Bank of Albania survey index). Tooltip: capital, quarter, price in gold, change since the base year, base ("2010 average = 100"; "· estimate (All data)" for an estimate), source and confidence.
+- **What it draws:** one line per capital with a price history, the base-year average = 100 (dashed gold rule). The capital chosen in the picker is a 3 px gold line with a dot and an end label ("Skopje −47%") on a halo in the page ground, so it stays readable where it crosses a line or the 100 rule; the others are thin grey lines. Dashed lines are estimates (All data: Tirana's Bank of Albania survey index). Tooltip: capital, quarter, price in gold, change since the base year, base ("2010 average = 100"; "· estimate (All data)" for an estimate), source and confidence.
 - **Chart header (HTML above it):** "Apartment price in gold, 2010 average = 100 (later for Sarajevo and Pristina)", then "Gold line: Skopje. Grey lines: the other capitals. Below 100: the apartment costs less gold than in its base year." With All data it adds "Dashed: estimate (All data)."; a capital with no line in the tier reads "Tirana has no price history in Official data; grey lines: the other capitals."
 - **Alt text:** "Line chart: price in gold for every capital since its base year, base-year average = 100; the chosen capital in gold."
 
@@ -107,8 +107,8 @@ With All data, Skopje, Bucharest, Athens, Tirana and Pristina gain kilograms and
 ## 6. Switching the page off
 
 Set `[Show compare page]` to `FALSE ()` in `measures.dax`, regenerate the TMDL and apply it. Then:
-- Home's top links read "Cities · FAQ · Sources" in their usual places (the Compare slot stays empty), and the footer's Explore column shows City profile, an empty line, then Questions & answers, in their usual places.
-- The two Compare buttons (top "Compare" at 1120, 28 and footer "Compare all capitals" at 700, 6458) take their destination from `[Nav: compare destination]` (section 7 of `home.md`), which turns blank, so they do nothing. You don't need to delete them. To tidy up, delete those two buttons and hide or delete the page.
+- Home's top links don't change (Questions · Cities · Sources). The footer's Explore column shows City profile, an empty line, then Questions & answers, in their usual places.
+- The footer button "Compare all capitals" (700, 6458) takes its destination from `[Nav: compare destination]` (section 11 of `home.md`), which turns blank, so it does nothing. You don't need to delete it. To tidy up, delete that button and hide or delete the page.
 
 ## 7. Check
 

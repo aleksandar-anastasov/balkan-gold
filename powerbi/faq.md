@@ -1,6 +1,6 @@
 # Questions & answers (FAQ): build guide (v1.1)
 
-A hidden page with 19 questions in four groups, opened from Home's top link "FAQ" and the footer's "Questions & answers". Every measure is in `dax/measures.dax` (folder "v1.1 FAQ"); paste `dax/measures.tmdl` once and all of them exist. Preview: `preview/faq.png` (as it opens) and `preview/faq_all_open.png` (every answer open), drawn by `preview/render_hidden.py` from the measures' own text.
+A hidden page with 19 questions in four groups, opened from Home's top link "Questions" and the footer's "Questions & answers". Every measure is in `dax/measures.dax` (folder "v1.1 FAQ"); paste `dax/measures.tmdl` once and all of them exist. Preview: `preview/faq.png` (as it opens) and `preview/faq_all_open.png` (every answer open), drawn by `preview/render_hidden.py` from the measures' own text.
 
 ## 1. Page
 
