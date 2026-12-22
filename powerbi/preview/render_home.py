@@ -212,7 +212,7 @@ def section2_legend(tier: str) -> str:
             "style='flex:none;width:22px;height:14px;margin-right:8px;'>")
     all_data = ("" if tier == "Official" else
                 f"<div style='{row}'>{mark}<circle cx='11' cy='7' r='5' fill='#FFFDF8' stroke='#B08D57' stroke-width='2'/></svg>"
-                "latest, All data (fills a gap, Low)</div>"
+                "latest, estimate (All data only)</div>"
                 f"<div style='{row}'>{mark}<path d='M11 1 L17 7 L11 13 L5 7 Z' fill='none' stroke='#5E6B62' stroke-width='1.5'/>"
                 "</svg>second source, for comparison only</div>")
     return (RESET + f"<div style='{ROOT}background:transparent;'>"
@@ -233,6 +233,8 @@ def dumbbell(rect: tuple[int, int, int, int], view: dict, tier: str) -> str:
              "Dumbbell unit": "kg of gold", "Dumbbell change": v["kg_latest"] / v["kg_base"] - 1, "Source label": "",
              "€ level tier": v["level_tier"], "Dumbbell confidence": "", "Dumbbell second source": v.get("second_kg"),
              "Is highlight city": 0} for c, v in view["cities"].items()]
+    rows += [{"city": c, "In selected group": 1, "Dumbbell unit": "kg of gold", "Dumbbell missing note": note}
+             for c, note in view["missing"].items()]
     spec = dict(DUMBBELL, data={"values": rows})
     x, y, w, h = rect
     doc = ("<!DOCTYPE html><html><head><meta charset='utf-8'>"

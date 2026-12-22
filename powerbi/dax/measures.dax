@@ -2054,6 +2054,18 @@ DEFINE
             IF ( NOT ISBLANK ( BaseValue ) && NOT ISBLANK ( LatestValue ), LatestValue / BaseValue - 1 )
 
     // format: | folder: v1.1 Dumbbell
+    MEASURE _Measures[Dumbbell missing note] =
+        // The quiet bottom row for a capital of the group without a value, so it doesn't silently disappear.
+        IF (
+            ISBLANK ( [Dumbbell latest] ),
+            IF (
+                ISBLANK ( [Kg of gold per 70 m² (latest)] ),
+                IF ( [All data selected], "no € level yet", "no official € level (see All data)" ),
+                "no wage data yet"
+            )
+        )
+
+    // format: | folder: v1.1 Dumbbell
     MEASURE _Measures[Dumbbell confidence] =
         SWITCH (
             [Dumbbell order],
@@ -2130,9 +2142,9 @@ DEFINE
                 "Biggest drop: " & MAXX ( BiggestDrop, DimCity[city] ) & ", " & FORMAT ( DropBase, "0.0", "en-US" ) & " → "
                     & FORMAT ( DropLatest, "0.0", "en-US" ) & " kg ("
                     & IF ( DropChange < 0, UNICHAR ( 8722 ), IF ( DropChange > 0, "+" ) ) & FORMAT ( ABS ( DropChange ), "0%", "en-US" )
-                    & "). Today 70 m² cost the least gold in " & MAXX ( LeastCity, DimCity[city] ) & " ("
-                    & FORMAT ( MAXX ( LeastCity, [@KgLatest] ), "0.0", "en-US" ) & " kg) and the most in " & MAXX ( MostCity, DimCity[city] )
-                    & " (" & FORMAT ( MAXX ( MostCity, [@KgLatest] ), "0.0", "en-US" ) & " kg)."
+                    & "). Least gold today: " & MAXX ( LeastCity, DimCity[city] ) & ", "
+                    & FORMAT ( MAXX ( LeastCity, [@KgLatest] ), "0.0", "en-US" ) & " kg; most: " & MAXX ( MostCity, DimCity[city] )
+                    & ", " & FORMAT ( MAXX ( MostCity, [@KgLatest] ), "0.0", "en-US" ) & " kg."
             )
 
     // format: | folder: v1.1 Section 2
@@ -2174,7 +2186,7 @@ DEFINE
                 & "<div style='" & RowStyle & "'>" & MarkSvg & "<circle cx='11' cy='7' r='6' fill='#B08D57'/></svg>latest quarter, Official data</div>"
                 & IF (
                     [All data selected],
-                    "<div style='" & RowStyle & "'>" & MarkSvg & "<circle cx='11' cy='7' r='5' fill='#FFFDF8' stroke='#B08D57' stroke-width='2'/></svg>latest, All data (fills a gap, Low)</div>"
+                    "<div style='" & RowStyle & "'>" & MarkSvg & "<circle cx='11' cy='7' r='5' fill='#FFFDF8' stroke='#B08D57' stroke-width='2'/></svg>latest, estimate (All data only)</div>"
                         & "<div style='" & RowStyle & "'>" & MarkSvg & "<path d='M11 1 L17 7 L11 13 L5 7 Z' fill='none' stroke='#5E6B62' stroke-width='1.5'/></svg>second source, for comparison only</div>"
                 )
                 & "<div style='" & RowStyle & "'>" & MarkSvg & "<line x1='1' y1='7' x2='21' y2='7' stroke='#B08D57' stroke-width='3' stroke-opacity='0.5'/></svg>the change between them</div>"
@@ -2459,7 +2471,7 @@ DEFINE
         // the median price in gold now. No boxes: a thin rule between the parts.
         VAR RankedCount = [Cities with price in gold]
         VAR CheaperCount = [Cities cheaper in gold]
-        VAR MedianValue = ROUND ( [Price in gold (latest), group median], 0 )
+        VAR MedianChange = ROUND ( [Price in gold (latest), group median], 0 ) - 100
         VAR EyebrowStyle = "height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;white-space:nowrap;overflow:hidden;"
         RETURN
             [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;padding-top:4px;background:transparent;'>"
@@ -2470,8 +2482,9 @@ DEFINE
                 & [P1: group words] & " where a 70 m² apartment now costs less gold than in its base year.</div>"
                 & "<div style='height:0;border-top:1px solid #D9CFBC;margin:14px 0;'></div>"
                 & "<div style='height:28px;font-size:14px;line-height:28px;color:#3E4B43;white-space:nowrap;overflow:hidden;'>"
-                & "<span style='font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:20px;font-weight:600;line-height:1;color:#B08D57;'>" & IF ( ISBLANK ( MedianValue ), "–", MedianValue ) & "</span>"
-                & "&nbsp; median price in gold, base year = 100</div>"
+                & "<span style='font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:20px;font-weight:600;line-height:1;color:#B08D57;'>"
+                & IF ( RankedCount = 0, "–", IF ( MedianChange < 0, UNICHAR ( 8722 ), IF ( MedianChange > 0, "+" ) ) & ABS ( MedianChange ) & "%" ) & "</span>"
+                & "&nbsp; median change in gold since the base year</div>"
                 & "<div style='" & EyebrowStyle & "margin-top:14px;'>PRICE IN GOLD BY CAPITAL</div>"
                 & "</div>"
 
@@ -3306,6 +3319,21 @@ DEFINE
         VAR RankedCount = [Cities with price in gold]
         VAR CheaperCount = [Cities cheaper in gold]
         VAR MedianValue = [Price in gold (latest), group median]
+        // Percent, not index: the rounded median minus 100. Fraction words (halves, thirds, quarters within 0.04, as in
+        // [P1: conclusion]) only when one fits; otherwise the percentage alone.
+        VAR MedianChange = ROUND ( MedianValue, 0 ) - 100
+        VAR ChangeText = IF ( MedianChange < 0, UNICHAR ( 8722 ), IF ( MedianChange > 0, "+" ) ) & ABS ( MedianChange ) & "%"
+        VAR RatioValue = ROUND ( MedianValue, 0 ) / 100
+        VAR FractionWords =
+            SWITCH (
+                TRUE (),
+                ABS ( RatioValue - 1 ) <= 0.04, "about as much",
+                ABS ( RatioValue - 0.5 ) <= 0.04, "about half as much",
+                ABS ( RatioValue - 1 / 3 ) <= 0.04, "about a third as much",
+                ABS ( RatioValue - 0.25 ) <= 0.04, "about a quarter as much",
+                ABS ( RatioValue - 2 / 3 ) <= 0.04, "about two thirds as much",
+                ABS ( RatioValue - 0.75 ) <= 0.04, "about three quarters as much"
+            )
         VAR CountText =
             SWITCH ( TRUE (), CheaperCount = RankedCount, "In all " & RankedCount, CheaperCount = 0, "In none of the " & RankedCount,
                 "In " & CheaperCount & " of " & RankedCount )
@@ -3313,8 +3341,8 @@ DEFINE
             IF (
                 RankedCount = 0,
                 "No price index for these " & [P1: group words] & " yet.",
-                CountText & " " & [P1: group words] & ", a 70 m² apartment now costs less gold than in its base year (median "
-                    & FORMAT ( ROUND ( MedianValue, 0 ), "0", "en-US" ) & ", base year = 100)."
+                CountText & " " & [P1: group words] & ", a 70 m² apartment now costs less gold than in its base year"
+                    & IF ( NOT ISBLANK ( FractionWords ), ": " & FractionWords ) & " (median " & ChangeText & ")."
             )
 
     // format: | folder: v1.1 Answers
@@ -3489,15 +3517,15 @@ DEFINE
             & "cheaper in gold."
             & IF (
                 [All data selected],
-                " Hollow gold dots: All data (Low confidence), used only where no official level exists. Diamonds: a second source's latest level, for comparison only.",
-                " Official data only: capitals without a € level are not shown."
+                " Hollow gold dots: estimates, used only where no official level exists. Diamonds: a second source's latest level, for comparison only.",
+                " Official data only: capitals without an official € level are listed at the bottom."
             )
 
     // format: | folder: v1.1 How to read
     MEASURE _Measures[How to read: years of salary] =
         "Left dot: years of net pay for 70 m² in the first year with both a € level and a wage; right dot: now (latest "
             & "wages: the last 12 published months). A bar pointing left: more affordable for locals."
-            & IF ( [All data selected], " Hollow dots: All data (Low confidence).", "" )
+            & IF ( [All data selected], " Hollow dots: estimates.", "" )
 
     // format: | folder: v1.1 How to read
     MEASURE _Measures[How to read: prices since 2010] =

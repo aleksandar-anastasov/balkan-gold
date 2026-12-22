@@ -904,6 +904,12 @@ def ratio_words(ratio: float) -> str:
     return f"{dax_round((1 - ratio) * 100):.0f}% less" if ratio < 1 else f"{dax_round((ratio - 1) * 100):.0f}% more"
 
 
+def fraction_words(ratio: float) -> str | None:
+    """The fraction words of [Answer: gold or apartment]: ratio_words without the percentage fallback or twice/three times."""
+    words = ratio_words(ratio)
+    return None if words.endswith(("% less", "% more")) or words.startswith(("about twice", "about three times")) else words
+
+
 def signed_pct(change: float) -> str:
     return ("+" if change > 0 else MINUS if change < 0 else "") + f"{abs(change):.0%}"
 
@@ -1216,8 +1222,9 @@ def v11_page1(data: dict, result: dict, tier: str, group: str, city: str | None)
     count = (f"In all {ranked}" if cheaper == ranked else f"In none of the {ranked}" if cheaper == 0
              else f"In {cheaper} of {ranked}")
     page["answer"] = (f"No price index for these {words} yet." if not ranked else
-                      f"{count} {words}, a 70 m² apartment now costs less gold than in its base year "
-                      f"(median {dax_round(median):.0f}, base year = 100).")
+                      f"{count} {words}, a 70 m² apartment now costs less gold than in its base year"
+                      + (f": {fraction_words(dax_round(median) / 100)}" if fraction_words(dax_round(median) / 100) else "")
+                      + f" (median {signed_int(dax_round(median) - 100)}%).")
     coverage = read("coverage.csv", None)
     price_status = coverage[coverage["measure"] == "price"].set_index("city")["status"]
     reasons = {"under review": "under review", "not available": "no source"}
@@ -1283,6 +1290,9 @@ def v11_section2(data: dict, result: dict, tier: str, group: str) -> dict:
     fewer = sum(dax_round(v["kg_latest"], 2) < dax_round(v["kg_base"], 2) for v in kg.values())
     out = {"ranked": ranked, "fewer": fewer, "base_median": g["kg_base"], "latest_median": g["kg_latest"],
            "cities": kg}
+    # Capitals of the group without a value: the dumbbell's quiet bottom rows ([Dumbbell missing note]).
+    out["missing"] = {c: "no official € level (see All data)" if tier == "Official" else "no € level yet"
+                      for c in CITIES if c in members and c not in kg}
     # The headline facts (biggest drop, least and most gold) use Official levels only, in both tiers.
     kg = {c: result["cities"]["Official"][c] for c in CITIES if c in members
           and result["cities"]["Official"][c].get("kg_base") is not None and result["cities"]["Official"][c].get("kg_latest") is not None}
@@ -1297,16 +1307,16 @@ def v11_section2(data: dict, result: dict, tier: str, group: str) -> dict:
         d = kg[drop]
         change = dax_round(d["kg_latest"] / d["kg_base"] - 1, 2)
         out["conclusion"] = (f"Biggest drop: {drop}, {dax_round(d['kg_base'], 1):.1f} → {dax_round(d['kg_latest'], 1):.1f} kg "
-                             f"({signed_pct(change)}). Today 70 m² cost the least gold in {least} "
-                             f"({dax_round(kg[least]['kg_latest'], 1):.1f} kg) and the most in {most} "
-                             f"({dax_round(kg[most]['kg_latest'], 1):.1f} kg).")
+                             f"({signed_pct(change)}). Least gold today: {least}, "
+                             f"{dax_round(kg[least]['kg_latest'], 1):.1f} kg; most: {most}, "
+                             f"{dax_round(kg[most]['kg_latest'], 1):.1f} kg.")
     else:
         out["conclusion"] = f"No official € level for these {words}, so no kilograms of gold to compare."
     out["how_to_read"] = ("Left dot: kg of gold for 70 m² in the first year with a € level; right dot: latest quarter. A bar "
                           "pointing left: cheaper in gold."
-                          + (" Hollow gold dots: All data (Low confidence), used only where no official level exists. "
+                          + (" Hollow gold dots: estimates, used only where no official level exists. "
                              "Diamonds: a second source's latest level, for comparison only." if tier == "All data" else
-                             " Official data only: capitals without a € level are not shown."))
+                             " Official data only: capitals without an official € level are listed at the bottom."))
     return out
 
 

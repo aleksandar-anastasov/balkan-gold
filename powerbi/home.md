@@ -151,14 +151,14 @@ One pair for the whole story, at the top right of the questions block (positions
 | List note | HTML Content | `HTML page 1 list note` |
 
 - **Showing:** right of the header, where the toggle and filter used to be: "Showing: Official data · All capitals", live, since the controls above the questions scroll out of view.
-- **Chart:** Deneb fields as in the spec's `description`. Both line ends are labelled with value and quarter ("Gold 419 (Q2 2026)", "Apartment 208 (Q2 2026)"). In Deneb's settings, turn **cross-filtering off**: the chart only reads the highlight.
+- **Chart:** Deneb fields as in the spec's `description`. The x axis labels every second year (2010, 2012 … 2026). Both line ends are labelled with value and quarter ("Gold 419 (Q2 2026)", "Apartment 208 (Q2 2026)"). In Deneb's settings, turn **cross-filtering off**: the chart only reads the highlight.
 - **Highlight by clicking the list.** The ranked list is a native bar chart, so a click on a bar cross-filters `HighlightCity`, and the chart, the conclusion and the how-to-read line switch to that capital. A second click clears it: the chart then shows the "Median of all capitals" (or "Median of capitals in “EU”" for a group). No highlight slicer is needed.
   - **Y axis:** `HighlightCity[city]`. **X axis:** `P1 list: price in gold`. **Tooltips:** `P1 list: base label`, `P1 list: confidence`.
   - **Sort:** `P1 list: price in gold`, ascending (cheapest in gold first).
   - **Format:** bars #B08D57; data labels on, 0 decimals, Segoe UI 12 #1E2B24; Y axis labels Segoe UI 12 #1E2B24, no title; X axis off; gridlines off; title, background and border off.
   - Bucharest (under review) and Tirana (no source) have no value, so no bar; the list note names them.
 - **Edit interactions** (select the ranked list, **Format > Edit interactions**): **Filter** on the chart and the conclusion; **None** on every other visual of the page, section 2 included. The first screen, questions and the other sections must not react to a click in the list.
-- **Expected** (Official, all capitals, no highlight): header "In all 9 capitals, a 70 m² apartment now costs less gold than in its base year (median 50, base year = 100)."; panel "9 of 9", median 50; list from Athens 30 to Sofia 74; conclusion "From 2010 to Q2 2026, the median apartment price of the 9 capitals rose 108% in euros and gold rose 319%, so the same apartment now costs about half as much gold." With Skopje clicked: "From 2010 to Q3 2026, apartment prices in Skopje rose 113% in euros and gold rose 301%, so the same apartment now costs about half as much gold."
+- **Expected** (Official, all capitals, no highlight): header "In all 9 capitals, a 70 m² apartment now costs less gold than in its base year: about half as much (median −50%)."; panel "9 of 9", "−50% median change in gold since the base year"; list from Athens 30 to Sofia 74; conclusion "From 2010 to Q2 2026, the median apartment price of the 9 capitals rose 108% in euros and gold rose 319%, so the same apartment now costs about half as much gold." With Skopje clicked: "From 2010 to Q3 2026, apartment prices in Skopje rose 113% in euros and gold rose 301%, so the same apartment now costs about half as much gold."
 
 ## 5. Section 2: Kilograms of gold (y 2260 to 3070)
 
@@ -172,8 +172,8 @@ One pair for the whole story, at the top right of the questions block (positions
 | Legend | HTML Content | `HTML section 2 legend` |
 
 - **Showing:** as in section 1.
-- **Dumbbell:** one row per capital, kg of gold for 70 m² from the base year (hollow grey dot) to the latest quarter (gold dot, value labelled), sorted by today's value, fewest kilograms on top. Official points solid; All-data gap fills (Athens, Bucharest, Tirana) hollow; second-source levels (Belgrade, Ljubljana, Sarajevo) as diamonds, All data only. Transparent background, dashed light grid, as section 1.
-  - **Fields:** `DimCity[city]`, `In selected group`, `Dumbbell base`, `Dumbbell latest`, `Dumbbell base year`, `Dumbbell latest period`, `Dumbbell unit`, `Dumbbell change`, `Source label`, `€ level tier`, `Dumbbell confidence`, `Dumbbell second source`, `Is highlight city`.
+- **Dumbbell:** one row per capital, kg of gold for 70 m² from the base year (hollow grey dot) to the latest quarter (gold dot #B08D57, value labelled with one decimal), sorted by today's value, fewest kilograms on top. City names bold, 11 px, #1E2B24; x axis title "kg of gold". Official points solid; estimates (All-data gap fills: Skopje, Pristina, Athens, Bucharest, Tirana) hollow; second-source levels (Belgrade, Ljubljana, Sarajevo) as diamonds, All data only. Capitals of the group without a value get a quiet row at the bottom ("Skopje · no official € level (see All data)", from `Dumbbell missing note`), so they don't silently disappear. Transparent background, dashed light grid, as section 1.
+  - **Fields:** `DimCity[city]`, `In selected group`, `Dumbbell base`, `Dumbbell latest`, `Dumbbell base year`, `Dumbbell latest period`, `Dumbbell unit`, `Dumbbell change`, `Source label`, `€ level tier`, `Dumbbell confidence`, `Dumbbell second source`, `Dumbbell missing note`, `Is highlight city`.
   - Leave `'Dumbbell measure'` unfiltered on this page: with nothing selected the measures show kg of gold. If section 3 later gets a `'Dumbbell measure'` slicer, set its **Edit interactions** to None on this dumbbell.
   - Deneb settings: **cross-filtering off**.
 - **Panel:** group · tier eyebrow, the median "then → now kg" in gold (40 px), one line, and "N of N need fewer kilograms than then".
@@ -183,9 +183,9 @@ One pair for the whole story, at the top right of the questions block (positions
 
 | View | Header answer | Conclusion |
 |---|---|---|
-| Official · All capitals | "In all 6 capitals with a € level, 70 m² now cost fewer kilograms of gold than in their first year (median 3.1 → 1.6 kg)." | Biggest drop: Ljubljana, 7.4 → 3.2 kg (−57%). Least gold today Sarajevo (1.3 kg), most Ljubljana (3.2 kg). |
-| All data · All capitals | 9 of 9, median 2.7 → 1.5 kg | Same as Official: Ljubljana, 7.4 → 3.2 kg (−57%); least Sarajevo (1.3 kg), most Ljubljana (3.2 kg). |
-| Official · EU | 3 of 3, median 4.0 → 2.0 kg | Least Sofia (1.4 kg), most Ljubljana (3.2 kg). |
+| Official · All capitals | "In all 6 capitals with a € level, 70 m² now cost fewer kilograms of gold than in their first year (median 3.1 → 1.6 kg)." Five quiet rows at the bottom. | "Biggest drop: Ljubljana, 7.4 → 3.2 kg (−57%). Least gold today: Sarajevo, 1.3 kg; most: Ljubljana, 3.2 kg." |
+| All data · All capitals | 11 of 11, median 2.6 → 1.4 kg; no quiet rows | Same as Official (Official levels only). |
+| Official · EU | 3 of 3, median 4.0 → 2.0 kg; Athens and Bucharest as quiet rows | "…Least gold today: Sofia, 1.4 kg; most: Ljubljana, 3.2 kg." |
 
   The exact strings are in `smoke-test-v1.1.md` ("v1.1 section 2").
 

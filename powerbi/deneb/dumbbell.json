@@ -3,12 +3,16 @@
   "data": {
     "name": "dataset"
   },
-  "description": "Pages 2 and 3. One row per city (DimCity[city]). Base year vs latest, in the unit of the 'Dumbbell measure' slicer (kg of gold, years of average or minimum net pay). Hollow dots: All data; diamonds: a second source (All data, comparison only). Home section 2: kg of gold, 'Dumbbell measure' unfiltered (0).",
+  "description": "Pages 2 and 3. One row per city (DimCity[city]). Base year vs latest, in the unit of the 'Dumbbell measure' slicer (kg of gold, years of average or minimum net pay). Hollow dots: estimates (All data only); capitals of the group without a value get a quiet row at the bottom with 'Dumbbell missing note'; diamonds: a second source (All data, comparison only). Home section 2: kg of gold, 'Dumbbell measure' unfiltered (0).",
   "width": "container",
   "height": "container",
   "transform": [
     {
-      "filter": "datum['In selected group'] === 1 && isValid(datum['Dumbbell latest'])"
+      "filter": "datum['In selected group'] === 1"
+    },
+    {
+      "calculate": "isValid(datum['Dumbbell latest']) ? datum['Dumbbell latest'] : 1e9",
+      "as": "Sort key"
     }
   ],
   "encoding": {
@@ -17,11 +21,13 @@
       "type": "nominal",
       "title": null,
       "sort": {
-        "field": "Dumbbell latest",
+        "field": "Sort key",
+        "op": "min",
         "order": "ascending"
       },
       "axis": {
-        "labelFontSize": 12,
+        "labelFontSize": 11,
+        "labelFontWeight": "bold",
         "labelColor": "#1E2B24"
       }
     }
@@ -37,7 +43,7 @@
         "x": {
           "field": "Dumbbell base",
           "type": "quantitative",
-          "title": null,
+          "title": "kg of gold",
           "scale": {
             "zero": true
           }
@@ -127,7 +133,8 @@
       "mark": {
         "type": "point",
         "size": 110,
-        "strokeWidth": 2
+        "strokeWidth": 2,
+        "opacity": 1
       },
       "encoding": {
         "x": {
@@ -277,7 +284,7 @@
         "text": {
           "field": "Dumbbell latest",
           "type": "quantitative",
-          "format": ".2f"
+          "format": ".1f"
         },
         "fontWeight": {
           "condition": {
@@ -308,7 +315,7 @@
         "text": {
           "field": "Dumbbell latest",
           "type": "quantitative",
-          "format": ".2f"
+          "format": ".1f"
         },
         "fontWeight": {
           "condition": {
@@ -323,6 +330,31 @@
           "filter": "isValid(datum['Dumbbell base']) && datum['Dumbbell latest'] < datum['Dumbbell base']"
         }
       ]
+    },
+    {
+      "transform": [
+        {
+          "filter": "!isValid(datum['Dumbbell latest'])"
+        }
+      ],
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "dx": 2,
+        "fontSize": 11,
+        "fontStyle": "italic",
+        "color": "#5E6B62"
+      },
+      "encoding": {
+        "x": {
+          "datum": 0,
+          "type": "quantitative"
+        },
+        "text": {
+          "field": "Dumbbell missing note",
+          "type": "nominal"
+        }
+      }
     }
   ],
   "config": {

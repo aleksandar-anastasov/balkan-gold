@@ -33,7 +33,7 @@ def panel(view: dict, tier: str, group: str) -> str:
     eyebrow = ("height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;"
                "white-space:nowrap;overflow:hidden;")
     words = "capitals" if group == "All capitals" else f"capitals in \u201c{group}\u201d"
-    median = None if view["median"] is None else int(ch.dax_round(view["median"]))
+    median = None if not view["ranked"] else ch.signed_int(ch.dax_round(view["median"]) - 100) + "%"
     tier_phrase = "OFFICIAL DATA" if tier == "Official" else "ALL DATA"
     count = "–" if not view["ranked"] else f"{view['cheaper']} of {view['ranked']}"
     return (RESET + f"<div style='{ROOT}padding-top:4px;background:transparent;'>"
@@ -45,7 +45,7 @@ def panel(view: dict, tier: str, group: str) -> str:
             "<div style='height:0;border-top:1px solid #D9CFBC;margin:14px 0;'></div>"
             "<div style='height:28px;font-size:14px;line-height:28px;color:#3E4B43;white-space:nowrap;overflow:hidden;'>"
             "<span style='font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:20px;font-weight:600;line-height:1;color:#B08D57;'>"
-            f"{'–' if median is None else median}</span>&nbsp; median price in gold, base year = 100</div>"
+            f"{'–' if median is None else median}</span>&nbsp; median change in gold since the base year</div>"
             f"<div style='{eyebrow}margin-top:14px;'>PRICE IN GOLD BY CAPITAL</div></div>")
 
 
@@ -61,7 +61,8 @@ def chart_rows(view: dict, tier: str) -> list[dict]:
     """The rows Deneb receives: one per quarter, with the measures of the spec's description."""
     rows = []
     for quarter, apartment in view["apartment"].items():
-        rows.append({"QuarterStart": int(quarter.timestamp() * 1000), "P1 chart: apartment": float(apartment),
+        rows.append({"QuarterStart": quarter.strftime("%Y/%m/%d"),  # local midnight, as Deneb passes Power BI dates
+                     "P1 chart: apartment": float(apartment),
                      "P1 chart: gold": float(view["gold"][quarter]), "P1 chart: series": view["series"],
                      "P1 chart: title": f"Apartment € index vs gold € index · {view['series']} · {view['base_year']} average = 100",
                      "P1 chart: source": view.get("source", ""), "P1 chart: confidence": view.get("confidence", ""),

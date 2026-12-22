@@ -36,7 +36,10 @@
           "title": null,
           "axis": {
             "format": "%Y",
-            "tickCount": "year",
+            "tickCount": {
+              "interval": "year",
+              "step": 2
+            },
             "labelOverlap": true,
             "grid": false
           }
@@ -99,7 +102,10 @@
           "title": null,
           "axis": {
             "format": "%Y",
-            "tickCount": "year",
+            "tickCount": {
+              "interval": "year",
+              "step": 2
+            },
             "labelOverlap": true,
             "grid": false
           }
@@ -208,7 +214,10 @@
               "title": null,
               "axis": {
                 "format": "%Y",
-                "tickCount": "year",
+                "tickCount": {
+                  "interval": "year",
+                  "step": 2
+                },
                 "labelOverlap": true,
                 "grid": false
               }
@@ -283,7 +292,10 @@
               "title": null,
               "axis": {
                 "format": "%Y",
-                "tickCount": "year",
+                "tickCount": {
+                  "interval": "year",
+                  "step": 2
+                },
                 "labelOverlap": true,
                 "grid": false
               }
@@ -366,9 +378,6 @@
       "domain": false,
       "ticks": false,
       "labelPadding": 8
-    },
-    "axisX": {
-      "labelFlush": false
     },
     "axisY": {
       "gridDash": [
