@@ -54,7 +54,7 @@ Final positions (x, y, w, h), top to bottom. The sections below give each visual
 
 | Visual | Type | Content | x | y | w | h |
 |---|---|---|---|---|---|---|
-| Map | Image | `assets/bg_home.png`, scaling Fit, at the back | 0 | 0 | 1440 | 810 |
+| Map | Image | `assets/bg_home.png`, scaling Fit, at the back (its bottom 53 px sit under the band) | 0 | 0 | 1440 | 863 |
 | Band | Rectangle | fill #FBF8F2, no border, behind the questions | 0 | 810 | 1440 | 640 |
 | Brand | HTML Content | `HTML home brand` | 56 | 24 | 360 | 32 |
 | Top links | HTML Content | `HTML home top links` | 1150 | 28 | 182 | 24 |
@@ -62,7 +62,7 @@ Final positions (x, y, w, h), top to bottom. The sections below give each visual
 | Strip | HTML Content | `HTML home strip` | 56 | 626 | 1328 | 176 |
 | Questions | HTML Content | `HTML home questions` | 56 | 860 | 1328 | 572 |
 | Data tier toggle | Button slicer | `'Data tier'[Data tier]`, above the questions block | 1012 | 886 | 200 | 36 |
-| Group filter | Slicer, dropdown | `Group[Group]`, above the questions block | 1228 | 886 | 156 | 36 |
+| Group filter | Group "Q Slicer Group": dropdown slicer `Group[Group]` (0, 0, 178, 36 inside the group) over a pill rectangle (0, 3, 178, 38) | 1220 | 882 | 178 | 41 |
 | S1 header | HTML Content | `HTML frame header`, filter Page = 1 | 56 | 1490 | 1000 | 80 |
 | S1 showing | HTML Content | `HTML section showing` | 1040 | 1514 | 344 | 32 |
 | S1 chart | Deneb | `deneb/lines-gold-or-apartment.json` | 56 | 1586 | 944 | 520 |
@@ -83,7 +83,7 @@ Final positions (x, y, w, h), top to bottom. The sections below give each visual
 | S3 legend | HTML Content | `HTML section 3 legend` | 1040 | 3446 | 344 | 160 |
 | S3 conclusion | HTML Content | `HTML section 3 conclusion` | 56 | 3734 | 944 | 88 |
 | S4 header | HTML Content | `HTML frame header`, filter Page = 4 | 56 | 3920 | 1000 | 80 |
-| S4 showing | HTML Content | `HTML section 4 showing` | 1040 | 3944 | 344 | 32 |
+| S4 showing | HTML Content | `HTML section showing` (same output as `HTML section 4 showing`) | 1040 | 3944 | 344 | 32 |
 | S4 chart | Deneb | `deneb/dots-since-base.json` | 56 | 4016 | 944 | 520 |
 | S4 panel | HTML Content | `HTML section 4 panel` | 1040 | 4016 | 344 | 216 |
 | S4 legend | HTML Content | `HTML section 4 legend` | 1040 | 4256 | 344 | 160 |
@@ -99,14 +99,14 @@ Final positions (x, y, w, h), top to bottom. The sections below give each visual
 | S6 chart | Deneb | `deneb/bars-groups.json` | 56 | 5636 | 944 | 520 |
 | S6 joins | HTML Content | `HTML section 6 joins` | 1040 | 5636 | 344 | 400 |
 | S6 conclusion | HTML Content | `HTML section 6 conclusion` | 56 | 6164 | 944 | 88 |
-| Footer | HTML Content | `HTML story footer`, Allow opening URLs on | 0 | 6310 | 1440 | 380 |
+| Footer | HTML Content | `HTML story footer`, Allow opening URLs on | 0 | 6340 | 1440 | 350 |
 | Button: Cities | Blank button | Page navigation → City profile | 1226 | 28 | 44 | 24 |
 | Button: Sources | Blank button | Page navigation → Sources and licences | 1274 | 28 | 58 | 24 |
 | Button: Pick your city | Blank button | Page navigation → City profile | 56 | 480 | 188 | 52 |
-| Button: City profile | Blank button | Page navigation → City profile | 704 | 6398 | 200 | 28 |
-| Button: Sources and licences | Blank button | Page navigation → Sources and licences | 924 | 6398 | 200 | 28 |
-| Button: How we calculate | Blank button | Page navigation → How we calculate | 924 | 6426 | 200 | 28 |
-| Button: About this project | Blank button | Page navigation → About this project | 1144 | 6398 | 200 | 28 |
+| Button: City profile | Blank button | Page navigation → City profile | 700 | 6430 | 78 | 24 |
+| Button: Sources and licences | Blank button | Page navigation → Sources and licences | 916 | 6431 | 140 | 24 |
+| Button: How we calculate | Blank button | Page navigation → How we calculate | 916 | 6458 | 124 | 25 |
+| Button: About this project | Blank button | Page navigation → About this project | 1134 | 6430 | 129 | 24 |
 
 ## 3. First screen and questions
 
@@ -137,7 +137,7 @@ HTML Content visuals, settings as in `page-a.md` section 3 (title, background, b
 One pair for the whole story, at the top right of the questions block (positions in section 2). They filter the six answers and every section below. The first-screen strip ignores them (its measures fix Official data and all capitals), and so does Q6.
 
 - **Data tier toggle:** Button slicer, field `'Data tier'[Data tier]` (sorted by its order column), Single select and Force selection on, 1 row × 2 columns. Pill: corners 18 px, border 1 px #1E3A2F, values Segoe UI 14 semibold, centred. Selected: text #FFFDF8 on #1E3A2F; not selected: text #1E3A2F on #FFFDF8. Header, title, background and shadow off. Select **Official** before you save.
-- **Group filter:** Slicer, Style Dropdown, field `Group[Group]` (sorted by `Group order`), Single select on, "Select all" off, header off. Values Segoe UI 14 #1E3A2F on #FFFDF8, border 1 px #E6DDCB, corners 18 px. Select **All capitals** before you save.
+- **Group filter:** Slicer, Style Dropdown, field `Group[Group]` (sorted by `Group order`), Single select on, "Select all" off, header off. Values Segoe UI Semibold 13 #1E3A2F on #FFFDF8; a rounded rectangle behind it draws the pill, and the two are grouped ("Q Slicer Group"). Select **All capitals** before you save.
 - **Note** under them (drawn by `HTML home questions`): "All data adds unofficial estimates for Athens, Bucharest, Pristina, Skopje and Tirana (marked “estimate”)." The city names are live: the capitals with an All-data € level. The note is 372 px wide (two lines).
 - **Edit interactions:** leave both slicers on **Filter** for every visual (the default). No sync groups: there is one pair, on one page.
 - **Layer order:** keep the two slicers above `HTML home questions` in **View > Selection**.
@@ -243,7 +243,7 @@ One pair for the whole story, at the top right of the questions block (positions
 
 - **Chart:** one row per capital of the group, the rise since the first year with both a price index and a net wage: apartment € index (green dot), net wages (blue dot), consumer prices (grey tick, drawn above the dots; none for Sarajevo and Podgorica, whose tooltip says "no consumer price index"; Pristina has Eurostat HICP), the gap as a grey bar; sorted by the gap, apartments furthest ahead on top. Labels in %; "(since 2016)" after a capital whose base isn't 2010. Tirana ("no price source") as a quiet row in Official data. Tooltip field `Index basis note` (Bucharest's index basis; blank elsewhere).
   - **Fields:** `DimCity[city]`, `In selected group`, `S4: city label`, `S4: apartments change`, `S4: wages change`, `S4: consumer prices change`, `S4: missing note`, `S4: is estimate`, `Index basis note`.
-  - **With All data**, Tirana's row comes from the Bank of Albania survey index: hollow green dot, label "Tirana (since 2024, estimate)" (+35% apartments, +22% wages, +5% consumer prices). Medians and the conclusion stay Official.
+  - **With All data**, Tirana's row comes from the Bank of Albania survey index: hollow green dot, label "Tirana, since 2024 (estimate)" (+35% apartments, +22% wages, +5% consumer prices). Medians and the conclusion stay Official.
 - **Header:** Q4's opening and first line as one sentence; the counts follow the tier. Official: "Mostly not: wages rose faster in 5 of 9 capitals; about even in Zagreb." All data: "About evenly: wages rose faster in 5 of 10 capitals; about even in Zagreb.", and Question 4 gets the "changed by All data" tag.
 
 ## 8. Section 5: The last 12 months (y 4690 to 5500)
@@ -316,14 +316,14 @@ Four pages, each **hidden** (right-click the tab > Hide page) so it opens only f
 
 | Page | Canvas | Back button | Header measure | Content |
 |---|---|---|---|---|
-| `City profile` | 1440 × 900 | 56, 24, 200, 32 | `HTML page city profile` at 56, 64, 1328, 80 | picker, toggle, five HTML blocks and the section 1 chart: `city-profile.md` section 1 |
+| `City profile` | 1440 × 900 | 24, 16, 200, 32 | `HTML page city profile` at 56, 64, 1328, 80 | picker, toggle, five HTML blocks and the section 1 chart: `city-profile.md` section 1 |
 | `Sources and licences` | 1440 × 900 | 24, 16, 200, 32 | `HTML page sources` at 24, 56, 1392, 80 | page A5's blocks (below) |
-| `How we calculate` | 1440 × 900 | 56, 24, 200, 32 | `HTML page how we calculate` at 56, 64, 1328, 80 | `HTML page how we calculate content` at 56, 168, 1328, 700 |
-| `About this project` | 1440 × 900 | 56, 24, 200, 32 | `HTML page about` at 56, 64, 1328, 80 | `HTML page about content` at 56, 168, 1328, 600 |
+| `How we calculate` | 1440 × 900 | 24, 16, 200, 32 | `HTML page how we calculate` at 56, 64, 1328, 80 | `HTML page how we calculate content` at 56, 168, 1328, 600 (fits; checked down to 520) |
+| `About this project` | 1440 × 900 | 24, 16, 200, 32 | `HTML page about` at 56, 64, 1328, 80 | `HTML page about content` at 56, 168, 1328, 600 |
 
 `HTML page stub` is no longer used; leave it in the model or delete the visuals that show it.
 
-**Sources and licences** takes page A5's blocks: duplicate page A5, rename it, set the canvas to 1440 × 900, delete A5's header and put `HTML page sources` in its place. Then set `HTML A5 sources` to 24, 148, 936, 710; `HTML A5 how to read` to 976, 148, 440, 710; `HTML footer A5` to 24, 866, 1392, 32 (at the bottom). The sources table has two groups, Official and All data (estimates, cited figures), in 11 px type so it fits 710 px; `render_hidden.py` fails if a new source row would make either panel taller than 710 px. Preview: `preview/sources.png`. Page A5 itself (version 1) shows the same text, since it uses the same measures; its 642 px panels cut the table, so retire A5 or give it the same sizes.
+**Sources and licences** takes page A5's blocks: duplicate page A5, rename it, set the canvas to 1440 × 900, delete A5's header and put `HTML page sources` in its place. Then set `HTML A5 sources` to 24, 148, 936, 710; `HTML A5 how to read` to 976, 148, 440, 710; `HTML footer A5` to 24, 860, 1392, 32 (at the bottom). The sources table has two groups, Official and All data (estimates, cited figures), in 11 px type so it fits 710 px; `render_hidden.py` fails if a new source row would make either panel taller than 710 px. Preview: `preview/sources.png`. Page A5 itself (version 1) shows the same text, since it uses the same measures; its 642 px panels cut the table, so retire A5 or give it the same sizes.
 
 All four hidden pages are 1440 × 900, page view **Fit to page**.
 

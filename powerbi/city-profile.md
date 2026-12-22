@@ -10,7 +10,7 @@ Positions are in pixels, given as x, y, width, height (**Format > General > Prop
 
 | Visual | Type | Content | x | y | w | h |
 |---|---|---|---|---|---|---|
-| Back | Blank button | "← Back to the story", Page navigation → Home | 56 | 24 | 200 | 32 |
+| Back | Blank button | "← Back to the story", Page navigation → Home | 24 | 16 | 200 | 32 |
 | Data tier toggle | Button slicer | `'Data tier'[Data tier]`, synced with Home | 1184 | 24 | 200 | 36 |
 | Page header | HTML Content | `HTML page city profile` | 56 | 64 | 1328 | 80 |
 | City picker | Button slicer | `HighlightCity[city]` | 56 | 152 | 1328 | 40 |
@@ -37,9 +37,9 @@ Positions are in pixels, given as x, y, width, height (**Format > General > Prop
   - nothing in Official data: "No official price data for Tirana that may be reused: switch to All data for estimates."
   - estimates end with "(estimate)" in #9A7B45.
 - **Showing:** "Showing: Official data" or "Showing: All data (estimates marked)".
-- **Numbers:** four columns: KILOGRAMS OF GOLD (base → now), YEARS OF NET PAY (base → now, minimum wage in the note), LAST 12 MONTHS (in euros, gold in the note, the common window of section 5), RANK AMONG CAPITALS (kg, years in the note). A missing value is a grey "—" with the same quiet note Home uses ("no official € level (see All data)", "no wage data yet"); an estimate is drawn in #9A7B45 with "(estimate)" in its note.
+- **Numbers:** four columns: KILOGRAMS OF GOLD (base → now), YEARS OF SALARY (base → now, minimum wage in the note), LAST 12 MONTHS (in euros, gold in the note, the common window of section 5), RANK AMONG CAPITALS (kg, years in the note). A missing value is a grey "—" with the same quiet note Home uses ("no official € level (see All data)", "no wage data yet"); an estimate is drawn in #9A7B45 with "(estimate)" in its note.
 - **Chart:** the section 1 chart for one capital. Paste the same spec and the same fields as on Home (`home.md` section 4, the spec's `description`); its measures read `HighlightCity`, so the picker drives it. Deneb settings: **cross-filtering off**. `render_hidden.py` checks that it draws inside the 944 × 324 visual.
-- **Chart note:** the section 1 conclusion for this capital ("From 2010 to Q3 2026, apartment prices in Skopje rose 113% in euros and gold rose 301%, so the same apartment now costs about half as much gold."), or "Tirana has no apartment price index in Official data, so there is no line.", then a one-line how-to-read.
+- **Chart note:** the section 1 conclusion for this capital ("From 2010 to Q3 2026, apartment prices in Skopje rose 113% in euros and gold rose 301%, so the same apartment now costs about half as much gold."), or "Tirana has no apartment price history in Official data, so there is no line.", then a one-line how-to-read.
 - **Sources:** SOURCES AND CONFIDENCE: the apartment price source with its type badge and basis note (Bucharest: "sales of existing flats, quality-adjusted (INS), not asking prices"), the index source when it differs, the net wage source (Tirana: "net calculated from gross"), and the three confidence ratings (price in gold, kg of gold, years of pay; "not rated" where there is no value).
 
 ### Edit interactions
@@ -69,9 +69,9 @@ In DAX query view, run `measures.dax`: the "v1.1 city profile" `EVALUATE` return
 
 | Visual | Type | Content | x | y | w | h |
 |---|---|---|---|---|---|---|
-| Back | Blank button | "← Back to the story" → Home | 56 | 24 | 200 | 32 |
+| Back | Blank button | "← Back to the story" → Home | 24 | 16 | 200 | 32 |
 | Page header | HTML Content | `HTML page how we calculate` | 56 | 64 | 1328 | 80 |
-| Content | HTML Content | `HTML page how we calculate content` | 56 | 168 | 1328 | 700 |
+| Content | HTML Content | `HTML page how we calculate content` | 56 | 168 | 1328 | 600 |
 
 Fixed text in three columns, a summary of `docs/methodology.md` in plain words: price in gold, the base year, kilograms of gold and years of pay, net wages, the last 12 months, Official and All data, confidence, different bases, rounding ("a change is the rounded index minus 100": 53 reads −47%), euros. Keep it in step with `methodology.md` when a rule changes.
 
@@ -81,7 +81,7 @@ Fixed text in three columns, a summary of `docs/methodology.md` in plain words: 
 
 | Visual | Type | Content | x | y | w | h |
 |---|---|---|---|---|---|---|
-| Back | Blank button | "← Back to the story" → Home | 56 | 24 | 200 | 32 |
+| Back | Blank button | "← Back to the story" → Home | 24 | 16 | 200 | 32 |
 | Page header | HTML Content | `HTML page about` | 56 | 64 | 1328 | 80 |
 | Content | HTML Content | `HTML page about content` | 56 | 168 | 1328 | 600 |
 

@@ -48,7 +48,7 @@ FOOTER_TOP = SECTION_1 + SECTION_HEIGHT * 6
 FIRST_SCREEN = {"brand": (56, 24, 360, 32), "top links": (1150, 28, 182, 24), "intro": (56, 180, 760, 360),
                 "strip": (56, 626, 1328, 176), "questions": (56, 860, 1328, 572)}
 # The one Data tier toggle and Group filter of the story, over the questions block's top right.
-Q_TOGGLE, Q_GROUP = (1012, 886, 200, 36), (1228, 886, 156, 36)
+Q_TOGGLE, Q_GROUP = (1012, 886, 200, 36), (1220, 882, 178, 36)
 QUESTIONS_BAND = (810, 1510)  # the part of the page the questions mockups show
 S = SECTION_1
 SECTION = {"header": (56, S + 40, 1000, 80), "chart": (56, S + 136, 944, 520), "conclusion": (56, S + 664, 944, 88),
@@ -57,11 +57,11 @@ SHOWING, BAR_LIST = (1040, S + 64, 344, 32), (1040, S + 360, 344, 296)
 T = SECTION_2
 SECTION2 = {"header": (56, T + 40, 1000, 80), "chart": (56, T + 136, 944, 520), "conclusion": (56, T + 664, 944, 88),
             "panel": (1040, T + 136, 344, 216), "legend": (1040, T + 376, 344, 160), "showing": (1040, T + 64, 344, 32)}
-FOOTER = (0, FOOTER_TOP, WIDTH, 380)
+FOOTER = (0, FOOTER_TOP + 30, WIDTH, 350)  # as built in Desktop
 DUMBBELL = json.loads((r0.ROOT_DIR / "powerbi" / "deneb" / "dumbbell.json").read_text(encoding="utf-8"))
 BUTTONS = {"Cities": (1226, 28, 44, 24), "Sources": (1274, 28, 58, 24), "Pick your city": (56, 480, 188, 52),
-           "City profile": (704, FOOTER_TOP + 88, 200, 28), "Sources and licences": (924, FOOTER_TOP + 88, 200, 28),
-           "How we calculate": (924, FOOTER_TOP + 116, 200, 28), "About this project": (1144, FOOTER_TOP + 88, 200, 28)}
+           "City profile": (700, FOOTER_TOP + 120, 78, 24), "Sources and licences": (916, FOOTER_TOP + 121, 140, 24),
+           "How we calculate": (916, FOOTER_TOP + 148, 124, 25), "About this project": (1134, FOOTER_TOP + 120, 129, 24)}
 
 
 def strip(home: dict) -> str:
@@ -151,7 +151,7 @@ def footer(gold_date, post_url: str | None = None, linkedin_url: str | None = No
             f"<span style='{link}'>About this project</span>"
             f"<a href='https://github.com/aleksandar-anastasov/balkan-gold' target='_blank' style='{link}'>Code and data on GitHub ↗</a>"
             f"{post}{linkedin}</div></div>"
-            "<div style='position:absolute;left:56px;right:56px;top:300px;box-sizing:border-box;height:52px;padding-top:16px;"
+            "<div style='position:absolute;left:56px;right:56px;top:300px;box-sizing:border-box;height:50px;padding-top:16px;"
             "border-top:1px solid rgba(245,241,232,0.2);font-size:12px;line-height:1.5;color:#AEB8AE;white-space:nowrap;'>"
             f"© {date.today().year} 2DATAiL · Non-commercial project · All values in EUR · Gold: National Bank of Romania, "
             "converted to € per kg</div></div>")
@@ -214,7 +214,7 @@ def section2_legend(tier: str) -> str:
             "style='flex:none;width:22px;height:14px;margin-right:8px;'>")
     all_data = ("" if tier == "Official" else
                 f"<div style='{row}'>{mark}<circle cx='11' cy='7' r='5' fill='#FFFDF8' stroke='#B08D57' stroke-width='2'/></svg>"
-                "latest, estimate (All data only)</div>"
+                "latest, estimate (All data)</div>"
                 f"<div style='{row}'>{mark}<path d='M11 1 L17 7 L11 13 L5 7 Z' fill='none' stroke='#5E6B62' stroke-width='1.5'/>"
                 "</svg>second source, for comparison only</div>")
     return (RESET + f"<div style='{ROOT}background:transparent;'>"
@@ -347,7 +347,7 @@ def section_3(result: dict, tier: str, group: str) -> tuple[dict, str]:
              f"{RULE}<div style='{ROW}'><span style='{NUMBER}'>{count}</span>&nbsp; need fewer years than then</div>"
              f"<div style='{ROW}margin-top:8px;'><span style='{NUMBER}'>{minimum}</span>&nbsp; at the minimum wage (median)</div></div>")
     all_data = ("" if tier == "Official" else
-                f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<circle cx='11' cy='7' r='5' fill='#FFFDF8' stroke='#3D6A8A' stroke-width='2'/></svg>now, estimate (All data only)</div>"
+                f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<circle cx='11' cy='7' r='5' fill='#FFFDF8' stroke='#3D6A8A' stroke-width='2'/></svg>now, estimate (All data)</div>"
                 f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<path d='M11 1 L17 7 L11 13 L5 7 Z' fill='none' stroke='#5E6B62' stroke-width='1.5'/></svg>second source, for comparison only</div>")
     legend = (RESET + f"<div style='{ROOT}background:transparent;'>" + LEGEND_TITLE.format("READING THE DOTS")
               + f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<circle cx='11' cy='7' r='5' fill='none' stroke='#5E6B62' stroke-width='2'/></svg>first year with a € level and a wage</div>"
@@ -386,7 +386,7 @@ def section_4(result: dict, tier: str, group: str) -> tuple[dict, str]:
     legend = (RESET + f"<div style='{ROOT}background:transparent;'>" + LEGEND_TITLE.format("READING THE DOTS")
               + f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<circle cx='11' cy='7' r='6' fill='#1F3A2E'/></svg>apartment prices, in euros</div>"
               + ("" if tier == "Official" else
-                 f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<circle cx='11' cy='7' r='5' fill='#FFFDF8' stroke='#1F3A2E' stroke-width='2'/></svg>apartment prices, estimate (All data only)</div>")
+                 f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<circle cx='11' cy='7' r='5' fill='#FFFDF8' stroke='#1F3A2E' stroke-width='2'/></svg>apartment prices, estimate (All data)</div>")
               + f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<circle cx='11' cy='7' r='6' fill='#3D6A8A'/></svg>net wages</div>"
               f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<line x1='11' y1='1' x2='11' y2='13' stroke='#5E6B62' stroke-width='2'/></svg>consumer prices</div>"
               f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<line x1='1' y1='7' x2='21' y2='7' stroke='#8C9A90' stroke-width='3' stroke-opacity='0.5'/></svg>the gap between apartments and wages</div></div>")
@@ -417,7 +417,7 @@ def section_5(result: dict, tier: str, group: str) -> tuple[dict, str]:
              f"{'–' if price is None else 'about ' + signed(ch.dax_round(price * 100 / 5) * 5)}</span>&nbsp; gold itself, in euros</div>"
              f"<div style='{ROW}margin-top:8px;'><span style='{NUMBER}'>{count}</span>&nbsp; {'capital' if count == 1 else 'capitals'} with a 12-month change</div></div>")
     estimate = ("" if tier == "Official" else
-                f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<rect x='1.5' y='3.5' width='19' height='7' fill='#FFFDF8' stroke='#1F3A2E' stroke-width='1.5'/></svg>estimate (All data), its own latest period</div>")
+                f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<rect x='1.5' y='3.5' width='19' height='7' fill='#FFFDF8' stroke='#1F3A2E' stroke-width='1.5'/></svg>estimate (All data), own latest period</div>")
     legend = (RESET + f"<div style='{ROOT}background:transparent;'>" + LEGEND_TITLE.format("READING THE BARS")
               + f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<rect x='1' y='3' width='20' height='8' fill='#1F3A2E'/></svg>apartment price, in euros</div>"
               f"<div style='{LEGEND_ROW}'>{LEGEND_MARK}<rect x='1' y='3' width='20' height='8' fill='#B08D57'/></svg>the same price, in gold</div>"

@@ -31,15 +31,15 @@ WIDTH = 1440
 PROFILE_HEIGHT, CALCULATE_HEIGHT, ABOUT_HEIGHT, SOURCES_HEIGHT = 900, 900, 900, 900
 
 # Positions (x, y, width, height), as in city-profile.md and home.md section 12.
-BACK = (56, 24, 200, 32)
+BACK = (24, 16, 200, 32)
 PAGE_HEADER = (56, 64, 1328, 80)
 PROFILE = {"toggle": (1184, 24, 200, 36), "picker": (56, 152, 1328, 40), "header": (56, 212, 1000, 104),
            "showing": (1040, 236, 344, 32), "numbers": (56, 332, 1328, 128), "chart": (56, 492, 944, 324),
            "chart note": (56, 824, 944, 64), "sources": (1040, 492, 344, 396)}
-CALCULATE_CONTENT = (56, 168, 1328, 700)
+CALCULATE_CONTENT = (56, 168, 1328, 600)
 ABOUT_CONTENT = (56, 168, 1328, 600)
 SOURCES = {"back": (24, 16, 200, 32), "page header": (24, 56, 1392, 80), "sources": (24, 148, 936, 710),
-           "how to read": (976, 148, 440, 710), "footer": (24, 866, 1392, 32)}
+           "how to read": (976, 148, 440, 710), "footer": (24, 860, 1392, 32)}
 COUNTRIES = {"Skopje": "North Macedonia", "Belgrade": "Serbia", "Sofia": "Bulgaria", "Zagreb": "Croatia",
              "Ljubljana": "Slovenia", "Bucharest": "Romania", "Athens": "Greece", "Tirana": "Albania",
              "Sarajevo": "Bosnia and Herzegovina", "Podgorica": "Montenegro", "Pristina": "Kosovo"}

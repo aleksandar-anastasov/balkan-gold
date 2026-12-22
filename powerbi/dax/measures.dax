@@ -1657,7 +1657,7 @@ DEFINE
                 & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Bases differ.</span> "
                 & "Some capitals count sold flats, some new-builds, some asking prices. Each figure names its type; changes compare better than € levels.</p>"
                 & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Take-home pay.</span> "
-                & "Average net wages from national statistics offices; Eurostat’s single-worker estimate for Sofia, Athens and Bucharest; Tirana’s worked out from gross pay and the tax rules.</p>"
+                & "Average net wages from national statistics offices; Eurostat’s model net pay for a single worker for Sofia, Athens and Bucharest; Tirana’s worked out from gross pay and the tax rules.</p>"
                 & "<p style='" & PointStyle & "'><span style='" & LeadStyle & "'>Confidence: High, Medium, Low.</span> "
                 & "High means official figures measured directly. A rating drops for estimates, asking prices, a short history, old data, or a second source that disagrees.</p>"
                 & "<p style='" & PointStyle & "margin-bottom:0;'><span style='" & LeadStyle & "'>Updates.</span> "
@@ -2271,7 +2271,7 @@ DEFINE
                 & "<div style='" & RowStyle & "'>" & MarkSvg & "<circle cx='11' cy='7' r='6' fill='#B08D57'/></svg>latest quarter, Official data</div>"
                 & IF (
                     [All data selected],
-                    "<div style='" & RowStyle & "'>" & MarkSvg & "<circle cx='11' cy='7' r='5' fill='#FFFDF8' stroke='#B08D57' stroke-width='2'/></svg>latest, estimate (All data only)</div>"
+                    "<div style='" & RowStyle & "'>" & MarkSvg & "<circle cx='11' cy='7' r='5' fill='#FFFDF8' stroke='#B08D57' stroke-width='2'/></svg>latest, estimate (All data)</div>"
                         & "<div style='" & RowStyle & "'>" & MarkSvg & "<path d='M11 1 L17 7 L11 13 L5 7 Z' fill='none' stroke='#5E6B62' stroke-width='1.5'/></svg>second source, for comparison only</div>"
                 )
                 & "<div style='" & RowStyle & "'>" & MarkSvg & "<line x1='1' y1='7' x2='21' y2='7' stroke='#B08D57' stroke-width='3' stroke-opacity='0.5'/></svg>the change between them</div>"
@@ -2444,7 +2444,7 @@ DEFINE
                 & "<div style='" & RowStyle & "'>" & MarkSvg & "<circle cx='11' cy='7' r='6' fill='#3D6A8A'/></svg>now, Official data</div>"
                 & IF (
                     [All data selected],
-                    "<div style='" & RowStyle & "'>" & MarkSvg & "<circle cx='11' cy='7' r='5' fill='#FFFDF8' stroke='#3D6A8A' stroke-width='2'/></svg>now, estimate (All data only)</div>"
+                    "<div style='" & RowStyle & "'>" & MarkSvg & "<circle cx='11' cy='7' r='5' fill='#FFFDF8' stroke='#3D6A8A' stroke-width='2'/></svg>now, estimate (All data)</div>"
                         & "<div style='" & RowStyle & "'>" & MarkSvg & "<path d='M11 1 L17 7 L11 13 L5 7 Z' fill='none' stroke='#5E6B62' stroke-width='1.5'/></svg>second source, for comparison only</div>"
                 )
                 & "<div style='" & RowStyle & "'>" & MarkSvg & "<line x1='1' y1='7' x2='21' y2='7' stroke='#3D6A8A' stroke-width='3' stroke-opacity='0.5'/></svg>the change between them</div>"
@@ -2480,14 +2480,18 @@ DEFINE
 
     // format: | folder: v1.1 Section 4
     MEASURE _Measures[S4: city label] =
-        // "Sarajevo (since 2016)": the base year is named only when it isn't 2010; an All-data index adds "estimate":
-        // "Tirana (since 2024, estimate)".
+        // "Sarajevo (since 2016)": the base year is named only when it isn't 2010; an All-data index ends in
+        // "(estimate)", the one inline form: "Tirana, since 2024 (estimate)".
         VAR BaseYear = [Price in salaries base year]
         VAR SinceText = IF ( NOT ISBLANK ( BaseYear ) && BaseYear <> 2010, "since " & BaseYear )
-        VAR EstimateText = IF ( [Index tier] = "All data", "estimate" )
-        VAR NoteText = SinceText & IF ( SinceText <> "" && EstimateText <> "", ", " ) & EstimateText
+        VAR IsEstimate = [Index tier] = "All data"
         RETURN
-            SELECTEDVALUE ( DimCity[city] ) & IF ( NoteText <> "", " (" & NoteText & ")" )
+            SELECTEDVALUE ( DimCity[city] )
+                & IF (
+                    IsEstimate,
+                    IF ( SinceText <> "", ", " & SinceText ) & " (estimate)",
+                    IF ( SinceText <> "", " (" & SinceText & ")" )
+                )
 
     // format: 0 | folder: v1.1 Section 4
     MEASURE _Measures[S4: is estimate] =
@@ -2500,7 +2504,7 @@ DEFINE
         RETURN
             IF (
                 ISBLANK ( [S4: apartments change] ),
-                SWITCH ( PriceStatus, "under review", "price under review", "not available", "no price source", "no price index or net wage" )
+                SWITCH ( PriceStatus, "under review", "price under review", "not available", "no price source", "no price history or net wage" )
             )
 
     // format: 0.0 | folder: v1.1 Section 4
@@ -2597,7 +2601,7 @@ DEFINE
         RETURN
             SWITCH (
                 TRUE (),
-                ISEMPTY ( CityRises ), "No capital in this group has a price index and a net wage yet.",
+                ISEMPTY ( CityRises ), "No capital in this group has a price history and a net wage yet.",
                 COUNTROWS ( CityRises ) = 1, TopText,
                 TopText & LowText
             )
@@ -2652,7 +2656,7 @@ DEFINE
             [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
                 & "<div style='height:16px;margin-bottom:6px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;white-space:nowrap;'>READING THE DOTS</div>"
                 & "<div style='" & RowStyle & "'>" & MarkSvg & "<circle cx='11' cy='7' r='6' fill='#1F3A2E'/></svg>apartment prices, in euros</div>"
-                & IF ( [All data selected], "<div style='" & RowStyle & "'>" & MarkSvg & "<circle cx='11' cy='7' r='5' fill='#FFFDF8' stroke='#1F3A2E' stroke-width='2'/></svg>apartment prices, estimate (All data only)</div>" )
+                & IF ( [All data selected], "<div style='" & RowStyle & "'>" & MarkSvg & "<circle cx='11' cy='7' r='5' fill='#FFFDF8' stroke='#1F3A2E' stroke-width='2'/></svg>apartment prices, estimate (All data)</div>" )
                 & "<div style='" & RowStyle & "'>" & MarkSvg & "<circle cx='11' cy='7' r='6' fill='#3D6A8A'/></svg>net wages</div>"
                 & "<div style='" & RowStyle & "'>" & MarkSvg & "<line x1='11' y1='1' x2='11' y2='13' stroke='#5E6B62' stroke-width='2'/></svg>consumer prices</div>"
                 & "<div style='" & RowStyle & "'>" & MarkSvg & "<line x1='1' y1='7' x2='21' y2='7' stroke='#8C9A90' stroke-width='3' stroke-opacity='0.5'/></svg>the gap between apartments and wages</div>"
@@ -2687,8 +2691,8 @@ DEFINE
                 NOT ISBLANK ( [S5: € change] ),
                 SWITCH (
                     TRUE (),
-                    NOT ISBLANK ( ChangeYear ), ChangeYear - 1 & " → " & ChangeYear & " (estimate, annual points)",
-                    [Index tier] = "All data", SUBSTITUTE ( [12-month window], " to ", " → " ) & " (estimate, half-yearly survey index)",
+                    NOT ISBLANK ( ChangeYear ), ChangeYear - 1 & " → " & ChangeYear & " · estimate (All data), annual points",
+                    [Index tier] = "All data", SUBSTITUTE ( [12-month window], " to ", " → " ) & " · estimate (All data), half-yearly survey index",
                     [12-month common window]
                 )
             )
@@ -2771,7 +2775,7 @@ DEFINE
                 & "<div style='" & RowStyle & "'>" & MarkSvg & "<rect x='1' y='3' width='20' height='8' fill='#B08D57'/></svg>the same price, in gold</div>"
                 & IF (
                     [All data selected],
-                    "<div style='" & RowStyle & "'>" & MarkSvg & "<rect x='1.5' y='3.5' width='19' height='7' fill='#FFFDF8' stroke='#1F3A2E' stroke-width='1.5'/></svg>estimate (All data), its own latest period</div>"
+                    "<div style='" & RowStyle & "'>" & MarkSvg & "<rect x='1.5' y='3.5' width='19' height='7' fill='#FFFDF8' stroke='#1F3A2E' stroke-width='1.5'/></svg>estimate (All data), own latest period</div>"
                 )
                 & "<div style='" & RowStyle & "'>" & MarkSvg & "<line x1='11' y1='1' x2='11' y2='13' stroke='#5E6B62' stroke-width='1.5'/></svg>0 = no change; left of it, cheaper</div>"
                 & "</div>"
@@ -3056,13 +3060,13 @@ DEFINE
             IF (
                 NOT ISBLANK ( CityName ),
                 CALCULATE (
-                    [Index source label] & IF ( [Index tier] = "All data", " (estimate, All data)" )
+                    [Index source label] & IF ( [Index tier] = "All data", " · estimate (All data)" )
                         & IF ( NOT ISBLANK ( [Index basis note] ), "; " & [Index basis note] ),
                     DimCity[city] = CityName
                 ),
                 IF (
                     [All data selected],
-                    "Median of the capitals' price indices, estimates included; gold: National Bank of Romania",
+                    "Median of the capitals’ price indices, estimates included; gold: National Bank of Romania",
                     "Median of the capitals' official price indices; gold: National Bank of Romania"
                 )
             )
@@ -3160,9 +3164,9 @@ DEFINE
             SWITCH (
                 TRUE (),
                 NOT ISBLANK ( CityName ) && ISBLANK ( ApartmentIndex ),
-                    CityName & " has no apartment price index, so there is nothing to set against gold. Clear the highlight to see the median.",
+                    CityName & " has no apartment price history, so there is nothing to set against gold. Clear the highlight to see the median.",
                 ISBLANK ( ApartmentIndex ),
-                    "No price index for these " & [P1: group words] & " yet.",
+                    "No price history for these " & [P1: group words] & " yet.",
                 NOT ISBLANK ( CityName ),
                     SpanText & "apartment prices in " & CityName & " " & ApartmentMove & " in euros and gold " & GoldMove & EndingText,
                 SpanText & "the median apartment price of the " & [Cities with price in gold] & " " & [P1: group words] & " "
@@ -3217,7 +3221,7 @@ DEFINE
         RETURN
             CONCATENATEX (
                 MissingCities,
-                DimCity[city] & " (" & SWITCH ( [@Status], "under review", "under review", "not available", "no source", "no index" ) & ")",
+                DimCity[city] & " (" & SWITCH ( [@Status], "under review", "under review", "not available", "no source", "no price history" ) & ")",
                 ", ",
                 DimCity[city_sort], ASC
             )
@@ -4072,7 +4076,7 @@ DEFINE
         RETURN
             IF (
                 RankedCount = 0,
-                "No price index for these " & [P1: group words] & " yet.",
+                "No price history for these " & [P1: group words] & " yet.",
                 CountText & " " & [P1: group words] & ", a 70 m² apartment now costs less gold than in its base year"
                     & IF ( NOT ISBLANK ( FractionWords ), ": " & FractionWords ) & " (median " & ChangeText & ")."
             )
@@ -4192,7 +4196,7 @@ DEFINE
             SWITCH (
                 TRUE (),
                 NOT ISBLANK ( CityName ) && ISBLANK ( [P1: base year] ),
-                "No lines for " & CityName & ": it has no apartment price index. Clear the highlight to see the median.",
+                "No lines for " & CityName & ": it has no apartment price history. Clear the highlight to see the median.",
                 NOT ISBLANK ( CityName ),
                 "Both lines = 100 in " & CityName & UNICHAR ( 8217 ) & "s " & [P1: base year] & " average. "
                     & "Gold above the apartment line: the apartment costs less gold than then. Clear the highlight to see the median.",
@@ -4261,7 +4265,7 @@ DEFINE
 
     // format: | folder: v1.1 How to read
     MEASURE _Measures[How to read: prices since 2010] =
-        "Each capital from the first year with both a price index and a net wage (2010 unless named): green dot apartment prices in euros, "
+        "Each capital from the first year with both a price history and a net wage (2010 unless named): green dot apartment prices in euros, "
             & "blue dot net wages, grey tick consumer prices. Green right of blue: apartments rose faster than pay."
             & IF ( [All data selected], " Hollow dots: estimates (All data)." )
 
@@ -4269,7 +4273,7 @@ DEFINE
     MEASURE _Measures[How to read: last 12 months] =
         "One 12-month window for every capital: " & [12-month common window] & ", the latest quarter all of them have. Green: the "
             & "apartment price in euros; gold: the same price measured in gold (below zero: cheaper in gold)."
-            & IF ( [All data selected], " Hollow bars: estimates from All data, each over its own period (see the tooltip).", "" )
+            & IF ( [All data selected], " Hollow bars: estimates (All data), each over its own period (see the tooltip).", "" )
 
     // format: | folder: v1.1 How to read
     MEASURE _Measures[How to read: groups] =
@@ -4654,7 +4658,7 @@ DEFINE
         RETURN
             IF (
                 ISBLANK ( ApartmentIndex ),
-                "No capital in this group has a price index yet.",
+                "No capital in this group has a price history yet.",
                 "Gold " & UNICHAR ( 215 ) & FORMAT ( GoldIndex / 100, "0.0", "en-US" ) & ", apartments "
                     & UNICHAR ( 215 ) & FORMAT ( ApartmentIndex / 100, "0.0", "en-US" ) & " since 2010."
             )
@@ -4954,7 +4958,7 @@ DEFINE
         RETURN
             SWITCH (
                 TRUE (),
-                TotalCount = 0, "No capital in this group has a price index and a net wage yet.",
+                TotalCount = 0, "No capital in this group has a price history and a net wage yet.",
                 [Q4: opening] = "Mostly yes.",
                     IF (
                         SlowerCount = TotalCount,
@@ -5126,7 +5130,7 @@ DEFINE
         RETURN
             SWITCH (
                 TRUE (),
-                ISBLANK ( InEU ) || ISBLANK ( OutsideEU ), "Not enough capitals with a price index in both groups yet.",
+                ISBLANK ( InEU ) || ISBLANK ( OutsideEU ), "Not enough capitals with a price history in both groups yet.",
                 CheaperEU > 0 && CheaperOutside > 0,
                     "Since 2010, apartments got " & CheaperEU & "% cheaper in gold in EU capitals, " & CheaperOutside & "% outside.",
                 "Since 2010, price in gold: EU capitals " & IF ( CheaperEU > 0, UNICHAR ( 8722 ), IF ( CheaperEU < 0, "+" ) ) & ABS ( CheaperEU )
@@ -5372,7 +5376,7 @@ DEFINE
                 & "<span style='" & LinkStyle & "'>About this project</span>"
                 & "<a href='https://github.com/aleksandar-anastasov/balkan-gold' target='_blank' style='" & LinkStyle & "'>Code and data on GitHub ↗</a>"
                 & PostLink & LinkedInLink & "</div></div>"
-                & "<div style='position:absolute;left:56px;right:56px;top:300px;box-sizing:border-box;height:52px;padding-top:16px;border-top:1px solid rgba(245,241,232,0.2);font-size:12px;line-height:1.5;color:#AEB8AE;white-space:nowrap;'>"
+                & "<div style='position:absolute;left:56px;right:56px;top:300px;box-sizing:border-box;height:50px;padding-top:16px;border-top:1px solid rgba(245,241,232,0.2);font-size:12px;line-height:1.5;color:#AEB8AE;white-space:nowrap;'>"
                 // The year follows the refresh date, so the line updates on its own.
                 & "© " & YEAR ( TODAY () ) & " 2DATAiL · Non-commercial project · All values in EUR · Gold: National Bank of Romania, converted to € per kg"
                 & "</div></div>"
@@ -5746,7 +5750,7 @@ DEFINE
             SWITCH (
                 TRUE (),
                 ISBLANK ( CityName ), "",
-                ISBLANK ( GoldIndex ), CityName & " has no apartment price index in " & IF ( [All data selected], "All data", "Official data" ) & ", so there is no line.",
+                ISBLANK ( GoldIndex ), CityName & " has no apartment price history in " & IF ( [All data selected], "All data", "Official data" ) & ", so there is no line.",
                 [P1: conclusion]
             )
 
@@ -5854,7 +5858,7 @@ DEFINE
                 & "<div style='" & CardStyle & "'><div style='" & EyebrowStyle & "'>KILOGRAMS OF GOLD</div>"
                 & "<div style='" & BigStyle & "color:" & IF ( KgValue = "—", "#B9BFB8", LevelColour ) & ";'>" & KgValue & "</div>"
                 & "<div style='" & NoteStyle & "'>" & [Profile: kg note] & "</div></div>"
-                & "<div style='" & CardStyle & RuleStyle & "'><div style='" & EyebrowStyle & "'>YEARS OF NET PAY</div>"
+                & "<div style='" & CardStyle & RuleStyle & "'><div style='" & EyebrowStyle & "'>YEARS OF SALARY</div>"
                 & "<div style='" & BigStyle & "color:" & IF ( YearsValue = "—", "#B9BFB8", LevelColour ) & ";'>" & YearsValue & "</div>"
                 & "<div style='" & NoteStyle & "'>" & [Profile: years note] & "</div></div>"
                 & "<div style='" & CardStyle & RuleStyle & "'><div style='" & EyebrowStyle & "'>LAST 12 MONTHS</div>"

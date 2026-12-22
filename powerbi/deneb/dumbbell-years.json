@@ -263,7 +263,7 @@
           {
             "field": "Dumbbell second source",
             "type": "quantitative",
-            "title": "Same unit, today's gold price",
+            "title": "Same unit, today’s gold price",
             "format": ".1f"
           },
           {

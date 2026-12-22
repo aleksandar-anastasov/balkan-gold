@@ -123,4 +123,4 @@ The classic **Slicer**, Style **Dropdown**, field `HighlightCity[city]`:
 - On the page:
   - Clear the highlight: the chart title reads "Median of 9 capitals" and the lines end at Q2 2026.
   - Pick Skopje: the chart title reads "Skopje", the panel adds "53 price in gold now", and the conclusion reads "… costs 47% less gold."
-  - Pick Tirana: no lines, and the conclusion says Tirana has no apartment price index.
+  - Pick Tirana: no lines, and the conclusion says Tirana has no apartment price history.

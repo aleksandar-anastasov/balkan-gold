@@ -1068,7 +1068,7 @@ def v11_questions(data: dict, result: dict, tier: str, group: str) -> dict:
     p1 = v11_page1(data, result, "Official", group, None)
     gold, apartment = p1.get("gold_latest"), p1.get("apartment_latest")
     if apartment is None:
-        q["q1_opening"], q["q1_line1"] = None, "No capital in this group has a price index yet."
+        q["q1_opening"], q["q1_line1"] = None, "No capital in this group has a price history yet."
     else:
         q["q1_opening"] = ("Gold." if gold > apartment * 1.05 else "Apartments." if apartment > gold * 1.05
                            else "About the same.")
@@ -1148,7 +1148,7 @@ def v11_questions(data: dict, result: dict, tier: str, group: str) -> dict:
     q["q4_opening"] = (None if not total else "About evenly." if not decided else "Mostly not." if share >= 0.6
                        else "Mostly yes." if share <= 0.4 else "About evenly.")
     even_text = f"; about even in {even_names}" if even else ""
-    q["q4_line1"] = ("No capital in this group has a price index and a net wage yet." if not total else
+    q["q4_line1"] = ("No capital in this group has a price history and a net wage yet." if not total else
                      (f"Prices rose faster in all {total} capitals." if slower == total else
                       f"Prices rose faster in {slower} of {total} capitals" + (f"; wages in {faster}" if faster else "")
                       + f"{even_text}.") if q["q4_opening"] == "Mostly yes." else
@@ -1214,7 +1214,7 @@ def v11_questions(data: dict, result: dict, tier: str, group: str) -> dict:
     eu, non_eu, nato, non_nato = (cheaper(n) for n in ("EU", "non-EU", "NATO", "non-NATO"))
     neg = lambda v: (MINUS if v > 0 else "+" if v < 0 else "") + f"{abs(v):.0f}%"  # noqa: E731
     if eu is None or non_eu is None:
-        q["q6_opening"], q["q6_line1"] = None, "Not enough capitals with a price index in both groups yet."
+        q["q6_opening"], q["q6_line1"] = None, "Not enough capitals with a price history in both groups yet."
     else:
         diff = abs(eu - non_eu)
         q["q6_opening"] = "Hardly." if diff < 5 else "Only slightly." if diff <= 15 else "Yes."
@@ -1291,17 +1291,17 @@ def v11_page1(data: dict, result: dict, tier: str, group: str, city: str | None)
     page["later"] = (" and ".join([", ".join(later[:-1]), later[-1]]) if len(later) > 1 else later[0]) if later else None
     count = (f"In all {ranked}" if cheaper == ranked else f"In none of the {ranked}" if cheaper == 0
              else f"In {cheaper} of {ranked}")
-    page["answer"] = (f"No price index for these {words} yet." if not ranked else
+    page["answer"] = (f"No price history for these {words} yet." if not ranked else
                       f"{count} {words}, a 70 m² apartment now costs less gold than in its base year"
                       + (f": {fraction_words(dax_round(median) / 100)}" if fraction_words(dax_round(median) / 100) else "")
                       + f" (median {signed_int(dax_round(median) - 100)}%).")
     coverage = read("coverage.csv", None)
     price_status = coverage[coverage["measure"] == "price"].set_index("city")["status"]
     reasons = {"under review": "under review", "not available": "no source"}
-    page["not_ranked"] = ", ".join(f"{c} ({reasons.get(price_status.get(c), 'no index')})" for c in CITIES
+    page["not_ranked"] = ", ".join(f"{c} ({reasons.get(price_status.get(c), 'no price history')})" for c in CITIES
                                    if c in members and cities[c].get("price_in_gold") is None) or None
     if city is not None and base is None:
-        page["how_to_read"] = f"No lines for {city}: it has no apartment price index. Clear the highlight to see the median."
+        page["how_to_read"] = f"No lines for {city}: it has no apartment price history. Clear the highlight to see the median."
     elif city is not None:
         page["how_to_read"] = (f"Both lines = 100 in {city}\u2019s {base} average. Gold above the apartment line: the "
                                "apartment costs less gold than then. Clear the highlight to see the median.")
@@ -1327,10 +1327,10 @@ def v11_page1(data: dict, result: dict, tier: str, group: str, city: str | None)
             page["conclusion"] = (f"{span}the median apartment price of the {ranked} {words} {move(a_change)} in euros "
                                   f"and gold {move(g_change)}{ending}")
     elif city is not None:
-        page["conclusion"] = (f"{city} has no apartment price index, so there is nothing to set against gold. Clear the "
+        page["conclusion"] = (f"{city} has no apartment price history, so there is nothing to set against gold. Clear the "
                               "highlight to see the median.")
     else:
-        page["conclusion"] = f"No price index for these {words} yet."
+        page["conclusion"] = f"No price history for these {words} yet."
     if city is not None:
         c = cities[city]
         page["city_value"] = dax_round(c["price_in_gold"]) if c.get("price_in_gold") is not None else None
@@ -1490,9 +1490,10 @@ def v11_section4(data: dict, result: dict, tier: str, group: str) -> dict:
     out["wages_median"] = median_of([v["since_wages"] for v in rises.values()])
     out["prices_median"] = median_of([v["since_prices"] for v in rises.values() if v.get("since_prices") is not None])
     def label(c: str, v: dict) -> str:
-        notes = ([] if v["salary_base_year"] == 2010 else [f"since {v['salary_base_year']}"]) \
-            + (["estimate"] if v.get("index_tier") == "All data" else [])
-        return c + (f" ({', '.join(notes)})" if notes else "")
+        since = "" if v["salary_base_year"] == 2010 else f"since {v['salary_base_year']}"
+        if v.get("index_tier") == "All data":
+            return c + (f", {since}" if since else "") + " (estimate)"
+        return c + (f" ({since})" if since else "")
     out["cities"] = {c: {"label": label(c, v),
                          "apartments": (dax_round(v["since_apartments"]) - 100) / 100,
                          "wages": (dax_round(v["since_wages"]) - 100) / 100,
@@ -1502,9 +1503,9 @@ def v11_section4(data: dict, result: dict, tier: str, group: str) -> dict:
     coverage = read("coverage.csv", None)
     status = coverage[coverage["measure"] == "price"].set_index("city")["status"]
     reasons = {"under review": "price under review", "not available": "no price source"}
-    out["missing"] = {c: reasons.get(status.get(c), "no price index or net wage") for c in CITIES if c in members and c not in rows}
+    out["missing"] = {c: reasons.get(status.get(c), "no price history or net wage") for c in CITIES if c in members and c not in rows}
     if not rises:
-        out["conclusion"] = "No capital in this group has a price index and a net wage yet."
+        out["conclusion"] = "No capital in this group has a price history and a net wage yet."
     else:
         move = {c: (dax_round(v["since_apartments"]) - 100, dax_round(v["since_wages"]) - 100) for c, v in rises.items()}
         top = min(move, key=lambda c: (-move[c][0], c))
@@ -1513,7 +1514,7 @@ def v11_section4(data: dict, result: dict, tier: str, group: str) -> dict:
         top_text = f"Biggest rise: {name(top)}, apartments {pct_text(move[top][0])} vs wages {pct_text(move[top][1])}."
         low_text = f" Smallest: {name(low)}, {pct_text(move[low][0])} vs {pct_text(move[low][1])}."
         out["conclusion"] = top_text if len(rises) == 1 else top_text + low_text
-    out["how_to_read"] = ("Each capital from the first year with both a price index and a net wage (2010 unless named): green dot "
+    out["how_to_read"] = ("Each capital from the first year with both a price history and a net wage (2010 unless named): green dot "
                           "apartment prices in euros, blue dot net wages, grey tick consumer prices. Green right of blue: apartments "
                           "rose faster than pay." + (" Hollow dots: estimates (All data)." if tier == "All data" else ""))
     return out
@@ -1537,7 +1538,7 @@ def v11_section5(data: dict, result: dict, tier: str, group: str) -> dict:
                       for c in CITIES if c in members and c not in out["cities"]}
     out["how_to_read"] = (f"One 12-month window for every capital: {g['window_label'] or ''}, the latest quarter all of them have. "
                           "Green: the apartment price in euros; gold: the same price measured in gold (below zero: cheaper in gold)."
-                          + (" Hollow bars: estimates from All data, each over its own period (see the tooltip)." if tier == "All data" else ""))
+                          + (" Hollow bars: estimates (All data), each over its own period (see the tooltip)." if tier == "All data" else ""))
     return out
 
 
@@ -1654,9 +1655,9 @@ def v11_profile(data: dict, result: dict, tier: str, city: str) -> dict:
     else:
         if c.get("window", "").endswith("(annual points)"):
             year = int(c["window"].split(" to ")[1][:4])
-            window = f"{year - 1} → {year} (estimate, annual points)"
+            window = f"{year - 1} → {year} · estimate (All data), annual points"
         elif c.get("index_tier") == "All data":
-            window = c["window"].replace(" to ", " → ") + " (estimate, half-yearly survey index)"
+            window = c["window"].replace(" to ", " → ") + " · estimate (All data), half-yearly survey index"
         else:
             window = s5["window_label"]
         out["change_value"] = fraction_pct_text(row5["eur"])
@@ -1676,7 +1677,7 @@ def v11_profile(data: dict, result: dict, tier: str, city: str) -> dict:
 
     page = v11_page1(data, result, tier, "All capitals", city)
     if c.get("price_in_gold") is None:
-        out["chart_note"] = f"{city} has no apartment price index in {'All data' if tier == 'All data' else 'Official data'}, so there is no line."
+        out["chart_note"] = f"{city} has no apartment price history in {'All data' if tier == 'All data' else 'Official data'}, so there is no line."
         out["chart_how_to_read"] = None
     else:
         out["chart_note"] = page["conclusion"]

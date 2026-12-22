@@ -115,20 +115,38 @@
             },
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Data tier"
+                      "Entity": "_Measures"
                     }
                   },
-                  "Property": "Data tier"
+                  "Property": "Data tier label"
                 }
               },
-              "queryRef": "Data tier.Data tier",
-              "nativeQueryRef": "Data tier"
+              "queryRef": "_Measures.Data tier label",
+              "nativeQueryRef": "Data tier label"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "DimDate"
+                  }
+                },
+                "Property": "QuarterStart"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
       }
     },
     "objects": {
