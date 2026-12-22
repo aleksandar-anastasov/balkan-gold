@@ -241,7 +241,7 @@ One pair for the whole story, at the top right of the questions block (positions
 | Legend | HTML Content | `HTML section 4 legend` |
 | Conclusion | HTML Content | `HTML section 4 conclusion` |
 
-- **Chart:** one row per capital of the group, the rise since the first year with both a price index and a net wage: apartment € index (green dot), net wages (blue dot), consumer prices (grey tick, none for Sarajevo and Podgorica: no HICP), the gap as a grey bar; sorted by the gap, apartments furthest ahead on top. Labels in %; "(since 2016)" after a capital whose base isn't 2010. Tirana ("no price source") as a quiet row in Official data. Tooltip field `Index basis note` (Bucharest's index basis; blank elsewhere).
+- **Chart:** one row per capital of the group, the rise since the first year with both a price index and a net wage: apartment € index (green dot), net wages (blue dot), consumer prices (grey tick, drawn above the dots; none for Sarajevo and Podgorica, whose tooltip says "no consumer price index"; Pristina has Eurostat HICP), the gap as a grey bar; sorted by the gap, apartments furthest ahead on top. Labels in %; "(since 2016)" after a capital whose base isn't 2010. Tirana ("no price source") as a quiet row in Official data. Tooltip field `Index basis note` (Bucharest's index basis; blank elsewhere).
   - **Fields:** `DimCity[city]`, `In selected group`, `S4: city label`, `S4: apartments change`, `S4: wages change`, `S4: consumer prices change`, `S4: missing note`, `S4: is estimate`, `Index basis note`.
   - **With All data**, Tirana's row comes from the Bank of Albania survey index: hollow green dot, label "Tirana (since 2024, estimate)" (+35% apartments, +22% wages, +5% consumer prices). Medians and the conclusion stay Official.
 - **Header:** Q4's opening and first line as one sentence; the counts follow the tier. Official: "Mostly not: wages rose faster in 5 of 9 capitals; about even in Zagreb." All data: "About evenly: wages rose faster in 5 of 10 capitals; about even in Zagreb.", and Question 4 gets the "changed by All data" tag.
@@ -263,6 +263,8 @@ One pair for the whole story, at the top right of the questions block (positions
 - **Panel:** the median "+13% € · −16% gold", the window, gold's own € price ("about +35%", rounded to 5% as in Q5) and the number of capitals.
 - **Conclusion:** Q5 line 2 (fastest, slowest, and the estimates with All data).
 
+- **Zero changes (sections 4, 5, 6):** a change that rounds to 0 reads "0%" (no sign); in sections 5 and 6 a short tick on the zero line stands in for the bar.
+
 ## 9. Section 6: Groups (y 5500 to 6310)
 
 | Visual | Type | Content |
@@ -276,6 +278,8 @@ One pair for the whole story, at the top right of the questions block (positions
 - **Ignores the controls, as Q6:** Official data for all capitals. The measures force Official; for the Group filter, select the Group slicer, **Format > Edit interactions**, and set **None** on the S6 chart (its rows are the groups themselves, so the filter would otherwise leave one row).
 - **Chart:** six rows in pairs (EU / non-EU, NATO / non-NATO, uses the euro / non-euro), the median change since the base year in gold and in salaries; members solid, the rest lighter.
   - **Fields:** `'Group'[Group]`, `'Group'[Group order]`, `S6: block`, `S6: row label`, `S6: is member`, `S6: gold change`, `S6: salaries change`.
+  - **Fit:** the two panels sit side by side, which Vega-Lite can't fit to the visual (`autosize: fit` works only for single views), so the widths are fixed: 170 + 280 + 280 + 2 × 24, drawn 797 × 375 inside the 944 × 520 visual. `render_home.py` fails if any Deneb chart draws larger than its visual (8 px margin; 64 px for fixed-width charts).
+  - **Axes:** 4 ticks per panel (gold every 20%, salaries every 5% today), overlapping labels hidden, end labels flush.
 - **Joins:** each EU, NATO or euro join from 2010 on: average yearly € price growth up to 3 years before and after, and the capitals still outside over the same years; Bulgaria's euro entry (2026) shows "Too recent".
 - **Conclusion:** Q6 line 2 (NATO) plus the same comparison for the euro.
 

@@ -225,17 +225,7 @@ def dumbbell(rect: tuple[int, int, int, int], view: dict, tier: str) -> str:
              "Dumbbell second source label": v.get("second_label"), "Is highlight city": 0} for c, v in view["cities"].items()]
     rows += [{"city": c, "In selected group": 1, "Dumbbell unit": "kg of gold", "Dumbbell missing note": note}
              for c, note in view["missing"].items()]
-    spec = dict(DUMBBELL, data={"values": rows})
-    x, y, w, h = rect
-    doc = ("<!DOCTYPE html><html><head><meta charset='utf-8'>"
-           "<script src='https://cdn.jsdelivr.net/npm/vega@5'></script>"
-           "<script src='https://cdn.jsdelivr.net/npm/vega-lite@5'></script>"
-           "<script src='https://cdn.jsdelivr.net/npm/vega-embed@6'></script>"
-           "<style>html,body{margin:0;height:100%;background:transparent}#v{width:100%;height:100%}</style></head>"
-           f"<body><div id='v'></div><script>vegaEmbed('#v', {json.dumps(spec)}, {{actions:false, renderer:'svg'}});"
-           "</script></body></html>")
-    return (f"<iframe style='position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{h}px;border:0;' "
-            f"allowtransparency='true' srcdoc=\"{html.escape(doc, quote=True)}\"></iframe>")
+    return vega(rect, DUMBBELL, rows)
 
 
 def section_2(result: dict, tier: str, group: str) -> tuple[dict, str]:
@@ -278,17 +268,49 @@ def signed(value: float) -> str:
     return ch.signed_int(value) + "%"
 
 
+# Every Deneb chart drawn for a preview, by its Vega document: (box width, box height, label). deneb_fit() checks
+# that each one draws inside its visual, as Power BI shows a scrollbar for anything wider or taller.
+CHARTS: dict[str, tuple[int, int, str]] = {}
+# The drawing must stay this far inside the visual: Deneb's own container is smaller than the visual box. A chart with
+# width "container" resizes to it; a fixed-width one (section 6, side-by-side panels) does not: drawn 921 px wide in a
+# 944 px visual, it scrolled in Desktop (2026-12-22), so it must leave much more room.
+DENEB_MARGIN = 8
+DENEB_FIXED_MARGIN = 64
+FIT_CHECK = ("<script>window.addEventListener('load',()=>setTimeout(()=>{{const out=[];const svg=document.querySelector('#v svg');"
+             "if(!svg){{out.push('no chart drawn');}}else{{const box=svg.getBoundingClientRect();"
+             "if(box.width>{w}||box.height>{h})out.push('chart '+Math.ceil(box.width)+' x '+Math.ceil(box.height)"
+             "+' > {w} x {h}');}}const pre=document.createElement('pre');pre.id='overflow-result';"
+             "pre.textContent=JSON.stringify(out);document.body.appendChild(pre);}},2500));</script>")
+
+
+def vega_doc(spec: dict, rows: list[dict], check: str = "") -> str:
+    """The page Deneb draws: the spec on the rows it receives, Vega-Lite 5, SVG."""
+    spec = dict(spec, data={"values": rows})
+    return ("<!DOCTYPE html><html><head><meta charset='utf-8'>"
+            "<script src='https://cdn.jsdelivr.net/npm/vega@5'></script>"
+            "<script src='https://cdn.jsdelivr.net/npm/vega-lite@5'></script>"
+            "<script src='https://cdn.jsdelivr.net/npm/vega-embed@6'></script>"
+            "<style>html,body{margin:0;height:100%;background:transparent}#v{width:100%;height:100%}</style></head>"
+            f"<body><div id='v'></div><script>vegaEmbed('#v', {json.dumps(spec)}, {{actions:false, renderer:'svg'}});"
+            f"</script>{check}</body></html>")
+
+
+def deneb_fit() -> list[str]:
+    """Each Deneb chart drawn so far, alone at its visual's size: the drawing must fit inside it (DENEB_MARGIN)."""
+    problems = []
+    for key, (w, h, label) in CHARTS.items():
+        spec, rows = json.loads(key)
+        margin = DENEB_MARGIN if spec.get("width") == "container" else DENEB_FIXED_MARGIN
+        doc = vega_doc(spec, rows, FIT_CHECK.format(w=w - margin, h=h - margin))
+        problems += [f"{label} | {line}" for line in overflows(doc, (w, h))]
+    return problems
+
+
 def vega(rect: tuple[int, int, int, int], spec: dict, rows: list[dict]) -> str:
     """A Deneb visual drawn with Vega-Lite on the rows Deneb receives."""
-    spec = dict(spec, data={"values": rows})
     x, y, w, h = rect
-    doc = ("<!DOCTYPE html><html><head><meta charset='utf-8'>"
-           "<script src='https://cdn.jsdelivr.net/npm/vega@5'></script>"
-           "<script src='https://cdn.jsdelivr.net/npm/vega-lite@5'></script>"
-           "<script src='https://cdn.jsdelivr.net/npm/vega-embed@6'></script>"
-           "<style>html,body{margin:0;height:100%;background:transparent}#v{width:100%;height:100%}</style></head>"
-           f"<body><div id='v'></div><script>vegaEmbed('#v', {json.dumps(spec)}, {{actions:false, renderer:'svg'}});"
-           "</script></body></html>")
+    doc = vega_doc(spec, rows)
+    CHARTS.setdefault(json.dumps([spec, rows], sort_keys=True, default=str), (w, h, spec.get("description", "")[:40]))
     return (f"<iframe style='position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{h}px;border:0;' "
             f"allowtransparency='true' srcdoc=\"{html.escape(doc, quote=True)}\"></iframe>")
 
@@ -542,6 +564,9 @@ def main() -> int:
     print(f"sections 2-5 in {2 * len(groups)} tier and group views: " + ("no text cut" if not sections_cut
                                                                        else f"{len(sections_cut)} problem(s)"))
     cut += sections_cut
+    fit = deneb_fit()
+    print(f"Deneb charts ({len(CHARTS)} drawn): " + ("all inside their visuals" if not fit else f"{len(fit)} problem(s)"))
+    cut += fit
     failed += cut
     if failed:
         sys.exit("Render failed:\n  " + "\n  ".join(failed))

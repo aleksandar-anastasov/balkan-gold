@@ -3,7 +3,7 @@
   "data": {
     "name": "dataset"
   },
-  "description": "Home section 4. One row per city (DimCity[city]): rise since the first year with both a price index and a net wage; rows follow the Data tier. Fields: DimCity[city], In selected group, S4: city label, S4: apartments change, S4: wages change, S4: consumer prices change, S4: missing note, S4: is estimate. Green dot apartments (€), blue dot net wages, grey tick consumer prices; sorted by the gap (apartments minus wages), biggest on top; capitals without values: a quiet bottom row; estimates (All data: an All-data index, Tirana) as a hollow green dot. Tooltip field: Index basis note (blank except Bucharest).",
+  "description": "Home section 4. One row per city (DimCity[city]): rise since the first year with both a price index and a net wage; rows follow the Data tier. Fields: DimCity[city], In selected group, S4: city label, S4: apartments change, S4: wages change, S4: consumer prices change, S4: missing note, S4: is estimate. Green dot apartments (€), blue dot net wages, grey tick consumer prices; sorted by the gap (apartments minus wages), biggest on top; capitals without values: a quiet bottom row; estimates (All data: an All-data index, Tirana) as a hollow green dot. Tooltip field: Index basis note (blank except Bucharest). The consumer-prices tick is drawn above the dots; tooltip \"no consumer price index\" where there is none (Sarajevo, Podgorica); a change that rounds to 0 reads \"0%\".",
   "width": "container",
   "height": "container",
   "transform": [
@@ -13,6 +13,10 @@
     {
       "calculate": "isValid(datum['S4: apartments change']) ? datum['S4: apartments change'] - datum['S4: wages change'] : -1e9",
       "as": "Sort key"
+    },
+    {
+      "calculate": "isValid(datum['S4: consumer prices change']) ? format(datum['S4: consumer prices change'], '+.0%') : 'no consumer price index'",
+      "as": "Consumer prices text"
     }
   ],
   "encoding": {
@@ -76,48 +80,6 @@
     },
     {
       "mark": {
-        "type": "tick",
-        "color": "#5E6B62",
-        "thickness": 2,
-        "size": 14
-      },
-      "encoding": {
-        "x": {
-          "field": "S4: consumer prices change",
-          "type": "quantitative"
-        },
-        "tooltip": [
-          {
-            "field": "S4: city label",
-            "title": "City"
-          },
-          {
-            "field": "S4: apartments change",
-            "type": "quantitative",
-            "title": "Apartment prices (€)",
-            "format": "+.0%"
-          },
-          {
-            "field": "S4: wages change",
-            "type": "quantitative",
-            "title": "Net wages",
-            "format": "+.0%"
-          },
-          {
-            "field": "S4: consumer prices change",
-            "type": "quantitative",
-            "title": "Consumer prices",
-            "format": "+.0%"
-          },
-          {
-            "field": "Index basis note",
-            "title": "Index basis"
-          }
-        ]
-      }
-    },
-    {
-      "mark": {
         "type": "point",
         "filled": true,
         "size": 110,
@@ -147,10 +109,8 @@
             "format": "+.0%"
           },
           {
-            "field": "S4: consumer prices change",
-            "type": "quantitative",
-            "title": "Consumer prices",
-            "format": "+.0%"
+            "field": "Consumer prices text",
+            "title": "Consumer prices"
           },
           {
             "field": "Index basis note",
@@ -191,10 +151,8 @@
             "format": "+.0%"
           },
           {
-            "field": "S4: consumer prices change",
-            "type": "quantitative",
-            "title": "Consumer prices",
-            "format": "+.0%"
+            "field": "Consumer prices text",
+            "title": "Consumer prices"
           },
           {
             "field": "Index basis note",
@@ -212,6 +170,46 @@
     },
     {
       "mark": {
+        "type": "tick",
+        "color": "#5E6B62",
+        "thickness": 2,
+        "size": 18
+      },
+      "encoding": {
+        "x": {
+          "field": "S4: consumer prices change",
+          "type": "quantitative"
+        },
+        "tooltip": [
+          {
+            "field": "S4: city label",
+            "title": "City"
+          },
+          {
+            "field": "S4: apartments change",
+            "type": "quantitative",
+            "title": "Apartment prices (€)",
+            "format": "+.0%"
+          },
+          {
+            "field": "S4: wages change",
+            "type": "quantitative",
+            "title": "Net wages",
+            "format": "+.0%"
+          },
+          {
+            "field": "Consumer prices text",
+            "title": "Consumer prices"
+          },
+          {
+            "field": "Index basis note",
+            "title": "Index basis"
+          }
+        ]
+      }
+    },
+    {
+      "mark": {
         "type": "text",
         "dy": -11,
         "fontSize": 10,
@@ -223,11 +221,16 @@
           "type": "quantitative"
         },
         "text": {
-          "field": "S4: apartments change",
-          "type": "quantitative",
-          "format": "+.0%"
+          "field": "Label S4: apartments change",
+          "type": "nominal"
         }
-      }
+      },
+      "transform": [
+        {
+          "calculate": "!isValid(datum['S4: apartments change']) ? '' : abs(datum['S4: apartments change']) < 0.005 ? '0%' : format(datum['S4: apartments change'], '+.0%')",
+          "as": "Label S4: apartments change"
+        }
+      ]
     },
     {
       "mark": {
@@ -242,11 +245,16 @@
           "type": "quantitative"
         },
         "text": {
-          "field": "S4: wages change",
-          "type": "quantitative",
-          "format": "+.0%"
+          "field": "Label S4: wages change",
+          "type": "nominal"
         }
-      }
+      },
+      "transform": [
+        {
+          "calculate": "!isValid(datum['S4: wages change']) ? '' : abs(datum['S4: wages change']) < 0.005 ? '0%' : format(datum['S4: wages change'], '+.0%')",
+          "as": "Label S4: wages change"
+        }
+      ]
     },
     {
       "transform": [

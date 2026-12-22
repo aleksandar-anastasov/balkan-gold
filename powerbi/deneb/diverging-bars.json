@@ -3,7 +3,7 @@
   "data": {
     "name": "dataset"
   },
-  "description": "Home section 5. One row per city (DimCity[city]): the apartment price change over the group's common 12-month window, in euros (green) and in gold (gold). Fields: DimCity[city], In selected group, S5: € change, S5: gold change, S5: is estimate, S5: window label, S5: missing note, € level tier. Hollow bars: estimates (last two annual points); sorted by the € change, biggest on top; capitals without a change: a quiet bottom row. Tooltip field: Index basis note (blank except Bucharest).",
+  "description": "Home section 5. One row per city (DimCity[city]): the apartment price change over the group's common 12-month window, in euros (green) and in gold (gold). Fields: DimCity[city], In selected group, S5: € change, S5: gold change, S5: is estimate, S5: window label, S5: missing note, € level tier. Hollow bars: estimates (last two annual points); sorted by the € change, biggest on top; capitals without a change: a quiet bottom row. Tooltip field: Index basis note (blank except Bucharest). A change that rounds to 0 reads \"0%\" with a short tick on the zero line.",
   "width": "container",
   "height": "container",
   "transform": [
@@ -167,7 +167,11 @@
     {
       "transform": [
         {
-          "filter": "isValid(datum['Change']) && datum['Change'] >= 0"
+          "filter": "isValid(datum['Change']) && datum['Change'] >= 0.005"
+        },
+        {
+          "calculate": "!isValid(datum['Change']) ? '' : abs(datum['Change']) < 0.005 ? '0%' : format(datum['Change'], '+.0%')",
+          "as": "Label"
         }
       ],
       "mark": {
@@ -183,9 +187,8 @@
           "type": "quantitative"
         },
         "text": {
-          "field": "Change",
-          "type": "quantitative",
-          "format": "+.0%"
+          "field": "Label",
+          "type": "nominal"
         },
         "yOffset": {
           "field": "Measured",
@@ -203,7 +206,11 @@
     {
       "transform": [
         {
-          "filter": "isValid(datum['Change']) && datum['Change'] < 0"
+          "filter": "isValid(datum['Change']) && datum['Change'] <= -0.005"
+        },
+        {
+          "calculate": "!isValid(datum['Change']) ? '' : abs(datum['Change']) < 0.005 ? '0%' : format(datum['Change'], '+.0%')",
+          "as": "Label"
         }
       ],
       "mark": {
@@ -219,9 +226,8 @@
           "type": "quantitative"
         },
         "text": {
-          "field": "Change",
-          "type": "quantitative",
-          "format": "+.0%"
+          "field": "Label",
+          "type": "nominal"
         },
         "yOffset": {
           "field": "Measured",
@@ -248,6 +254,115 @@
           "type": "quantitative"
         },
         "y": null
+      }
+    },
+    {
+      "transform": [
+        {
+          "filter": "isValid(datum.Change) && abs(datum.Change) < 0.005"
+        }
+      ],
+      "mark": {
+        "type": "tick",
+        "orient": "vertical",
+        "thickness": 3,
+        "size": 11
+      },
+      "encoding": {
+        "x": {
+          "datum": 0,
+          "type": "quantitative"
+        },
+        "yOffset": {
+          "field": "Measured",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "in euros",
+              "in gold"
+            ],
+            "paddingOuter": 0.6
+          }
+        },
+        "color": {
+          "field": "Measured",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "in euros",
+              "in gold"
+            ],
+            "range": [
+              "#1F3A2E",
+              "#B08D57"
+            ]
+          },
+          "legend": null
+        },
+        "tooltip": [
+          {
+            "field": "city",
+            "title": "City"
+          },
+          {
+            "field": "S5: window label",
+            "title": "Window"
+          },
+          {
+            "field": "S5: € change",
+            "type": "quantitative",
+            "title": "In euros",
+            "format": "+.0%"
+          },
+          {
+            "field": "S5: gold change",
+            "type": "quantitative",
+            "title": "In gold",
+            "format": "+.0%"
+          },
+          {
+            "field": "€ level tier",
+            "title": "Tier"
+          },
+          {
+            "field": "Index basis note",
+            "title": "Index basis"
+          }
+        ]
+      }
+    },
+    {
+      "transform": [
+        {
+          "filter": "isValid(datum.Change) && abs(datum.Change) < 0.005"
+        }
+      ],
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "dx": 6,
+        "fontSize": 10,
+        "color": "#3E4B43"
+      },
+      "encoding": {
+        "x": {
+          "datum": 0,
+          "type": "quantitative"
+        },
+        "yOffset": {
+          "field": "Measured",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "in euros",
+              "in gold"
+            ],
+            "paddingOuter": 0.6
+          }
+        },
+        "text": {
+          "value": "0%"
+        }
       }
     },
     {

@@ -3,7 +3,7 @@
   "data": {
     "name": "dataset"
   },
-  "description": "Home section 6. Rows: 'Group'[Group] (All capitals left out). Fields: 'Group'[Group], 'Group'[Group order], S6: block, S6: row label, S6: is member, S6: gold change, S6: salaries change. Median change since the base year in gold and in salaries per group: members solid, the rest lighter, in pairs (EU / non-EU, NATO / non-NATO, uses the euro / non-euro). Official data for all capitals: set the Group filter's Edit interactions to None on this visual.",
+  "description": "Home section 6. Rows: 'Group'[Group] (All capitals left out). Fields: 'Group'[Group], 'Group'[Group order], S6: block, S6: row label, S6: is member, S6: gold change, S6: salaries change. Median change since the base year in gold and in salaries per group: members solid, the rest lighter, in pairs (EU / non-EU, NATO / non-NATO, uses the euro / non-euro). Official data for all capitals: set the Group filter's Edit interactions to None on this visual. Fixed widths (170 + 280 + 280 + 2 × 24) keep the drawing inside the 944 × 520 visual (autosize fit does not apply to side-by-side views); a change that rounds to 0 reads \"0%\" with a short tick on the zero line.",
   "transform": [
     {
       "filter": "isValid(datum['S6: block'])"
@@ -11,7 +11,7 @@
   ],
   "hconcat": [
     {
-      "width": 190,
+      "width": 170,
       "height": 330,
       "title": {
         "text": " ",
@@ -44,7 +44,7 @@
       }
     },
     {
-      "width": 300,
+      "width": 280,
       "height": 330,
       "title": {
         "text": "In gold, since the base year",
@@ -81,7 +81,9 @@
               "axis": {
                 "format": "+.0%",
                 "labelExpr": "datum.value === 0 ? '0' : datum.label",
-                "tickCount": 5
+                "labelOverlap": "greedy",
+                "labelFlush": true,
+                "tickCount": 4
               }
             },
             "opacity": {
@@ -114,7 +116,11 @@
         {
           "transform": [
             {
-              "filter": "isValid(datum['S6: gold change']) && datum['S6: gold change'] >= 0"
+              "filter": "isValid(datum['S6: gold change']) && datum['S6: gold change'] >= 0.005"
+            },
+            {
+              "calculate": "!isValid(datum['S6: gold change']) ? '' : abs(datum['S6: gold change']) < 0.005 ? '0%' : format(datum['S6: gold change'], '+.0%')",
+              "as": "Label"
             }
           ],
           "mark": {
@@ -130,16 +136,19 @@
               "type": "quantitative"
             },
             "text": {
-              "field": "S6: gold change",
-              "type": "quantitative",
-              "format": "+.0%"
+              "field": "Label",
+              "type": "nominal"
             }
           }
         },
         {
           "transform": [
             {
-              "filter": "isValid(datum['S6: gold change']) && datum['S6: gold change'] < 0"
+              "filter": "isValid(datum['S6: gold change']) && datum['S6: gold change'] <= -0.005"
+            },
+            {
+              "calculate": "!isValid(datum['S6: gold change']) ? '' : abs(datum['S6: gold change']) < 0.005 ? '0%' : format(datum['S6: gold change'], '+.0%')",
+              "as": "Label"
             }
           ],
           "mark": {
@@ -155,9 +164,8 @@
               "type": "quantitative"
             },
             "text": {
-              "field": "S6: gold change",
-              "type": "quantitative",
-              "format": "+.0%"
+              "field": "Label",
+              "type": "nominal"
             }
           }
         },
@@ -174,11 +182,79 @@
             },
             "y": null
           }
+        },
+        {
+          "transform": [
+            {
+              "filter": "isValid(datum['S6: gold change']) && abs(datum['S6: gold change']) < 0.005"
+            }
+          ],
+          "mark": {
+            "type": "tick",
+            "orient": "vertical",
+            "thickness": 3,
+            "size": 18,
+            "color": "#B08D57"
+          },
+          "encoding": {
+            "x": {
+              "datum": 0,
+              "type": "quantitative"
+            },
+            "opacity": {
+              "condition": {
+                "test": "datum['S6: is member'] === 1",
+                "value": 1
+              },
+              "value": 0.45
+            },
+            "tooltip": [
+              {
+                "field": "S6: row label",
+                "title": "Group"
+              },
+              {
+                "field": "S6: gold change",
+                "type": "quantitative",
+                "title": "Change in gold",
+                "format": "+.0%"
+              },
+              {
+                "field": "S6: salaries change",
+                "type": "quantitative",
+                "title": "Change in salaries",
+                "format": "+.0%"
+              }
+            ]
+          }
+        },
+        {
+          "transform": [
+            {
+              "filter": "isValid(datum['S6: gold change']) && abs(datum['S6: gold change']) < 0.005"
+            }
+          ],
+          "mark": {
+            "type": "text",
+            "align": "left",
+            "dx": 6,
+            "fontSize": 11,
+            "color": "#1E2B24"
+          },
+          "encoding": {
+            "x": {
+              "datum": 0,
+              "type": "quantitative"
+            },
+            "text": {
+              "value": "0%"
+            }
+          }
         }
       ]
     },
     {
-      "width": 300,
+      "width": 280,
       "height": 330,
       "title": {
         "text": "In salaries, since the base year",
@@ -215,7 +291,9 @@
               "axis": {
                 "format": "+.0%",
                 "labelExpr": "datum.value === 0 ? '0' : datum.label",
-                "tickCount": 5
+                "labelOverlap": "greedy",
+                "labelFlush": true,
+                "tickCount": 4
               }
             },
             "opacity": {
@@ -248,7 +326,11 @@
         {
           "transform": [
             {
-              "filter": "isValid(datum['S6: salaries change']) && datum['S6: salaries change'] >= 0"
+              "filter": "isValid(datum['S6: salaries change']) && datum['S6: salaries change'] >= 0.005"
+            },
+            {
+              "calculate": "!isValid(datum['S6: salaries change']) ? '' : abs(datum['S6: salaries change']) < 0.005 ? '0%' : format(datum['S6: salaries change'], '+.0%')",
+              "as": "Label"
             }
           ],
           "mark": {
@@ -264,16 +346,19 @@
               "type": "quantitative"
             },
             "text": {
-              "field": "S6: salaries change",
-              "type": "quantitative",
-              "format": "+.0%"
+              "field": "Label",
+              "type": "nominal"
             }
           }
         },
         {
           "transform": [
             {
-              "filter": "isValid(datum['S6: salaries change']) && datum['S6: salaries change'] < 0"
+              "filter": "isValid(datum['S6: salaries change']) && datum['S6: salaries change'] <= -0.005"
+            },
+            {
+              "calculate": "!isValid(datum['S6: salaries change']) ? '' : abs(datum['S6: salaries change']) < 0.005 ? '0%' : format(datum['S6: salaries change'], '+.0%')",
+              "as": "Label"
             }
           ],
           "mark": {
@@ -289,9 +374,8 @@
               "type": "quantitative"
             },
             "text": {
-              "field": "S6: salaries change",
-              "type": "quantitative",
-              "format": "+.0%"
+              "field": "Label",
+              "type": "nominal"
             }
           }
         },
@@ -308,11 +392,79 @@
             },
             "y": null
           }
+        },
+        {
+          "transform": [
+            {
+              "filter": "isValid(datum['S6: salaries change']) && abs(datum['S6: salaries change']) < 0.005"
+            }
+          ],
+          "mark": {
+            "type": "tick",
+            "orient": "vertical",
+            "thickness": 3,
+            "size": 18,
+            "color": "#3D6A8A"
+          },
+          "encoding": {
+            "x": {
+              "datum": 0,
+              "type": "quantitative"
+            },
+            "opacity": {
+              "condition": {
+                "test": "datum['S6: is member'] === 1",
+                "value": 1
+              },
+              "value": 0.45
+            },
+            "tooltip": [
+              {
+                "field": "S6: row label",
+                "title": "Group"
+              },
+              {
+                "field": "S6: gold change",
+                "type": "quantitative",
+                "title": "Change in gold",
+                "format": "+.0%"
+              },
+              {
+                "field": "S6: salaries change",
+                "type": "quantitative",
+                "title": "Change in salaries",
+                "format": "+.0%"
+              }
+            ]
+          }
+        },
+        {
+          "transform": [
+            {
+              "filter": "isValid(datum['S6: salaries change']) && abs(datum['S6: salaries change']) < 0.005"
+            }
+          ],
+          "mark": {
+            "type": "text",
+            "align": "left",
+            "dx": 6,
+            "fontSize": 11,
+            "color": "#1E2B24"
+          },
+          "encoding": {
+            "x": {
+              "datum": 0,
+              "type": "quantitative"
+            },
+            "text": {
+              "value": "0%"
+            }
+          }
         }
       ]
     }
   ],
-  "spacing": 28,
+  "spacing": 24,
   "config": {
     "font": "Segoe UI",
     "background": "transparent",
@@ -351,5 +503,15 @@
     "axisY": {
       "grid": false
     }
+  },
+  "autosize": {
+    "type": "pad",
+    "contains": "padding"
+  },
+  "padding": {
+    "left": 4,
+    "right": 8,
+    "top": 4,
+    "bottom": 4
   }
 }
