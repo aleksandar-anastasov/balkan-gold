@@ -4,10 +4,10 @@
   "position": {
     "x": 1184,
     "y": 24,
-    "z": 8000,
+    "z": 9250,
     "height": 36,
     "width": 200,
-    "tabOrder": 1000
+    "tabOrder": 2000
   },
   "visual": {
     "visualType": "advancedSlicerVisual",
@@ -528,6 +528,19 @@
               "expr": {
                 "Literal": {
                   "Value": "100D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Choose Official data or All data'"
                 }
               }
             }

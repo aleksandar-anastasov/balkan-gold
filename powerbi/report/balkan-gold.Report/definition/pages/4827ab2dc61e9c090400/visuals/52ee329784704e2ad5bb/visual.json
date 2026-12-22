@@ -533,6 +533,19 @@
             }
           }
         }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Choose Official data or All data'"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "syncGroup": {

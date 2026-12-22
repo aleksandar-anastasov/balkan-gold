@@ -4,10 +4,10 @@
   "position": {
     "x": 700.08318949357465,
     "y": 6487.9310687961943,
-    "z": 55000,
+    "z": 46250,
     "height": 24.323131961257126,
     "width": 142.76620933781356,
-    "tabOrder": 9002
+    "tabOrder": 2500
   },
   "visual": {
     "visualType": "actionButton",
@@ -107,7 +107,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'BTN Footer City profile Button'"
+                  "Value": "'BTN Footer Q&A Button'"
                 }
               }
             }
@@ -151,7 +151,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'City profile'"
+                  "Value": "'Questions & answers'"
                 }
               }
             }

@@ -4,10 +4,10 @@
   "position": {
     "x": 56,
     "y": 492,
-    "z": 1000,
+    "z": 7500,
     "height": 324,
     "width": 944,
-    "tabOrder": 9000
+    "tabOrder": 0
   },
   "visual": {
     "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",

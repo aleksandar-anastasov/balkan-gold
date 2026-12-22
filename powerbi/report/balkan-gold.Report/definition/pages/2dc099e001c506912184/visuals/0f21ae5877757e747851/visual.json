@@ -7,7 +7,7 @@
     "z": 8000,
     "height": 40,
     "width": 1328,
-    "tabOrder": 4006
+    "tabOrder": 2000
   },
   "visual": {
     "visualType": "advancedSlicerVisual",
@@ -336,6 +336,19 @@
               "expr": {
                 "Literal": {
                   "Value": "100D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Choose a capital'"
                 }
               }
             }

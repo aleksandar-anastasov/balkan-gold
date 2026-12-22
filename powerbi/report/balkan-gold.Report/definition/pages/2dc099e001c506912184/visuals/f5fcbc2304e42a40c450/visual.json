@@ -4,10 +4,10 @@
   "position": {
     "x": 55.795261032793611,
     "y": 747.03655049462554,
-    "z": 0,
+    "z": 7250,
     "height": 424.66393119404029,
     "width": 1327.7205634655518,
-    "tabOrder": 4008
+    "tabOrder": 0
   },
   "visual": {
     "visualType": "tableEx",
@@ -152,6 +152,23 @@
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "DimCity"
+                  }
+                },
+                "Property": "city"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
       }
     },
     "objects": {
@@ -780,7 +797,18 @@
             "showFilterRestatementButton": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
+                }
+              }
+            },
+            "foreground": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5E6B62'"
+                    }
+                  }
                 }
               }
             }
@@ -815,5 +843,135 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "6923368c6ad8782bb120",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DimCity"
+              }
+            },
+            "Property": "city"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "b76b6be16bd282a1cadd",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Compare table: kg then"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "bae59c15baea0304eb77",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Compare table: kg now"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "3f773f78c4837c4ecb07",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Compare table: years then"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "740e96204a39ce9c0848",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Compare table: years now"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "70a0db996d2e849e1527",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Compare table: 12 months in €"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "c54e563f7593943bce98",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Compare table: 12 months in gold"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "c3180eb256675d00ccb2",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Compare table: in gold since base year"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "781acd4c73100a503be8",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Compare table: confidence"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
   }
 }

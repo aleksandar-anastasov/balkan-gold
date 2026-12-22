@@ -7,7 +7,7 @@
     "z": 53500,
     "height": 23.203791469194314,
     "width": 74,
-    "tabOrder": 9003
+    "tabOrder": 9500
   },
   "visual": {
     "visualType": "actionButton",
@@ -151,7 +151,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Sources: open sources and licences'"
+                  "Value": "'Questions: open questions and answers'"
                 }
               }
             }

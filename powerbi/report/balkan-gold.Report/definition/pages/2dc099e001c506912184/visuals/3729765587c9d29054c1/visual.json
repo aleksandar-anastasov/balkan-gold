@@ -4,10 +4,10 @@
   "position": {
     "x": 56,
     "y": 372,
-    "z": 1000,
+    "z": 7500,
     "height": 360,
     "width": 1328,
-    "tabOrder": 4007
+    "tabOrder": 1000
   },
   "visual": {
     "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
@@ -318,6 +318,17 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            },
+            "foreground": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5E6B62'"
+                    }
+                  }
                 }
               }
             }

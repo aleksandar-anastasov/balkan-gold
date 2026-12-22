@@ -4,10 +4,10 @@
   "position": {
     "x": 700.54049963396426,
     "y": 6458.8180873332012,
-    "z": 54000,
+    "z": 46500,
     "height": 23.764648217671354,
     "width": 142.58788930602813,
-    "tabOrder": 9001
+    "tabOrder": 2750
   },
   "visual": {
     "visualType": "actionButton",
@@ -107,7 +107,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'BTN Footer City profile Button'"
+                  "Value": "'BTN Footer Compare all capitals Button'"
                 }
               }
             }
@@ -151,7 +151,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'City profile'"
+                  "Value": "'Compare all capitals'"
                 }
               }
             }
