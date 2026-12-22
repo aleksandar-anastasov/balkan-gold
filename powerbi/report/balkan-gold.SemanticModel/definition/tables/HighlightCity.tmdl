@@ -1,9 +1,9 @@
 table HighlightCity
-	lineageTag: 84abc6c3-9a15-4c84-873c-3874e009be54
+	lineageTag: 781f35b3-8fc1-4b61-a94d-bfa88cb8344b
 
 	column city
 		dataType: string
-		lineageTag: 8b0eab1c-1b8d-43fc-8144-e65225bd1748
+		lineageTag: 1ec54327-5ab8-4a59-a409-602b3525be38
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [city]
@@ -13,7 +13,7 @@ table HighlightCity
 		dataType: int64
 		isHidden
 		formatString: 0
-		lineageTag: fb2a253a-c3b1-42b2-a5cf-defc50322192
+		lineageTag: aceda722-c200-41a6-8363-7daef2650010
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [city_sort]

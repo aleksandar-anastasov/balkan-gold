@@ -1,9 +1,9 @@
 table 'Index view'
-	lineageTag: 3f57fafd-1236-4eeb-b814-d2df69f40139
+	lineageTag: 5ec8dc43-ff3f-4951-8454-2fca9193a788
 
 	column 'Index view'
 		dataType: string
-		lineageTag: 9edb4545-7071-40c4-974f-78cb5059649f
+		lineageTag: 701bf948-6842-43c2-a882-32b6bc05519c
 		summarizeBy: none
 		sourceColumn: [Value1]
 		sortByColumn: 'Index view Order'
@@ -14,7 +14,7 @@ table 'Index view'
 	column 'Index view Fields'
 		dataType: string
 		isHidden
-		lineageTag: 810a4830-8e27-4c65-a08b-6a4476f75a7e
+		lineageTag: ac0b3ffd-5591-4b8e-95a4-18862a546909
 		summarizeBy: none
 		sourceColumn: [Value2]
 		sortByColumn: 'Index view Order'
@@ -29,7 +29,7 @@ table 'Index view'
 		dataType: int64
 		isHidden
 		formatString: 0
-		lineageTag: 0f5ca475-33d1-40db-aefe-0382ab5d2eec
+		lineageTag: a15f0ddd-a98f-4cca-b735-3a5b312e49bf
 		summarizeBy: none
 		sourceColumn: [Value3]
 
