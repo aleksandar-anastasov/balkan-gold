@@ -45,7 +45,7 @@ SECTION_2 = SECTION_1 + SECTION_HEIGHT
 FOOTER_TOP = SECTION_1 + SECTION_HEIGHT * 6
 
 # Positions (x, y, width, height), as in powerbi/home.md.
-FIRST_SCREEN = {"brand": (56, 24, 360, 32), "top links": (1150, 28, 182, 24), "intro": (56, 180, 760, 360),
+FIRST_SCREEN = {"brand": (56, 24, 360, 32), "top links": (1120, 28, 212, 24), "intro": (56, 180, 760, 360),
                 "strip": (56, 626, 1328, 176), "questions": (56, 860, 1328, 572)}
 # The one Data tier toggle and Group filter of the story, over the questions block's top right.
 Q_TOGGLE, Q_GROUP = (1012, 886, 200, 36), (1220, 882, 178, 36)
@@ -59,8 +59,10 @@ SECTION2 = {"header": (56, T + 40, 1000, 80), "chart": (56, T + 136, 944, 520), 
             "panel": (1040, T + 136, 344, 216), "legend": (1040, T + 376, 344, 160), "showing": (1040, T + 64, 344, 32)}
 FOOTER = (0, FOOTER_TOP + 30, WIDTH, 350)  # as built in Desktop
 DUMBBELL = json.loads((r0.ROOT_DIR / "powerbi" / "deneb" / "dumbbell.json").read_text(encoding="utf-8"))
-BUTTONS = {"Cities": (1226, 28, 44, 24), "Sources": (1274, 28, 58, 24), "Pick your city": (56, 480, 188, 52),
-           "City profile": (700, FOOTER_TOP + 120, 78, 24), "Sources and licences": (916, FOOTER_TOP + 121, 140, 24),
+BUTTONS = {"Compare": (1120, 28, 66, 24), "Cities": (1190, 28, 44, 24), "FAQ": (1238, 28, 32, 24),
+           "Sources": (1274, 28, 58, 24), "Pick your city": (56, 480, 188, 52),
+           "City profile": (700, FOOTER_TOP + 120, 78, 24), "Compare all capitals": (700, FOOTER_TOP + 148, 134, 24),
+           "Questions & answers": (700, FOOTER_TOP + 176, 140, 24), "Sources and licences": (916, FOOTER_TOP + 121, 140, 24),
            "How we calculate": (916, FOOTER_TOP + 148, 124, 25), "About this project": (1134, FOOTER_TOP + 120, 129, 24)}
 
 
@@ -144,7 +146,8 @@ def footer(gold_date, post_url: str | None = None, linkedin_url: str | None = No
             "line-height:16px;white-space:nowrap;'><span style='width:7px;height:7px;border-radius:50%;background:#6FCF97;"
             f"margin-right:7px;flex:none;'></span>Data as of {gold_date.day} {gold_date:%b %Y}</div></div>"
             f"<div style='{column}left:704px;'><div style='{head}'>EXPLORE</div><div style='margin-top:16px;'>"
-            f"<span style='{link}'>City profile</span></div></div>"
+            f"<span style='{link}'>City profile</span><span style='{link}'>Compare all capitals</span>"
+            f"<span style='{link}'>Questions &amp; answers</span></div></div>"
             f"<div style='{column}left:924px;'><div style='{head}'>ABOUT THE DATA</div><div style='margin-top:16px;'>"
             f"<span style='{link}'>Sources and licences</span><span style='{link}'>How we calculate</span></div></div>"
             f"<div style='{column}left:1144px;'><div style='{head}'>PROJECT</div><div style='margin-top:16px;'>"

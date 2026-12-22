@@ -109,8 +109,17 @@ def dependencies(bodies: dict[str, str]) -> dict[str, set[str]]:
     return closure
 
 
+# Pages whose kit exists but which the saved report may not have yet: their measures are audited as if shown.
+PLANNED = {
+    "FAQ": ["HTML page faq", "HTML page faq content"],
+    "Compare all capitals": ["HTML page compare", "HTML compare answer", "HTML compare showing", "HTML compare chart header",
+                             "HTML compare table header", "HTML compare table note", "Compare chart: label",
+                             "Compare chart: base label", "Compare table: confidence"],
+}
+
+
 def reach() -> dict[str, set[str]]:
-    """measure → the places it is shown."""
+    """measure → the places it is shown (the report's pages, plus PLANNED pages not in the report yet)."""
     bodies = {m["name"]: "\n".join(m["body"]) for m in parse(MEASURES.read_text(encoding="utf-8"))}
     deps = dependencies(bodies)
     shown = defaultdict(set)
@@ -125,6 +134,12 @@ def reach() -> dict[str, set[str]]:
             for n in names:
                 for m in {n} | deps.get(n, set()):
                     shown[m].add(place)
+    built = {page["displayName"] for page in load()}
+    for place, names in PLANNED.items():
+        if place not in built:
+            for n in names:
+                for m in {n} | deps.get(n, set()):
+                    shown[m].add(f"{place} (kit)")
     return shown
 
 

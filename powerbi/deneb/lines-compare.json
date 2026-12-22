@@ -1,0 +1,264 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Compare all capitals. Rows: DimCity[city], DimDate[QuarterStart]. Values: Compare chart: price in gold, Compare chart: highlight, Compare chart: estimate, Compare chart: label, Compare chart: base label, Index source label, Confidence. Price in gold per capital and quarter (base-year average = 100): the capital chosen in the page's picker in gold with its end label, the others grey; dashed lines are estimates (All data); the dashed gold rule is the base-year average.",
+  "data": {
+    "name": "dataset"
+  },
+  "width": "container",
+  "height": "container",
+  "padding": {
+    "left": 4,
+    "top": 8,
+    "right": 12,
+    "bottom": 4
+  },
+  "autosize": {
+    "type": "fit",
+    "contains": "padding"
+  },
+  "transform": [
+    {
+      "filter": "isValid(datum['Compare chart: price in gold'])"
+    },
+    {
+      "joinaggregate": [
+        {
+          "op": "max",
+          "field": "QuarterStart",
+          "as": "LastQuarter"
+        }
+      ],
+      "groupby": [
+        "city"
+      ]
+    }
+  ],
+  "encoding": {
+    "x": {
+      "field": "QuarterStart",
+      "type": "temporal",
+      "title": null,
+      "scale": {
+        "padding": 0
+      },
+      "axis": {
+        "format": "%Y",
+        "tickCount": {
+          "interval": "year",
+          "step": 2
+        },
+        "labelOverlap": true,
+        "grid": false
+      }
+    },
+    "y": {
+      "field": "Compare chart: price in gold",
+      "type": "quantitative",
+      "scale": {
+        "zero": false,
+        "nice": true
+      },
+      "title": "Base-year average = 100"
+    }
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "rule",
+        "color": "#B08D57",
+        "strokeDash": [
+          4,
+          4
+        ],
+        "strokeWidth": 1
+      },
+      "encoding": {
+        "x": null,
+        "y": {
+          "datum": 100
+        }
+      }
+    },
+    {
+      "transform": [
+        {
+          "filter": "datum['Compare chart: highlight'] != 1"
+        }
+      ],
+      "mark": {
+        "type": "line",
+        "color": "#B9BFB7",
+        "strokeWidth": 1.3,
+        "interpolate": "monotone"
+      },
+      "encoding": {
+        "detail": {
+          "field": "city"
+        },
+        "strokeDash": {
+          "field": "Compare chart: estimate",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              0,
+              1
+            ],
+            "range": [
+              [
+                1,
+                0
+              ],
+              [
+                4,
+                3
+              ]
+            ]
+          },
+          "legend": null
+        }
+      }
+    },
+    {
+      "transform": [
+        {
+          "filter": "datum['Compare chart: highlight'] == 1"
+        }
+      ],
+      "mark": {
+        "type": "line",
+        "color": "#B08D57",
+        "strokeWidth": 3,
+        "interpolate": "monotone"
+      },
+      "encoding": {
+        "strokeDash": {
+          "field": "Compare chart: estimate",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              0,
+              1
+            ],
+            "range": [
+              [
+                1,
+                0
+              ],
+              [
+                6,
+                4
+              ]
+            ]
+          },
+          "legend": null
+        }
+      }
+    },
+    {
+      "transform": [
+        {
+          "filter": "datum['Compare chart: highlight'] == 1 && time(datum.QuarterStart) == time(datum.LastQuarter)"
+        }
+      ],
+      "mark": {
+        "type": "circle",
+        "color": "#B08D57",
+        "size": 46,
+        "opacity": 1
+      }
+    },
+    {
+      "transform": [
+        {
+          "filter": "datum['Compare chart: highlight'] == 1 && time(datum.QuarterStart) == time(datum.LastQuarter)"
+        }
+      ],
+      "mark": {
+        "type": "text",
+        "align": "right",
+        "baseline": "bottom",
+        "dx": -4,
+        "dy": -8,
+        "fontSize": 13,
+        "fontWeight": 600,
+        "color": "#1F3A2E"
+      },
+      "encoding": {
+        "text": {
+          "field": "Compare chart: label"
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "point",
+        "size": 60,
+        "opacity": 0,
+        "filled": true
+      },
+      "encoding": {
+        "tooltip": [
+          {
+            "field": "city",
+            "title": "Capital"
+          },
+          {
+            "field": "QuarterStart",
+            "type": "temporal",
+            "title": "Quarter",
+            "format": "%Y Q%q"
+          },
+          {
+            "field": "Compare chart: price in gold",
+            "type": "quantitative",
+            "title": "Price in gold",
+            "format": ".0f"
+          },
+          {
+            "field": "Compare chart: label",
+            "title": "Change since base year"
+          },
+          {
+            "field": "Compare chart: base label",
+            "title": "Base"
+          },
+          {
+            "field": "Index source label",
+            "title": "Source"
+          },
+          {
+            "field": "Confidence",
+            "title": "Confidence"
+          }
+        ]
+      }
+    }
+  ],
+  "config": {
+    "font": "Segoe UI",
+    "background": "transparent",
+    "view": {
+      "stroke": null
+    },
+    "axis": {
+      "labelColor": "#5E6B62",
+      "titleColor": "#5E6B62",
+      "labelFontSize": 12,
+      "titleFontSize": 12,
+      "titleFontWeight": "normal",
+      "gridColor": "#E8E1D2",
+      "domain": false,
+      "ticks": false,
+      "labelPadding": 8
+    },
+    "axisY": {
+      "gridDash": [
+        2,
+        3
+      ]
+    },
+    "text": {
+      "font": "Segoe UI"
+    }
+  }
+}

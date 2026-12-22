@@ -13,7 +13,8 @@ on the page passes. A blank measure is shown as "(blank)" and matches an expecte
 
 Covered: the Home strip; Q1–Q6 (opening, lines 1 and 2) in Official / All data × All capitals / EU; the headers and
 conclusions of sections 1–6 with their key medians; the section 5 chart against the common window; the City
-profile for Skopje and Belgrade (Official) and Tirana (All data).
+profile for Skopje and Belgrade (Official) and Tirana (All data); the Compare all capitals page (header texts in both
+tiers, eight table cells); every live number in the FAQ answers.
 """
 
 from __future__ import annotations
@@ -29,6 +30,11 @@ PROFILE_FIELDS = ["Profile: sentence", "Profile: kg value", "Profile: years valu
                   "Profile: rank value"]
 QUESTION_FIELDS = [f"Q{n}: {part}" for n in range(1, 7) for part in ("opening", "line 1", "line 2")]
 HOME_FIELDS = [f"Home: strip {part} {n}" for n in (1, 2, 3) for part in ("number", "line", "note")]
+COMPARE_CELLS = [("Official", "Belgrade", "Compare table: kg now"), ("Official", "Skopje", "Compare table: kg now"),
+                 ("Official", "Bucharest", "Compare table: in gold since base year"),
+                 ("Official", "Sarajevo", "Compare table: 12 months in €"), ("Official", "Tirana", "Compare table: confidence"),
+                 ("All data", "Tirana", "Compare table: 12 months in €"), ("All data", "Pristina", "Compare table: kg now"),
+                 ("All data", "Athens", "Compare table: years now")]
 
 
 def dax_string(text: str) -> str:
@@ -153,6 +159,26 @@ def build() -> str:
             field, kind = profile_spec[column]
             checks.add(f"Profile {tier} · {city} · {column}", column, filters(tier, highlight=city),
                        values.get(field), kind)
+
+    # Compare all capitals: the header texts in both tiers (Skopje chosen, the picker's default), and a few table cells,
+    # numbers and the "—" of a missing value.
+    for tier in ch.V11_TIERS:
+        view = ch.v11_compare(data, result, tier)
+        for column, key, kind in ch.V11_COMPARE_COLUMNS:
+            checks.add(f"Compare {tier} · {column}", column, filters(tier, highlight="Skopje"), view.get(key), kind)
+    compare_rows = ch.v11_compare_rows(result)
+    compare_spec = {column: (field, kind) for column, field, kind in ch.V11_COMPARE_CITY_COLUMNS}
+    for tier, city, column in COMPARE_CELLS:
+        field, kind = compare_spec[column]
+        value = compare_rows[f"{tier} · {city}"].get(field)
+        city_filter = f"TREATAS ( {{ {dax_string(city)} }}, DimCity[city] )"
+        checks.add(f"Compare table {tier} · {city} · {column}", column, filters(tier) + [city_filter],
+                   "—" if value is None else value, "text" if value is None else kind)
+
+    # Questions & answers: every live number in the answers (always Official data).
+    faq = ch.v11_faq(result)
+    for column, key, kind in ch.V11_FAQ_COLUMNS:
+        checks.add(f"FAQ · {column}", column, [], faq.get(key), kind)
 
     union = ",\n        ".join(checks.rows)
     return (

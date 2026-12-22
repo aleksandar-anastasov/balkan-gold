@@ -73,7 +73,8 @@ Each guide gives positions on the 1440 × 810 canvas, visual by visual.
 - `page-a3.md`: page A3 (index since 2010): the highlight and view slicers, the SVG line chart and the change panel.
 - `page-a4.md`: page A4 (gold vs salaries): the SVG scatter and the "one apartment, four prices" panel.
 - `page-a5.md`: page A5 (sources & methodology): the sources table and "How to read this dashboard".
-- `home.md`: version 1.1, one long story page (first screen, questions, section 1, placeholders for sections 2–6, footer) and four hidden pages: positions, buttons, interactions, sync, page view (Fit to width). Previews in `preview/home_*.png` (`python powerbi/preview/render_home.py`).
+- `home.md`: version 1.1, one long story page (first screen, questions, section 1, placeholders for sections 2–6, footer) and six hidden pages: positions, buttons, interactions, sync, page view (Fit to width). Previews in `preview/home_*.png` (`python powerbi/preview/render_home.py`).
+- `city-profile.md`: City profile, How we calculate, About this project. `faq.md`: Questions & answers (accordion, live numbers). `compare.md`: Compare all capitals (chart of every capital, sortable table; launch switch `Show compare page`). Previews by `python powerbi/preview/render_hidden.py`.
 - `page-0.md`, `page-1.md`: the earlier multi-page layout of version 1.1, replaced by `home.md`. `page-0.md` still holds the no-scrollbar rule (section 2) and the toggle and group filter settings (section 5).
 
 ## 6. Theme (`theme/`)

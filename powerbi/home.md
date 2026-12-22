@@ -1,6 +1,6 @@
 # Home: the story page
 
-Version 1.1 is one long page plus four hidden pages. Home holds the first screen, "Start with a question", one section per question (sections 1–6) and the footer. The hidden pages (City profile, Sources and licences, How we calculate, About this project) open from the top links and the footer. This replaces the pages 1–8 of `page-0.md` and `page-1.md`.
+Version 1.1 is one long page plus six hidden pages. Home holds the first screen, "Start with a question", one section per question (sections 1–6) and the footer. The hidden pages (City profile, Compare all capitals, Questions & answers, Sources and licences, How we calculate, About this project) open from the top links and the footer. This replaces the pages 1–8 of `page-0.md` and `page-1.md`.
 
 Before you start, the model must be set up as in `README.md`, with this version's `dax/measures.tmdl` applied (351 measures; it also carries the `Page question` table with the shorter question titles) and refreshed.
 
@@ -25,7 +25,7 @@ Run `python powerbi/preview/render_home.py` to redraw them. It stops if a mirror
 
 ```
  y     0 ┌──────────────────────────────────────────────────────────────┐
-         │ [2D] 2DATAiL (● Updated …)               Questions Cities Sources │  first screen
+         │ [2D] 2DATAiL (● Updated …)          Compare Cities FAQ Sources │  first screen
    180   │ eyebrow, headline, subline, (Pick your city →) or scroll down ↓   │  map image on the right
    626   │ 3.1 → 1.6 kg  │ 15.5 → 14.1 years │ +13% € · −16% gold          │  strip (always Official)
    860   │ Start with a question          [Official|All data] [Group ▾]     │  the one toggle and filter
@@ -57,7 +57,7 @@ Final positions (x, y, w, h), top to bottom. The sections below give each visual
 | Map | Image | `assets/bg_home.png`, scaling Fit, at the back (its bottom 53 px sit under the band) | 0 | 0 | 1440 | 863 |
 | Band | Rectangle | fill #FBF8F2, no border, behind the questions | 0 | 810 | 1440 | 640 |
 | Brand | HTML Content | `HTML home brand` | 56 | 24 | 360 | 32 |
-| Top links | HTML Content | `HTML home top links` | 1150 | 28 | 182 | 24 |
+| Top links | HTML Content | `HTML home top links` | 1120 | 28 | 212 | 24 |
 | Intro | HTML Content | `HTML home intro` | 56 | 180 | 760 | 360 |
 | Strip | HTML Content | `HTML home strip` | 56 | 626 | 1328 | 176 |
 | Questions | HTML Content | `HTML home questions` | 56 | 860 | 1328 | 572 |
@@ -100,10 +100,14 @@ Final positions (x, y, w, h), top to bottom. The sections below give each visual
 | S6 joins | HTML Content | `HTML section 6 joins` | 1040 | 5636 | 344 | 400 |
 | S6 conclusion | HTML Content | `HTML section 6 conclusion` | 56 | 6164 | 944 | 88 |
 | Footer | HTML Content | `HTML story footer`, Allow opening URLs on | 0 | 6340 | 1440 | 350 |
-| Button: Cities | Blank button | Page navigation → City profile | 1226 | 28 | 44 | 24 |
+| Button: Compare | Blank button | Page navigation, Destination fx = `Nav: compare destination` | 1120 | 28 | 66 | 24 |
+| Button: Cities | Blank button | Page navigation → City profile | 1190 | 28 | 44 | 24 |
+| Button: FAQ | Blank button | Page navigation → FAQ | 1238 | 28 | 32 | 24 |
 | Button: Sources | Blank button | Page navigation → Sources and licences | 1274 | 28 | 58 | 24 |
 | Button: Pick your city | Blank button | Page navigation → City profile | 56 | 480 | 188 | 52 |
 | Button: City profile | Blank button | Page navigation → City profile | 700 | 6430 | 78 | 24 |
+| Button: Compare all capitals | Blank button | Page navigation, Destination fx = `Nav: compare destination` | 700 | 6458 | 134 | 24 |
+| Button: Questions & answers | Blank button | Page navigation → FAQ | 700 | 6486 | 140 | 24 |
 | Button: Sources and licences | Blank button | Page navigation → Sources and licences | 916 | 6431 | 140 | 24 |
 | Button: How we calculate | Blank button | Page navigation → How we calculate | 916 | 6458 | 124 | 25 |
 | Button: About this project | Blank button | Page navigation → About this project | 1134 | 6430 | 129 | 24 |
@@ -124,7 +128,7 @@ HTML Content visuals, settings as in `page-a.md` section 3 (title, background, b
 | Strip | `HTML home strip` |
 | Questions | `HTML home questions` |
 
-- **Top links:** "Questions Cities Sources" in one style (15 px, forest), as in the mockup, ending at x 1332. "Questions" is plain text; "Cities" and "Sources" carry buttons (section 7).
+- **Top links:** "Compare Cities FAQ Sources" in one style (15 px, forest), ending at x 1332, each with a button (section 11). Fixed slots (66, 44, 32 and 58 px, 4 px apart): with `[Show compare page]` = FALSE the Compare slot stays empty and Cities, FAQ and Sources stay where their buttons are.
 - **Intro:** as built, with a new call to action. The pill "Pick your city →" opens City profile (invisible button, section 7). Beside it, plain text "or scroll down for the answers ↓" (muted, not underlined, no button): Power BI can't scroll within a page, so it points down instead.
 - **Strip:** big numbers coloured by yardstick (kg in gold #A8864A, years in forest #1E3A2F, the 12-month figure in blue #3E6A8A) and a muted cue under each column: "↓ Kilograms of gold", "↓ Years of salary", "↓ Last 12 months" (no buttons), in the mockup's place under the line, with the small print below them. Short dividers (2 px #EAE1D2) between the columns, as in the mockup. Three medians over the capitals with data, Official data, all capitals. Each has a big number, one line whose words are live (ratio words, more or less affordable, rose or fell), and small print with the count and the later base years. Expected (data of 2026-12-20):
   1. **3.1 → 1.6 kg**: "of gold buy 70 m²: about half as much as in 2010". Small print: "Median of 6 capitals with a € level · Sarajevo from 2015".
@@ -289,7 +293,7 @@ One pair for the whole story, at the top right of the questions block (positions
 |---|---|
 | Footer | `HTML story footer` |
 
-- **Footer:** **Allow opening URLs** on (GitHub and the external links). Dark forest band with the mark in reverse (ivory "2", champagne "D"), the description, a "Data as of" pill (latest gold week), then three columns showing only links whose pages exist: Explore (City profile), About the data (Sources and licences, How we calculate), Project (About this project, Code and data on GitHub ↗, The first post (Dec 2025) ↗, 2DATAiL on LinkedIn ↗; the last two from `Footer: first post URL` and `Footer: LinkedIn URL`, the company page, and left out while a URL is empty). Description: "What a 70 m² apartment really costs in 11 Balkan capitals, in gold, euros and years of salary. Updated every week." Bottom line: "© <year> 2DATAiL · Non-commercial project · All values in EUR · Gold: National Bank of Romania, converted to € per kg", the year from `YEAR ( TODAY () )`, so it follows the refresh date. No "Back to top".
+- **Footer:** **Allow opening URLs** on (GitHub and the external links). Dark forest band with the mark in reverse (ivory "2", champagne "D"), the description, a "Data as of" pill (latest gold week), then three columns showing only links whose pages exist: Explore (City profile, Compare all capitals, Questions & answers; with `[Show compare page]` = FALSE the Compare line stays empty, so Questions & answers keeps its place), About the data (Sources and licences, How we calculate), Project (About this project, Code and data on GitHub ↗, The first post (Dec 2025) ↗, 2DATAiL on LinkedIn ↗; the last two from `Footer: first post URL` and `Footer: LinkedIn URL`, the company page, and left out while a URL is empty). Description: "What a 70 m² apartment really costs in 11 Balkan capitals, in gold, euros and years of salary. Updated every week." Bottom line: "© <year> 2DATAiL · Non-commercial project · All values in EUR · Gold: National Bank of Romania, converted to € per kg", the year from `YEAR ( TODAY () )`, so it follows the refresh date. No "Back to top".
 - **External URLs:** set them in the measures `Footer: first post URL` and `Footer: LinkedIn URL` (today empty, so the links are left out), regenerate the TMDL and apply it. Adding a link moves nothing: the Project column grows downwards below GitHub.
 
 ## 11. Invisible buttons
@@ -298,21 +302,27 @@ Insert > Buttons > **Blank**: fill, border, text, icon and shadow off in every s
 
 | Button | Over | Destination |
 |---|---|---|
+| Compare | top link | `Nav: compare destination` (Compare all capitals) |
 | Cities | top link | City profile |
+| FAQ | top link | FAQ |
 | Sources | top link | Sources and licences |
 | Pick your city | pill "Pick your city →" | City profile |
 | City profile | footer, Explore | City profile |
+| Compare all capitals | footer, Explore | `Nav: compare destination` (Compare all capitals) |
+| Questions & answers | footer, Explore | FAQ |
 | Sources and licences | footer, About the data | Sources and licences |
 | How we calculate | footer, About the data | How we calculate |
 | About this project | footer, Project | About this project |
 
 Check them against `preview/home_desktop_buttons.png`. In Publish to web a button opens its page with one click; in Desktop, Ctrl+click.
 
-**Tab order:** Cities, Sources, Pick your city, the Data tier toggle, the Group filter, the section 1 ranked list, then the footer buttons. Hide the HTML visuals from tab order.
+**Compare buttons:** set the action to Page navigation, then **Destination > fx > Field value > `Nav: compare destination`** (a measure returning the page name, or blank when `[Show compare page]` is FALSE, which disables the button). The other buttons keep a fixed destination.
+
+**Tab order:** Compare, Cities, FAQ, Sources, Pick your city, the Data tier toggle, the Group filter, the section 1 ranked list, then the footer buttons. Hide the HTML visuals from tab order.
 
 ## 12. Hidden pages
 
-Four pages, each **hidden** (right-click the tab > Hide page) so it opens only from a button. Each has a **"← Back to the story"** button: Insert > Buttons > Blank, text "← Back to the story" (Segoe UI 13, semibold, #1F3A2E), fill off, border off, action Page navigation to Home.
+Six pages, each **hidden** (right-click the tab > Hide page) so it opens only from a button. Each has a **"← Back to the story"** button: Insert > Buttons > Blank, text "← Back to the story" (Segoe UI 13, semibold, #1F3A2E), fill off, border off, action Page navigation to Home.
 
 | Page | Canvas | Back button | Header measure | Content |
 |---|---|---|---|---|
@@ -320,12 +330,14 @@ Four pages, each **hidden** (right-click the tab > Hide page) so it opens only f
 | `Sources and licences` | 1440 × 900 | 24, 16, 200, 32 | `HTML page sources` at 24, 56, 1392, 80 | page A5's blocks (below) |
 | `How we calculate` | 1440 × 900 | 24, 16, 200, 32 | `HTML page how we calculate` at 56, 64, 1328, 80 | `HTML page how we calculate content` at 56, 168, 1328, 600 (fits; checked down to 520) |
 | `About this project` | 1440 × 900 | 24, 16, 200, 32 | `HTML page about` at 56, 64, 1328, 80 | `HTML page about content` at 56, 168, 1328, 600 |
+| `FAQ` | 1440 × 900 | 24, 16, 200, 32 | `HTML page faq` at 56, 64, 1328, 80 | `HTML page faq content` at 56, 168, 1328, 700: `faq.md` |
+| `Compare all capitals` | **1440 × 1260** | 24, 16, 200, 32 | `HTML page compare` at 56, 64, 1328, 80 | toggle, picker, chart, table and five HTML blocks: `compare.md` |
 
 `HTML page stub` is no longer used; leave it in the model or delete the visuals that show it.
 
 **Sources and licences** takes page A5's blocks: duplicate page A5, rename it, set the canvas to 1440 × 900, delete A5's header and put `HTML page sources` in its place. Then set `HTML A5 sources` to 24, 148, 936, 710; `HTML A5 how to read` to 976, 148, 440, 710; `HTML footer A5` to 24, 860, 1392, 32 (at the bottom). The sources table has two groups, Official and All data (estimates, cited figures), in 11 px type so it fits 710 px; `render_hidden.py` fails if a new source row would make either panel taller than 710 px. Preview: `preview/sources.png`. Page A5 itself (version 1) shows the same text, since it uses the same measures; its 642 px panels cut the table, so retire A5 or give it the same sizes.
 
-All four hidden pages are 1440 × 900, page view **Fit to page**.
+Five hidden pages are 1440 × 900, page view **Fit to page**. Compare all capitals is 1440 × 1260, page view **Fit to width** (it scrolls, like Home).
 
 ## 13. Phones: no mobile layout in Publish to web
 

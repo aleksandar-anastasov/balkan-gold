@@ -7,7 +7,10 @@ Writes:
   city_profile_tirana_all-data.png  Tirana with All data (estimates in the estimate colour);
   how_we_calculate.png            How we calculate;
   about.png                       About this project;
-  sources.png                     Sources and licences (page A5's blocks, positions as in home.md section 12).
+  sources.png                     Sources and licences (page A5's blocks, positions as in home.md section 12);
+  faq.png, faq_all_open.png       Questions & answers (faq.md): first answer open (as it opens), and every answer open;
+  compare_official.png            Compare all capitals (compare.md), Official data, Skopje chosen;
+  compare_all-data_bucharest.png  Compare all capitals, All data, Bucharest chosen.
 
 The HTML blocks are not rebuilt by hand: this script evaluates the HTML measures' own DAX text from measures.dax
 (literals, VARs, &, IF, COALESCE, UPPER, ISBLANK, NOT and measure references). The page's text measures
@@ -28,7 +31,7 @@ import render_page1 as r1
 from render_page0 import HERE, ch, frame, overflows
 
 WIDTH = 1440
-PROFILE_HEIGHT, CALCULATE_HEIGHT, ABOUT_HEIGHT, SOURCES_HEIGHT = 900, 900, 900, 900
+PROFILE_HEIGHT, CALCULATE_HEIGHT, ABOUT_HEIGHT, SOURCES_HEIGHT, FAQ_HEIGHT, COMPARE_HEIGHT = 900, 900, 900, 900, 900, 1260
 
 # Positions (x, y, width, height), as in city-profile.md and home.md section 12.
 BACK = (24, 16, 200, 32)
@@ -40,6 +43,19 @@ CALCULATE_CONTENT = (56, 168, 1328, 600)
 ABOUT_CONTENT = (56, 168, 1328, 600)
 SOURCES = {"back": (24, 16, 200, 32), "page header": (24, 56, 1392, 80), "sources": (24, 148, 936, 710),
            "how to read": (976, 148, 440, 710), "footer": (24, 860, 1392, 32)}
+FAQ = {"content": (56, 168, 1328, 700)}
+COMPARE = {"toggle": (1184, 24, 200, 36), "answer": (56, 160, 960, 80), "showing": (1040, 184, 344, 32),
+           "picker": (56, 256, 1328, 40), "chart header": (56, 320, 1328, 48), "chart": (56, 372, 1328, 360),
+           "table header": (56, 760, 1328, 32), "table": (56, 800, 1328, 372), "note": (56, 1184, 1328, 44)}
+# The native table's columns as compare.md sets them: (header, field, width, kind, colour flag).
+COMPARE_COLUMNS = [("Capital", None, 182, "city", None), ("Kg of gold, then", "kg_then", 124, 1, "level_estimate"),
+                   ("Kg of gold, now", "kg_now", 124, 1, "level_estimate"),
+                   ("Years of salary, then", "years_then", 140, 1, "level_estimate"),
+                   ("Years of salary, now", "years_now", 140, 1, "level_estimate"),
+                   ("Last 12 months, €", "eur_12m", 140, "pct", "estimate_12m"),
+                   ("Last 12 months, gold", "gold_12m", 140, "pct", "estimate_12m"),
+                   ("In gold since base year", "gold_since", 196, "pct", "index_estimate"),
+                   ("Confidence", "confidence", 132, "text", None)]
 COUNTRIES = {"Skopje": "North Macedonia", "Belgrade": "Serbia", "Sofia": "Bulgaria", "Zagreb": "Croatia",
              "Ljubljana": "Slovenia", "Bucharest": "Romania", "Athens": "Greece", "Tirana": "Albania",
              "Sarajevo": "Bosnia and Herzegovina", "Podgorica": "Montenegro", "Pristina": "Kosovo"}
@@ -186,22 +202,22 @@ def back_button() -> str:
     return stand_in(BACK, "← Back to the story", "display:flex;align-items:center;font-size:13px;font-weight:600;color:#1F3A2E;")
 
 
-def toggle(tier: str) -> str:
+def toggle(tier: str, rect=None) -> str:
     def half(label: str, on: bool) -> str:
         colours = "background:#1E3A2F;color:#FFFDF8;" if on else "color:#1E3A2F;"
         return (f"<div style='flex:1;display:flex;align-items:center;justify-content:center;font-size:14px;"
                 f"font-weight:600;border-radius:18px;{colours}'>{label}</div>")
-    return stand_in(PROFILE["toggle"], half("Official", tier == "Official") + half("All data", tier == "All data"),
+    return stand_in(rect or PROFILE["toggle"], half("Official", tier == "Official") + half("All data", tier == "All data"),
                     "display:flex;overflow:hidden;border:1px solid #1E3A2F;border-radius:18px;background:#FFFDF8;")
 
 
-def picker(city: str) -> str:
+def picker(city: str, rect=None) -> str:
     """Stand-in for the button slicer on HighlightCity[city]: 11 pills in city order, the chosen one filled."""
     pills = "".join(
         f"<div style='flex:1;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;"
         f"border-radius:18px;{'background:#1E3A2F;color:#FFFDF8;' if name == city else 'color:#1E3A2F;border:1px solid #D9CFBC;background:#FFFDF8;'}'>"
         f"{name}</div>" for name in COUNTRIES)
-    return stand_in(PROFILE["picker"], pills, "display:flex;gap:8px;")
+    return stand_in(rect or PROFILE["picker"], pills, "display:flex;gap:8px;")
 
 
 def profile_values(result: dict, tier: str, city: str) -> dict:
@@ -253,6 +269,73 @@ def a5_sources(bodies: dict) -> str:
     return Evaluator(bodies, {"A5 rows": rows}).run(text)
 
 
+def faq_values(result: dict) -> dict:
+    faq = ch.v11_faq(result)
+    return {column: faq[key] for column, key, _ in ch.V11_FAQ_COLUMNS}
+
+
+def faq_blocks(bodies: dict, result: dict, all_open: bool = False) -> dict:
+    run = Evaluator(bodies, faq_values(result)).measure
+    content = run("HTML page faq content")
+    if all_open:
+        content = content.replace("<details>", "<details open>")
+    return {"faq header": (PAGE_HEADER, run("HTML page faq")), "faq content": (FAQ["content"], content)}
+
+
+def compare_values(result: dict, tier: str, city: str | None) -> dict:
+    view = ch.v11_compare(result["inputs"], result, tier, city)
+    return {"All data selected": tier == "All data", "Compare: answer": view["answer"], "Compare: showing": view["showing"],
+            "Compare chart: base": view["chart_base"], "Compare chart: legend": view["legend"],
+            "Compare: table note": view["table_note"]}
+
+
+def compare_table(result: dict, tier: str, city: str | None) -> str:
+    """Stand-in for the native table (compare.md): its columns, widths, formats and font colours; "—" where blank."""
+    rows = ch.v11_compare(result["inputs"], result, tier, city)["cities"]
+    cell = "box-sizing:border-box;padding:5px 8px;font-size:13px;line-height:18px;border-bottom:1px solid #EFE9DC;"
+    head = ("<tr>" + "".join(f"<th style='box-sizing:border-box;width:{w}px;padding:6px 8px;font-size:12px;font-weight:600;"
+                             f"line-height:16px;color:#5E6B62;text-align:{'left' if kind in ('city', 'text') else 'right'};"
+                             f"vertical-align:bottom;border-bottom:1px solid #D9CFBC;'>{label}</th>"
+                             for label, _, w, kind, _ in COMPARE_COLUMNS) + "</tr>")
+    body = ""
+    for name, values in rows.items():
+        background = "#F3EADB" if name == city else "#FFFDF8"
+        cells = ""
+        for _, field, w, kind, flag in COMPARE_COLUMNS:
+            if kind == "city":
+                text, colour, align = name, "#1E2B24", "left"
+            else:
+                value = values.get(field)
+                align = "left" if kind == "text" else "right"
+                if value is None:
+                    text, colour = "—", "#A3ACA5"
+                else:
+                    text = ch.v11_text(value, kind)
+                    colour = "#9A7B45" if flag and values.get(flag) else "#1E2B24"
+            cells += f"<td style='{cell}color:{colour};text-align:{align};'>{text}</td>"
+        body += f"<tr style='background:{background};'>{cells}</tr>"
+    return stand_in(COMPARE["table"], f"<table style='border-collapse:collapse;table-layout:fixed;width:1318px;'>{head}{body}</table>",
+                    "background:#FFFDF8;overflow:hidden;")
+
+
+def compare_blocks(bodies: dict, result: dict, tier: str, city: str | None) -> dict:
+    run = Evaluator(bodies, compare_values(result, tier, city)).measure
+    return {"compare header": (PAGE_HEADER, run("HTML page compare")), "answer": (COMPARE["answer"], run("HTML compare answer")),
+            "showing": (COMPARE["showing"], run("HTML compare showing")),
+            "chart header": (COMPARE["chart header"], run("HTML compare chart header")),
+            "table header": (COMPARE["table header"], run("HTML compare table header")),
+            "note": (COMPARE["note"], run("HTML compare table note"))}
+
+
+COMPARE_SPEC = rh.json.loads((rh.r0.ROOT_DIR / "powerbi" / "deneb" / "lines-compare.json").read_text(encoding="utf-8"))
+
+
+def compare_page(bodies: dict, result: dict, tier: str, city: str | None) -> str:
+    chart = rh.vega(COMPARE["chart"], COMPARE_SPEC, ch.v11_compare_chart_rows(result, tier, city))
+    return (back_button() + toggle(tier, COMPARE["toggle"]) + picker(city, COMPARE["picker"])
+            + html_parts(compare_blocks(bodies, result, tier, city)) + chart + compare_table(result, tier, city))
+
+
 def html_parts(blocks: dict) -> str:
     return "".join(frame(name, rect, fragment) for name, (rect, fragment) in blocks.items())
 
@@ -300,6 +383,30 @@ def main() -> int:
                               "display:flex;align-items:center;font-size:13px;font-weight:600;color:#1F3A2E;")
                      + html_parts(sources_blocks))
 
+    # Questions & answers: as it opens (first answer open) nothing may scroll; with every answer open only the
+    # accordion itself (div.faq) may scroll.
+    found = overflows(page_doc(html_parts(faq_blocks(bodies, result)), FAQ_HEIGHT, r1.STRICT_CHECK), (WIDTH, FAQ_HEIGHT))
+    print("faq (first answer open): " + ("no text cut, no scrollbar" if not found else f"{len(found)} problem(s)"))
+    failed += [f"faq | {line}" for line in found]
+    found = overflows(page_doc(html_parts(faq_blocks(bodies, result, True)), FAQ_HEIGHT, r1.STRICT_CHECK), (WIDTH, FAQ_HEIGHT))
+    scrolls = [line for line in found if "| div.faq |" in line]
+    found = [line for line in found if "| div.faq |" not in line]
+    print("faq (every answer open): " + ("no text cut" if not found else f"{len(found)} problem(s)")
+          + ("; the accordion scrolls (" + scrolls[-1].split(" | ")[3] + ")" if scrolls else "; fits without scrolling"))
+    failed += [f"faq all open | {line}" for line in found]
+
+    # Compare all capitals: every capital chosen, both tiers, and none chosen.
+    problems = []
+    for tier in ch.V11_TIERS:
+        for city in [*COUNTRIES, None]:
+            blocks = compare_blocks(bodies, result, tier, city)
+            problems += [f"compare {tier} · {city} | {line}"
+                         for line in overflows(page_doc(html_parts(blocks), COMPARE_HEIGHT, r1.STRICT_CHECK), (WIDTH, COMPARE_HEIGHT))]
+    print(f"Compare in {2 * (len(COUNTRIES) + 1)} tier and capital views: " + ("no text cut" if not problems else f"{len(problems)} problem(s)"))
+    failed += problems
+    compare_parts = {"compare_official": compare_page(bodies, result, "Official", "Skopje"),
+                     "compare_all-data_bucharest": compare_page(bodies, result, "All data", "Bucharest")}
+
     views = [("city_profile_skopje", "Official", "Skopje"), ("city_profile_belgrade", "Official", "Belgrade"),
              ("city_profile_tirana_all-data", "All data", "Tirana")]
     profile_parts = {}
@@ -320,6 +427,11 @@ def main() -> int:
                      HERE / "how_we_calculate.png", (WIDTH, CALCULATE_HEIGHT))
     rh.r0.screenshot(page_doc(back_button() + static_parts["about"], ABOUT_HEIGHT), HERE / "about.png", (WIDTH, ABOUT_HEIGHT))
     rh.r0.screenshot(page_doc(sources_parts, SOURCES_HEIGHT), HERE / "sources.png", (WIDTH, SOURCES_HEIGHT))
+    rh.r0.screenshot(page_doc(back_button() + html_parts(faq_blocks(bodies, result)), FAQ_HEIGHT), HERE / "faq.png", (WIDTH, FAQ_HEIGHT))
+    rh.r0.screenshot(page_doc(back_button() + html_parts(faq_blocks(bodies, result, True)), FAQ_HEIGHT), HERE / "faq_all_open.png",
+                     (WIDTH, FAQ_HEIGHT))
+    for slug, parts in compare_parts.items():
+        rh.r0.screenshot(page_doc(parts, COMPARE_HEIGHT), HERE / f"{slug}.png", (WIDTH, COMPARE_HEIGHT))
     return 0
 
 

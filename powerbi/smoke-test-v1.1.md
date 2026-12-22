@@ -235,6 +235,46 @@ Expected results of the seventeen v1.1 `EVALUATE`s at the end of `dax/measures.d
 | All data · Podgorica | A 70 m² apartment costs 1.5 kg of gold today, down from 2.7 kg in 2010, and 12.3 years of average net pay (13.4 in 2012). | 2.7 → 1.5 | kg of gold for 70 m², 2010 → Q3 2026 | 13.4 → 12.3 | years of average net pay for 70 m², 2012 → Q4 2025 | +19% | in euros, −11% in gold · Q2 2025 → Q2 2026 | 8th | least gold today, of 11 capitals · 4th of 11 in years of pay | From 2010 to Q3 2026, apartment prices in Podgorica rose 122% in euros and gold rose 301%, so the same apartment now costs 44% less gold. | MONSTAT, average net earnings, Montenegro, annual average (earnings data page) | Price in gold: Medium<br>Kg of gold: Medium<br>Years of pay: Medium |
 | All data · Pristina | A 70 m² apartment costs 0.9 kg of gold today, down from 2.3 kg in 2018, and 13.2 years of average net pay (15.9 in 2018). <span style='color:#9A7B45;'>(estimate)</span> | 2.3 → 0.9 | kg of gold for 70 m², 2018 → Q3 2026 (estimate) | 15.9 → 13.2 | years of average net pay for 70 m², 2018 → Q4 2025 (estimate) | +4% | in euros, −22% in gold · Q2 2025 → Q2 2026 | 1st | least gold today, of 11 capitals · 5th of 11 in years of pay | From 2018 to Q3 2026, apartment prices in Pristina rose 37% in euros and gold rose 245%, so the same apartment now costs 60% less gold. | Kosovo Agency of Statistics, average net salary, all sectors (tab01) | Price in gold: Medium<br>Kg of gold: Low<br>Years of pay: Low |
 
+## v1.1 compare
+
+| tier | Compare: answer | Compare: showing | Compare chart: base | Compare: table note | Compare chart: legend |
+|---|---|---|---|---|---|
+| Official | All 10 capitals got cheaper in gold since their base year; Bucharest most (−77%), Sofia least (−26%). | Showing: Official data · not shown: Tirana (no source) | 2010 average = 100 (later for Sarajevo and Pristina) | Then: the first year with a € level, 2010 unless noted (Sarajevo 2015); for years of salary, the first year with a wage as well (Sarajevo 2016, Podgorica 2012). Last 12 months: Q2 2025 → Q2 2026, the window all capitals share. Click a column header to sort. | Gold line: Skopje. Grey lines: the other capitals. |
+| All data | All 11 capitals got cheaper in gold since their base year; Bucharest most (−77%), Tirana <span style='color:#9A7B45;'>(estimate)</span> least (−6%). | Showing: All data (estimates marked) · all 11 capitals | 2010 average = 100 (later for Tirana, Sarajevo and Pristina) | Then: the first year with a € level, 2010 unless noted (Bucharest 2022, Tirana 2024, Sarajevo 2015, Pristina 2018); for years of salary, the first year with a wage as well (Sarajevo 2016, Podgorica 2012). Last 12 months: Q2 2025 → Q2 2026, the window all capitals share, estimates over their own period. Click a column header to sort. | Gold line: Skopje. Grey lines: the other capitals. Dashed: estimate (All data). |
+
+## v1.1 compare cities
+
+| city | Compare table: kg then | Compare table: kg now | Compare table: years then | Compare table: years now | Compare table: 12 months in € | Compare table: 12 months in gold | Compare table: in gold since base year | Compare table: confidence | Compare chart: label | Compare table: level is estimate | Compare table: index is estimate | Compare table: 12 months is estimate |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Official · Skopje | - | - | - | - | +13% | −15% | −47% | Low | Skopje −47% | 0 | 0 | 0 |
+| Official · Belgrade | 3.4 | 1.7 | 25.6 | 17.1 | +6% | −21% | −52% | Medium | Belgrade −52% | 0 | 0 | 0 |
+| Official · Sofia | 1.9 | 1.4 | 17.5 | 11.1 | +13% | −16% | −26% | Medium | Sofia −26% | 0 | 0 | 0 |
+| Official · Zagreb | 4.0 | 2.0 | 13.4 | 13.4 | +19% | −11% | −50% | Medium | Zagreb −50% | 0 | 0 | 0 |
+| Official · Ljubljana | 7.4 | 3.2 | 18.9 | 19.6 | +6% | −21% | −57% | High | Ljubljana −57% | 0 | 0 | 0 |
+| Official · Bucharest | - | - | - | - | +9% | −18% | −77% | High | Bucharest −77% | 0 | 0 | 0 |
+| Official · Athens | - | - | - | - | +5% | −22% | −70% | Medium | Athens −70% | 0 | 0 | 0 |
+| Official · Tirana | - | - | - | - | - | - | - | - | - | 0 | 0 | 0 |
+| Official · Sarajevo | 1.8 | 1.3 | 13.1 | 14.9 | +21% | −9% | −27% | Low | Sarajevo −27% | 0 | 0 | 0 |
+| Official · Podgorica | 2.7 | 1.5 | 13.4 | 12.3 | +19% | −11% | −44% | Medium | Podgorica −44% | 0 | 0 | 0 |
+| Official · Pristina | - | - | - | - | +4% | −22% | −60% | Medium | Pristina −60% | 0 | 0 | 0 |
+| All data · Skopje | 2.6 | 1.4 | 19.0 | 17.4 | +13% | −15% | −47% | Low | Skopje −47% | 1 | 0 | 0 |
+| All data · Belgrade | 3.4 | 1.7 | 25.6 | 17.1 | +6% | −21% | −52% | Medium | Belgrade −52% | 0 | 0 | 0 |
+| All data · Sofia | 1.9 | 1.4 | 17.5 | 11.1 | +13% | −16% | −26% | Medium | Sofia −26% | 0 | 0 | 0 |
+| All data · Zagreb | 4.0 | 2.0 | 13.4 | 13.4 | +19% | −11% | −50% | Medium | Zagreb −50% | 0 | 0 | 0 |
+| All data · Ljubljana | 7.4 | 3.2 | 18.9 | 19.6 | +6% | −21% | −57% | High | Ljubljana −57% | 0 | 0 | 0 |
+| All data · Bucharest | 2.2 | 1.2 | 13.0 | 10.2 | +9% | −18% | −77% | High | Bucharest −77% | 1 | 0 | 0 |
+| All data · Athens | 4.7 | 1.4 | 7.5 | 8.0 | +5% | −22% | −70% | Medium | Athens −70% | 1 | 0 | 0 |
+| All data · Tirana | 2.0 | 1.3 | 18.7 | 17.7 | +9% | −19% | −6% | Low | Tirana −6% | 1 | 1 | 1 |
+| All data · Sarajevo | 1.8 | 1.3 | 13.1 | 14.9 | +21% | −9% | −27% | Low | Sarajevo −27% | 0 | 0 | 0 |
+| All data · Podgorica | 2.7 | 1.5 | 13.4 | 12.3 | +19% | −11% | −44% | Medium | Podgorica −44% | 0 | 0 | 0 |
+| All data · Pristina | 2.3 | 0.9 | 15.9 | 13.2 | +4% | −22% | −60% | Medium | Pristina −60% | 1 | 0 | 0 |
+
+## v1.1 faq
+
+| page | FAQ: gold 2010 | FAQ: gold latest week | FAQ: gold as of | FAQ: gold multiple | FAQ: median in gold | FAQ: cheaper in gold | FAQ: median apartment rise | FAQ: gold rise | FAQ: median period | FAQ: 12-month window | FAQ: Bucharest question | FAQ: Bucharest in euros | FAQ: Bucharest in gold | FAQ: Bucharest quarter | FAQ: Ljubljana € per m² | FAQ: Ljubljana quarter | FAQ: Ljubljana rank | FAQ: Ljubljana kg | FAQ: Ljubljana years | FAQ: later base cities | FAQ: estimate cities | FAQ: confidence counts | FAQ: rated capitals | FAQ: official publishers | FAQ: all-data publishers | FAQ: latest price quarter |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| FAQ | €29,700 | €109,400 | 18 Dec 2026 | 3.7 | −51% | all 10 | +106% | +319% | Q2 2026 | Q2 2025 → Q2 2026 | Why is Bucharest down in euros? | −4% | −77% | Q2 2026 | €5,633 | Q2 2026 | the highest | 3.2 | 19.6 | Sarajevo 2015 and Pristina 2018 | Athens, Bucharest, Pristina, Skopje and Tirana | 2 High, 6 Medium and 2 Low | 10 | 15 | 5 | Q3 2026 |
+
 ## v1.1 joins
 
 | join | Join growth before | Join growth after | Non-joiners growth before | Non-joiners growth after | Non-joiners compared |
