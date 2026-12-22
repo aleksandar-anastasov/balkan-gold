@@ -5342,13 +5342,13 @@ createOrReplace
 			displayFolder: v1.1 Home
 
 		measure 'Footer: first post URL' =
-				// The launch post on LinkedIn. Empty: the footer leaves the link out.
-				""
+				// The December 2025 Skopje post on LinkedIn. Empty: the footer leaves the link out.
+				"https://www.linkedin.com/feed/update/urn:li:activity:7410694876192870400/"
 			displayFolder: v1.1 Home
 
 		measure 'Footer: LinkedIn URL' =
-				// 2DATAiL on LinkedIn. Empty: the footer leaves the link out.
-				""
+				// 2DATAiL's public company page on LinkedIn. Empty: the footer leaves the link out.
+				"https://www.linkedin.com/company/2datail/"
 			displayFolder: v1.1 Home
 
 		measure 'HTML story footer' =
@@ -5360,7 +5360,7 @@ createOrReplace
 				VAR ColumnStyle = "position:absolute;top:56px;width:200px;"
 				VAR PostLink =
 				    IF ( [Footer: first post URL] <> "",
-				        "<a href='" & [Footer: first post URL] & "' target='_blank' style='" & LinkStyle & "'>The first post ↗</a>" )
+				        "<a href='" & [Footer: first post URL] & "' target='_blank' style='" & LinkStyle & "'>First post ↗</a>" )
 				VAR LinkedInLink =
 				    IF ( [Footer: LinkedIn URL] <> "",
 				        "<a href='" & [Footer: LinkedIn URL] & "' target='_blank' style='" & LinkStyle & "'>2DATAiL on LinkedIn ↗</a>" )
@@ -5460,8 +5460,8 @@ createOrReplace
 			displayFolder: v1.1 Hidden pages
 
 		measure 'HTML page about content' =
-				// Why, what and how, in Aleksandar's words. Text only, like the page above (render_hidden.py); the LinkedIn links
-				// appear once their URLs are set in the Footer: measures.
+				// Why, what and how, in Aleksandar's words. Text only, like the page above (render_hidden.py); the two LinkedIn
+				// links come from the Footer: measures (the first post; the 2DATAiL company page).
 				VAR HeadStyle = "height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#B08D57;white-space:nowrap;overflow:hidden;"
 				VAR BodyStyle = "margin-top:8px;font-size:15px;line-height:1.55;color:#3E4B43;"
 				VAR BlockStyle = "margin-bottom:28px;"

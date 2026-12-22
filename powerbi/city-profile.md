@@ -85,4 +85,4 @@ Fixed text in three columns, a summary of `docs/methodology.md` in plain words: 
 | Page header | HTML Content | `HTML page about` | 56 | 64 | 1328 | 80 |
 | Content | HTML Content | `HTML page about content` | 56 | 168 | 1328 | 600 |
 
-Why (a year after the December 2025 Skopje post), what (11 capitals, updated weekly), how (a GitHub pipeline, free public sources), non-commercial, contact. The two LinkedIn links come from `Footer: first post URL` and `Footer: LinkedIn URL`: while either is empty the text reads "message me on LinkedIn" without a link. Turn on **Allow opening URLs** in the HTML Content visual's format pane.
+Why (a year after the December 2025 Skopje post), what (11 capitals, updated weekly), how (a GitHub pipeline, free public sources), non-commercial, contact. "Read the first post ↗" links to `Footer: first post URL` (the December 2025 post) and "message me on LinkedIn ↗" to `Footer: LinkedIn URL` (2DATAiL's public company page). An empty URL leaves the link out (contact then reads "message me on LinkedIn" as plain text). Turn on **Allow opening URLs** in the HTML Content visual's format pane.

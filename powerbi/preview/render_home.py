@@ -25,6 +25,7 @@ Usage: python powerbi/preview/render_home.py
 from __future__ import annotations
 
 import html
+import re
 import json
 import subprocess
 import sys
@@ -107,12 +108,23 @@ def section_showing(q: dict) -> str:
     return RESET + f"<div style='{ROOT}display:flex;align-items:center;justify-content:flex-end;font-size:13px;line-height:1.2;color:#5E6B62;background:transparent;'><div style='min-width:0;text-align:right;white-space:normal;'>{q['showing']}</div></div>"
 
 
-def footer(gold_date, post_url: str = "", linkedin_url: str = "") -> str:
+def footer_url(name: str) -> str:
+    """The URL in measures.dax's [Footer: <name>] measure (a plain text literal; empty leaves the link out)."""
+    text = (r0.ROOT_DIR / "powerbi" / "dax" / "measures.dax").read_text(encoding="utf-8")
+    match = re.search(rf"MEASURE _Measures\[Footer: {re.escape(name)}\] =\n(?:\s*//[^\n]*\n)*\s*\"([^\"]*)\"", text)
+    if match is None:
+        raise SystemExit(f"measures.dax: [Footer: {name}] is not a text literal")
+    return match[1]
+
+
+def footer(gold_date, post_url: str | None = None, linkedin_url: str | None = None) -> str:
+    post_url = footer_url("first post URL") if post_url is None else post_url
+    linkedin_url = footer_url("LinkedIn URL") if linkedin_url is None else linkedin_url
     head = "height:16px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:2px;color:#C9A96E;"
     link = ("display:block;height:28px;font-size:14px;line-height:28px;color:#F5F1E8;text-decoration:none;"
             "white-space:nowrap;")
     column = "position:absolute;top:56px;width:200px;"
-    post = f"<a href='{post_url}' target='_blank' style='{link}'>The first post ↗</a>" if post_url else ""
+    post = f"<a href='{post_url}' target='_blank' style='{link}'>First post ↗</a>" if post_url else ""
     linkedin = f"<a href='{linkedin_url}' target='_blank' style='{link}'>2DATAiL on LinkedIn ↗</a>" if linkedin_url else ""
     return (RESET + f"<div style='{ROOT}position:relative;background:#1F3A2E;color:#F5F1E8;'>"
             "<div style='position:absolute;left:56px;top:56px;width:460px;'>"
