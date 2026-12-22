@@ -43,7 +43,7 @@ The background images come from `scripts/make_map.py` (Natural Earth 1:110m, pub
 
 ## 2. HTML blocks
 
-Five HTML Content visuals, settings as in `README.md`, HTML Content visual settings (title, background, border and shadow **off**, padding **0**). All five measures draw on a transparent background, so the canvas image shows through. Each fixes the size of every block it draws (heights, widths), so the buttons in section 3 sit exactly over the text.
+Five HTML Content visuals, settings as in `page-a.md`, section 3 (title, background, border and shadow **off**, padding **0**). All five measures draw on a transparent background, so the canvas image shows through. Each fixes the size of every block it draws (heights, widths), so the buttons in section 3 sit exactly over the text.
 
 **No scrollbars.** Every HTML block, here and on pages A to A5 and 1 to 8, follows one rule, checked by `build_tmdl.py` (it refuses to write the TMDL otherwise):
 - It starts with `[HTML reset]`, which removes the frame page's margin and the visual's own scroll (`#htmlViewer`, `overflow:auto`).
@@ -133,7 +133,7 @@ Content area between them: y 112 to 760.
 
 - One measure for every page. It reads the page's eyebrow and question from the `Page question` table, and the live answer from that page's `Answer: …` measure.
 - On each page, add a **visual-level filter** on the header: `'Page question'[Page]` is the page number (Basic filtering, tick one value).
-- HTML Content settings as in `README.md`, HTML Content visual settings.
+- HTML Content settings as in `page-a.md`, section 3.
 
 ### Data tier toggle
 

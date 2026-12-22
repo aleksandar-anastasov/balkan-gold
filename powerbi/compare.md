@@ -24,7 +24,7 @@ A hidden page with every capital at once: the price in gold of each since its ba
 | Table | Table (native) | section 4 | 56 | 800 | 1328 | 372 |
 | Table note | HTML Content | `HTML compare table note` | 56 | 1184 | 1328 | 44 |
 
-HTML Content settings as everywhere else (`README.md`, HTML Content visual settings). No group filter on this page: every count, median and 12-month window is the one all capitals share.
+HTML Content settings as everywhere else (`page-a.md` section 3). No group filter on this page: every count, median and 12-month window is the one all capitals share.
 
 ## 2. Controls
 

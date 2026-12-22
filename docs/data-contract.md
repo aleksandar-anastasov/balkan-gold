@@ -223,12 +223,15 @@ Formulas over the files above, in `powerbi/dax/measures.dax`. All are per city a
 | Index since 2010 | `index_value` of the headline line | no price line |
 | **Price in gold, base year = 100** | per quarter: (`index_value` / its base-year average) / (gold €/kg of the quarter / gold €/kg of the base year) × 100, gold as average monthly `eur_per_kg`; averaged over the quarters in view | no price line |
 | **Price in salaries, base year = 100** | per quarter: (`index_value` / its base-year average) / (`net_wage_eur` of the quarter's year / `net_wage_eur` of the base year) × 100; averaged over the quarters in view | no price line or no `available` wage; quarters before the base year or whose year has no wage |
+| Cumulative inflation since 2010 | `cumulative_since_2010` of the year | `cumulative_status` not `available` |
 | Gold € per kg (latest week) | `eur_per_kg` of the latest `week` row (last trading day close) | no weekly row |
 | Index since 2010 / Price in gold (latest) | the measure at the latest quarter with an `index_value` on the headline line | no price line |
 | Price in salaries (latest) | the measure at the latest quarter whose year has an `available` net wage | as for price in salaries |
 | Confidence | `city_confidence.confidence` for the measure in context; with none, the city's headline: `price in gold, 2010 = 100`, falling back to `price index since 2010` | not rated |
 | € per m² / kg of gold per 70 m² (latest) | the measure at the latest quarter with a € level on the headline line | index only, under review, no source |
 | Months of average / minimum net salary (latest) | the measure at the latest € quarter whose year has an `available` wage | as above, or no wage |
+| Rank in gold / in salaries | position of the city's latest price in gold / in salaries among cities with a value, lowest = 1 (largest fall against the base year); ties share a rank | no value |
+| Index view value / latest / base year | price in gold, price in salaries or the EUR price index, as picked in the `Index view` field parameter (default in gold) | as for the picked measure |
 
 **Version 1.1** (`docs/storyboard-v1.1.md`; definitions in `docs/methodology.md`, Version 1.1 measures). Every € measure above reads the headline line, plus the `gap fill` line when All data is selected; index measures read the headline line only, in both views. Group measures take the cities of the selected group (`city_groups.csv`) and ignore the city slicer.
 
@@ -239,17 +242,19 @@ Formulas over the files above, in `powerbi/dax/measures.dax`. All are per city a
 | Years of average / minimum net salary per 70 m² (base year, latest) | months of salary / 12; base year = first year with both a € level and the wage | no € level or no wage |
 | Gold € index, base = 100 | gold €/kg / gold €/kg of the city's price-in-gold base year (2010 with no city) × 100 | no price line |
 | Since base: apartments / net wages / consumer prices | each / its value in the price-in-salaries base year × 100 (apartment € index, average net wage, HICP annual average) | no price line or no wage |
-| 12-month change in € / in gold | the measure at the latest index quarter / at the same quarter a year earlier − 1; All data, a city with no Official index: the last two annual points of its gap-fill line | no value a year earlier |
+| 12-month change in € / in gold / in salaries | the measure at the latest index quarter / at the same quarter a year earlier − 1 (in salaries: its own latest quarter); All data, a city with no Official index: the last two annual points of its gap-fill line | no value a year earlier |
 | … group median | median over the selected group's cities with a value (each on its own base year) | no city with a value |
+| Group gap in gold / in salaries | group median − opposite group median (latest values, index points) | All capitals |
 | Join growth before / after | (index of the join year / index of the start year)^(1/years) − 1, annual averages; start = up to 3 years before (not before the line's first year), end = up to 3 complete years after | join year not complete (too recent) |
 | Non-joiners growth before / after | median of the same over the capitals outside the group today with data in the start, join and end years | as above |
+| 12-month change in gold price | gold €/kg at the city's latest index quarter / at the same quarter a year earlier − 1, where the city has a 12-month index change | no index change over the window |
 | Home: strip 1 | median kg of gold for 70 m² (base year) → median kg (latest) over the capitals with a € level; ratio words: halves, thirds, quarters within 0.04, twice within 0.08, three times within 0.12, otherwise the rounded % less or more; Official, all capitals | no capital with a € level |
 | Home: strip 2 | median years of average net salary (base year) → (latest); "about as affordable" within ±2%, "slightly" within ±15% | no capital with a € level and a wage |
 | Home: strip 3 | median 12-month change in € and in gold | no capital with a 12-month change |
 | Home: question 1–6 | (1) gold € index and median apartment € index now (2010 = 100), as ×; (2) the city with the largest kg (base year) − kg (latest); (3) the cities with the fewest and most years of average salary (latest); (4) the city with the largest Since base: apartments (latest), with its wages; (5) median 12-month change in €, and median 12-month change in gold price to the nearest 5%; (6) median price in gold of EU and of non-EU capitals. Ties go to the city first in alphabetical order | as the measures they read |
 | P1: not ranked | capitals of the group without a price in gold, with the reason: under review, no source, or no index | every capital ranked |
 
-**Base year = the first year where both series exist**, shown in the label (`Price in gold base label`, e.g. "2012 average = 100"). The base is the whole base year's average, so a single quarter of the base year can be above or below 100. Gold starts in 2010, so price in gold uses the price line's first year (2010; Sarajevo 2015, Pristina 2018; Tirana with All data 2013). Price in salaries uses the later of that and the first year with an available net wage (Podgorica 2012, Sarajevo 2016, Pristina 2018). Both sides are in EUR: `index_value` is in EUR terms, gold and wages are EUR. Below 100 means the apartment costs less gold, or fewer salaries, than in the base year.
+**Base year = the first year where both series exist**, shown in the label (`Price in gold base label`, `Price in salaries base label`, e.g. "2012 average = 100"). The base is the whole base year's average, so a single quarter of the base year can be above or below 100. Gold starts in 2010, so price in gold uses the price line's first year (2010; Sarajevo 2015, Pristina 2018; Tirana with All data 2013). Price in salaries uses the later of that and the first year with an available net wage (Podgorica 2012, Sarajevo 2016, Pristina 2018). Both sides are in EUR: `index_value` is in EUR terms, gold and wages are EUR. Below 100 means the apartment costs less gold, or fewer salaries, than in the base year.
 
 ## Not read by Power BI
 

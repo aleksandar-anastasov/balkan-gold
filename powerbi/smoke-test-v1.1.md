@@ -17,65 +17,65 @@ Expected results of the seventeen v1.1 `EVALUATE`s at the end of `dax/measures.d
 
 ## v1.1 cities, Official
 
-| city | Level base year | Kg of gold per 70 m² (base year) | Kg of gold per 70 m² (latest) | Years of average net salary per 70 m² (base year) | Years of average net salary per 70 m² (latest) | Years of minimum net salary per 70 m² (base year) | Years of minimum net salary per 70 m² (latest) | 12-month change in € | 12-month change in gold | € level tier | Dumbbell second source | Dumbbell second source label |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Skopje | - | - | - | - | - | - | - | +10% | −12% | - | - | - |
-| Belgrade | 2010 | 3.43 | 1.66 | 25.6 | 17.1 | 45.4 | 31.3 | +6% | −21% | Official | - | - |
-| Sofia | 2010 | 1.89 | 1.40 | 17.5 | 11.1 | 48.1 | 31.3 | +13% | −16% | Official | - | - |
-| Zagreb | 2010 | 3.97 | 1.97 | 13.4 | 13.4 | 32.8 | 25.7 | +19% | −11% | Official | - | - |
-| Ljubljana | 2010 | 7.36 | 3.16 | 18.9 | 19.6 | 35.5 | 32.9 | +6% | −21% | Official | - | - |
-| Bucharest | - | - | - | - | - | - | - | +9% | −18% | - | - | - |
-| Athens | - | - | - | - | - | - | - | +5% | −22% | - | - | - |
-| Tirana | - | - | - | - | - | - | - | - | - | - | - | - |
-| Sarajevo | 2015 | 1.83 | 1.30 | 13.1 | 14.9 | - | - | +4% | −17% | Official | - | - |
-| Podgorica | 2010 | 2.68 | 1.49 | 13.4 | 12.3 | - | - | +18% | −6% | Official | - | - |
-| Pristina | - | - | - | - | - | - | - | +12% | −10% | - | - | - |
+| city | Level base year | Kg of gold per 70 m² (base year) | Kg of gold per 70 m² (latest) | Years of average net salary per 70 m² (base year) | Years of average net salary per 70 m² (latest) | Years of minimum net salary per 70 m² (base year) | Years of minimum net salary per 70 m² (latest) | 12-month change in € | 12-month change in gold | 12-month change in salaries | € level tier | Dumbbell second source | Dumbbell second source label |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Skopje | - | - | - | - | - | - | - | +10% | −12% | +5% | - | - | - |
+| Belgrade | 2010 | 3.43 | 1.66 | 25.6 | 17.1 | 45.4 | 31.3 | +6% | −21% | −2% | Official | - | - |
+| Sofia | 2010 | 1.89 | 1.40 | 17.5 | 11.1 | 48.1 | 31.3 | +13% | −16% | 0% | Official | - | - |
+| Zagreb | 2010 | 3.97 | 1.97 | 13.4 | 13.4 | 32.8 | 25.7 | +19% | −11% | +13% | Official | - | - |
+| Ljubljana | 2010 | 7.36 | 3.16 | 18.9 | 19.6 | 35.5 | 32.9 | +6% | −21% | +1% | Official | - | - |
+| Bucharest | - | - | - | - | - | - | - | +9% | −18% | −2% | - | - | - |
+| Athens | - | - | - | - | - | - | - | +5% | −22% | −1% | - | - | - |
+| Tirana | - | - | - | - | - | - | - | - | - | - | - | - | - |
+| Sarajevo | 2015 | 1.83 | 1.30 | 13.1 | 14.9 | - | - | +4% | −17% | −2% | Official | - | - |
+| Podgorica | 2010 | 2.68 | 1.49 | 13.4 | 12.3 | - | - | +18% | −6% | −4% | Official | - | - |
+| Pristina | - | - | - | - | - | - | - | +12% | −10% | −9% | - | - | - |
 
 ## v1.1 groups, Official
 
-| group | Price in gold (latest), group median | Price in salaries (latest), group median | Kg of gold (latest), group median | Years of average salary (latest), group median | 12-month change in €, group median | Cities cheaper in gold |
-|---|---|---|---|---|---|---|
-| All capitals | 49.0 | 91.7 | 1.57 | 14.1 | +11% | 10 |
-| EU | 43.0 | 99.9 | 1.97 | 13.4 | +9% | 5 |
-| non-EU | 53.1 | 91.7 | 1.49 | 14.9 | +13% | 5 |
-| NATO | 49.7 | 91.8 | 1.73 | 12.9 | +13% | 7 |
-| non-NATO | 48.3 | 83.2 | 1.48 | 16.0 | +6% | 3 |
-| uses the euro | 46.3 | 95.9 | 1.73 | 12.9 | +10% | 6 |
-| non-euro | 50.7 | 79.1 | 1.48 | 16.0 | +11% | 4 |
+| group | Price in gold (latest), group median | Price in salaries (latest), group median | Kg of gold (latest), group median | Years of average salary (latest), group median | 12-month change in €, group median | Cities cheaper in gold | Cities where apartments beat wages | Group gap in gold | Group gap in salaries |
+|---|---|---|---|---|---|---|---|---|---|
+| All capitals | 49.0 | 91.7 | 1.57 | 14.1 | +11% | 10 | 3 | - | - |
+| EU | 43.0 | 99.9 | 1.97 | 13.4 | +9% | 5 | 2 | -10.1 | 8.2 |
+| non-EU | 53.1 | 91.7 | 1.49 | 14.9 | +13% | 5 | 1 | 10.1 | -8.2 |
+| NATO | 49.7 | 91.8 | 1.73 | 12.9 | +13% | 7 | 2 | 1.3 | 8.6 |
+| non-NATO | 48.3 | 83.2 | 1.48 | 16.0 | +6% | 3 | 1 | -1.3 | -8.6 |
+| uses the euro | 46.3 | 95.9 | 1.73 | 12.9 | +10% | 6 | 2 | -4.4 | 16.7 |
+| non-euro | 50.7 | 79.1 | 1.48 | 16.0 | +11% | 4 | 1 | 4.4 | -16.7 |
 
 ## v1.1 cities, All data
 
-| city | Level base year | Kg of gold per 70 m² (base year) | Kg of gold per 70 m² (latest) | Years of average net salary per 70 m² (base year) | Years of average net salary per 70 m² (latest) | Years of minimum net salary per 70 m² (base year) | Years of minimum net salary per 70 m² (latest) | 12-month change in € | 12-month change in gold | € level tier | Dumbbell second source | Dumbbell second source label |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Skopje | 2010 | 2.56 | 1.36 | 19.0 | 17.4 | 41.6 | 33.0 | +10% | −12% | All data | - | - |
-| Belgrade | 2010 | 3.43 | 1.66 | 25.6 | 17.1 | 45.4 | 31.3 | +6% | −21% | Official | 1.64 | Deloitte Property Index (15th edition), €2,923/m², 2025 |
-| Sofia | 2010 | 1.89 | 1.40 | 17.5 | 11.1 | 48.1 | 31.3 | +13% | −16% | Official | - | - |
-| Zagreb | 2010 | 3.97 | 1.97 | 13.4 | 13.4 | 32.8 | 25.7 | +19% | −11% | Official | - | - |
-| Ljubljana | 2010 | 7.36 | 3.16 | 18.9 | 19.6 | 35.5 | 32.9 | +6% | −21% | Official | 3.09 | Deloitte Property Index (14th edition), €5,500/m², 2024 |
-| Bucharest | 2022 | 2.16 | 1.24 | 13.0 | 10.2 | - | - | +9% | −18% | All data | - | - |
-| Athens | 2010 | 4.68 | 1.42 | 7.5 | 8.0 | - | - | +5% | −22% | All data | - | - |
-| Tirana | 2024 | 1.97 | 1.28 | 18.7 | 17.7 | 33.5 | 33.8 | +9% | −19% | All data | - | - |
-| Sarajevo | 2015 | 1.83 | 1.30 | 13.1 | 14.9 | - | - | +4% | −17% | Official | 1.07 | Deloitte Property Index (14th edition), €1,823/m², 2024 |
-| Podgorica | 2010 | 2.68 | 1.49 | 13.4 | 12.3 | - | - | +18% | −6% | Official | - | - |
-| Pristina | 2018 | 2.25 | 0.90 | 15.9 | 13.2 | - | - | +12% | −10% | All data | - | - |
+| city | Level base year | Kg of gold per 70 m² (base year) | Kg of gold per 70 m² (latest) | Years of average net salary per 70 m² (base year) | Years of average net salary per 70 m² (latest) | Years of minimum net salary per 70 m² (base year) | Years of minimum net salary per 70 m² (latest) | 12-month change in € | 12-month change in gold | 12-month change in salaries | € level tier | Dumbbell second source | Dumbbell second source label |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Skopje | 2010 | 2.56 | 1.36 | 19.0 | 17.4 | 41.6 | 33.0 | +10% | −12% | +5% | All data | - | - |
+| Belgrade | 2010 | 3.43 | 1.66 | 25.6 | 17.1 | 45.4 | 31.3 | +6% | −21% | −2% | Official | 1.64 | Deloitte Property Index (15th edition), €2,923/m², 2025 |
+| Sofia | 2010 | 1.89 | 1.40 | 17.5 | 11.1 | 48.1 | 31.3 | +13% | −16% | 0% | Official | - | - |
+| Zagreb | 2010 | 3.97 | 1.97 | 13.4 | 13.4 | 32.8 | 25.7 | +19% | −11% | +13% | Official | - | - |
+| Ljubljana | 2010 | 7.36 | 3.16 | 18.9 | 19.6 | 35.5 | 32.9 | +6% | −21% | +1% | Official | 3.09 | Deloitte Property Index (14th edition), €5,500/m², 2024 |
+| Bucharest | 2022 | 2.16 | 1.24 | 13.0 | 10.2 | - | - | +9% | −18% | −2% | All data | - | - |
+| Athens | 2010 | 4.68 | 1.42 | 7.5 | 8.0 | - | - | +5% | −22% | −1% | All data | - | - |
+| Tirana | 2024 | 1.97 | 1.28 | 18.7 | 17.7 | 33.5 | 33.8 | +9% | −19% | −1% | All data | - | - |
+| Sarajevo | 2015 | 1.83 | 1.30 | 13.1 | 14.9 | - | - | +4% | −17% | −2% | Official | 1.07 | Deloitte Property Index (14th edition), €1,823/m², 2024 |
+| Podgorica | 2010 | 2.68 | 1.49 | 13.4 | 12.3 | - | - | +18% | −6% | −4% | Official | - | - |
+| Pristina | 2018 | 2.25 | 0.90 | 15.9 | 13.2 | - | - | +12% | −10% | −9% | All data | - | - |
 
 ## v1.1 groups, All data
 
-| group | Price in gold (latest), group median | Price in salaries (latest), group median | Kg of gold (latest), group median | Years of average salary (latest), group median | 12-month change in €, group median | Cities cheaper in gold |
-|---|---|---|---|---|---|---|
-| All capitals | 49.7 | 91.8 | 1.40 | 13.4 | +9% | 11 |
-| EU | 43.0 | 99.9 | 1.42 | 11.1 | +9% | 5 |
-| non-EU | 54.3 | 91.7 | 1.33 | 16.0 | +11% | 6 |
-| NATO | 51.4 | 95.9 | 1.41 | 12.9 | +11% | 8 |
-| non-NATO | 48.3 | 83.2 | 1.30 | 14.9 | +6% | 3 |
-| uses the euro | 46.3 | 95.9 | 1.45 | 12.8 | +10% | 6 |
-| non-euro | 53.1 | 91.7 | 1.30 | 17.1 | +9% | 5 |
+| group | Price in gold (latest), group median | Price in salaries (latest), group median | Kg of gold (latest), group median | Years of average salary (latest), group median | 12-month change in €, group median | Cities cheaper in gold | Cities where apartments beat wages | Group gap in gold | Group gap in salaries |
+|---|---|---|---|---|---|---|---|---|---|
+| All capitals | 49.7 | 91.8 | 1.40 | 13.4 | +9% | 11 | 4 | - | - |
+| EU | 43.0 | 99.9 | 1.42 | 11.1 | +9% | 5 | 2 | -11.3 | 8.2 |
+| non-EU | 54.3 | 91.7 | 1.33 | 16.0 | +11% | 6 | 2 | 11.3 | -8.2 |
+| NATO | 51.4 | 95.9 | 1.41 | 12.9 | +11% | 8 | 3 | 3.0 | 12.7 |
+| non-NATO | 48.3 | 83.2 | 1.30 | 14.9 | +6% | 3 | 1 | -3.0 | -12.7 |
+| uses the euro | 46.3 | 95.9 | 1.45 | 12.8 | +10% | 6 | 2 | -6.8 | 4.2 |
+| non-euro | 53.1 | 91.7 | 1.30 | 17.1 | +9% | 5 | 2 | 6.8 | -4.2 |
 
 ## v1.1 home
 
-| page | Home: kg base median | Home: kg latest median | Home: kg cities | Home: kg later base | Home: years base median | Home: years latest median | Home: years cities | Home: years later base | Home: 12-month € median | Home: 12-month gold median | Home: 12-month cities | Home: strip number 1 | Home: strip line 1 | Home: strip note 1 | Home: strip number 2 | Home: strip line 2 | Home: strip note 2 | Home: strip number 3 | Home: strip line 3 | Home: strip note 3 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Home | 3.05 | 1.57 | 6 | Sarajevo from 2015 | 15.5 | 14.1 | 6 | Sarajevo from 2016, Podgorica from 2012 | +11% | −17% | 10 | 3.1 → 1.6 kg | of gold buy 70 m²: about half as much as in 2010 | Median of 6 capitals with a € level · Sarajevo from 2015 | 15.5 → 14.1 years | of average net pay buy 70 m²: slightly more affordable, as wages rose faster | Median of 6 capitals with a € level · Sarajevo from 2016, Podgorica from 2012 | +11% € · −17% gold | last 12 months: apartments rose in euros, but got cheaper in gold | Median of 10 capitals · Q2 2025 → Q2 2026 |
+| page | Home: kg drop city | Home: kg drop base | Home: kg drop latest | Home: kg drop base year | Home: price rise city | Home: price rise apartments | Home: price rise wages | Home: price rise base year | Home: kg base median | Home: kg latest median | Home: kg cities | Home: kg later base | Home: years base median | Home: years latest median | Home: years cities | Home: years later base | Home: 12-month € median | Home: 12-month gold median | Home: 12-month gold price median | Home: 12-month cities | Home: strip number 1 | Home: strip line 1 | Home: strip note 1 | Home: strip number 2 | Home: strip line 2 | Home: strip note 2 | Home: strip number 3 | Home: strip line 3 | Home: strip note 3 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Home | Ljubljana | 7.36 | 3.16 | 2010 | Sofia | 310.3 | 451.2 | 2010 | 3.05 | 1.57 | 6 | Sarajevo from 2015 | 15.5 | 14.1 | 6 | Sarajevo from 2016, Podgorica from 2012 | +11% | −17% | +34% | 10 | 3.1 → 1.6 kg | of gold buy 70 m²: about half as much as in 2010 | Median of 6 capitals with a € level · Sarajevo from 2015 | 15.5 → 14.1 years | of average net pay buy 70 m²: slightly more affordable, as wages rose faster | Median of 6 capitals with a € level · Sarajevo from 2016, Podgorica from 2012 | +11% € · −17% gold | last 12 months: apartments rose in euros, but got cheaper in gold | Median of 10 capitals · Q2 2025 → Q2 2026 |
 
 ## v1.1 page 1
 

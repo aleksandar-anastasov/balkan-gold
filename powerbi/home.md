@@ -83,7 +83,7 @@ Final positions (x, y, w, h), top to bottom. The sections below give each visual
 | S3 legend | HTML Content | `HTML section 3 legend` | 1040 | 3446 | 344 | 160 |
 | S3 conclusion | HTML Content | `HTML section 3 conclusion` | 56 | 3734 | 944 | 88 |
 | S4 header | HTML Content | `HTML frame header`, filter Page = 4 | 56 | 3920 | 1000 | 80 |
-| S4 showing | HTML Content | `HTML section showing` | 1040 | 3944 | 344 | 32 |
+| S4 showing | HTML Content | `HTML section showing` (same output as `HTML section 4 showing`) | 1040 | 3944 | 344 | 32 |
 | S4 chart | Deneb | `deneb/dots-since-base.json` | 56 | 4016 | 944 | 520 |
 | S4 panel | HTML Content | `HTML section 4 panel` | 1040 | 4016 | 344 | 216 |
 | S4 legend | HTML Content | `HTML section 4 legend` | 1040 | 4256 | 344 | 160 |
@@ -117,7 +117,7 @@ Final positions (x, y, w, h), top to bottom. The sections below give each visual
 
 **Band.** A native rectangle, fill #FBF8F2, no border, sent behind the questions; it ends where section 1 starts.
 
-HTML Content visuals, settings as in `README.md`, HTML Content visual settings (title, background, border and shadow off, padding 0). Every measure draws on a transparent background and follows the no-scrollbar rule of `page-0.md` section 2.
+HTML Content visuals, settings as in `page-a.md` section 3 (title, background, border and shadow off, padding 0). Every measure draws on a transparent background and follows the no-scrollbar rule of `page-0.md` section 2.
 
 | Visual | Measure |
 |---|---|
@@ -238,7 +238,7 @@ One pair for the whole story, at the top right of the questions block (positions
 | Visual | Type | Content |
 |---|---|---|
 | Header | HTML Content | `HTML frame header`, visual filter `'Page question'[Page]` = 4 |
-| Showing | HTML Content | `HTML section showing` (the selected tier and group, like the other sections) |
+| Showing | HTML Content | `HTML section 4 showing` (the selected tier and group, like the other sections) |
 | Chart | Deneb | `deneb/dots-since-base.json` |
 | Panel | HTML Content | `HTML section 4 panel` |
 | Legend | HTML Content | `HTML section 4 legend` |
@@ -331,7 +331,7 @@ Six pages, each **hidden** (right-click the tab > Hide page) so it opens only fr
 | `FAQ` | 1440 × 900 | 24, 16, 200, 32 | `HTML page faq` at 56, 64, 1328, 80 | `HTML page faq content` at 56, 168, 1328, 700: `faq.md` |
 | `Compare all capitals` | **1440 × 1260** | 24, 16, 200, 32 | `HTML page compare` at 56, 64, 1328, 80 | toggle, picker, chart, table and five HTML blocks: `compare.md` |
 
-`HTML page stub` was removed from the model (2026-12-23); no visual uses it.
+`HTML page stub` is no longer used; leave it in the model or delete the visuals that show it.
 
 **Sources and licences** takes page A5's blocks: duplicate page A5, rename it, set the canvas to 1440 × 900, delete A5's header and put `HTML page sources` in its place. Then set `HTML A5 sources` to 24, 148, 936, 710; `HTML A5 how to read` to 976, 148, 440, 710; `HTML footer A5` to 24, 860, 1392, 32 (at the bottom). The sources table has two groups, Official and All data (estimates, cited figures), in 11 px type so it fits 710 px; `render_hidden.py` fails if a new source row would make either panel taller than 710 px. Preview: `preview/sources.png`. Page A5 itself (version 1) shows the same text, since it uses the same measures; its 642 px panels cut the table, so retire A5 or give it the same sizes.
 
