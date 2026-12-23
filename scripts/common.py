@@ -304,8 +304,45 @@ def write_processed(frames: dict[str, pd.DataFrame], folder: Path = PROCESSED_DI
         frame.to_csv(temporary, index=False, lineterminator="\n")
         staged.append((temporary, target))
     for temporary, target in staged:
+        mark_refreshed(target)
+        if same_apart_from_run_dates(temporary, target):
+            temporary.unlink()
+            log.info("Unchanged %s (%d rows): kept as it is", target.relative_to(ROOT), len(frames[target.name]))
+            continue
         temporary.replace(target)
         log.info("Wrote %s (%d rows)", target.relative_to(ROOT), len(frames[target.name]))
+
+
+# Columns that only say when a run happened. A file whose other values are unchanged is not rewritten, so a weekly
+# run with nothing new commits nothing; retrieved_date then reads "last retrieval that changed this file".
+RUN_DATE_COLUMNS = ("retrieved_date", "run_date")
+
+
+REFRESHED_DIR = RUN_STATUS_DIR / "refreshed"  # one marker per output: the run date its script last produced it
+
+
+def mark_refreshed(target: Path) -> None:
+    REFRESHED_DIR.mkdir(parents=True, exist_ok=True)
+    (REFRESHED_DIR / f"{target.name}.txt").write_text(run_date(), encoding="utf-8")
+
+
+def refreshed_this_run(name: str) -> bool:
+    """True when the script behind this output ran and passed its checks in this run, changed or not."""
+    marker = REFRESHED_DIR / f"{name}.txt"
+    return marker.exists() and marker.read_text(encoding="utf-8").strip() == run_date()
+
+
+def same_apart_from_run_dates(new: Path, old: Path) -> bool:
+    if not old.exists():
+        return False
+    if new.read_bytes() == old.read_bytes():
+        return True
+    read = dict(dtype=str, keep_default_na=False)
+    new_frame, old_frame = pd.read_csv(new, **read), pd.read_csv(old, **read)
+    if list(new_frame.columns) != list(old_frame.columns):
+        return False
+    keep = [column for column in new_frame.columns if column not in RUN_DATE_COLUMNS]
+    return new_frame[keep].equals(old_frame[keep])
 
 
 def record_soft_failure(source: str, message: str) -> None:

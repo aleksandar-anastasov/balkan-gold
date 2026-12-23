@@ -1,12 +1,18 @@
-# Weekly data refresh. Started by hand for now; the cron trigger is added after a few clean runs.
+# Weekly data refresh: every Sunday at 02:00 UTC (03:00 Skopje), five hours before the Power BI scheduled refresh
+# (Sunday 08:00 Skopje). It can also be started by hand (Actions > Weekly data refresh > Run workflow).
 # Source steps (id src_*) run with continue-on-error: a source that fails its sanity check writes nothing, so its
 # last good file in data/processed stays, and the build steps still run on it. Build steps stop the job on a failed
 # check, before the commit: nothing half-built reaches main. The last step lists the failed sources and turns the
-# run red, so a failure is never silent; the raw snapshot of the failed response is committed for diagnosis.
-# Raw files are committed only when their content changed since the last saved copy (scripts/common.py, save_raw).
+# run red, so a failure is never silent; GitHub e-mails the owner about a failed run (scheduled runs: whoever last
+# changed the cron line). The raw snapshot of the failed response is committed for diagnosis.
+# A run with no new data commits nothing: raw files are saved only when their content changed (scripts/common.py,
+# save_raw), processed files are rewritten only when a value other than the retrieval date changed
+# (write_processed), and a cross-check report is added only when it differs from the last one (qa_crosscheck.py).
 name: Weekly data refresh
 
 on:
+  schedule:
+    - cron: "0 2 * * 0"
   workflow_dispatch:
 
 permissions:

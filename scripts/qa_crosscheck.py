@@ -32,11 +32,12 @@ Output: qa/crosscheck_<run date>.md
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 
 import pandas as pd
 
 from common import (PROCESSED_DIR, ROOT, UNPUBLISHED_DIR, CheckFailed, check, daily_spikes, log, period_jumps,
-                    run_date, setup_logging, soft_failures)
+                    refreshed_this_run, run_date, setup_logging, soft_failures)
 
 THRESHOLD = 0.10
 REVIEWED_SPIKES_FILE = ROOT / "qa" / "reviewed_spikes.csv"
@@ -244,7 +245,7 @@ def wage_crosscheck_section() -> tuple[str, list[str]]:
     for path in files:
         country = path.stem.removeprefix("net_wage_").removesuffix("_crosscheck")
         frame = pd.read_csv(path, dtype={"period": "string"})
-        if frame.empty or str(frame["retrieved_date"].iloc[0]) != run_date():
+        if frame.empty or not refreshed_this_run(path.name):
             summaries.append(f"{country}: not checked this run")
             continue
         flagged = frame[frame["flagged"]]
@@ -268,7 +269,7 @@ def net_validation_section() -> tuple[str, list[str]]:
     if not path.exists():
         return "not run", lines + ["Not run."]
     frame = pd.read_csv(path, dtype={"period": "string"}, keep_default_na=False)
-    if str(frame["run_date"].iloc[0]) != run_date():
+    if not refreshed_this_run(path.name):
         return "not run this run", lines + ["Not run this run."]
     compared = frame[frame["status"] == "compared"].copy()
     compared["gap"] = compared["gap"].astype(float)
@@ -352,7 +353,7 @@ def index_crosscheck_section() -> tuple[str, list[str]]:
             summaries.append(f"{city}: inputs missing")
             continue
         levels = pd.read_csv(level_path, dtype={"period": "string"})
-        if str(levels["retrieved_date"].iloc[0]) != run_date():
+        if not refreshed_this_run(level_path.name):
             summaries.append(f"{city}: not checked this run")
             continue
         frame = index_windows(city, levels, pd.read_csv(index_path, dtype={"period": "string"}), series_key, reviewed)
@@ -402,6 +403,12 @@ def spike_summary(spikes: list[dict] | None, new: list[dict] | None) -> str:
     counts = lambda group: (f"{sum(s['action'] == 'dropped' for s in group)} dropped, "
                             f"{sum(s['action'] == 'flagged' for s in group)} flagged")
     return f"{len(new)} new ({counts(new)}); {len(old)} reviewed ({counts(old)}, see `qa/reviewed_spikes.csv`)"
+
+
+def latest_report(before: Path) -> Path | None:
+    """The newest earlier qa/crosscheck_<date>.md, so a run with nothing new adds no dated copy of the same report."""
+    earlier = sorted(path for path in before.parent.glob("crosscheck_*.md") if path.name < before.name)
+    return earlier[-1] if earlier else None
 
 
 def report(prices: pd.DataFrame, pairs: pd.DataFrame, date: str, failures: list[dict],
@@ -508,9 +515,13 @@ def main() -> int:
     failures = soft_failures()
     for note in failures:
         log.warning("Cross-check source %s failed this run: %s", note["source"], note["message"])
-    target.write_text(report(prices, pairs, date, failures, daily_spikes(), reviewed, period_jumps(),
-                             reviewed_jumps, warnings) + "\n" + "\n".join(all_data_section(prices)),
-                      encoding="utf-8", newline="\n")
+    text = (report(prices, pairs, date, failures, daily_spikes(), reviewed, period_jumps(), reviewed_jumps, warnings)
+            + "\n" + "\n".join(all_data_section(prices)))
+    previous = latest_report(before=target)
+    if previous is not None and previous.read_text(encoding="utf-8").replace(previous.stem[-10:], date) == text:
+        log.info("Cross-check unchanged since %s: no new report written", previous.relative_to(ROOT))
+        return 0
+    target.write_text(text, encoding="utf-8", newline="\n")
     log.info("Compared %d quarters, %d flagged above %.0f%%; wrote %s", len(pairs), int(pairs["flagged"].sum()),
              THRESHOLD * 100, target.relative_to(ROOT))
     return 0

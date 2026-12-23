@@ -7,7 +7,7 @@ What does a 70 m² apartment cost in the Balkan capitals, measured in gold, euro
 
 ## How the data stays current
 
-A GitHub Actions workflow runs once a week. It fetches the gold price and exchange rates, stores the raw responses under `data/raw/`, rebuilds the clean tables in `data/processed/`, and commits them. Apartment, salary and inflation figures are fetched and parsed by the same scripts whenever their sources publish. Nothing is entered by hand. The Power BI report reads the processed CSVs directly from this repository.
+A GitHub Actions workflow ([weekly.yml](.github/workflows/weekly.yml)) runs every Sunday at 02:00 UTC, and can also be started by hand. It fetches the gold price and exchange rates, stores the raw responses under `data/raw/`, rebuilds the clean tables in `data/processed/`, and commits them. Apartment, salary and inflation figures are fetched and parsed by the same scripts whenever their sources publish. Nothing is entered by hand. A run with no new data commits nothing; a source that fails keeps its last good data and turns the run red, which GitHub reports by e-mail. The Power BI report reads the processed CSVs directly from this repository and refreshes every Sunday at 07:00 UTC, five hours after the workflow.
 
 ## Folders
 
