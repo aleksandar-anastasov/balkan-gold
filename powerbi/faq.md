@@ -14,7 +14,7 @@ A hidden page with 19 questions in four groups, opened from Home's top link "Que
 | Page header | HTML Content | `HTML page faq` | 56 | 64 | 1328 | 80 |
 | Questions | HTML Content | `HTML page faq content`, **Allow opening URLs** on | 56 | 168 | 1328 | 700 |
 
-HTML Content settings as everywhere else (`page-a.md` section 3): measure in Values, title, background, border and shadow off, padding 0. The Back button as on the other hidden pages (`home.md` section 12).
+HTML Content settings as everywhere else (`README.md`, HTML Content visual settings): measure in Values, title, background, border and shadow off, padding 0. The Back button as on the other hidden pages (`home.md` section 12).
 
 ## 2. How it works
 

@@ -30,7 +30,7 @@ queryGroup Sources
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["ApartmentPrices","fnReadProcessedCsv","BaseUrl","CityConfidence","Coverage","Fx","CityGroups","DimCity","DimDate","Sources","Gold","Inflation","MinimumWage","Salaries"]
+annotation PBI_QueryOrder = ["ApartmentPrices","fnReadProcessedCsv","BaseUrl","CityConfidence","Coverage","CityGroups","DimCity","DimDate","Sources","Gold","Inflation","MinimumWage","Salaries"]
 
 annotation PBI_ProTooling = ["TMDLView_Desktop","DaxQueryView_Desktop","DevMode"]
 
@@ -45,9 +45,7 @@ ref table MinimumWage
 ref table Salaries
 ref table Sources
 ref table _Measures
-ref table 'Price view'
 ref table HighlightCity
-ref table 'Index view'
 ref table CityGroups
 ref table 'Data tier'
 ref table Group
