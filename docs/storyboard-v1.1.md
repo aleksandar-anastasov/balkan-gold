@@ -48,7 +48,7 @@ Free visuals only: HTML Content for text and cards, Deneb for charts, native sli
 - **Measures** (`powerbi/dax/measures.dax`, folders "v1.1 …"): per page, plus one live answer per page (`Answer: …`) and one how-to-read line per chart (`How to read: …`). Every measure respects the tier and the group.
 - **Deneb specs** (`powerbi/deneb/`):
   - `dumbbell.json` (pages 2–3);
-  - `lines-gold-or-apartment.json` (page 1), `lines-prices-since-2010.json` (page 4), `lines-groups.json` (page 6);
+  - `lines-gold-or-apartment.json` (page 1), `lines-prices-since-2010.json` (page 4);
   - `diverging-bars.json` (page 5);
   - Home (2026-12-22): `dumbbell.json` (section 2), `dumbbell-years.json` (3), `dots-since-base.json` (4), `diverging-bars.json` (5, rewritten for the common window), `bars-groups.json` (6).
 - **Section header:** `HTML frame header` (question and live answer, from the `Page question` table), one per section.

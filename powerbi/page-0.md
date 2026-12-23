@@ -105,7 +105,7 @@ In Publish to Web a button opens its page with one click; in Desktop, hold **Ctr
 
 ## 5. The frame (pages 1–8)
 
-Pages 1–8 share a header, the Data tier toggle, the Group filter and a footer. Home doesn't use them.
+Pages 1–8 share a header, the Data tier toggle and the Group filter. Home doesn't use them.
 
 | # | Page name |
 |---|---|
@@ -125,7 +125,6 @@ Each is 1440 × 810, canvas background #F5F1E8. Build the frame on page 1, then 
 | Header | HTML Content | `HTML frame header` | 24 | 16 | 1000 | 80 |
 | Data tier toggle | Button slicer | `'Data tier'[Data tier]` | 1048 | 34 | 200 | 36 |
 | Group filter | Slicer, dropdown | `Group[Group]` | 1264 | 34 | 152 | 36 |
-| Footer | HTML Content | `HTML frame footer` | 24 | 772 | 1392 | 24 |
 
 Content area between them: y 112 to 760.
 
@@ -150,10 +149,6 @@ The **Button slicer** visual (Visualizations pane; in older Desktop versions tur
 ### Group filter
 
 The classic **Slicer** visual: field `Group[Group]` (sorted by `Group order`), Style **Dropdown**, Single select **on**, "Select all" **off**, header off, values Segoe UI 13 #1E2B24 on #FFFDF8, border #E3DCCB with 18 px corners. Select **All capitals** before you save.
-
-### Footer
-
-`HTML frame footer`, with **Allow opening URLs** on (repo link): gold week, selected tier, EUR and BNR credit, non-commercial note, repo link, on one line.
 
 ### Sync
 

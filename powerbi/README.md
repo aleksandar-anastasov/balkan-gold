@@ -59,7 +59,6 @@ Vega-Lite specs for the Deneb visual (free, from AppSource). In each Deneb visua
 | `dumbbell.json` | Home section 2 (and 3) | `DimCity[city]` | base year vs latest, unit from the `Dumbbell measure` slicer; hollow dots = All data, diamonds = second source |
 | `lines-prices-since-2010.json` | 4 | `DimDate[QuarterStart]` | apartments (forest), net wages (steel blue), consumer prices (dashed) |
 | `diverging-bars.json` | 5 | `DimCity[city]` | 12-month change in euros, gold and salaries; hollow bars = All data |
-| `lines-groups.json` | 6 | `DimDate[QuarterStart]` | not used at launch (it read the retired `Index view` field parameter) |
 
 Colours: gold #B08D57 for gold, forest #1F3A2E for apartments, steel blue #3D6A8A for salaries, muted #5E6B62 for medians and consumer prices. Tooltips show the value, source, data tier and confidence. Per-city specs filter on `[In selected group] = 1`, so add that measure to their fields.
 

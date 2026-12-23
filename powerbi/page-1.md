@@ -41,14 +41,13 @@ Page `Gold or apartment`, 1440 × 810, canvas background #F5F1E8. Every visual h
 
 ## 2. Frame
 
-As in `page-0.md`, section 5: the header (visual-level filter `'Page question'[Page]` = 1), the Data tier toggle, the Group filter and the footer, synced across pages 1–8.
+As in `page-0.md`, section 5: the header (visual-level filter `'Page question'[Page]` = 1), the Data tier toggle and the Group filter, synced across pages 1–8.
 
 | Visual | Type | Content | x | y | w | h |
 |---|---|---|---|---|---|---|
 | Header | HTML Content | `HTML frame header` | 24 | 16 | 1000 | 80 |
 | Data tier toggle | Button slicer | `'Data tier'[Data tier]` | 1048 | 34 | 200 | 36 |
 | Group filter | Slicer, dropdown | `Group[Group]` | 1264 | 34 | 152 | 36 |
-| Footer | HTML Content | `HTML frame footer` | 24 | 772 | 1392 | 24 |
 
 The header's live answer is `Answer: gold or apartment`. It fits on one line in every view: the render fails if the answer is cut.
 
@@ -77,7 +76,7 @@ What it draws:
 Which lines:
 - **No capital highlighted:** `P1 chart: apartment` is `Apartment € index, group median`, the median of the group's capitals' € indices, each on its own base year (Sarajevo and Pristina join from their later base years). The line stops at `Page 1 median last quarter`, the last quarter every indexed capital of the group has reached, so its end is a median of all of them. `P1 chart: gold` is the gold € index on 2010 over the same quarters.
 - **A capital highlighted:** both lines are on that capital's base year and end at its latest quarter. A capital without an index (Tirana; Bucharest, under review) draws no lines, and the conclusion says why.
-- **Data tier:** the lines are price indices, and All data adds no index, so they're the same in both tiers. The tier changes the header answer and the footer, and the tooltip shows it.
+- **Data tier:** the lines are price indices, and All data adds no index, so they're the same in both tiers. The tier changes the header answer, and the tooltip shows it.
 
 ### Conclusion (HTML)
 
