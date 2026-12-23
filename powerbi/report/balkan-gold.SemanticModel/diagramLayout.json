@@ -49,7 +49,7 @@
         },
         {
           "location": {
-            "x": 490.08091561892115,
+            "x": 480.08091561892115,
             "y": 0
           },
           "nodeIndex": "DimCity",
@@ -127,7 +127,7 @@
         },
         {
           "location": {
-            "x": 988.02023019950707,
+            "x": 1118.0202301995071,
             "y": 0
           },
           "nodeIndex": "Sources",
@@ -172,7 +172,7 @@
           "nodeIndex": "CityGroups",
           "nodeLineageTag": "4c55e6f7-165c-46a6-ad5b-91ff890d84e2",
           "size": {
-            "height": 238.66666666666669,
+            "height": 247,
             "width": 234
           },
           "zIndex": 1
