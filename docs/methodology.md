@@ -1,5 +1,7 @@
 # Methodology
 
+The numbers described here are in the [live report](https://app.powerbi.com/view?r=eyJrIjoiNzRkNWE0YTAtOGJjMy00ZDg5LWI4YjEtMDhhZjI3MzlmMWMxIiwidCI6IjEzMjViNTdhLTFjZmItNGFhZC04YTZkLTNkYmRiNWJjYjQyZCIsImMiOjl9).
+
 Draft. Filled in during the data build (Phase 2).
 
 ## Measures

@@ -2,7 +2,7 @@
 
 What does a 70 m² apartment cost in the Balkan capitals, measured in gold, euros and months of net salary? A Power BI dashboard covering 11 capitals from 2010 to today, refreshed weekly.
 
-**Dashboard:** link added at launch
+**Live report:** [open the dashboard](https://app.powerbi.com/view?r=eyJrIjoiNzRkNWE0YTAtOGJjMy00ZDg5LWI4YjEtMDhhZjI3MzlmMWMxIiwidCI6IjEzMjViNTdhLTFjZmItNGFhZC04YTZkLTNkYmRiNWJjYjQyZCIsImMiOjl9) (Power BI, Publish to Web; best on a laptop or larger screen)
 **Methodology:** [docs/methodology.md](docs/methodology.md) · **Sources:** [docs/sources.md](docs/sources.md)
 
 ## How the data stays current

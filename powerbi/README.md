@@ -89,3 +89,15 @@ Install **HTML Content** (Daniel Marsh-Patrick) from AppSource: **Visualizations
 ## Service
 
 Publish, then set a weekly scheduled refresh. Use anonymous authentication for the GitHub raw URLs. The queries pass the file name as `RelativePath` against a fixed base URL, which keeps them refreshable in the Service.
+
+## Publish to Web
+
+Live report: https://app.powerbi.com/view?r=eyJrIjoiNzRkNWE0YTAtOGJjMy00ZDg5LWI4YjEtMDhhZjI3MzlmMWMxIiwidCI6IjEzMjViNTdhLTFjZmItNGFhZC04YTZkLTNkYmRiNWJjYjQyZCIsImMiOjl9
+
+Embed code (from the Service: **File > Embed report > Publish to web**):
+
+```html
+<iframe title="balkan-gold" width="600" height="373.5" src="https://app.powerbi.com/view?r=eyJrIjoiNzRkNWE0YTAtOGJjMy00ZDg5LWI4YjEtMDhhZjI3MzlmMWMxIiwidCI6IjEzMjViNTdhLTFjZmItNGFhZC04YTZkLTNkYmRiNWJjYjQyZCIsImMiOjl9" frameborder="0" allowFullScreen="true"></iframe>
+```
+
+The embed code belongs to the report in **My workspace**. Republishing from Desktop with **Replace** keeps the link; deleting or re-creating the report (or deleting its embed code under **Settings > Manage embed codes**) breaks it, and every place that uses the link would need the new one.
