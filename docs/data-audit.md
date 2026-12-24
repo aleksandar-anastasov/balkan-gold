@@ -83,7 +83,7 @@ None: every check that ran matched within 0.5%.
 | Athens | 2010-Q1, 2018-Q2, 2026-Q3 | The Bank of Greece's statistics pages refuse automated requests (HTTP 403). The same index as BIS republishes it matched in every one of these periods. |
 | Belgrade | 2010-Q1, 2018-Q2 | The Republic Geodetic Authority of Serbia publishes its index only in PDF reports from 2024 onward, so these quarters cannot be read from it. The latest quarter is checked against its report. The same index as BIS republishes it matched in every one of these periods. |
 | Bucharest | 2010-Q1 | Romania's statistics institute (INS) offers this series in machine-readable form from 2016 only. Later quarters are checked against INS as the change since 2016. The same index as BIS republishes it matched. |
-| Skopje | 2010-Q1, 2018-Q2, 2026-Q3 | The publisher refuses automated requests or has no machine-readable file for this period. The same index as BIS republishes it matched in every one of these periods. |
+| Skopje | 2010-Q1, 2018-Q2, 2026-Q3 | NBRM refuses automated requests from GitHub's servers (HTTP 403). The values match BIS's copy of the series. |
 <!-- /audit:limits -->
 
 ## Sources whose figures we do not republish

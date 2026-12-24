@@ -33,7 +33,11 @@ KNOWN_LIMITS = {
                          "report.",
     ("Bucharest", "INS Romania"): "Romania's statistics institute (INS) offers this series in machine-readable form "
                                   "from 2016 only. Later quarters are checked against INS as the change since 2016.",
+    ("Skopje", "NBRM"): "NBRM refuses automated requests from GitHub's servers (HTTP 403).",
 }
+# The sentence added to a limit when every one of its values matched BIS's copy (only then), where it differs from
+# the default one in limits_block().
+BACKED_BY_BIS = {("Skopje", "NBRM"): "The values match BIS's copy of the series."}
 GENERIC_LIMITS = {
     "not machine-readable": "The publisher refuses automated requests or has no machine-readable file for this period.",
     "source unavailable": "The publisher's site did not answer during this run; it is tried again in the next run.",
@@ -191,19 +195,19 @@ def limits_block(results: pd.DataFrame) -> list[str]:
     lines = [f"{len(part)} {'check' if len(part) == 1 else 'checks'} could not be done automatically. We do not get "
              "around bot checks or logins, so a publisher that blocks scripts stays unchecked.", "",
              "| Capital | Value | Why it was not checked |", "|---|---|---|"]
-    groups: dict[tuple[str, str], list] = {}
+    groups: dict[tuple[str, str, tuple | None], list] = {}
     for r in part.itertuples():
-        reason = next((text for (capital, name), text in KNOWN_LIMITS.items()
-                       if capital == r.capital and name in r.publisher), GENERIC_LIMITS[r.classification])
-        groups.setdefault((r.capital, reason), []).append(r)
-    for (capital, reason), rows in groups.items():
+        known = next((key for key in KNOWN_LIMITS if key[0] == r.capital and key[1] in r.publisher), None)
+        reason = KNOWN_LIMITS[known] if known else GENERIC_LIMITS[r.classification]
+        groups.setdefault((r.capital, reason, known), []).append(r)
+    for (capital, reason, known), rows in groups.items():
         periods = ", ".join(r.period for r in rows)
         backed = [r for r in rows if not results[(results["point_id"] == r.point_id)
                                                  & results["publisher"].str.contains("BIS")
                                                  & (results["classification"] == "match")].empty]
         if len(backed) == len(rows):
-            reason += (" The same index as BIS republishes it matched"
-                       + (" in every one of these periods." if len(rows) > 1 else "."))
+            reason += " " + BACKED_BY_BIS.get(known, "The same index as BIS republishes it matched"
+                                              + (" in every one of these periods." if len(rows) > 1 else "."))
         lines.append(f"| {capital} | {periods} | {reason} |")
     return lines
 
