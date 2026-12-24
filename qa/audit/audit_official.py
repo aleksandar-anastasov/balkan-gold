@@ -1,10 +1,13 @@
-"""Official data audit (roadmap Phase A, steps A1-A3): our published numbers against the publishers' own figures.
+"""Official data audit: our published numbers against the publishers' own figures.
 
-Read-only: changes no pipeline, data, measure or report file. Writes:
+Runs weekly in GitHub Actions after a data refresh that changed a price or wage file (.github/workflows/weekly.yml),
+and by hand. Changes no pipeline or input data. Writes:
     qa/audit/audit_points.csv    A1: every check point, the value the report uses and the publisher table it should match
     qa/audit/audit_results.csv   A2/A3: one row per check (a point can be checked against BIS and the national publisher),
                                  the publisher's figure, the difference and the classification
     qa/audit/audit_summary.md    the summary per capital and every case that is not a plain match
+    docs/data-audit.md           the reader version: its generated blocks (audit_report.py)
+    data/processed/audit_summary.csv   one row of counts, read by the report's "Data audit" lines
 
 Points: for every capital with Official data, the first quarter of the base year, a middle quarter (2018-Q2) and the
 latest quarter shown (the € level, or the € index on an index-only line), the latest net wage (and the gross it is
@@ -22,8 +25,13 @@ Unpublished sources (RGZ Serbia) and sources whose terms do not allow reuse (INS
 the difference in % are written, never their values. Publishers that answer scripts with a bot check, a login or a
 web form only are not bypassed: the point is marked "not machine-readable" with the URL.
 
-Classification (A3): match (|difference| <= 0.5%), explained (EXPLAINED below: revision, rounding, basis or
-conversion, each with its reason), unexplained, not machine-readable. Nothing is fixed here.
+Classification: match (|difference| <= 0.5%), explained (EXPLAINED below: revision, rounding, basis or conversion,
+each with its reason), unexplained (a mismatch), and three ways a check is not done: not machine-readable (bot check,
+login, or no machine-readable file for the period), source unavailable (network error, HTTP 5xx) and read error (the
+publisher's file could not be parsed). Nothing is fixed here.
+
+Exit code 1 only on an unexplained mismatch, after every output is written, so the result is committed and shown
+honestly. Not-done checks are warnings: a source down, or a point that was checkable in the last committed results.
 
 Usage:
     python qa/audit/audit_official.py                 # fetch everything (a few minutes, polite pauses)
@@ -51,7 +59,9 @@ import requests
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import USER_AGENT  # noqa: E402  (the project's honest User-Agent)
+import audit_report  # noqa: E402  (qa/audit: the reader outputs and the report's wording)
 
 PROCESSED = ROOT / "data" / "processed"
 OUT = Path(__file__).resolve().parent
@@ -73,6 +83,7 @@ class NotMachineReadable(Exception):
 class Http:
     def __init__(self, cache: Path | None):
         self.cache = cache
+        self.memory: dict[str, bytes] = {}  # a file read twice in one run is downloaded once
         self.last_call: dict[str, float] = {}
         self.session = requests.Session()
         self.session.headers["User-Agent"] = USER_AGENT
@@ -81,6 +92,8 @@ class Http:
 
     def get(self, url: str, *, method: str = "GET", body: dict | None = None, accept: str | None = None) -> bytes:
         key = hashlib.sha1(f"{method} {url} {json.dumps(body, sort_keys=True)}".encode()).hexdigest()
+        if key in self.memory:
+            return self.memory[key]
         cached = self.cache / key if self.cache else None
         if cached and cached.exists():
             return cached.read_bytes()
@@ -108,6 +121,7 @@ class Http:
         response.raise_for_status()
         if cached:
             cached.write_bytes(response.content)
+        self.memory[key] = response.content
         return response.content
 
 
@@ -734,7 +748,7 @@ class Check:
     note: str = ""
     urls: list[str] = field(default_factory=list)
     method: str = ""
-    status: str = ""  # "" = compare; "not machine-readable"; "error: ..."
+    status: str = ""  # "" = compare; otherwise why it was not done (NOT_DONE in audit_report.py)
     withheld: str = ""  # the reason, when the publisher's values must not appear in committed files
     ours: float | None = None  # our side of the comparison when it is not the point's value (a change, not a level)
 
@@ -921,8 +935,10 @@ class Auditor:
             body()
         except NotMachineReadable as blocked:
             check.status, check.note = "not machine-readable", str(blocked)
+        except requests.RequestException as down:  # network error or HTTP error after the retries: try next run
+            check.status, check.note = "source unavailable", f"{type(down).__name__}: {str(down)[:200]}"
         except Exception as error:  # noqa: BLE001  (an audit records failures instead of stopping)
-            check.status = f"error: {type(error).__name__}: {str(error)[:200]}"
+            check.status, check.note = "read error", f"{type(error).__name__}: {str(error)[:200]}"
         return check
 
     def index_only(self, check: Check, city: str, q: str, base_year: int, publisher: str) -> None:
@@ -1168,10 +1184,8 @@ EXPLAINED: dict[tuple[str, str], tuple[str, str]] = {}
 
 
 def classify(check: Check) -> tuple[str, str]:
-    if check.status == "not machine-readable":
-        return "not machine-readable", check.note
     if check.status:
-        return "unexplained", check.status
+        return check.status, check.note
     ours = check.ours if check.ours is not None else check.point.our_value
     gap = ours / check.value - 1
     if abs(gap) <= MATCH_TOLERANCE:
@@ -1204,36 +1218,24 @@ def result_rows(checks: list[Check]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def summary(results: pd.DataFrame, seconds: float, cached: bool) -> str:
-    def bucket(c: str) -> str:
-        return "explained" if c.startswith("explained") else c
-    results = results.assign(bucket=results["classification"].map(bucket))
-    order = ["Skopje", "Belgrade", "Sofia", "Zagreb", "Ljubljana", "Bucharest", "Athens", "Tirana", "Sarajevo",
-             "Podgorica", "Pristina", "(all)"]
+def summary(results: pd.DataFrame, seconds: float, cached: bool, warnings: list[str]) -> str:
+    results = results.assign(bucket=results["classification"].map(audit_report.bucket))
     lines = [f"# Official data audit, {TODAY}", "",
-             "Phase A, steps A1-A3: our published values against the publishers' own figures. Generated by "
-             "`qa/audit/audit_official.py`; details in `audit_results.csv`, points in `audit_points.csv`.", "",
-             "| Capital | Points | Checks | Match | Explained | Unexplained | Not machine-readable |",
-             "|---|---|---|---|---|---|---|"]
-    for capital in order:
-        part = results[results["capital"] == capital]
-        if part.empty:
-            continue
-        counts = part["bucket"].value_counts()
-        label = "Gold and exchange rates" if capital == "(all)" else capital
-        lines.append(f"| {label} | {part['point_id'].nunique()} | {len(part)} | {counts.get('match', 0)} | "
-                     f"{counts.get('explained', 0)} | {counts.get('unexplained', 0)} | {counts.get('not machine-readable', 0)} |")
-    counts = results["bucket"].value_counts()
-    lines.append(f"| **Total** | {results['point_id'].nunique()} | {len(results)} | {counts.get('match', 0)} | "
-                 f"{counts.get('explained', 0)} | {counts.get('unexplained', 0)} | {counts.get('not machine-readable', 0)} |")
+             "Our published values against the publishers' own figures. Generated by `qa/audit/audit_official.py`; "
+             "details in `audit_results.csv`, points in `audit_points.csv`, the reader version in `docs/data-audit.md`.",
+             ""] + audit_report.per_capital_table(results)
     lines += ["", "A point can have more than one check (BIS and the original national publisher). Match: within 0.5%.", ""]
-    for title, wanted in (("Unexplained", "unexplained"), ("Explained", "explained"), ("Not machine-readable", "not machine-readable")):
-        part = results[results["bucket"] == wanted]
+    if warnings:
+        lines += ["## Warnings", ""] + [f"- {w}" for w in warnings] + [""]
+    sections = [("Unexplained", ["unexplained"]), ("Explained", ["explained"])] + \
+               [(kind.capitalize(), [kind]) for kind in audit_report.NOT_DONE]
+    for title, wanted in sections:
+        part = results[results["bucket"].isin(wanted) | results["classification"].isin(wanted)]
         if part.empty:
             continue
         lines += [f"## {title}", "", "| Point | Publisher | Ours | Publisher | Difference | Note |", "|---|---|---|---|---|---|"]
         for r in part.itertuples():
-            diff = "" if r.difference_pct == "" else f"{r.difference_pct:+.2f}%"
+            diff = "" if r.difference_pct == "" else f"{float(r.difference_pct):+.2f}%"
             note = r.explanation or r.unit_basis_note
             lines.append(f"| {r.point_id} ({r.period}) | {r.publisher} | {r.our_value:g} | {r.publisher_value} | {diff} | {note} |")
         lines.append("")
@@ -1243,11 +1245,42 @@ def summary(results: pd.DataFrame, seconds: float, cached: bool) -> str:
     return "\n".join(lines) + "\n"
 
 
+def run_warnings(results: pd.DataFrame, previous: pd.DataFrame | None) -> list[str]:
+    """Checks not done this run. A known not-machine-readable check (the same in the last committed results) is not
+    repeated as a warning; a source down, a read error or a newly blocked check is."""
+    known = set()
+    if previous is not None and {"point_id", "publisher", "classification"} <= set(previous.columns):
+        known = {(r.point_id, r.publisher) for r in previous.itertuples() if r.classification == "not machine-readable"}
+    warnings = []
+    for r in results[results["classification"].isin(audit_report.NOT_DONE)].itertuples():
+        if r.classification == "not machine-readable" and (r.point_id, r.publisher) in known:
+            continue
+        new = " (new)" if r.classification == "not machine-readable" else ""
+        warnings.append(f"{r.point_id} ({r.period}), {r.publisher}: {r.classification}{new}. {r.unit_basis_note}")
+    return warnings
+
+
+def github_report(summary_text: str, warnings: list[str], result: str) -> None:
+    """In GitHub Actions: the summary on the run page, one annotation per warning, and the result as a step output."""
+    import os
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
+            handle.write(summary_text)
+    if os.environ.get("GITHUB_ACTIONS"):
+        for warning in warnings:
+            print(f"::warning title=Data audit::{warning[:900]}")
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
+            handle.write(f"result={result}\n")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--cache", type=Path, help="keep fetched files here and reuse them")
+    parser.add_argument("--cache", type=Path, help="keep fetched files here and reuse them (development)")
     args = parser.parse_args()
     started = time.monotonic()
+    previous_file = OUT / "audit_results.csv"
+    previous = pd.read_csv(previous_file, dtype=str) if previous_file.exists() else None
     points = build_points()
     pd.DataFrame([p.__dict__ for p in points]).to_csv(OUT / "audit_points.csv", index=False, lineterminator="\n")
     auditor = Auditor(Http(args.cache))
@@ -1267,11 +1300,18 @@ def main() -> int:
               flush=True)
     results = result_rows(checks)
     results.to_csv(OUT / "audit_results.csv", index=False, lineterminator="\n")
-    (OUT / "audit_summary.md").write_text(summary(results, time.monotonic() - started, args.cache is not None), encoding="utf-8", newline="\n")
+    row = audit_report.counts(results)
+    audit_report.write_summary(row)
+    audit_report.write_reader_doc(results, row)
+    warnings = run_warnings(results, previous)
+    text = summary(results, time.monotonic() - started, args.cache is not None, warnings)
+    (OUT / "audit_summary.md").write_text(text, encoding="utf-8", newline="\n")
+    result = "mismatch" if row["mismatches"] else "ok"
+    github_report(text, warnings, result)
     print(results["classification"].value_counts().to_string())
-    return 0
-
-
+    print(f"{row['matches']} of {row['checks']} checks match, {row['mismatches']} mismatches, "
+          f"{row['not_checked']} not checked, {len(warnings)} warnings")
+    return 1 if row["mismatches"] else 0
 
 
 # ---- Original national publishers of the indices ------------------------------------------------------------------

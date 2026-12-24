@@ -21,6 +21,7 @@ In Power Query Editor, create each query with **New Source > Blank Query**, rena
 | 11 | `DimDate` | yes |
 | 12 | `Sources` (reads `sources.csv`, both tiers; no relationships) | yes |
 | 13 | `CityGroups` (reads `city_groups.csv`; no relationships) | yes |
+| 14 | `AuditSummary` (reads `audit_summary.csv`, one row: the latest data audit; no relationships) | yes |
 
 `fx.csv` is not read by the model (every value is already in EUR); the pipeline uses it for the conversions and `qa/check_fx.py` checks them.
 

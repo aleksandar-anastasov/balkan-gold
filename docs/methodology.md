@@ -2,7 +2,7 @@
 
 How every number in the [live report](https://app.powerbi.com/view?r=eyJrIjoiNzRkNWE0YTAtOGJjMy00ZDg5LWI4YjEtMDhhZjI3MzlmMWMxIiwidCI6IjEzMjViNTdhLTFjZmItNGFhZC04YTZkLTNkYmRiNWJjYjQyZCIsImMiOjl9) is built, city by city. Sources and their reuse terms are in [sources.md](sources.md).
 
-The report's numbers were checked against the publishers' own figures on 24 December 2026: every value we could check (74 of 74) matches its publisher within 0.5%; 6 checks could not be done by script (see the audit's limits). See the [data audit](data-audit.md).
+The report's numbers are checked against the publishers' own figures after every weekly refresh that brings new prices or wages. The latest result, with its date and any limits, is in the [data audit](data-audit.md).
 
 **Contents**
 

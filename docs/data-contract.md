@@ -210,6 +210,19 @@ Grain: group × city. Key: `group, city`. Built by `scripts/build_groups.py` fro
 
 Every pair (EU / non-EU, ...) splits the 11 capitals exactly; the build fails otherwise.
 
+## 11. audit_summary.csv: dimension, latest data audit
+
+Grain: one row, the latest run of the Official data audit. Written by `qa/audit/audit_official.py` (weekly in GitHub Actions after a refresh that changed a price or wage file, and on every run started by hand); the details are in `qa/audit/audit_results.csv` and `docs/data-audit.md`. Read by the `AuditSummary` query (no relationships) for the "Data audit" lines on How we calculate and the Sources and licences footer.
+
+| Column | Type | Meaning |
+|---|---|---|
+| audit_date | date | the day the audit ran |
+| checks | integer | checks done: a published value compared with a publisher figure (`matches + explained + mismatches`) |
+| matches | integer | checks within 0.5% of the publisher |
+| not_checked | integer | checks that could not be done by script (publisher blocks scripts, has no machine-readable file for the period, was down, or its file could not be read) |
+| mismatches | integer | checks more than 0.5% off without a documented reason; the report names them, and the audit job fails |
+| explained | integer | checks more than 0.5% off for a documented reason (revision, rounding, basis, conversion) |
+
 ## Measures computed in Power BI
 
 Formulas over the files above, in `powerbi/dax/measures.dax`. All are per city and blank where an input is not `available`.

@@ -15,7 +15,8 @@ Covered: the Home strip; Q1–Q6 (opening, lines 1 and 2) in Official / All data
 conclusions of sections 1–6 with their key medians; the section 5 chart against the common window; the City
 profile for Skopje and Belgrade (Official) and Tirana (All data); the Compare all capitals page (header texts in both
 tiers, eight table cells); every live number in the FAQ answers; the links to the full methodology (How we calculate,
-Sources and licences, Home's footer).
+Sources and licences, Home's footer); the data audit lines, word for word from data/processed/audit_summary.csv
+(qa/audit/audit_report.py), and their links.
 """
 
 from __future__ import annotations
@@ -25,13 +26,15 @@ from pathlib import Path
 
 import check_headlines as ch
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "audit"))
+import audit_report  # noqa: E402  (the audit lines' wording)
+
 TARGET = Path(__file__).resolve().parent / "desktop_check.dax"
 METHODOLOGY_URL = "https://github.com/aleksandar-anastasov/balkan-gold/blob/main/docs/methodology.md"
 METHODOLOGY_LINK_MEASURES = ["HTML page how we calculate content", "HTML footer A5", "HTML story footer"]
 AUDIT_URL = "https://github.com/aleksandar-anastasov/balkan-gold/blob/main/docs/data-audit.md"
-# The audit line's wording per measure (static text; update with each new audit, with docs/data-audit.md).
-AUDIT_LINK_MEASURES = {"HTML page how we calculate content": "Data audit: all 74 checks match the publishers (24 Dec 2026) ↗",
-                       "HTML footer A5": "all 74 checks match ↗"}
+# Where each audit line appears, and the measure that holds its live wording.
+AUDIT_LINK_MEASURES = {"HTML page how we calculate content": "Audit: calculate line", "HTML footer A5": "Audit: footer result"}
 PROFILE_VIEWS = [("Official", "Skopje"), ("Official", "Belgrade"), ("All data", "Tirana")]
 PROFILE_FIELDS = ["Profile: sentence", "Profile: kg value", "Profile: years value", "Profile: 12-month value",
                   "Profile: rank value"]
@@ -187,7 +190,12 @@ def build() -> str:
         checks.add_expression(f"Link · {measure} · full methodology",
                               f'IF ( CONTAINSSTRING ( [{measure}], {dax_string(METHODOLOGY_URL)} ), "link present", "link missing" )',
                               "link present", "text")
-    for measure, wording in AUDIT_LINK_MEASURES.items():
+    # Data audit: the three measures word for word, then each block carries the link and its live line.
+    audit_wording = audit_report.audit_wording(audit_report.read_summary())
+    for measure, value in audit_wording.items():
+        checks.add(f"Data audit · {measure}", measure, [], value, "text")
+    for measure, wording_measure in AUDIT_LINK_MEASURES.items():
+        wording = audit_wording[wording_measure] + " ↗"
         checks.add_expression(f"Link · {measure} · data audit",
                               f'IF ( CONTAINSSTRING ( [{measure}], {dax_string(AUDIT_URL)} ) '
                               f'&& CONTAINSSTRING ( [{measure}], {dax_string(wording)} ), "link present", "link missing" )',

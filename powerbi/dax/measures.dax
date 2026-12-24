@@ -598,7 +598,71 @@ DEFINE
     MEASURE _Measures[HTML footer sources] =
         "<div>All values in EUR · Gold: National Bank of Romania, converted to € per kg</div>"
             & "<div>Sources &amp; methodology: <a href='https://github.com/aleksandar-anastasov/balkan-gold/blob/main/docs/methodology.md' target='_blank' style='color:#1F3A2E;font-weight:600;text-decoration:none;'>docs/methodology.md on GitHub ↗</a>"
-            & " · Data audit (24 Dec 2026): <a href='https://github.com/aleksandar-anastasov/balkan-gold/blob/main/docs/data-audit.md' target='_blank' style='color:#1F3A2E;font-weight:600;text-decoration:none;'>all 74 checks match ↗</a></div>"
+            & " · " & [Audit: footer label] & " <a href='https://github.com/aleksandar-anastasov/balkan-gold/blob/main/docs/data-audit.md' target='_blank' style='color:#1F3A2E;font-weight:600;text-decoration:none;'>" & [Audit: footer result] & " ↗</a></div>"
+
+    // ---- Data audit --------------------------------------------------------------------------------------------
+    // AuditSummary holds one row, data/processed/audit_summary.csv, rewritten by every run of the audit
+    // (qa/audit/audit_official.py, weekly in GitHub Actions). The wording mirrors audit_wording() in
+    // qa/audit/audit_report.py, which the desktop check and the renders take their expected text from: change both.
+    // A mismatch is always named; nothing is shown as matching when it is not.
+
+    // format: | folder: v1.1 Data audit
+    MEASURE _Measures[Audit: date] =
+        // The day the audit ran, e.g. "24 Dec 2026"; blank while no audit file is loaded.
+        VAR AuditDate = MAX ( AuditSummary[audit_date] )
+        RETURN
+            IF ( NOT ISBLANK ( AuditDate ), FORMAT ( AuditDate, "d mmm yyyy", "en-US" ) )
+
+    // format: | folder: v1.1 Data audit
+    MEASURE _Measures[Audit: calculate line] =
+        // How we calculate, last line: "Data audit: all 74 checks match the publishers (24 Dec 2026)".
+        VAR AuditDate = [Audit: date]
+        VAR CheckCount = MAX ( AuditSummary[checks] )
+        VAR MatchCount = MAX ( AuditSummary[matches] )
+        VAR MismatchCount = MAX ( AuditSummary[mismatches] )
+        VAR ExplainedCount = MAX ( AuditSummary[explained] )
+        VAR ResultText =
+            SWITCH (
+                TRUE (),
+                CheckCount = 0, "no checks could be run",
+                MismatchCount > 0,
+                    FORMAT ( MismatchCount, "0" ) & " of " & FORMAT ( CheckCount, "0" ) & " checks "
+                        & IF ( MismatchCount = 1, "does", "do" ) & " not match the publishers",
+                ExplainedCount > 0,
+                    FORMAT ( MatchCount, "0" ) & " of " & FORMAT ( CheckCount, "0" ) & " checks match the publishers, "
+                        & FORMAT ( ExplainedCount, "0" ) & " differ for documented reasons",
+                "all " & FORMAT ( CheckCount, "0" ) & " checks match the publishers"
+            )
+        RETURN
+            IF ( ISBLANK ( AuditDate ), "Data audit", "Data audit: " & ResultText & " (" & AuditDate & ")" )
+
+    // format: | folder: v1.1 Data audit
+    MEASURE _Measures[Audit: footer label] =
+        // Sources and licences footer, before the link: "Data audit (24 Dec 2026):".
+        VAR AuditDate = [Audit: date]
+        RETURN
+            IF ( ISBLANK ( AuditDate ), "Data audit:", "Data audit (" & AuditDate & "):" )
+
+    // format: | folder: v1.1 Data audit
+    MEASURE _Measures[Audit: footer result] =
+        // Sources and licences footer, the link text: "all 74 checks match".
+        VAR CheckCount = MAX ( AuditSummary[checks] )
+        VAR MatchCount = MAX ( AuditSummary[matches] )
+        VAR MismatchCount = MAX ( AuditSummary[mismatches] )
+        VAR ExplainedCount = MAX ( AuditSummary[explained] )
+        RETURN
+            SWITCH (
+                TRUE (),
+                ISBLANK ( CheckCount ), "latest results",
+                CheckCount = 0, "no checks could be run",
+                MismatchCount > 0,
+                    FORMAT ( MismatchCount, "0" ) & " of " & FORMAT ( CheckCount, "0" ) & " checks "
+                        & IF ( MismatchCount = 1, "does", "do" ) & " not match",
+                ExplainedCount > 0,
+                    FORMAT ( MatchCount, "0" ) & " of " & FORMAT ( CheckCount, "0" ) & " checks match, "
+                        & FORMAT ( ExplainedCount, "0" ) & " explained",
+                "all " & FORMAT ( CheckCount, "0" ) & " checks match"
+            )
 
     // ---- Page A5: sources and methodology ----------------------------------------------------------------
 
@@ -3924,7 +3988,8 @@ DEFINE
     // format: | folder: v1.1 Hidden pages
     MEASURE _Measures[HTML page how we calculate content] =
         // The methodology in plain words (docs/methodology.md is the full version). Text only: the preview renders
-        // this measure's own text (render_hidden.py), so keep it to literals, VARs and [HTML reset].
+        // this measure's own text (render_hidden.py), so keep it to literals, VARs, [HTML reset] and the audit line
+        // ([Audit: calculate line], which the preview takes from qa/audit/audit_report.py).
         VAR HeadStyle = "height:22px;font-size:15px;font-weight:600;line-height:22px;color:#1F3A2E;white-space:nowrap;overflow:hidden;"
         VAR BodyStyle = "margin-top:4px;font-size:13px;line-height:1.5;color:#3E4B43;"
         VAR BlockStyle = "margin-bottom:22px;"
@@ -3959,9 +4024,8 @@ DEFINE
                 & "</div></div>"
                 & "<div style='height:20px;font-size:13px;line-height:20px;white-space:nowrap;overflow:hidden;'>"
                 & "<a href='https://github.com/aleksandar-anastasov/balkan-gold/blob/main/docs/methodology.md' target='_blank' style='" & LinkStyle & "'>Full methodology, city by city ↗</a></div>"
-                // Static: the audit (docs/data-audit.md) is a one-off report, not model data. Update with each new audit.
                 & "<div style='height:20px;font-size:13px;line-height:20px;white-space:nowrap;overflow:hidden;'>"
-                & "<a href='https://github.com/aleksandar-anastasov/balkan-gold/blob/main/docs/data-audit.md' target='_blank' style='" & LinkStyle & "'>Data audit: all 74 checks match the publishers (24 Dec 2026) ↗</a></div>"
+                & "<a href='https://github.com/aleksandar-anastasov/balkan-gold/blob/main/docs/data-audit.md' target='_blank' style='" & LinkStyle & "'>" & [Audit: calculate line] & " ↗</a></div>"
                 & "</div>"
 
     // format: | folder: v1.1 Hidden pages

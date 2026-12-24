@@ -8,6 +8,9 @@
 # A run with no new data commits nothing: raw files are saved only when their content changed (scripts/common.py,
 # save_raw), processed files are rewritten only when a value other than the retrieval date changed
 # (write_processed), and a cross-check report is added only when it differs from the last one (qa_crosscheck.py).
+# Job "audit" then checks the published numbers against the publishers' own figures (qa/audit/audit_official.py)
+# when the refresh committed a changed price or wage file, and on every run started by hand. It fails only on a
+# real mismatch; a publisher that is down or blocks scripts is a warning. Its results are committed either way.
 name: Weekly data refresh
 
 on:
@@ -26,6 +29,8 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      prices_or_wages_changed: ${{ steps.commit.outputs.prices_or_wages_changed }}
     env:
       # Lets fetchers of this run share one download of a file they all parse (scripts/common.py, fetch_shared).
       BALKAN_GOLD_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
@@ -165,10 +170,15 @@ jobs:
         run: python scripts/build_groups.py
 
       - name: Commit changed data
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/ qa/crosscheck_*.md
+          # The audit job runs when an apartment price, wage or salary file changed in this commit.
+          if git diff --cached --name-only -- data/processed | grep -Eq '/(apartment_[^/]*|[^/]*wage[^/]*|salaries_annual|net_earnings_eurostat)\.csv$'; then
+            echo "prices_or_wages_changed=true" >> "$GITHUB_OUTPUT"
+          fi
           if git diff --cached --quiet; then
             echo "No data changes."
             exit 0
@@ -182,3 +192,54 @@ jobs:
         env:
           STEPS_JSON: ${{ toJSON(steps) }}
         run: python scripts/report_failed_sources.py
+
+  audit:
+    needs: refresh
+    # always(): also after a refresh that ended red because one source failed; the data it committed is audited.
+    if: always() && (github.event_name == 'workflow_dispatch' || needs.refresh.outputs.prices_or_wages_changed == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main  # the commit the refresh job just pushed, not the run's starting commit
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # One request at a time with a pause per host, as in the fetchers. Publisher files are not cached between runs:
+      # the audit must read what the publisher shows today. Within the run, a file is downloaded once.
+      - name: Official data audit
+        id: audit
+        continue-on-error: true
+        run: python qa/audit/audit_official.py
+
+      - name: Commit audit results
+        # result is written only when the audit finished (ok or mismatch); a crashed run commits nothing.
+        if: steps.audit.outputs.result != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add qa/audit/ docs/data-audit.md data/processed/audit_summary.csv
+          if git diff --cached --quiet; then
+            echo "No audit changes."
+            exit 0
+          fi
+          git commit -m "Data audit $(date -u +%Y-%m-%d): ${{ steps.audit.outputs.result }}"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Fail on a mismatch or a crashed audit
+        if: steps.audit.outputs.result != 'ok'
+        run: |
+          if [ "${{ steps.audit.outputs.result }}" = "mismatch" ]; then
+            echo "::error title=Data audit::A published value differs from its publisher by more than 0.5% without a documented reason. See the run summary and docs/data-audit.md."
+          else
+            echo "::error title=Data audit::The audit did not finish. See the Official data audit step's log."
+          fi
+          exit 1

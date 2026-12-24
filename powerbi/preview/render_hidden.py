@@ -30,6 +30,11 @@ import render_home as rh
 import render_page1 as r1
 from render_page0 import HERE, ch, frame, overflows
 
+sys.path.insert(0, str(HERE.parents[1] / "qa" / "audit"))
+import audit_report  # noqa: E402  (the audit lines' wording, from data/processed/audit_summary.csv)
+
+AUDIT_VALUES = audit_report.audit_wording(audit_report.read_summary())
+
 WIDTH = 1440
 PROFILE_HEIGHT, CALCULATE_HEIGHT, ABOUT_HEIGHT, SOURCES_HEIGHT, FAQ_HEIGHT, COMPARE_HEIGHT = 900, 900, 900, 900, 900, 1260
 
@@ -366,19 +371,23 @@ def main() -> int:
               "about": (ABOUT_HEIGHT, [(PAGE_HEADER, "HTML page about"), (ABOUT_CONTENT, "HTML page about content")])}
     static_parts = {}
     for slug, (height, items) in static.items():
-        run = Evaluator(bodies, {}).measure
+        run = Evaluator(bodies, AUDIT_VALUES).measure
         blocks = {f"{slug} {n}": (rect, run(name)) for n, (rect, name) in enumerate(items)}
         found = overflows(page_doc(html_parts(blocks), height, r1.STRICT_CHECK), (WIDTH, height))
         print(f"{slug}: " + ("no text cut" if not found else f"{len(found)} problem(s)"))
         failed += [f"{slug} | {line}" for line in found]
         static_parts[slug] = html_parts(blocks)
 
-    run = Evaluator(bodies, {}).measure
+    run = Evaluator(bodies, AUDIT_VALUES).measure
     # The last lines of How we calculate and the Sources and licences footer link to the full methodology and the audit.
     for name in ("HTML page how we calculate content", "HTML footer A5"):
         for url in (METHODOLOGY_URL, AUDIT_URL):
             if url not in run(name):
                 failed.append(f"{name} | no link to {url}")
+    for name, wording in (("HTML page how we calculate content", AUDIT_VALUES["Audit: calculate line"]),
+                          ("HTML footer A5", AUDIT_VALUES["Audit: footer result"])):
+        if wording not in run(name):
+            failed.append(f"{name} | audit line does not read {wording!r}")
     sources_blocks = {"sources page header": (SOURCES["page header"], run("HTML page sources")),
                       "a5 sources": (SOURCES["sources"], a5_sources(bodies)),
                       "a5 how to read": (SOURCES["how to read"], run("HTML A5 how to read")),
