@@ -573,7 +573,7 @@ createOrReplace
 
 		measure 'HTML footer sources' =
 				"<div>All values in EUR · Gold: National Bank of Romania, converted to € per kg</div>"
-				    & "<div>Sources &amp; methodology: <a href='https://github.com/aleksandar-anastasov/balkan-gold' target='_blank' style='color:#1F3A2E;font-weight:600;text-decoration:none;'>github.com/aleksandar-anastasov/balkan-gold</a></div>"
+				    & "<div>Sources &amp; methodology: <a href='https://github.com/aleksandar-anastasov/balkan-gold/blob/main/docs/methodology.md' target='_blank' style='color:#1F3A2E;font-weight:600;text-decoration:none;'>docs/methodology.md on GitHub ↗</a></div>"
 			displayFolder: Pages A3 A4
 
 		measure 'HTML A5 sources' =
@@ -3904,9 +3904,10 @@ createOrReplace
 				VAR BlockStyle = "margin-bottom:22px;"
 				VAR ColumnStyle = "flex:1;min-width:0;box-sizing:border-box;"
 				VAR GapStyle = "flex:none;width:40px;"
+				VAR LinkStyle = "color:#1F3A2E;font-weight:600;text-decoration:none;"
 				RETURN
-				    [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;background:transparent;'>"
-				        & "<div style='" & ColumnStyle & "'>"
+				    [HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
+				        & "<div style='display:flex;'><div style='" & ColumnStyle & "'>"
 				        & "<div style='" & BlockStyle & "'><div style='" & HeadStyle & "'>Price in gold</div><div style='" & BodyStyle & "'>"
 				        & "We follow two prices in euros: an apartment and a kilogram of gold. Price in gold is the first divided by the second, set to 100 in the base year. 60 means the same apartment now costs 40% less gold than then.</div></div>"
 				        & "<div style='" & BlockStyle & "'><div style='" & HeadStyle & "'>The base year</div><div style='" & BodyStyle & "'>"
@@ -3930,6 +3931,9 @@ createOrReplace
 				        & "<div style='" & BlockStyle & "'><div style='" & HeadStyle & "'>Euros</div><div style='" & BodyStyle & "'>"
 				        & "Every value is in euros. Local currencies are converted at the average exchange rate of the same period; gold comes from the National Bank of Romania, converted to € per kg.</div></div>"
 				        & "</div></div>"
+				        & "<div style='height:20px;font-size:13px;line-height:20px;white-space:nowrap;overflow:hidden;'>"
+				        & "<a href='https://github.com/aleksandar-anastasov/balkan-gold/blob/main/docs/methodology.md' target='_blank' style='" & LinkStyle & "'>Full methodology, city by city ↗</a></div>"
+				        & "</div>"
 			displayFolder: v1.1 Hidden pages
 
 		measure 'HTML page about content' =

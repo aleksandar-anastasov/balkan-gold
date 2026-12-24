@@ -73,7 +73,7 @@ Install **HTML Content** (Daniel Marsh-Patrick) from AppSource: **Visualizations
 1. Add the measure to the **Values** well. Nothing else goes in the visual.
 2. **Format > General:** title **off**, background **off** (the measures draw their own panels), visual border **off**, shadow **off**, padding **0**.
 3. **Format > Visual > Content formatting:** font family **Segoe UI**, **Show raw HTML** off.
-4. **Blocks with links** (footer, FAQ, About, Sources): turn on **Allow opening URLs** under Hyperlinks.
+4. **Blocks with links** (footer, FAQ, About, Sources, How we calculate): turn on **Allow opening URLs** under Hyperlinks.
 5. **Card height:** each block's root is `height:100vh` with `box-sizing:border-box`, `overflow:hidden` and no margin, and every measure starts with `[HTML reset]`, so the card fills its visual exactly and never shows a scrollbar. Keep padding at **0** and the title off: either one shrinks the frame, and the card with it. `build_tmdl.py` checks the rule; see `page-0.md`, section 2.
 
 ### Guides

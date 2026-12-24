@@ -230,7 +230,7 @@ Formulas over the files above, in `powerbi/dax/measures.dax`. All are per city a
 | € per m² / kg of gold per 70 m² (latest) | the measure at the latest quarter with a € level on the headline line | index only, under review, no source |
 | Months of average / minimum net salary (latest) | the measure at the latest € quarter whose year has an `available` wage | as above, or no wage |
 
-**Version 1.1** (`docs/storyboard-v1.1.md`; definitions in `docs/methodology.md`, Version 1.1 measures). Every € measure above reads the headline line, plus the `gap fill` line when All data is selected; index measures read the headline line only, in both views. Group measures take the cities of the selected group (`city_groups.csv`) and ignore the city slicer.
+**Version 1.1** (`docs/storyboard-v1.1.md`; definitions in `docs/methodology.md`, What each dashboard section shows). Every € measure above reads the headline line, plus the `gap fill` line when All data is selected; index measures read the headline line only, in both views. Group measures take the cities of the selected group (`city_groups.csv`) and ignore the city slicer.
 
 | Measure | Formula | Blank when |
 |---|---|---|

@@ -14,7 +14,8 @@ on the page passes. A blank measure is shown as "(blank)" and matches an expecte
 Covered: the Home strip; Q1–Q6 (opening, lines 1 and 2) in Official / All data × All capitals / EU; the headers and
 conclusions of sections 1–6 with their key medians; the section 5 chart against the common window; the City
 profile for Skopje and Belgrade (Official) and Tirana (All data); the Compare all capitals page (header texts in both
-tiers, eight table cells); every live number in the FAQ answers.
+tiers, eight table cells); every live number in the FAQ answers; the links to the full methodology (How we calculate,
+Sources and licences).
 """
 
 from __future__ import annotations
@@ -25,6 +26,8 @@ from pathlib import Path
 import check_headlines as ch
 
 TARGET = Path(__file__).resolve().parent / "desktop_check.dax"
+METHODOLOGY_URL = "https://github.com/aleksandar-anastasov/balkan-gold/blob/main/docs/methodology.md"
+METHODOLOGY_LINK_MEASURES = ["HTML page how we calculate content", "HTML footer A5"]
 PROFILE_VIEWS = [("Official", "Skopje"), ("Official", "Belgrade"), ("All data", "Tirana")]
 PROFILE_FIELDS = ["Profile: sentence", "Profile: kg value", "Profile: years value", "Profile: 12-month value",
                   "Profile: rank value"]
@@ -174,6 +177,12 @@ def build() -> str:
         city_filter = f"TREATAS ( {{ {dax_string(city)} }}, DimCity[city] )"
         checks.add(f"Compare table {tier} · {city} · {column}", column, filters(tier) + [city_filter],
                    "—" if value is None else value, "text" if value is None else kind)
+
+    # Links to the full methodology: How we calculate (last line) and the Sources and licences footer.
+    for measure in METHODOLOGY_LINK_MEASURES:
+        checks.add_expression(f"Link · {measure} · full methodology",
+                              f'IF ( CONTAINSSTRING ( [{measure}], {dax_string(METHODOLOGY_URL)} ), "link present", "link missing" )',
+                              "link present", "text")
 
     # Questions & answers: every live number in the answers (always Official data).
     faq = ch.v11_faq(result)

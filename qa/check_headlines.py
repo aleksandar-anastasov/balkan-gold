@@ -400,8 +400,8 @@ def new_rows(ref: str | None) -> list[dict]:
 
 
 # ---- version 1.1 -------------------------------------------------------------------------------------------------
-# Recomputed from data/processed with the written definitions (docs/data-contract.md, docs/methodology.md "Version
-# 1.1 measures"), for both data tiers and every group. Compared with the expected tables in powerbi/smoke-test-v1.1.md
+# Recomputed from data/processed with the written definitions (docs/data-contract.md, docs/methodology.md "What
+# each dashboard section shows"), for both data tiers and every group. Compared with the expected tables in powerbi/smoke-test-v1.1.md
 # or with a DAX export of one of the v1.1 EVALUATEs in powerbi/dax/measures.dax.
 
 V11_TIERS = ("Official", "All data")
