@@ -63,6 +63,13 @@
                   "Value": "11D"
                 }
               }
+            },
+            "hyperlinks": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
             }
           }
         }
