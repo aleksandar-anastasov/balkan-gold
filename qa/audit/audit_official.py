@@ -60,6 +60,7 @@ import requests
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bis  # noqa: E402  (scripts/bis.py: BIS series read as the pipeline reads them)
 from common import USER_AGENT  # noqa: E402  (the project's honest User-Agent)
 import audit_report  # noqa: E402  (qa/audit: the reader outputs and the report's wording)
 
@@ -403,42 +404,23 @@ def quarters_of_year(year: int) -> list[str]:
 
 # ---- Publisher readers (each returns the publisher's own figures, parsed here) ------------------------------------
 
-BIS_URL = "https://stats.bis.org/api/v1/data/{flow}/{key}/all?format=csv"
-
-
-BIS_BULK = "https://data.bis.org/static/bulk/{flow}_csv_flat.zip"
+def bis_unavailable(error: BaseException) -> bool:
+    """Network error or HTTP 5xx after the retries: read BIS's bulk file instead. A 403 (bot check) is not."""
+    if isinstance(error, requests.HTTPError):
+        return error.response is not None and error.response.status_code >= 500
+    return isinstance(error, (requests.ConnectionError, requests.Timeout))
 
 
 def bis_series(http: Http, key: str) -> tuple[dict[str, float], str]:
     """BIS property price series {quarter 'YYYY-Qn': value}; the flow is WS_SPP for national, WS_DPP otherwise.
-    The API first; when it is down (HTTP 5xx), BIS's own bulk file of the same dataflow on data.bis.org."""
-    flow = "WS_SPP" if key.startswith("Q.RS.N") else "WS_DPP"
-    url = BIS_URL.format(flow=flow, key=key)
-    try:
-        frame = pd.read_csv(io.BytesIO(http.get(url)), dtype=str)
-        rows = [(r.TIME_PERIOD, r.OBS_VALUE) for r in frame.itertuples()]
-    except requests.HTTPError as error:
-        if error.response is None or error.response.status_code < 500:
-            raise
-        url = BIS_BULK.format(flow=flow)
-        if ("bulk", flow) not in _bis_bulk:
-            archive = zipfile.ZipFile(io.BytesIO(http.get(url)))
-            _bis_bulk[("bulk", flow)] = pd.read_csv(archive.open(archive.namelist()[0]), dtype=str)
-        frame = _bis_bulk[("bulk", flow)]
-        columns = list(frame.columns)
-        dims = columns[columns.index("ACTION") + 1:next(i for i, c in enumerate(columns) if c.startswith("TIME_PERIOD"))]
-        series_key = frame[dims].apply(lambda r: ".".join(str(v).split(":")[0] for v in r), axis=1)
-        part = frame[series_key == key]
-        time_col = next(c for c in columns if c.startswith("TIME_PERIOD"))
-        value_col = next(c for c in columns if c.startswith("OBS_VALUE"))
-        rows = list(zip(part[time_col], part[value_col]))
-        url += f" (series {key}; the API answered HTTP {error.response.status_code})"
+    Read by scripts/bis.py exactly as the pipeline reads it: the API, or BIS's bulk file when the API is down."""
+    read = bis.read_series(key, "WS_SPP" if key.startswith("Q.RS.N") else "WS_DPP", http.get, bis_unavailable)
+    frame = read.frame
     values = {re.sub(r"^(\d{4})-?Q(\d)$", r"\1-Q\2", str(period)): float(value)
-              for period, value in rows if isinstance(value, str) and value.strip()}
+              for period, value in zip(frame["TIME_PERIOD"], frame["OBS_VALUE"])
+              if isinstance(value, str) and value.strip()}
+    url = read.url if read.method == "api" else f"{read.url} (series {key}; {read.note})"
     return values, url
-
-
-_bis_bulk: dict = {}
 
 
 KAS_INDEX_URL = ("https://askdata.rks-gov.net/api/v1/en/ASKdata/Prices/"

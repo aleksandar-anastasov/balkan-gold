@@ -8,20 +8,24 @@ Outputs:
     data/processed/apartment_index_series.csv   one row per series: what it measures, base year, source
 
 Indices keep their published base year (it differs per series); rebasing happens in the model.
+
+Each series is read from the BIS data API, or from BIS's own bulk file of its dataflow when the API is unavailable
+(bis.py); the same checks apply to both, and apartment_index_series.csv records which was read (read_method,
+source_url). If neither can be read, nothing is written and the step fails.
 """
 
 from __future__ import annotations
 
-import io
 import re
 import sys
 from dataclasses import dataclass
 
 import pandas as pd
 
-from common import ROOT, CheckFailed, check, fetch, log, run_date, save_raw, setup_logging, write_processed
+import bis
+from common import (ROOT, CheckFailed, FetchFailed, check, fetch, fetch_shared, log, run_date, save_raw,
+                    setup_logging, write_processed)
 
-BIS_URL = "https://stats.bis.org/api/v1/data/{dataflow}/{key}/all?format=csv"
 # Attribution per BIS terms for statistics: cite the BIS, naming the national compiler of each series.
 SOURCE_NAME = "BIS, based on {compiler}"
 # Metadata columns differ per dataflow: (title, price data description or None).
@@ -40,11 +44,6 @@ class IndexSeries:
     compiler: str  # national compiler named in the attribution
     dataflow: str = "WS_DPP"
 
-    @property
-    def url(self) -> str:
-        return BIS_URL.format(dataflow=self.dataflow, key=self.key)
-
-
 SERIES = [
     IndexSeries("Athens", "Q.GR.3.8.0.0.1.0", "2010-Q1", "Bank of Greece"),
     IndexSeries("Sofia", "Q.BG.2.1.0.1.1.0", "2015-Q1", "NSI Bulgaria"),  # BIS series for Sofia starts in 2015
@@ -62,10 +61,22 @@ EXPECTED_COLUMNS = {"TIME_PERIOD", "OBS_VALUE", "OBS_STATUS", "UNIT_MEASURE", "C
 INDEX_BASES = {"581": "2007", "628": "2010", "801": "2015", "912": "2019", "965": "2025"}
 
 
+def get_bis(url: str) -> bytes:
+    """API responses are saved per series as before; a bulk file is downloaded and saved once per run."""
+    if url.startswith(bis.BULK_URL.split("{")[0]):
+        return fetch_shared(url, "bis_bulk_" + url.rsplit("/", 1)[-1]).content
+    response = fetch(url)
+    key, dataflow = url.split("/")[-2], url.split("/")[-3]
+    save_raw(f"bis_{dataflow[3:].lower()}_{key.replace('.', '_')}.csv", response.content)
+    return response.content
+
+
 def load_series(series: IndexSeries, as_of: pd.Timestamp) -> tuple[pd.DataFrame, dict]:
-    response = fetch(series.url)
-    save_raw(f"bis_{series.dataflow[3:].lower()}_{series.key.replace('.', '_')}.csv", response.content)
-    raw = pd.read_csv(io.BytesIO(response.content), dtype=str)
+    # FetchFailed = retries used up on a network error or HTTP 429/5xx: the API is unavailable, read the bulk file.
+    read = bis.read_series(series.key, series.dataflow, get_bis, lambda error: isinstance(error, FetchFailed))
+    if read.method != "api":
+        log.warning("%s (%s): %s; read from the bulk file %s", series.city, series.key, read.note, read.url)
+    raw = read.frame
 
     label = f"{series.city} ({series.key})"
     title_column, data_column = METADATA_COLUMNS[series.dataflow]
@@ -115,7 +126,8 @@ def load_series(series: IndexSeries, as_of: pd.Timestamp) -> tuple[pd.DataFrame,
         "first_period": data["period"].iloc[0],
         "last_period": data["period"].iloc[-1],
         "source_name": SOURCE_NAME.format(compiler=series.compiler),
-        "source_url": series.url,
+        "source_url": read.url,
+        "read_method": read.method,
         "retrieved_date": run_date(),
     }
     log.info("%s: %d quarters %s to %s, base %s", label, len(data), metadata["first_period"],

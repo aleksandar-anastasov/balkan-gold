@@ -31,6 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from common import fetch, latest_raw_copy, RAW_DIR  # noqa: E402
 from fetch_wages_croatia import read_sheet  # noqa: E402  (generic xlsx cell reader)
+import bis as bis_reader  # noqa: E402
 import fetch_kosovo  # noqa: E402
 import fetch_wages_pxweb as pxweb  # noqa: E402
 
@@ -191,11 +192,6 @@ def our(name: str, **match) -> tuple[float, str]:
     return row, row["source_url"] if "source_url" in row else ""
 
 
-def series_url(key: str) -> str:
-    frame = pd.concat([processed("apartment_index_series.csv"), processed("apartment_index_series_pristina.csv")])
-    return frame.loc[frame["series_key"] == key, "source_url"].iloc[0]
-
-
 def pxweb_table(name: str):
     tables = pxweb.CROATIA_TABLES + [t for country in pxweb.COUNTRIES for t in country.tables]
     table = next(t for t in tables if t.name == name)
@@ -224,7 +220,8 @@ def checks() -> list[dict]:
                               ("Sofia", "Q.BG.2.1.0.1.1.0", "2026-Q2"), ("Athens", "Q.GR.3.8.0.0.1.0", "2026-Q2"),
                               ("Bucharest", "Q.RO.2.8.1.1.6.0", "2026-Q2")):
         ours = index.loc[(index["series_key"] == key) & (index["period"] == period), "index_value"].iloc[0]
-        url = series_url(key)
+        # the live column asks the API itself (after an outage, the recorded source_url is BIS's bulk file)
+        url = bis_reader.api_url(key, "WS_DPP")
         name = f"bis_dpp_{key.replace('.', '_')}.csv"
         add(city, f"BIS price index {key}", period, "index, national currency", ours, url,
             lambda c, p=period: bis(c, p), lambda n=name: raw(n), lambda u=url: fetch(u).content)
