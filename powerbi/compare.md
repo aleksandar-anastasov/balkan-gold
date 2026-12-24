@@ -20,8 +20,7 @@ A hidden page with every capital at once: the price in gold of each since its ba
 | City picker | Button slicer | `HighlightCity[city]` | 56 | 256 | 1328 | 40 |
 | Chart header | HTML Content | `HTML compare chart header` | 56 | 320 | 1328 | 48 |
 | Chart | Deneb | `deneb/lines-compare.json` | 56 | 372 | 1328 | 360 |
-| Table header | HTML Content | `HTML compare table header` | 56 | 760 | 1328 | 32 |
-| Table | Table (native) | section 4 | 56 | 800 | 1328 | 372 |
+| Table | Table (native), with its own title | section 4 | 56 | 747 | 1328 | 425 |
 | Table note | HTML Content | `HTML compare table note` | 56 | 1184 | 1328 | 44 |
 
 HTML Content settings as everywhere else (`README.md`, HTML Content visual settings). No group filter on this page: every count, median and 12-month window is the one all capitals share.
@@ -64,7 +63,8 @@ The widths add up to 1318 px. Turn off **Column headers > Auto-size column width
 - **Values:** Segoe UI 13, text #1E2B24, background #FFFDF8, alternate background #FFFDF8 (no banding), text wrap off.
 - **Column headers:** Segoe UI Semibold 12, #5E6B62, background #FFFDF8, **text wrap on**, alignment as in the table above (Specific column > Alignment, per column, header and values).
 - **Cell elements:** for each column, **Font colour** fx > Format style **Field value**, the measure in the table above. For every column, **Background colour** fx > Field value `Compare table: row background` (the chosen capital's row in #F3EADB, the rest #FFFDF8).
-- **Totals:** off. **Visual header:** off. **Tooltips:** off. Title, background, border, shadow off.
+- **Title:** on, text "Every capital in numbers", Segoe UI Semibold 14, #1F3A2E; subtitle off; Spacing > space above plot area 2. (This replaces the separate HTML header visual, so the title moves with the table.)
+- **Totals:** off. **Visual header:** off, including the **Filter** button (Visual header > Filter restatement off), so readers see no filter icon on the table. **Tooltips:** off. Background, border, shadow off.
 - **Sorting:** default by Capital in city order (`DimCity[city]` is sorted by `city_sort`). Readers click a column header to sort; this works under Publish to web.
 - **Alt text:** "Table: kilograms of gold, years of salary, the last 12 months and the change in gold since the base year, for every capital."
 
