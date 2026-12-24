@@ -188,7 +188,11 @@ It should not be confused with the 2022 Al Jazeera Balkans comparison (Ljubljana
 | `imobiliare_bucharest` | `imobiliare.ro/indicele-imobiliare-ro/bucuresti` | the "Prețul mediu solicitat … București" sentence |
 | `ered_athens` | `ered.gr/el/property-market/` | the Municipality of Athens row |
 
-All eight answered 200 with the figure present from a PC on 24 Dec. Sources whose terms forbid automated reading are left out on purpose: Numbeo, Homezone, 4zida, Halo oglasi and Global Property Guide. Sources behind a bot check are left out too: estitor, nepremicnine.net, olx.ba, realitica, Spitogatos, xe.gr and nekretnine.rs.
+All eight answered 200 with the figure present from a PC on 24 Dec.
+
+**From GitHub's servers** (run for commit `6dfacaf`, 24 Dec): six of eight answered 200 with the figure present: `gohome_zagreb`, `gohome_sarajevo`, both `cenakvadrat_skopje` entries (history 2021-12 to 2026-12), `imobiliare_bucharest` and `ered_athens`. `gohome_belgrade` and `gohome_ljubljana` answered **HTTP 429 (too many requests)**, from the first request to each site, so GoHome.rs and GoHome.si limit GitHub's shared addresses. A second run (Actions → Probe sources from GitHub → Run workflow) will show whether the 429 is persistent. Until then, Belgrade counts as usable from a PC only.
+
+The probe workflow runs on its own after every push that changes the probe script, and on demand. Sources whose terms forbid automated reading are left out on purpose: Numbeo, Homezone, 4zida, Halo oglasi and Global Property Guide. Sources behind a bot check are left out too: estitor, nepremicnine.net, olx.ba, realitica, Spitogatos, xe.gr and nekretnine.rs.
 
 ## Preliminary go/no-go for step B3
 
@@ -196,7 +200,7 @@ All eight answered 200 with the figure present from a PC on 24 Dec. Sources whos
 
 | Group | Capitals |
 |---|---|
-| Usable by script, no restricting terms | Belgrade, Zagreb, Sarajevo |
+| Usable by script, no restricting terms | Zagreb, Sarajevo; Belgrade from a PC only (HTTP 429 from GitHub) |
 | Usable only under the cited-figure rule | Skopje, Bucharest, Athens |
 | Cross-check only (thin sample) | Ljubljana |
 | No source a script may read | Sofia, Podgorica, Tirana, Pristina |
@@ -215,4 +219,4 @@ All eight answered 200 with the figure present from a PC on 24 Dec. Sources whos
 2. **Partial Market tier** for the capitals that have a source, with "no market source" shown for the rest. The tier would then not cover every capital, which B3 rules out as written.
 3. **Owner-read anchors for the gaps.** Homezone for Tirana and estitor for Podgorica, read in a browser. This is not weekly, so it would be a level and not a Market line. Sofia and Pristina would still have nothing recurring.
 
-**Before any go:** check the GitHub probe run, and read the terms of any source we would publish once more on the day we adopt it.
+**Before any go:** re-run the GitHub probe to see whether GoHome's 429 for Belgrade persists, and read the terms of any source we would publish once more on the day we adopt it.
