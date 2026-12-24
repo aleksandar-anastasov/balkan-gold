@@ -30,7 +30,7 @@ METHODOLOGY_URL = "https://github.com/aleksandar-anastasov/balkan-gold/blob/main
 METHODOLOGY_LINK_MEASURES = ["HTML page how we calculate content", "HTML footer A5", "HTML story footer"]
 AUDIT_URL = "https://github.com/aleksandar-anastasov/balkan-gold/blob/main/docs/data-audit.md"
 # The audit line's wording per measure (static text; update with each new audit, with docs/data-audit.md).
-AUDIT_LINK_MEASURES = {"HTML page how we calculate content": "Data audit: all 74 checked values match the publishers (24 Dec 2026) ↗",
+AUDIT_LINK_MEASURES = {"HTML page how we calculate content": "Data audit: all 74 checks match the publishers (24 Dec 2026) ↗",
                        "HTML footer A5": "all 74 checks match ↗"}
 PROFILE_VIEWS = [("Official", "Skopje"), ("Official", "Belgrade"), ("All data", "Tirana")]
 PROFILE_FIELDS = ["Profile: sentence", "Profile: kg value", "Profile: years value", "Profile: 12-month value",

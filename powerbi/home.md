@@ -326,7 +326,7 @@ Six pages, each **hidden** (right-click the tab > Hide page) so it opens only fr
 |---|---|---|---|---|
 | `City profile` | 1440 × 900 | 24, 16, 200, 32 | `HTML page city profile` at 56, 64, 1328, 80 | picker, toggle, five HTML blocks and the section 1 chart: `city-profile.md` section 1 |
 | `Sources and licences` | 1440 × 900 | 24, 16, 200, 32 | `HTML page sources` at 24, 56, 1392, 80 | page A5's blocks (below) |
-| `How we calculate` | 1440 × 900 | 24, 16, 200, 32 | `HTML page how we calculate` at 56, 64, 1328, 80 | `HTML page how we calculate content` at 56, 168, 1328, 600 (fits; needs 565); **Allow opening URLs** on (last lines: "Full methodology, city by city ↗" and "Data audit: all 74 checked values match the publishers (24 Dec 2026) ↗") |
+| `How we calculate` | 1440 × 900 | 24, 16, 200, 32 | `HTML page how we calculate` at 56, 64, 1328, 80 | `HTML page how we calculate content` at 56, 168, 1328, 600 (fits; needs 565); **Allow opening URLs** on (last lines: "Full methodology, city by city ↗" and "Data audit: all 74 checks match the publishers (24 Dec 2026) ↗") |
 | `About this project` | 1440 × 900 | 24, 16, 200, 32 | `HTML page about` at 56, 64, 1328, 80 | `HTML page about content` at 56, 168, 1328, 600 |
 | `FAQ` | 1440 × 900 | 24, 16, 200, 32 | `HTML page faq` at 56, 64, 1328, 80 | `HTML page faq content` at 56, 168, 1328, 700: `faq.md` |
 | `Compare all capitals` | **1440 × 1260** | 24, 16, 200, 32 | `HTML page compare` at 56, 64, 1328, 80 | toggle, picker, chart, table and five HTML blocks: `compare.md` |

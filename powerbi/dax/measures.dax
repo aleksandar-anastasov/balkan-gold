@@ -3961,7 +3961,7 @@ DEFINE
                 & "<a href='https://github.com/aleksandar-anastasov/balkan-gold/blob/main/docs/methodology.md' target='_blank' style='" & LinkStyle & "'>Full methodology, city by city ↗</a></div>"
                 // Static: the audit (docs/data-audit.md) is a one-off report, not model data. Update with each new audit.
                 & "<div style='height:20px;font-size:13px;line-height:20px;white-space:nowrap;overflow:hidden;'>"
-                & "<a href='https://github.com/aleksandar-anastasov/balkan-gold/blob/main/docs/data-audit.md' target='_blank' style='" & LinkStyle & "'>Data audit: all 74 checked values match the publishers (24 Dec 2026) ↗</a></div>"
+                & "<a href='https://github.com/aleksandar-anastasov/balkan-gold/blob/main/docs/data-audit.md' target='_blank' style='" & LinkStyle & "'>Data audit: all 74 checks match the publishers (24 Dec 2026) ↗</a></div>"
                 & "</div>"
 
     // format: | folder: v1.1 Hidden pages
