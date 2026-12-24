@@ -47,6 +47,8 @@ EUROSTAT_GEOS = "&".join(f"geo={geo}" for geo in "EL BG RO HR SI AL ME MK RS XK 
 PXWEB_HR = "https://web.dzs.hr/PxWeb/api/v1/en/Tr%C5%BEi%C5%A1te%20rada/Zaposlenost%20i%20pla%C4%87e%20-%20administrativni%20izvori"
 FZS_MEDIA = "https://fzs.ba/?rest_route=/wp/v2/media&search=2.3&per_page=100&orderby=date&order={order}&_fields=source_url"
 FZS_DWELLING_FILE = r"regex:uploads\\/(\d{4})\\/(\d\d)\\/2\.3\.\d(?:-\d)?\.pdf"
+# GoHome's "market overview" box, the same on its .hr, .rs, .ba and .si sites.
+GOHOME_MEDIAN = r"text:(?:Medijalna cijena po|Medijalna cena po|Mediana cene na) m²\s*<b>[0-9.]+&#xA0;(?:€|KM)/m2</b>"
 
 
 @dataclass(frozen=True)
@@ -241,6 +243,33 @@ SOURCES = [
     Source("boa_survey_tables", "Tirana", "level", "Bank of Albania survey time-series tables, 6M I 2026 (xlsx)",
            "https://www.bankofalbania.org/rc/doc/Tabelat_e_vrojtimi_6M_I_2026_35728.xlsx", 2, "bytes:504b0304",
            "Linked as 'Seri kohore'. The report cites an index methodology from 2014-Q1."),
+
+    # --- Market tier (asking prices), feasibility probe B1 of 2026-12-24 (docs/research/market-tier-probe.md).
+    # Only sources whose terms do not forbid automated access; Numbeo, Homezone, 4zida, Halo oglasi and
+    # Global Property Guide forbid it and are left out on purpose.
+    Source("gohome_belgrade", "Belgrade", "market", "GoHome.rs market overview, median asking EUR/m2, flats, Belgrade",
+           "https://www.gohome.rs/nekretnine/beograd/stan", 2, GOHOME_MEDIAN,
+           "Meta-search over ~55 portals and agencies; snapshot only, no history."),
+    Source("gohome_zagreb", "Zagreb", "market", "GoHome.hr market overview, median asking EUR/m2, flats, Zagreb",
+           "https://www.gohome.hr/nekretnine/zagreb/stanovi", 2, GOHOME_MEDIAN, "Snapshot only, no history."),
+    Source("gohome_ljubljana", "Ljubljana", "market", "GoHome.si market overview, median asking EUR/m2, flats, Ljubljana",
+           "https://www.gohome.si/nepremicnine/ljubljana/stanovanje", 2, GOHOME_MEDIAN,
+           "Thin sample (~140 listings): nepremicnine.net is not covered."),
+    Source("gohome_sarajevo", "Sarajevo", "market", "GoHome.ba market overview, median asking KM/m2, flats, Sarajevo",
+           "https://www.gohome.ba/nekretnine/sarajevo/stan", 2, GOHOME_MEDIAN, "In KM (fixed 1.95583 per EUR)."),
+    Source("cenakvadrat_skopje", "Skopje", "market", "cenakvadrat.com API, average asking EUR/m2, flats for sale, Skopje",
+           "https://cenakvadrat.com/api/market/v1/cities/skopje", 1, r'text:"avgPricePerSqm":[0-9.]+',
+           "Public JSON API; headline = mean of the last daily averages."),
+    Source("cenakvadrat_skopje_hist", "Skopje", "market", "cenakvadrat.com API, daily history, Skopje",
+           "https://cenakvadrat.com/api/market/v1/cities/skopje/history", 1, r'text:"history":\[\{"date"',
+           "Daily from 2021-12 with gaps.", r'regex:"date":"(\d{4})-(\d\d)-\d\d"'),
+    Source("imobiliare_bucharest", "Bucharest", "market", "Imobiliare.ro index, average asking EUR/m2, flats, Bucharest",
+           "https://www.imobiliare.ro/indicele-imobiliare-ro/bucuresti", 2,
+           r"text:solicitat pentru apartamente scoase la v.nzare .n Bucure.ti este de [\d.]+ €/mp",
+           "Monthly series from 2012-07 embedded as JSON. Terms §21 restrict third-party use of listing data."),
+    Source("ered_athens", "Athens", "market", "ERED / Ask Wire, median asking EUR/m2, Municipality of Athens (monthly)",
+           "https://ered.gr/el/property-market/", 2, r"text:<td>Αθηναίων</td><td>[\d.]+ €</td>",
+           "Representative flat (80 m2, 35 years). Terms forbid republication: cross-check only."),
 ]
 
 
