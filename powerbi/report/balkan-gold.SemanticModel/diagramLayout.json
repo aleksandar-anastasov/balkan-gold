@@ -49,7 +49,7 @@
         },
         {
           "location": {
-            "x": 480.08091561892115,
+            "x": 595.08091561892115,
             "y": 0
           },
           "nodeIndex": "DimCity",
@@ -62,7 +62,7 @@
         },
         {
           "location": {
-            "x": 739.95912069077258,
+            "x": 848.292454024106,
             "y": 0
           },
           "nodeIndex": "DimDate",
@@ -127,7 +127,7 @@
         },
         {
           "location": {
-            "x": 1118.0202301995071,
+            "x": 1151.3535635328403,
             "y": 0
           },
           "nodeIndex": "Sources",
@@ -153,11 +153,11 @@
         },
         {
           "location": {
-            "x": 105.00000000000003,
+            "x": 20.000000000000028,
             "y": 0
           },
           "nodeIndex": "HighlightCity",
-          "nodeLineageTag": "a1f419bd-7eef-4c33-98ad-84f8b0a372cd",
+          "nodeLineageTag": "4b0d42bd-449e-4294-b5c4-54e8c224015a",
           "size": {
             "height": 248.00000000000006,
             "width": 234
@@ -166,7 +166,7 @@
         },
         {
           "location": {
-            "x": 1369.7460487002418,
+            "x": 278.07938203357509,
             "y": 0
           },
           "nodeIndex": "CityGroups",
@@ -241,6 +241,19 @@
             "width": 234
           },
           "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 1406.4126645042775,
+            "y": 0
+          },
+          "nodeIndex": "AuditSummary",
+          "nodeLineageTag": "ed67afc4-cdb4-4d61-991f-77312c201316",
+          "size": {
+            "height": 244,
+            "width": 234
+          },
+          "zIndex": 0
         }
       ],
       "name": "All tables",

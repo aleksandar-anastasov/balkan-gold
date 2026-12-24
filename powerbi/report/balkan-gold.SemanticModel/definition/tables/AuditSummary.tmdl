@@ -1,0 +1,78 @@
+table AuditSummary
+	lineageTag: ed67afc4-cdb4-4d61-991f-77312c201316
+
+	column audit_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: ab439216-7705-4920-b601-046630cdae5f
+		summarizeBy: none
+		sourceColumn: audit_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column checks
+		dataType: int64
+		formatString: 0
+		lineageTag: dcd72877-b30f-4d2e-bbca-a9cdffffe74d
+		summarizeBy: none
+		sourceColumn: checks
+
+		annotation SummarizationSetBy = User
+
+	column matches
+		dataType: int64
+		formatString: 0
+		lineageTag: 65ad3410-8bb0-44a5-abb2-6a9608fae6c7
+		summarizeBy: none
+		sourceColumn: matches
+
+		annotation SummarizationSetBy = User
+
+	column not_checked
+		dataType: int64
+		formatString: 0
+		lineageTag: f1700123-0e92-49c6-919f-7a9fa2ccd7a2
+		summarizeBy: none
+		sourceColumn: not_checked
+
+		annotation SummarizationSetBy = User
+
+	column mismatches
+		dataType: int64
+		formatString: 0
+		lineageTag: f90f7366-08ad-4e4c-b73d-8262dc744a00
+		summarizeBy: none
+		sourceColumn: mismatches
+
+		annotation SummarizationSetBy = User
+
+	column explained
+		dataType: int64
+		formatString: 0
+		lineageTag: 3871f190-279f-4765-ab50-b951b582b9f7
+		summarizeBy: none
+		sourceColumn: explained
+
+		annotation SummarizationSetBy = User
+
+	partition AuditSummary = m
+		mode: import
+		queryGroup: Sources
+		source =
+				// Query name: AuditSummary. Paste into a blank query's Advanced Editor (powerbi/README.md).
+				// One row: the latest Official data audit (qa/audit/audit_official.py, weekly in GitHub Actions), read by the
+				// "Data audit" lines on How we calculate and the Sources and licences footer. No relationships.
+				let
+				    Source = fnReadProcessedCsv("audit_summary.csv", {
+				        {"audit_date", type date}, {"checks", Int64.Type}, {"matches", Int64.Type}, {"not_checked", Int64.Type},
+				        {"mismatches", Int64.Type}, {"explained", Int64.Type}
+				    })
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+
