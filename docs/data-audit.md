@@ -1,6 +1,6 @@
 # Data audit
 
-On 24 December 2026 we checked the numbers in the [live report](https://app.powerbi.com/view?r=eyJrIjoiNzRkNWE0YTAtOGJjMy00ZDg5LWI4YjEtMDhhZjI3MzlmMWMxIiwidCI6IjEzMjViNTdhLTFjZmItNGFhZC04YTZkLTNkYmRiNWJjYjQyZCIsImMiOjl9) against the figures the publishers release themselves. **74 of 80 checks match within 0.5%. None differ by more than that.** The other 6 checks could not be done automatically (see [Limits of this audit](#limits-of-this-audit)).
+On 24 December 2026 we checked the numbers in the [live report](https://app.powerbi.com/view?r=eyJrIjoiNzRkNWE0YTAtOGJjMy00ZDg5LWI4YjEtMDhhZjI3MzlmMWMxIiwidCI6IjEzMjViNTdhLTFjZmItNGFhZC04YTZkLTNkYmRiNWJjYjQyZCIsImMiOjl9) against the figures the publishers release themselves. **Every value we could check (74 of 74) matches its publisher within 0.5%.** 6 checks could not be done by script: they compare a value with its original national publisher, and each of those values matched the same series as BIS republishes it (see [Limits of this audit](#limits-of-this-audit)).
 
 The audit covers the Official data, the default view of the report. How each number is built is in the [methodology](methodology.md). The publishers and their reuse terms are in [sources.md](sources.md).
 

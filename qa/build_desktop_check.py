@@ -29,7 +29,9 @@ TARGET = Path(__file__).resolve().parent / "desktop_check.dax"
 METHODOLOGY_URL = "https://github.com/aleksandar-anastasov/balkan-gold/blob/main/docs/methodology.md"
 METHODOLOGY_LINK_MEASURES = ["HTML page how we calculate content", "HTML footer A5", "HTML story footer"]
 AUDIT_URL = "https://github.com/aleksandar-anastasov/balkan-gold/blob/main/docs/data-audit.md"
-AUDIT_LINK_MEASURES = ["HTML page how we calculate content", "HTML footer A5"]
+# The audit line's wording per measure (static text; update with each new audit, with docs/data-audit.md).
+AUDIT_LINK_MEASURES = {"HTML page how we calculate content": "Data audit: all 74 checked values match the publishers (24 Dec 2026) ↗",
+                       "HTML footer A5": "all 74 checks match ↗"}
 PROFILE_VIEWS = [("Official", "Skopje"), ("Official", "Belgrade"), ("All data", "Tirana")]
 PROFILE_FIELDS = ["Profile: sentence", "Profile: kg value", "Profile: years value", "Profile: 12-month value",
                   "Profile: rank value"]
@@ -185,9 +187,10 @@ def build() -> str:
         checks.add_expression(f"Link · {measure} · full methodology",
                               f'IF ( CONTAINSSTRING ( [{measure}], {dax_string(METHODOLOGY_URL)} ), "link present", "link missing" )',
                               "link present", "text")
-    for measure in AUDIT_LINK_MEASURES:
+    for measure, wording in AUDIT_LINK_MEASURES.items():
         checks.add_expression(f"Link · {measure} · data audit",
-                              f'IF ( CONTAINSSTRING ( [{measure}], {dax_string(AUDIT_URL)} ), "link present", "link missing" )',
+                              f'IF ( CONTAINSSTRING ( [{measure}], {dax_string(AUDIT_URL)} ) '
+                              f'&& CONTAINSSTRING ( [{measure}], {dax_string(wording)} ), "link present", "link missing" )',
                               "link present", "text")
 
     # Questions & answers: every live number in the answers (always Official data).
