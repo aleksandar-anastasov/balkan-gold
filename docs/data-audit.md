@@ -1,7 +1,7 @@
 # Data audit
 
 <!-- audit:lead -->
-On 24 December 2026 we checked the numbers in the [live report](https://app.powerbi.com/view?r=eyJrIjoiNzRkNWE0YTAtOGJjMy00ZDg5LWI4YjEtMDhhZjI3MzlmMWMxIiwidCI6IjEzMjViNTdhLTFjZmItNGFhZC04YTZkLTNkYmRiNWJjYjQyZCIsImMiOjl9) against the figures the publishers release themselves. **Every value we could check (74 of 74) matches its publisher within 0.5%.** 6 checks could not be done by script: they compare a value with its original national publisher, and each of those values matched the same series as BIS republishes it (see [Limits of this audit](#limits-of-this-audit)).
+On 24 December 2026 we checked the numbers in the [live report](https://app.powerbi.com/view?r=eyJrIjoiNzRkNWE0YTAtOGJjMy00ZDg5LWI4YjEtMDhhZjI3MzlmMWMxIiwidCI6IjEzMjViNTdhLTFjZmItNGFhZC04YTZkLTNkYmRiNWJjYjQyZCIsImMiOjl9) against the figures the publishers release themselves. **Every value we could check (71 of 71) matches its publisher within 0.5%.** 9 checks could not be done by script: they compare a value with its original national publisher, and each of those values matched the same series as BIS republishes it (see [Limits of this audit](#limits-of-this-audit)).
 <!-- /audit:lead -->
 
 The audit runs automatically after every weekly data refresh that brings new apartment prices or wages, so this page always shows the latest result. It covers the Official data, the default view of the report. How each number is built is in the [methodology](methodology.md). The publishers and their reuse terms are in [sources.md](sources.md).
@@ -50,7 +50,7 @@ A script reads each value from the files the report uses, then fetches the publi
 <!-- audit:results -->
 | Capital | Values | Checks | Match | Explained | Unexplained | Not checked by script |
 |---|---|---|---|---|---|---|
-| Skopje | 4 | 7 | 7 | 0 | 0 | 0 |
+| Skopje | 4 | 7 | 4 | 0 | 0 | 3 |
 | Belgrade | 4 | 7 | 5 | 0 | 0 | 2 |
 | Sofia | 4 | 6 | 6 | 0 | 0 | 0 |
 | Zagreb | 4 | 4 | 4 | 0 | 0 | 0 |
@@ -62,7 +62,7 @@ A script reads each value from the files the report uses, then fetches the publi
 | Podgorica | 4 | 4 | 4 | 0 | 0 | 0 |
 | Pristina | 4 | 4 | 4 | 0 | 0 | 0 |
 | Gold and exchange rates | 15 | 21 | 21 | 0 | 0 | 0 |
-| **Total** | **57** | **80** | **74** | **0** | **0** | **6** |
+| **Total** | **57** | **80** | **71** | **0** | **0** | **9** |
 
 A value has more than one check when it was compared with both BIS and the national publisher, or with two exchange-rate series. The largest difference among the matches is 0.39%. Every check, with its source link and the publisher's figure, is in [audit_results.csv](../qa/audit/audit_results.csv). The list of values and the publisher table each should match is in [audit_points.csv](../qa/audit/audit_points.csv).
 <!-- /audit:results -->
@@ -76,13 +76,14 @@ None: every check that ran matched within 0.5%.
 ## Limits of this audit
 
 <!-- audit:limits -->
-6 checks could not be done automatically. We do not get around bot checks or logins, so a publisher that blocks scripts stays unchecked.
+9 checks could not be done automatically. We do not get around bot checks or logins, so a publisher that blocks scripts stays unchecked.
 
 | Capital | Value | Why it was not checked |
 |---|---|---|
 | Athens | 2010-Q1, 2018-Q2, 2026-Q2 | The Bank of Greece's statistics pages refuse automated requests (HTTP 403). The same index as BIS republishes it matched in every one of these periods. |
 | Belgrade | 2010-Q1, 2018-Q2 | The Republic Geodetic Authority of Serbia publishes its index only in PDF reports from 2024 onward, so these quarters cannot be read from it. The latest quarter is checked against its report. The same index as BIS republishes it matched in every one of these periods. |
 | Bucharest | 2010-Q1 | Romania's statistics institute (INS) offers this series in machine-readable form from 2016 only. Later quarters are checked against INS as the change since 2016. The same index as BIS republishes it matched. |
+| Skopje | 2010-Q1, 2018-Q2, 2026-Q3 | The publisher refuses automated requests or has no machine-readable file for this period. The same index as BIS republishes it matched in every one of these periods. |
 <!-- /audit:limits -->
 
 ## Sources whose figures we do not republish
