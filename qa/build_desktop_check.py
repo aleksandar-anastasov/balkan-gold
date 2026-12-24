@@ -15,7 +15,7 @@ Covered: the Home strip; Q1–Q6 (opening, lines 1 and 2) in Official / All data
 conclusions of sections 1–6 with their key medians; the section 5 chart against the common window; the City
 profile for Skopje and Belgrade (Official) and Tirana (All data); the Compare all capitals page (header texts in both
 tiers, eight table cells); every live number in the FAQ answers; the links to the full methodology (How we calculate,
-Sources and licences).
+Sources and licences, Home's footer).
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ import check_headlines as ch
 
 TARGET = Path(__file__).resolve().parent / "desktop_check.dax"
 METHODOLOGY_URL = "https://github.com/aleksandar-anastasov/balkan-gold/blob/main/docs/methodology.md"
-METHODOLOGY_LINK_MEASURES = ["HTML page how we calculate content", "HTML footer A5"]
+METHODOLOGY_LINK_MEASURES = ["HTML page how we calculate content", "HTML footer A5", "HTML story footer"]
 PROFILE_VIEWS = [("Official", "Skopje"), ("Official", "Belgrade"), ("All data", "Tirana")]
 PROFILE_FIELDS = ["Profile: sentence", "Profile: kg value", "Profile: years value", "Profile: 12-month value",
                   "Profile: rank value"]
@@ -178,7 +178,7 @@ def build() -> str:
         checks.add(f"Compare table {tier} · {city} · {column}", column, filters(tier) + [city_filter],
                    "—" if value is None else value, "text" if value is None else kind)
 
-    # Links to the full methodology: How we calculate (last line) and the Sources and licences footer.
+    # Links to the full methodology: How we calculate (last line), the Sources and licences footer, Home's footer.
     for measure in METHODOLOGY_LINK_MEASURES:
         checks.add_expression(f"Link · {measure} · full methodology",
                               f'IF ( CONTAINSSTRING ( [{measure}], {dax_string(METHODOLOGY_URL)} ), "link present", "link missing" )',
