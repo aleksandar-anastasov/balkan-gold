@@ -45,6 +45,7 @@ SOURCES = {"back": (24, 16, 200, 32), "page header": (24, 56, 1392, 80), "source
            "how to read": (976, 148, 440, 710), "footer": (24, 860, 1392, 32)}
 FAQ = {"content": (56, 168, 1328, 700)}
 METHODOLOGY_URL = "https://github.com/aleksandar-anastasov/balkan-gold/blob/main/docs/methodology.md"
+AUDIT_URL = "https://github.com/aleksandar-anastasov/balkan-gold/blob/main/docs/data-audit.md"
 COMPARE = {"toggle": (1184, 24, 200, 36), "answer": (56, 160, 960, 80), "showing": (1040, 184, 344, 32),
            "picker": (56, 256, 1328, 40), "chart header": (56, 320, 1328, 48), "chart": (56, 372, 1328, 360),
            "table header": (56, 760, 1328, 32), "table": (56, 800, 1328, 372), "note": (56, 1184, 1328, 44)}
@@ -373,10 +374,11 @@ def main() -> int:
         static_parts[slug] = html_parts(blocks)
 
     run = Evaluator(bodies, {}).measure
-    # The last line of How we calculate and the Sources and licences footer link to the full methodology.
+    # The last lines of How we calculate and the Sources and licences footer link to the full methodology and the audit.
     for name in ("HTML page how we calculate content", "HTML footer A5"):
-        if METHODOLOGY_URL not in run(name):
-            failed.append(f"{name} | no link to {METHODOLOGY_URL}")
+        for url in (METHODOLOGY_URL, AUDIT_URL):
+            if url not in run(name):
+                failed.append(f"{name} | no link to {url}")
     sources_blocks = {"sources page header": (SOURCES["page header"], run("HTML page sources")),
                       "a5 sources": (SOURCES["sources"], a5_sources(bodies)),
                       "a5 how to read": (SOURCES["how to read"], run("HTML A5 how to read")),

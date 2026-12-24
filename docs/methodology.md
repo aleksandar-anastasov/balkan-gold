@@ -2,6 +2,8 @@
 
 How every number in the [live report](https://app.powerbi.com/view?r=eyJrIjoiNzRkNWE0YTAtOGJjMy00ZDg5LWI4YjEtMDhhZjI3MzlmMWMxIiwidCI6IjEzMjViNTdhLTFjZmItNGFhZC04YTZkLTNkYmRiNWJjYjQyZCIsImMiOjl9) is built, city by city. Sources and their reuse terms are in [sources.md](sources.md).
 
+The report's numbers were checked against the publishers' own figures on 24 December 2026: 74 of 80 checks match within 0.5%, and none differ by more. See the [data audit](data-audit.md).
+
 **Contents**
 
 - [Measures](#measures): [comparing cities](#comparing-cities), [missing data](#missing-data-pending-never-blank)
@@ -181,7 +183,7 @@ The dashboard is one story page, Home: an opening strip, six questions, and one 
 - **Breaks are kept, not adjusted.** A value the source marks as a break in the series is published as is and flagged `is_break`; the dashboard marks it.
   - **Athens, Bucharest and Sofia** (Eurostat model net earnings, `earn_nt_net`; for Sofia in place of a net calculated from NSI gross; capped Medium as tier 2): Eurostat flags 2024 as a break for every country (flag `b`). The values change method in 2024 (+11% Greece, +21% Romania on 2023, against +7% and +16% in 2023), so part of the 2024 rise is the method, not wages. The dashboard marks the 2024 point for all three cities.
   - **Belgrade** (SORS): breaks in 2009-01 and 2018-01.
-  - **Ljubljana** (SURS): three overlapping tables; each month comes from the newest. Breaks at 2014-01 (+0.3% on the older table over the overlap) and 2023-01 (+1.3% on average, single months up to +16%, December 2023).
+  - **Ljubljana** (SURS, read through the official SiStat API at pxweb.stat.si): three overlapping tables; each month comes from the newest. Breaks at 2014-01 (+0.3% on the older table over the overlap) and 2023-01 (+1.3% on average, single months up to +16%, December 2023).
   - **Zagreb** (DZS "Statistika u nizu"): old method to 2014-12, JOPPD forms from 2015-01, break at 2015-01 (about −2.0% against the old method over 2015). Kuna years (to 2022-12) are rebuilt from DZS's euro figures at 7.53450 (`is_reconstructed`, "kuna rebuilt from DZS euro figures at 7.53450; rounding error under 0.1%") and then converted at the period's average rate. The DZS PxWeb tables are a cross-check only (flagged above 1%) for the months the workbook covers. Months after the workbook's last month (2026 so far) come from PxWeb `T01`, same JOPPD basis as sheet 9.3.1, noted "T01, same basis as workbook 9.3.1"; once the workbook covers them, it takes over automatically.
 - **Large jumps** between periods (above 20% for wages and minimum wages) are listed in the QA report until reviewed in `qa/reviewed_jumps.csv`. Review changes only the report, never the value.
 

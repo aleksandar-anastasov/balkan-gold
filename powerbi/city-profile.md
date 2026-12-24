@@ -73,7 +73,7 @@ In DAX query view, run `measures.dax`: the "v1.1 city profile" `EVALUATE` return
 | Page header | HTML Content | `HTML page how we calculate` | 56 | 64 | 1328 | 80 |
 | Content | HTML Content | `HTML page how we calculate content` | 56 | 168 | 1328 | 600 |
 
-Fixed text in three columns, a summary of `docs/methodology.md` in plain words: price in gold, the base year, kilograms of gold and years of pay, net wages, the last 12 months, Official and All data, confidence, different bases, rounding ("a change is the rounded index minus 100": 53 reads −47%), euros. A last line, "Full methodology, city by city ↗", opens `docs/methodology.md` on GitHub: turn on **Allow opening URLs** in the visual's format pane. The block needs 545 px of its 600. Keep it in step with `methodology.md` when a rule changes.
+Fixed text in three columns, a summary of `docs/methodology.md` in plain words: price in gold, the base year, kilograms of gold and years of pay, net wages, the last 12 months, Official and All data, confidence, different bases, rounding ("a change is the rounded index minus 100": 53 reads −47%), euros. Two last lines open GitHub: "Full methodology, city by city ↗" (`docs/methodology.md`) and "Data audit: 74 of 80 checks match the publishers (24 Dec 2026) ↗" (`docs/data-audit.md`; static text, update it with each new audit). Turn on **Allow opening URLs** in the visual's format pane. The block needs 565 px of its 600. Keep it in step with `methodology.md` when a rule changes.
 
 ## 3. About this project
 

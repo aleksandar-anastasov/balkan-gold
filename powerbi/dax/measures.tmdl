@@ -573,7 +573,8 @@ createOrReplace
 
 		measure 'HTML footer sources' =
 				"<div>All values in EUR · Gold: National Bank of Romania, converted to € per kg</div>"
-				    & "<div>Sources &amp; methodology: <a href='https://github.com/aleksandar-anastasov/balkan-gold/blob/main/docs/methodology.md' target='_blank' style='color:#1F3A2E;font-weight:600;text-decoration:none;'>docs/methodology.md on GitHub ↗</a></div>"
+				    & "<div>Sources &amp; methodology: <a href='https://github.com/aleksandar-anastasov/balkan-gold/blob/main/docs/methodology.md' target='_blank' style='color:#1F3A2E;font-weight:600;text-decoration:none;'>docs/methodology.md on GitHub ↗</a>"
+				    & " · Data audit (24 Dec 2026): <a href='https://github.com/aleksandar-anastasov/balkan-gold/blob/main/docs/data-audit.md' target='_blank' style='color:#1F3A2E;font-weight:600;text-decoration:none;'>74 of 80 checks match ↗</a></div>"
 			displayFolder: Pages A3 A4
 
 		measure 'HTML A5 sources' =
@@ -3934,6 +3935,9 @@ createOrReplace
 				        & "</div></div>"
 				        & "<div style='height:20px;font-size:13px;line-height:20px;white-space:nowrap;overflow:hidden;'>"
 				        & "<a href='https://github.com/aleksandar-anastasov/balkan-gold/blob/main/docs/methodology.md' target='_blank' style='" & LinkStyle & "'>Full methodology, city by city ↗</a></div>"
+				        // Static: the audit (docs/data-audit.md) is a one-off report, not model data. Update with each new audit.
+				        & "<div style='height:20px;font-size:13px;line-height:20px;white-space:nowrap;overflow:hidden;'>"
+				        & "<a href='https://github.com/aleksandar-anastasov/balkan-gold/blob/main/docs/data-audit.md' target='_blank' style='" & LinkStyle & "'>Data audit: 74 of 80 checks match the publishers (24 Dec 2026) ↗</a></div>"
 				        & "</div>"
 			displayFolder: v1.1 Hidden pages
 
