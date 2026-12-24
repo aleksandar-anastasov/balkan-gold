@@ -1,9 +1,9 @@
 table Group
-	lineageTag: ce9cf920-05d4-4c8e-903f-c0d5638832dc
+	lineageTag: 5711e116-3f22-4280-90e0-4884ed21c8c0
 
 	column Group
 		dataType: string
-		lineageTag: c9db11cb-551a-4d07-adfc-eaad29c92be9
+		lineageTag: 975d766d-ed76-4d65-a759-bd8fb57c0406
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Group]
@@ -13,7 +13,7 @@ table Group
 		dataType: int64
 		isHidden
 		formatString: 0
-		lineageTag: dd8019d8-67ca-4490-9851-30de2b01d0d6
+		lineageTag: 012d02d8-e510-4b0d-9309-f02a83d196de
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Group order]

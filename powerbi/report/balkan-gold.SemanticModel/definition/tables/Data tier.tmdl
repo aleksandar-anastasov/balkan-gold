@@ -1,9 +1,9 @@
 table 'Data tier'
-	lineageTag: 76c5c859-645a-4357-afef-f93c07b8bd63
+	lineageTag: caa51232-232e-426e-8513-7adde8e75b9b
 
 	column 'Data tier'
 		dataType: string
-		lineageTag: 91824acf-9ab8-4b92-bc76-3c475852504f
+		lineageTag: e441a876-b9d8-493a-85f4-93d4806c9afc
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Data tier]
@@ -13,7 +13,7 @@ table 'Data tier'
 		dataType: int64
 		isHidden
 		formatString: 0
-		lineageTag: 1cfb45d1-e739-4fce-b9f2-3bc59d5617e6
+		lineageTag: 645d2a53-1d63-4dcd-be63-35478538f852
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Data tier order]
