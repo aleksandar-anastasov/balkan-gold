@@ -113,7 +113,7 @@ def dependencies(bodies: dict[str, str]) -> dict[str, set[str]]:
 PLANNED = {
     "FAQ": ["HTML page faq", "HTML page faq content"],
     "Compare all capitals": ["HTML page compare", "HTML compare answer", "HTML compare showing", "HTML compare chart header",
-                             "HTML compare table header", "HTML compare table note", "Compare chart: label",
+                             "HTML compare table note", "Compare chart: label",
                              "Compare chart: base label", "Compare table: confidence"],
 }
 

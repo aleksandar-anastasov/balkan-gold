@@ -4953,13 +4953,6 @@ table _Measures
 		displayFolder: v1.1 Compare
 		lineageTag: 658ae019-20ee-4189-a6d4-be546c6e02a5
 
-	measure 'HTML compare table header' =
-			[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;display:flex;align-items:flex-end;background:transparent;'>"
-			    & "<div style='height:24px;font-family:Segoe UI Variable Display,Segoe UI,system-ui,sans-serif;font-size:18px;font-weight:600;line-height:24px;color:#1F3A2E;white-space:nowrap;'>Every capital in numbers</div>"
-			    & "</div>"
-		displayFolder: v1.1 Compare
-		lineageTag: 59f9d278-4ed1-4e4b-9836-430b70197f59
-
 	measure 'HTML compare table note' =
 			[HTML reset] & "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:100vh;overflow:hidden;margin:0;background:transparent;'>"
 			    & "<div style='max-height:36px;overflow:hidden;font-size:12px;line-height:18px;color:#5E6B62;'>" & [Compare: table note] & "</div>"

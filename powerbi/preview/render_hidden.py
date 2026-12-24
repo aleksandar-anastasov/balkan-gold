@@ -53,7 +53,9 @@ METHODOLOGY_URL = "https://github.com/aleksandar-anastasov/balkan-gold/blob/main
 AUDIT_URL = "https://github.com/aleksandar-anastasov/balkan-gold/blob/main/docs/data-audit.md"
 COMPARE = {"toggle": (1184, 24, 200, 36), "answer": (56, 160, 960, 80), "showing": (1040, 184, 344, 32),
            "picker": (56, 256, 1328, 40), "chart header": (56, 320, 1328, 48), "chart": (56, 372, 1328, 360),
-           "table header": (56, 760, 1328, 32), "table": (56, 800, 1328, 372), "note": (56, 1184, 1328, 44)}
+           "table": (56, 747, 1328, 425), "note": (56, 1184, 1328, 44)}
+# The table visual carries its own title (compare.md section 4): Segoe UI Semibold 14 pt, #1F3A2E, 2 px above the table.
+COMPARE_TABLE_TITLE = "Every capital in numbers"
 # The native table's columns as compare.md sets them: (header, field, width, kind, colour flag).
 COMPARE_COLUMNS = [("Capital", None, 182, "city", None), ("Kg of gold, then", "kg_then", 124, 1, "level_estimate"),
                    ("Kg of gold, now", "kg_now", 124, 1, "level_estimate"),
@@ -321,8 +323,10 @@ def compare_table(result: dict, tier: str, city: str | None) -> str:
                     colour = "#9A7B45" if flag and values.get(flag) else "#1E2B24"
             cells += f"<td style='{cell}color:{colour};text-align:{align};'>{text}</td>"
         body += f"<tr style='background:{background};'>{cells}</tr>"
-    return stand_in(COMPARE["table"], f"<table style='border-collapse:collapse;table-layout:fixed;width:1318px;'>{head}{body}</table>",
-                    "background:#FFFDF8;overflow:hidden;")
+    title = (f"<div style='height:26px;margin-bottom:2px;font-family:Segoe UI,sans-serif;font-size:14pt;font-weight:600;"
+             f"line-height:26px;color:#1F3A2E;white-space:nowrap;'>{COMPARE_TABLE_TITLE}</div>")
+    table = f"<table style='border-collapse:collapse;table-layout:fixed;width:1318px;background:#FFFDF8;'>{head}{body}</table>"
+    return stand_in(COMPARE["table"], title + table, "background:transparent;overflow:hidden;")
 
 
 def compare_blocks(bodies: dict, result: dict, tier: str, city: str | None) -> dict:
@@ -330,7 +334,6 @@ def compare_blocks(bodies: dict, result: dict, tier: str, city: str | None) -> d
     return {"compare header": (PAGE_HEADER, run("HTML page compare")), "answer": (COMPARE["answer"], run("HTML compare answer")),
             "showing": (COMPARE["showing"], run("HTML compare showing")),
             "chart header": (COMPARE["chart header"], run("HTML compare chart header")),
-            "table header": (COMPARE["table header"], run("HTML compare table header")),
             "note": (COMPARE["note"], run("HTML compare table note"))}
 
 
